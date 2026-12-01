@@ -21,8 +21,11 @@ volumes:
 | 0xA8 | 0x1019DF20 -> 0x1019DE50 (disassembly) | both pairs from the one value: `[0x103516FC]` = 1.0, `[0x103517F8]` = 1.0, `[0x103516F8]` and `[0x103517F4]` = v x 0.01 (0x10329A18); 0 for v <= 0 |
 
 0xA8 is registered after 9 and 10 (0x101A9E26, after 0x101A97F0 and 0x101A97FD), so at the table's creation its value
-is the last written to both pairs. Which options of the game's menus these keys are: **not read** (the menus' text
-for them is not traced).
+is the last written to both pairs. Which options of the game's menus these keys are, by what they do (28 Nov, from
+the table above and the mutes below): **9 is the sound effects' volume** (the factor pair every effect, interface and
+ambient sound is scaled by, the one `/mutese` toggles), **10 the music's volume** (the pair the music is scaled by,
+the one `/mutebgm` toggles), and **0xA8 sets both at once** (one value for both pairs). Their labels in the menus
+(the text) are not traced: that is the menus' text files.
 
 The two factors that settings 9 and 10 reset to 1.0 are the typed mutes (25 Nov): `Command_RunLine` dispatches
 through the table 0x10356E30 (216 entries of {command, handler, flag}) after looking the typed word up in the table
@@ -165,6 +168,16 @@ music: 98, 74 and 95 s of 44.1 kHz stereo, each exactly its frame count x 1,024 
 the mean level, where noise gives about 1.4), its channels correlated 0.92. What this does not show: that ffmpeg's
 samples equal the game's (0x102CEBF0 and the function at its context + 0x36D0 are not read or run here); the frame
 sizes 0x130 and 0xC0 (header +0x2F = 1 and 2) are not in these files.
+**Checked against the game's own decoder (27 Nov).** `pipeline/bgm3_game_decode_check.py` runs the game's codec calls
+of build 6A995428 under unicorn, as the stream code makes them: the start (0x10247A00) calls 0x102CA130(&ctx) (a
+0x30-byte context and a 0x46E3-byte work area from the CRT's allocator), 0x102CA030(ctx, 1, 0x84) for 0x180-byte
+frames ((1, 0x69) for 0x130, (2, 0x42) for 0xC0), and 0x102CA1C0(ctx, &value); each frame (0x10246F66) is XORed and
+handed to 0x102CA1F0(ctx, frame, out, &bytes, &count), whose count is in bytes (4,096 per frame: 1,024 stereo 16-bit
+frames). Only the CRT's malloc and free are answered by the script. On the owner's three files: the game's output is
+ffmpeg's (and Prishe's core/atrac3.cpp) **with the sign inverted**: correlation -1.0000. With the sign inverted
+(Prishe since 27 Nov), 91.8% (music040), 98.9% (041) and 99.8% (138) of the samples are equal, and none differs by more
+than 4 of 32,767; the rest is the two decoders' floating-point arithmetic. The sample counts are equal (the first frame
+gives no output in both).
 - **A file without "BGMStream"** has its header made by 0x10249AD0, as format 1 or 2 (0x1024B063). Not read.
 
 **Format 0 is a 4-bit ADPCM** (0x10246AB0): each block starts with a header byte
@@ -215,11 +228,11 @@ naming pipeline.
 
 ## 6. Not known
 
-- Which options in the game's menus settings 9, 10 and 0xA8 are (their labels are the game's data files).
+- The menu labels of settings 9, 10 and 0xA8 (what they do is in section 1).
 - Commands 1 and 2: the header is read (section 4, 26 Nov); the data after the header and the stereo decode are read
   and checked on a file (section 4). 0x102CA1F0 and the table step 0x10246A70 were read 27 Nov: they are format 3
-  (section 4). Format 3's frame decoder 0x102CEBF0 past its first call is not read. No file the owner sent is
-  format 3, but the owner's game holds 81 (Prishe's audio-formats on 26 Nov: 81 of 224 music files, 143 format 0). `[stream pool + 0x434]` (read 26 Nov) is stream channel 2's field +0xB4 (the
+  (section 4). Format 3's frame decoder 0x102CEBF0 is not read line by line; it was run (section 4, 27 Nov). The owner's
+  game holds 81 format-3 files; three were sent on 26 Nov (music040, 041, 138), and their frames are ATRAC3 (section 4; the count is Prishe's audio-formats of 26 Nov: 81 of 224 music files, 143 format 0). `[stream pool + 0x434]` (read 26 Nov) is stream channel 2's field +0xB4 (the
   pool is three channels of 0x1C0 bytes): commands 0 and 1 write 0 there (0x1024A72C, 0x1024A7BA) and no instruction
   in the game reads [register + 0x434] on the pool, nor +0xB4 of a stream channel in the sound code (the only reads of
   +0xB4 there are the effect thread's, 0x102480C0, on its own channel). As far as direct reads show, nothing uses it.

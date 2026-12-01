@@ -331,8 +331,8 @@ Why the file has this name (data/unit_names.json): the network (604 of its 2,763
 | `Sjis_IsLeadByte` | 0x1011DA30 | 67 | yes | - | Tests whether a byte is a Shift-JIS lead byte. | medium |
 | `Sjis_GetCharByteLen` | 0x1011DA80 | 25 | yes | - | - | - |
 | `Sjis_IsCodeInSet` | 0x1011DB40 | 92 | yes | - | Tests whether a 16-bit code is one of a fixed set of ranges and values. | low |
-| `NetCellFont_UppercaseCharThen1011DAE0` | 0x1011DC00 | 180 | no | - | Maps an ASCII or Shift-JIS character to its upper-case form and passes it with arg1 to 0x1011DAE0. | low |
-| `NetCellFont_LowercaseCharThen1011DAE0` | 0x1011DCC0 | 174 | no | - | Maps an ASCII or Shift-JIS character to its lower-case form and passes it with arg1 to 0x1011DAE0. | low |
+| `NetCellFont_UppercaseCharThen1011DAE0` | 0x1011DC00 | 180 | yes | - | Maps an ASCII or Shift-JIS character to its upper-case form and passes it with arg1 to 0x1011DAE0. | low |
+| `NetCellFont_LowercaseCharThen1011DAE0` | 0x1011DCC0 | 174 | yes | - | Maps an ASCII or Shift-JIS character to its lower-case form and passes it with arg1 to 0x1011DAE0. | low |
 | `Sjis_CopyPrefix` | 0x1011DE80 | 86 | yes | - | Copies the longest prefix of a Shift-JIS string that fits in a byte count. | medium |
 | `Cell_GetField20Ptr` | 0x1011E290 | 4 | yes | - | Returns the address of the object's field at offset +0x20. | low |
 | `Cell_ResolveSubCells` | 0x1011E2A0 | 41 | yes | - | Runs the texture resolve on each entry of the sub-cell array. | low |

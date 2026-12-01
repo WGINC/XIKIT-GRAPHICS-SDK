@@ -2060,6 +2060,7 @@ XI_API void __thiscall Time_SetDiv155520000(void * self_, int arg2);  // 0x1018C
 XI_API void __cdecl Time_GetDiv5184000Mul5184000(bits32 * arg1);  // 0x1018C1B0
 XI_API void __thiscall Time_AddFrameScale(void * self_);  // 0x1018C270
 XI_API bits32 __thiscall Time_SubtractFrameScale(void * self_);  // 0x1018C290
+XI_API void __thiscall fn_1018D170(void * self_, bits32 * arg2);  // 0x1018D170
 XI_API uint32_t __cdecl TextInputFiles_GrowCapacity(bits32 arg1, uint32_t arg2);  // 0x1018D230
 XI_API bits32 __thiscall TextInputFiles_Free(void * self_);  // 0x1018D250
 XI_API void __thiscall TextInputFiles_InitEmpty(void * self_);  // 0x1018D280

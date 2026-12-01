@@ -3608,6 +3608,7 @@ XI_ORIG unsigned int game_1018C2B0() { return reinterpret_cast<unsigned int (__c
 XI_ORIG void CXiSchStatus_Destructor(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018C620u))(arg1); }
 XI_ORIG int Sch_GetStatusEntry(int arg1) { return reinterpret_cast<int (__thiscall *)(int)>(XI_GAME(0x1018CA20u))(arg1); }
 XI_ORIG void game_1018CEA0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018CEA0u))(arg1); }
+XI_ORIG void game_1018D130(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018D130u))(arg1, arg2); }
 XI_ORIG uint32_t TextInputFiles_GrowCapacity(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<uint32_t (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x1018D230u))(arg1, arg2); }
 XI_ORIG bits32 TextInputFiles_Free(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1018D250u))(arg1); }
 XI_ORIG void TextInputFiles_Free_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018D250u))(arg1); }
@@ -8654,6 +8655,7 @@ constexpr uint32_t game_1018C2B0 = 0x1018C2B0u;
 constexpr uint32_t CXiSchStatus_Destructor = 0x1018C620u;
 constexpr uint32_t Sch_GetStatusEntry = 0x1018CA20u;
 constexpr uint32_t game_1018CEA0 = 0x1018CEA0u;
+constexpr uint32_t game_1018D130 = 0x1018D130u;
 constexpr uint32_t TextInputFiles_GrowCapacity = 0x1018D230u;
 constexpr uint32_t TextInputFiles_Free = 0x1018D250u;
 constexpr uint32_t TextInputFiles_Free_v1 = 0x1018D250u;

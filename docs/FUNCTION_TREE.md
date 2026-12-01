@@ -3567,6 +3567,7 @@
     - `Time_GetDiv5184000Mul5184000` (0x1018C1B0)
     - `Time_AddFrameScale` (0x1018C270)
     - `Time_SubtractFrameScale` (0x1018C290)
+    - `fn_1018D170` (0x1018D170)
     - `TextInputFiles_GrowCapacity` (0x1018D230)
     - `TextInputFiles_Free` (0x1018D250)
     - `TextInputFiles_InitEmpty` (0x1018D280)

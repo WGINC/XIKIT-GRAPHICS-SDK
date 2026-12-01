@@ -4,7 +4,7 @@ Group: `Text` (by the file name only). Source: `sdk/tree_src/TextInputFiles.cpp`
 
 Why the file has this name (data/unit_names.json): FsTextInput_* (37), FsWordCompletion_* (24), FsLogPage_*, File_* and FileMng, Config_*, Event_Wait / Signal, the menus "keylayou", "macro", the command "/say " (an address range between two evidenced source files, holding several of the original files: named for its main contents)
 
-543 functions.
+544 functions.
 
 | Function | Address | Size | Hookable | D3D depth | Summary (the naming review) | Confidence |
 |---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@ Why the file has this name (data/unit_names.json): FsTextInput_* (37), FsWordCom
 | `Time_GetDiv5184000Mul5184000` | 0x1018C1B0 | 42 | yes | - | Writes the time at DAT_1065CB1C rounded down to a multiple of 5184000 through the pointer argument. | medium |
 | `Time_AddFrameScale` | 0x1018C270 | 27 | yes | - | Advances the time value by the frame scale times 25. | medium |
 | `Time_SubtractFrameScale` | 0x1018C290 | 30 | yes | - | Moves the time value back by the frame scale times 25, and reports whether it went below zero. | medium |
+| `fn_1018D170` | 0x1018D170 | 81 | yes | - | - | - |
 | `TextInputFiles_GrowCapacity` | 0x1018D230 | 21 | yes | - | Returns the capacity to grow a string buffer to for a requested size. | medium |
 | `TextInputFiles_Free` | 0x1018D250 | 40 | yes | - | Frees a string buffer's data and empties it. | medium |
 | `TextInputFiles_InitEmpty` | 0x1018D280 | 34 | yes | - | Gives a string buffer a 0x40-byte empty allocation. | medium |
@@ -574,6 +575,7 @@ Read from the game's code (call/jmp rel32 to a function start).
 - `Time_GetDiv5184000Mul5184000` calls `unknown_libname_158`, `Time_GetDiv5184000`, `Time_SetModulo155520000Div5184000`
 - `Time_AddFrameScale` calls `Camera_GetFrameScale`, `game_10311C2C`
 - `Time_SubtractFrameScale` calls `Camera_GetFrameScale`, `game_10311C2C`
+- `fn_1018D170` calls `game_1018D130`
 - `TextInputFiles_GrowCapacity` calls nothing directly
 - `TextInputFiles_Free` calls `operator_delete`
 - `TextInputFiles_InitEmpty` calls `Allocator_Generic`

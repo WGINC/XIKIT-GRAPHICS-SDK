@@ -45,7 +45,7 @@ for src in ('examples/overlay.cpp', 'examples/scene_tint.cpp', 'template/my_mod.
 # in front of it; _pub_: with the public kit's fingerprint manifests (kit/install/public_manifest.py), as gobbiefix ships
 CMDDLL = os.path.join(os.path.dirname(MODDLL), 'mod_cmd.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), CMDDLL, os.path.join(H, 'mod_cmd.cpp')], check=True)
-TOOL_MODES = tuple('toolhook_' + f for f in ('e9', 'e990', 'ff25', 'pushret', 'bad', 'pub_e9', 'pub_e990', 'pub_ff25', 'pub_pushret', 'pub_bad'))
+TOOL_MODES = tuple('toolhook_' + f for f in ('e9', 'e990', 'ff25', 'pushret', 'dyn', 'bad', 'pub_e9', 'pub_e990', 'pub_ff25', 'pub_pushret', 'pub_dyn', 'pub_bad'))
 CHAINDLL = os.path.join(os.path.dirname(MODDLL), 'mod_chain.dll')          # the chain run's second mod (API 5)
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), CHAINDLL, os.path.join(H, 'mod_chain.cpp')], check=True)
 STATEDLL = os.path.join(os.path.dirname(MODDLL), 'mod_state.dll')            # the staterun's mod (xistate's record, player, zone readers)

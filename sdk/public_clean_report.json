@@ -4,7 +4,7 @@
   "files_differing": {}
  },
  "names": {
-  "renamed": 4792
+  "renamed": 4793
  },
  "decls": {
   "files_failing_to_compile": {},
@@ -16,7 +16,7 @@
   "kept_old": {}
  },
  "vars": {
-  "functions_changed": 3612,
+  "functions_changed": 3613,
   "functions_kept_old": 0,
   "kept_old": {}
  },

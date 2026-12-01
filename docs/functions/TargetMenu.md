@@ -134,7 +134,7 @@ Why the file has this name (data/unit_names.json): Target_* (46 named), Menu_* a
 | `TargetMenu_Read2Byte7Bit` | 0x101531B0 | 21 | yes | - | Decodes a two-byte value stored in 7-bit groups. | medium |
 | `TargetMenu_ReadArgCode` | 0x101531D0 | 84 | yes | - | Decodes one argument code of a message string. | low |
 | `TargetMenu_FormatDecimal` | 0x10153230 | 121 | yes | - | Writes a number's decimal digits into a buffer. | low |
-| `TargetMenu_Call101532B0OnWordBE` | 0x101532F0 | 20 | no | - | Passes the two bytes at p, read as a big-endian word, to 0x101532B0. | low |
+| `TargetMenu_Call101532B0OnWordBE` | 0x101532F0 | 20 | yes | - | Passes the two bytes at p, read as a big-endian word, to 0x101532B0. | low |
 | `TargetMenu_ExpandMessageCodes` | 0x10153310 | 1762 | no | - | Expands a game message's control codes (nested messages, choices, numbers, string and name arguments) into a buffer; returns the length or -1. | medium |
 | `TargetMenu_FormatMessageWithArgs` | 0x10153A40 | 175 | yes | - | Formats message (arg3, arg4) with an argument array of arg5 values. | medium |
 | `TargetMenu_LoadMessageBlocksSetA` | 0x10153AF0 | 57 | yes | - | Loads message blocks 0, 8 and 10 from the first file set. | low |

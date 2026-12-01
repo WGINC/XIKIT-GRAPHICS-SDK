@@ -198,6 +198,28 @@ XI_API bits32 __thiscall Time_SubtractFrameScale(void * self_)
   return ((uint32_t)(((uint32_t)(xi_strunc24(((uint64_t)i2 >> 8))) << 8) | (uint8_t)(i1 < 0)));
 }
 
+// FUNCTION: FFXIMAIN 0x1018D170
+// GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+XI_API void __thiscall fn_1018D170(void * self_, bits32 * arg2)
+{
+  int i1;
+  
+  i1 = arg2[6];
+  if (i1 == 1) {
+    i1 = arg2[9];
+  }
+  orig::game_1018D130(self_,i1);
+  *(uint32_t *)((int)self_ + 4) = *arg2;
+  *(uint32_t *)((int)self_ + 8) = arg2[1];
+  *(uint32_t *)((int)self_ + 0xc) = arg2[2];
+  *(uint32_t *)((int)self_ + 0x18) = arg2[5];
+  *(short *)((int)self_ + 0x1c) = (short)i1;
+  *(uint16_t *)((int)self_ + 0x1e) = *(uint16_t *)(arg2 + 6);
+  *(uint32_t *)((int)self_ + 0x10) = arg2[3];
+  *(uint32_t *)((int)self_ + 0x14) = arg2[4];
+  return;
+}
+
 // FUNCTION: FFXIMAIN 0x1018D230
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 XI_API uint32_t __cdecl TextInputFiles_GrowCapacity(bits32 arg1, uint32_t arg2)

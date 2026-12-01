@@ -494,8 +494,16 @@ static void *foreign_jmp(const Fn *f, const char **why) {
   else if (e[0] == 0x68 && e[5] == 0xC3) { uint32_t a; memcpy(&a, e + 1, 4); to = (void *)(uintptr_t)a; jlen = 6; }
   if (!to) return NULL;
   HMODULE game = (HMODULE)(uintptr_t)(ANALYSED_BASE + g_rel), m = NULL;
-  if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)to, &m) || !m) { *why = "the jump goes to no module"; return NULL; }
-  if (m == game) { *why = "the jump stays inside FFXiMain.dll"; return NULL; }
+  if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)to, &m) || !m) {
+    /* (28 Nov) a jump into code no module holds: memory another tool allocated for its hook (Windower's at
+       ChatLog_AddMessage, the owner's run of 26 Nov). Accepted when that memory is committed and executable; the bytes
+       after the jump are checked as for a jump into a module (below), so the game's code is still known to be there */
+    MEMORY_BASIC_INFORMATION mt;
+    if (!VirtualQuery(to, &mt, sizeof mt) || mt.State != MEM_COMMIT || (mt.Protect & (PAGE_GUARD | PAGE_NOACCESS)) ||
+        !(mt.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY))) { *why = "the jump goes to no module, and not to executable memory"; return NULL; }
+    m = NULL;
+  }
+  if (m && m == game) { *why = "the jump stays inside FFXiMain.dll"; return NULL; }
   int cover = f->tlen >= JMP_LEN ? f->tlen : JMP_LEN;
   if (jlen > cover) { *why = "the jump is longer than the entry's first whole instructions (manifest T=)"; return NULL; }
   uint8_t live[20], care[20];
@@ -522,7 +530,7 @@ static const char *live_hex(const Fn *f) {
 static void module_of(const void *a, char *out, size_t n) {
   HMODULE m = NULL; char p[MAX_PATH] = "";
   if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)a, &m) && m) GetModuleFileNameA(m, p, sizeof p);
-  const char *b = strrchr(p, '\\'); snprintf(out, n, "%s", b ? b + 1 : p[0] ? p : "(no module)");
+  const char *b = strrchr(p, '\\'); snprintf(out, n, "%s", b ? b + 1 : p[0] ? p : "memory no module holds (another tool's allocated code)");
 }
 
 static void make_jmp(uint8_t *out, const uint8_t *at, const void *to) {
