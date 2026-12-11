@@ -39,6 +39,13 @@ analysis repository's `sdk/api_reference.py`). What stays the same between kit v
 | `include/xikit_mod.h` | The kit–mod interface in C: `XikitHost`, the exports a mod has, the result codes |
 | `include/xikit_render.h` | Shader passes and depth reads through d3d8on11 |
 | `include/xikit_ui.hpp` | The game's window, interface units, cursor, command line and font (below, "Game services") |
+| `include/xikit_state.hpp` | What a mod may read of the game's state (actors, the player, party, target, zone, time), and watchers that report when it changes |
+| `include/xikit_anim.hpp` | An actor's motions (each one's frame, speed and weight, read and set); an actor frozen and let go |
+| `include/xikit_effects.hpp` | The effects playing now, the effects attached to one actor, holding them and ending one kind |
+| `include/xikit_files.hpp` | The game's file numbers: number to path, numbers of a mod's own, the cache of loaded files |
+| `include/xikit_map.hpp` | The game's maps, zone names, the common icon sets, the player's heading |
+| `include/xikit_cmd.hpp` | Chat commands of a mod's own (`/mymod on`), typed in the chat line or run by `xiui::run_line` |
+| `include/xikit_sdk_types.hpp` | The function-pointer type a hook, its `previous` and a call through a game entry have (included by `xikit_sdk.hpp`) |
 | `include/xikit_game.hpp` | Includes the headers below, and adds two things: `xigame::Name()`, a typed pointer to each function's game entry; and `xihook::Name`, the manifest flags of each hookable function |
 | `tree_include/` | The headers of the functions and their classes, whose field offsets are checked by `static_assert`. Also `orig::` (game code by address), the globals the source uses, and Direct3D 8 |
 | `tree_src/` | The reconstructed source, one place to read what each function does (files named for what they hold) |
@@ -334,6 +341,42 @@ The build can then write `my_mod.dll` while the game runs.
   costs one copy of the DLL in memory.
 - **Trampolines are built once,** from the untouched entry, so a reloaded hook's `previous` is the same code.
 
+## A mod that faults
+
+**Callbacks.** Each of a mod's callbacks (`xikit_mod_init`, `xikit_mod_frame`, `xikit_mod_settings`,
+`xikit_mod_unload`) runs under a guard. A fault (an access violation, an illegal instruction, a division by zero and
+their kind) whose address is inside the mod's own DLL, during that callback, does not reach the game: the kit unwinds
+back to itself, turns the mod off (its function and device hooks taken off as a reload takes them off, no more
+callbacks), and says so in xikit.log: `mod NAME turned off: exception ... in its frame callback ...`. The game and the
+other mods go on. The mod starts again at the next game start, or at once when `mod_reload=1` sees a rebuilt file. A
+mod's own `__try` around code in its callbacks does not see faults inside its DLL (the kit's guard is first); a mod
+built with MinGW has no `__try`.
+
+**Hooks the game calls** (`guard_hooks=1` in xikit.ini, the default). The entry, and each link of a hook chain, goes
+to a small guard stub of the kit's, which notes where the game's call came in (its stack pointer, return address and
+registers) and jumps on to the mod's replacement; the return address is not touched, so a hook that checks its caller
+sees the game's call site. A fault inside the mod's DLL during such a call sends the thread back to that entry, with
+the registers and stack the game's call had, and on to what the hook would have called next (the next mod's hook, or
+the game's code): the game's call is done as if the hook were not there. The mod's hooks are all bypassed from then on
+and the mod is turned off at the next frame (`turned off ... in its hook of X, called by the game`). Not undone: what
+the hook had written before it faulted, or a lock it held. Not caught: a fault in game code a hook called (the crash
+report names the hook), C++ exceptions (code 0xE06D7363, which the game throws on purpose), a stack overflow.
+
+**Crash report.** An unhandled exception writes `crash\xikit_crash_<time>.txt` (the exception and its place in the
+game; the registers; bytes at EIP and at the registers; the mod hooks live on the faulting thread; the mod callback
+running; return addresses on the stack; the mods) and a minidump beside it (`crash_dump=1` small, `2` with data
+sections, `0` none; `crash_report=0` turns both off), then the filter that was there before runs as it would have. A
+mod may add lines through an optional export `xikit_mod_crash_note(char *buf, int len)`. The next start logs the
+report's path; `xikit_last_crash()` (an export of xikit.dll) gives it to mods.
+
+**Safe mode.** `safe_mode=1` in xikit.ini, a file `xikit_safe_mode.txt` (until deleted) or `xikit_safe_mode_once.txt`
+(one start) next to xikit.dll: no mod is loaded.
+
+**Each mod's cost.** `int xikit_mod_costs(XikitModCost *out, int max)` (an export of xikit.dll; `XikitModCost` is
+`{ char name[64]; float avg_us, peak_us; int off; }`) gives each mod's frame callback time in microseconds, the
+average and peak of the last 60 frames, and whether the mod is off; it returns how many it wrote. Time inside a mod's
+hooks is not measured. xikit.log has it too, with each report.
+
 ## Testing a mod outside the game (`test/mod_host.c`)
 
 `test/mod_host.exe MOD.dll [FRAMES]` runs the kit and one mod against a copy of your own `FFXiMain.dll` and a real
@@ -367,7 +410,8 @@ settings, hooks what it asks for, draws, and passes its own checks. It knows bui
   carry. `hook` refuses these, because the replacement could neither see the register nor pass it on.
   `hook_keeping_registers` accepts them. 321 functions in the manifest of 6A995428 have the flag (`xihook::` shows
   each function's flags).
-- **A mod's code is not quarantined.** A crash in it is a crash of the game.
+- **A mod's faults are caught only inside its own DLL** (below, "A mod that faults"). A fault in game code the mod
+  called, a C++ exception and a stack overflow are still a crash of the game; the crash report names the mod.
 - **What is tested.** The public kit was tested under Wine (the analysis repository's `kit/xikit/test/test_public.py`)
   on builds 6A995428 and 6AE818B4. A mod built with this SDK was loaded, and the test checked:
   - its function hook, with a trampoline to the game's own code as `previous`;

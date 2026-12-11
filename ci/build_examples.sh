@@ -14,5 +14,8 @@ for m in texture_replace:texture_replace_core effect_comfort:effect_comfort_core
   extra=(); [ "$n" = hotbar ] && extra=(-- -lwindowscodecs -lole32)
   build "$n.dll" "${src[@]}" "${extra[@]}"
 done
+# (11 Dec) the Dear ImGui example, with xiimgui/ and imgui/ (the kits up to R4 lacked both, and nothing built it)
+I=("$S/xiimgui/xiimgui_game.cpp" "$S/xiimgui/xiimgui_d3d8.cpp" "$S/imgui/imgui.cpp" "$S/imgui/imgui_draw.cpp" "$S/imgui/imgui_tables.cpp" "$S/imgui/imgui_widgets.cpp")
+build imgui_panel.dll "$X/imgui_panel.cpp" "$X/imgui_panel_ui.cpp" "${I[@]}"
 build my_mod.dll "$S/template/my_mod.cpp"
 echo "$fails failed"; exit $((fails > 0))
