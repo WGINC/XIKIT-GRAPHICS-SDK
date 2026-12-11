@@ -117,6 +117,7 @@ none has run in the game yet.
 | `ui_layout` | Interface windows moved, each by name (`ui_layout.txt`) or all together (`ui_dx`, `ui_dy`) |
 | `hotbar` | Action bars from XIVhotbar2's job files, icons and keybinds, drawn with the game's font; a slot runs its line through the game's command line, as typed (`hotbar.txt`); default keys 1-0 - = (bar 2 with Ctrl, 3 Alt, 4 Shift); the game's macro keys run bars 2 and 3 (`/htb mode hotbar`) or the game's macros (`/htb mode macro`); `/htb run 1.3`; layout mode and the action picker after XIVhotbar2 Petit Trois Edition (`/htb move`), `/htb set`, `clear`, `rename` |
 | `click_target` | Click anywhere on a nameplate to target its character; a click on nothing deselects (`ct_deselect`) |
+| `points` | A bar at the top centre with experience (limit points and merits at the top level) and the main job's capacity and job points; the per-hour rates are measured by the mod from the values changing (`pw_*` settings) |
 | `status_text` | The local time over the interface (the tutorial's mod: `sdk/TUTORIAL.md`); `/stext` shows or hides it |
 
 Each changes how the game looks or sounds on your own screen, except that `hotbar` and `click_target` act as the player's own input does: a hotbar slot runs its line through the game's command line, exactly as typing it and pressing Enter would, and a click targets or deselects as the game's own click does. None reads or sends network data itself, nor shows anything the game hides.

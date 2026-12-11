@@ -29585,9 +29585,16 @@
 },
 {
 "address": "0x1009E700",
-"name": "game_1009E700",
+"name": "ActionMessage_DisplayClass",
 "kind": "function",
 "size": 453,
+"source": "tree"
+},
+{
+"address": "0x1009EB10",
+"name": "game_1009EB10",
+"kind": "function",
+"size": 430,
 "source": "none"
 },
 {
@@ -29652,6 +29659,13 @@
 "kind": "function",
 "size": 52,
 "source": "tree"
+},
+{
+"address": "0x100A0590",
+"name": "game_100A0590",
+"kind": "function",
+"size": 76,
+"source": "none"
 },
 {
 "address": "0x100A0B60",

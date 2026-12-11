@@ -887,7 +887,7 @@ bool Exec::arena_upload_now(ExecRes &r, const XUpBuf &u, const uint8_t *data) {
     memcpy((uint8_t *)m.pData + r.at + u.offset, data, u.length); ctx->Unmap(a.b, 0); ba_range++; ba_maps++; ba_bytes += u.length;
     return true;
   }
-  UINT at; arena_take(a, (UINT)r.shadow.size(), true, &at);
+  UINT at; if (!arena_take(a, (UINT)r.shadow.size(), true, &at)) return false;   // (8 Dec, a limit guard: arena_for keeps buffers to an eighth of it)
   if (FAILED(ctx->Map(a.b, 0, a.fresh ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE, 0, &m))) return false;
   a.fresh = false;
   memcpy((uint8_t *)m.pData + at, r.shadow.data(), r.shadow.size()); ctx->Unmap(a.b, 0);
@@ -1436,6 +1436,7 @@ void Exec::exec(uint16_t op, const uint8_t *p, uint32_t n, int32_t *hr, std::vec
     // 0x887A0020 a driver fault, 0x887A002B the device was taken away by the system, e.g. the session or the VM's adapter)
     if (FAILED(h)) d8_once("present", "IDXGISwapChain::Present: 0x%08lX (first failure); the device's removal reason: 0x%08lX; frame %llu, %llu draws so far",
                            (unsigned long)h, dev ? (unsigned long)dev->GetDeviceRemovedReason() : 0ul, (unsigned long long)presents, (unsigned long long)draws);
+    { static bool held_told; if (FAILED(h) && !held_told) { held_told = true; d8_live_log(); } }   // (8 Dec) what was held when it failed
     presents++;
     if (d3d12_want && !d3d12_done && presents == 1) { d3d12_done = true; d3d12_probe(); }
     if (flip && swap) {                                    // the flip model unbinds the back buffer at each Present: bound again

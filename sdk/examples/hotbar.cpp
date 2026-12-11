@@ -1,9 +1,10 @@
 // hotbar.cpp -- action bars for the game, drawn in the game's menu layer with its own font; XIVhotbar2's job files
+// Licence: tables in this file come from XIVhotbar2 Petit Trois Edition (BSD-3); hotbar_NOTICE.txt carries its notice.
 // (the reference: XIVhotbar2 Petit Trois Edition, WGINC/XIVhotbar2-Petit_Trois_Edition, the owner's rewrite),
 // icons and keybinds read directly. Build:
 //   sdk/build_mod.sh hotbar.dll sdk/examples/hotbar.cpp sdk/examples/hotbar_core.cpp -- -lwindowscodecs -lole32
 //
-// What it does: up to 10 bars of up to 12 slots (across, or down with "v"), laid out in <kit folder>\hotbar.txt
+// What it does: up to 10 bars of up to 24 slots (12 until 6 Dec) (across, or down with "v"), laid out in <kit folder>\hotbar.txt
 // (written with examples the first time; read again when it changes). A slot holds one command line, or several
 // separated by ';' with "wait N" (seconds) between them, as a game macro does; or an XIVhotbar2 entry (ma, ja, ws, pet,
 // item, ra, input, macro, ct) from its job files (General.lua's Root, <job>.lua's Base, its subjob's table, and any
@@ -15,6 +16,12 @@
 // <row> <slot> <type> <action> [target] [alias], htb clear|delete <row> <slot>, htb rename <row> <slot> <label>
 // (underscores for spaces), htb execute <row> <slot>; and htb bar <n> <slots> [h|v], htb bar <n> off. A slot line
 // "hb ..." (hotbar.txt files before 29 Nov) still runs as "htb ...".
+// (8 Dec, the audit: these words were in the code, not in this list; the list is from the command's code below)
+// htb show (undoes htb hide); htb delete <row> <slot> (as clear); htb mode [hotbar|macro]; htb run <bar>.<slot> (as its key or
+// a click runs it); htb compact [right|left|off|next|prev|<page>] (6 Dec: the two-row block of pages); htb gauges
+// [together|split] (8 Dec: the job gauges as one set or each part on its own); htb lock [on|off] (8 Dec: the lock button
+// shown); htb horizon [on|off] (the Horizon spell tables); htb sc [<property> ...] (the target's skillchain properties,
+// the names given applied as an attempt).
 //
 // What the game's code shows (build 6A995428; the same functions unchanged in 6AE818B4; docs/HOTBAR_CURSOR.md):
 // - Command_RunLine (0x10080DC0, cdecl: line, mode): the chat line's Enter runs it with mode 0 (Input_HandleChar,
@@ -37,8 +44,10 @@
 //   hovering a bar does not target what is behind it.
 // Recasts: shown since 28 Nov (hb_recasts); the job followed since 28 Nov; the learned spells read since 29 Nov (the
 // picker lists them; xistate::spell_learned). Not read yet (so not done): engagement, weapon and pet (XIVhotbar2
-// switches sets on them; here "htb env", "htb set" or hotbar.txt choose them), the abilities and weapon skills a
-// character has, inventory counts, skillchains. Unlearned entries in the job files still show (XIVhotbar2 drops them).
+// switches sets on them; here "htb env", "htb set" or hotbar.txt choose them), the weapon skills a character has.
+// (8 Dec, the audit) The header said inventory counts and skillchains were not read yet; they are built: hb_inv (the
+// bag's used/size and an item's count, below) and hb_sc, hb_mb (the chain and burst marks, hb_sc_chain and hb_sc_burst,
+// and htb sc). The abilities a character has are read too (xistate::ability_learned, line 385). Unlearned entries in the job files still show (XIVhotbar2 drops them).
 //
 // - The game's macro palettes (tree/src/TextInputFiles.cpp): its macro key handler (around 0x101A2E80) tests the
 //   game's own key commands (NetCellFont_TestCommand36CF60, commands 0x6C-0x75 for one palette's ten macros and
@@ -94,44 +103,205 @@ static int edit_over(int x, int y);            // in layout mode: the picker (50
 static unsigned target_id();                   // (29 Nov) skillchains: the target's id; the test's target; the hook's counts
 static unsigned g_test_target; static long g_sc_seen, g_sc_used; static int g_sc_hooked;
 
+// (8 Dec) a position setting (a gauge part's, the set's, the lock's, the compact block's offsets) as it is dragged: the host
+// reads xikit_mods.ini again only every 30 frames, so set_int alone would show a drag up to half a second late. The value
+// written is kept here and read first until the host's own value has caught up with it.
+static struct PosOv { const char *key; int val; bool on; } g_pos[40];
+static int pos_get(const char *key, int def) {
+  for (auto &o : g_pos) if (o.on && !strcmp(o.key, key)) { if (g_host->setting_int(key, def) == o.val) o.on = false; else return o.val; }
+  return g_host->setting_int(key, def);
+}
+static void pos_set(const char *key, int v) {
+  g_host->set_int(key, v);
+  PosOv *free_ = nullptr; for (auto &o : g_pos) { if (o.on && !strcmp(o.key, key)) { o.val = v; return; } if (!o.on && !free_) free_ = &o; }
+  if (free_) { free_->key = key; free_->val = v; free_->on = true; }
+}
 static float unit_x() { return xiui::unit_x(); }
 static float unit_y() { return xiui::unit_y(); }
 static float scale() { return g_host->setting_int("hb_scale", 100) / 100.0f; }
-static int ui_hidden() { return xiui::interface_hidden() || g_hidden_by_cmd; }
+// (6 Dec) also hidden while an event runs (Petit Trois hides its bars at status 4, xivhotbar2.lua 765-775; here the
+// game's own event flag, xistate::in_event: docs/RECORD.md 12), unless hb_hide_event=0
+// (8 Dec, the owner: hide on the title and login screens) also hidden while the player's record is not there (the game's
+// player record index, the word at 0x10485F7A, is 0 and xistate::self_record() is null), as Petit Trois hides its bars
+// while windower.ffxi.get_player() is nil (xivhotbar2.lua 277-283, 815). Only two instructions write that word: 0x10093786
+// in Acter_ResetGlobals (writes 0; its callers are App_StepGameState6 to 9, case 0, each of which also opens "menu chdummy")
+// and 0x10094848 in XI_PACKET_10094190 (from Acter_UpdateFrame). Known from the disassembly (docs/HOTBAR_STATE.md). Not known:
+// which App game state is the title or login screen, and that the word is 0 there (it needs a run: the owner's). hb_hide_nochar=0
+// shows the bars with no player.
+static int no_player() { return g_host->setting_int("hb_hide_nochar", 1) && !xistate::self_record(); }
+static int ui_hidden() { return xiui::interface_hidden() || g_hidden_by_cmd || no_player() || (g_host->setting_int("hb_hide_event", 1) && xistate::in_event()); }
 static int gap() { int g = g_host->setting_int("hb_gap", 3); return g < 0 ? 0 : g > 12 ? 12 : g; }
 
 // (29 Nov) a bar is cols slots a row, as many rows as it takes (FFXIV's shapes: 12x1 .. 1x12)
 static int bar_cols(const HbBar &b) { return b.cols >= 1 && b.cols <= b.slots ? b.cols : b.slots; }
 static int bar_rows(const HbBar &b) { int c = bar_cols(b); return (b.slots + c - 1) / c; }
-static void bar_rect(const HbBar &b, float r[4]) {
+static void bar_rect_full(const HbBar &b, float r[4]) {
   float k = scale(); int c = bar_cols(b), n = bar_rows(b);
   float w = (P * 2 + c * S + (c - 1) * gap()) * k, h = (P * 2 + n * S + (n - 1) * gap()) * k;
   float x = b.x < 0 ? 640 + b.x - w : b.x, y = b.y < 0 ? 480 + b.y - h : b.y;
   r[0] = x * unit_x(); r[1] = y * unit_y(); r[2] = (x + w) * unit_x(); r[3] = (y + h) * unit_y();
 }
-static void slot_rect(const HbBar &b, int i, float r[4]) {
-  float br[4]; bar_rect(b, br); float k = scale(); int c = bar_cols(b);
+static void slot_rect_full(const HbBar &b, int i, float r[4]) {
+  float br[4]; bar_rect_full(b, br); float k = scale(); int c = bar_cols(b);
   float ox = (P + (i % c) * (S + gap())) * k, oy = (P + (i / c) * (S + gap())) * k;
   r[0] = br[0] + ox * unit_x(); r[1] = br[1] + oy * unit_y();
   r[2] = r[0] + S * k * unit_x(); r[3] = r[1] + S * k * unit_y();
 }
+// ---- (6 Dec) compact mode (the owner's idea): a block two rows high at the bottom right or left; the bars' slots, in
+// bar order, cut into rows of hb_compact_slots, shown two rows at a time (a page); two keys (hotbar.txt's "compactkeys
+// <prev> <next>"; "[" and "]" by default), the block's two arrows or /htb compact prev|next flip the pages. With
+// hb_compact_numbers (on by default, the owner's 6 Dec run) the shown page runs on the plain number line and the bars'
+// default keys are off (below, cnum_*); keys hotbar.txt names still run their slots on any page. Choices of this mode,
+// stated: the bars' frames, their numbers and the field/battle tag are not drawn while it is on; the block keeps above
+// the chat log (log_watch). (8 Dec, the owner: the settings editor showed no compact block) layout mode (/htb move)
+// previews the block too, with its page arrows and a grip strip to drag it; the bars' own handles are off the screen
+// then (turn compact off to shape the bars).
+// hb_compact: 0 off, 1 bottom right, 2 bottom left; hb_compact_dx/dy move the block from its corner (640x480 units).
+static int g_cpage;
+static const int CA = 12, CM = 8;              // the arrows' column and the margin from the screen's edge (640x480 units)
+static int g_test_cmp = -1, g_test_cn;        // (tests) compact mode and its row length without the settings file
+static int compact() { return g_test_cmp >= 0 ? g_test_cmp : g_host->setting_int("hb_compact", 0); }
+static int compact_n() { int n = g_test_cmp >= 0 && g_test_cn ? g_test_cn : g_host->setting_int("hb_compact_slots", 6); return n < 1 ? 1 : n > HB_SLOTS ? HB_SLOTS : n; }
+// (7 Dec, the owner: "set one and two are mostly empty") with XIVhotbar2's examples a SCH has nothing on battle bars 1
+// and 2 until Light or Dark Arts is up (sch.lua puts them in those tables), and General.lua fills 7 and 5 of field bars 1
+// and 2. hb_compact_skip 1 (a choice) leaves out the rows with no action in the environment shown, so each page is full;
+// the bars and their slots are as they were. A row the shown environment fills again comes back at the next frame.
+static int compact_rows(int rb[], int rs[]) {  // every row: its bar and its first slot
+  int n = 0, w = compact_n(), skip = g_host->setting_int("hb_compact_skip", 1);
+  for (int b = 0; b < HB_BARS && b < g_cfg.nbars; b++) if (g_cfg.bar[b].used)
+    for (int s0 = 0; s0 < g_cfg.bar[b].slots && n < HB_BARS * HB_SLOTS; s0 += w) {
+      bool any = false; for (int i = s0; i < s0 + w && i < g_cfg.bar[b].slots; i++) any |= g_lay.a[g_env][b][i].used != 0;
+      if (skip && !any) continue;
+      rb[n] = b; rs[n] = s0; n++; }
+  return n;
+}
+static int compact_pages() { int rb[HB_BARS * HB_SLOTS], rs[HB_BARS * HB_SLOTS]; int n = compact_rows(rb, rs); return n ? (n + 1) / 2 : 1; }
+static void compact_flip(int d) { int np = compact_pages(); g_cpage = ((g_cpage + d) % np + np) % np; }
+// the block (r) and, inside it, the arrows' column (a); 640x480 units turned into the screen's
+static void compact_block(float r[4], float a[4]) {
+  float k = scale(); int w = compact_n();
+  float bw = (P * 2 + w * S + (w - 1) * gap() + CA) * k, bh = (P * 2 + 2 * S + gap()) * k;
+  float x = compact() == 2 ? CM : 640 - CM - bw, y = 480 - CM - bh;
+  // (6 Dec, the owner: the block went over the chat log) above the highest top the game's chat log windows have had
+  // (log_watch, kept in hb_compact_log_top, 480-high units), so the log at its largest stays clear
+  int lt = g_host->setting_int("hb_compact_log_top", 0);
+  if (g_host->setting_int("hb_compact_above_log", 1) && lt > 0 && lt - CM - bh < y) y = lt - CM - bh;
+  x += pos_get("hb_compact_dx", 0); y += pos_get("hb_compact_dy", 0);
+  r[0] = x * unit_x(); r[1] = y * unit_y(); r[2] = (x + bw) * unit_x(); r[3] = (y + bh) * unit_y();
+  float ax = compact() == 2 ? x + bw - CA * k : x;       // the arrows on the side toward the screen's middle
+  a[0] = ax * unit_x(); a[1] = r[1]; a[2] = (ax + CA * k) * unit_x(); a[3] = r[3];
+}
+// where slot i of bar b is on the current page (row 0 or 1, column), or false when another page holds it
+static bool compact_place(int b, int i, int *row, int *col) {
+  int rb[HB_BARS * HB_SLOTS], rs[HB_BARS * HB_SLOTS]; int n = compact_rows(rb, rs), w = compact_n();
+  if (g_cpage >= (n ? (n + 1) / 2 : 1)) g_cpage = 0;
+  for (int q = 0; q < 2; q++) { int ri = g_cpage * 2 + q; if (ri < n && rb[ri] == b && i >= rs[ri] && i < rs[ri] + w) { *row = q; *col = i - rs[ri]; return true; } }
+  return false;
+}
+// (6 Dec, the owner: "compact mode ... use just the number line when shown (no alteration keys)") with hb_compact_numbers
+// on, the shown page's slots run on the plain number line: 1 2 3 4 5 6 7 8 9 0 - = across the top row, then on across
+// the bottom row (6 slots a row: the top row 1-6, the bottom 7 8 9 0 - =); the bars' default keys (with Ctrl, Alt,
+// Shift) are off meanwhile; keys hotbar.txt names stay as they are.
+static const int k_numvk[12] = { '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 0xBD, 0xBB };   // VK_OEM_MINUS, VK_OEM_PLUS (winuser.h)
+static const char *const k_numname[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=" };
+static int cnum_on() { return compact() && g_host->setting_int("hb_compact_numbers", 1); }
+static int numline_pos(int vk) { for (int p = 0; p < 12; p++) if (k_numvk[p] == vk) return p; return -1; }
+static bool cnum_slot(int p, int *b, int *i) {          // the shown slot at number-line position p
+  int w = compact_n(), row = p / w, col = p % w; if (row > 1) return false;
+  for (int bb = 0; bb < HB_BARS; bb++) if (g_cfg.bar[bb].used) for (int ii = 0; ii < g_cfg.bar[bb].slots; ii++) {
+    int r, c; if (compact_place(bb, ii, &r, &c) && r == row && c == col) { *b = bb; *i = ii; return true; } }
+  return false;
+}
+static int cnum_pos(int b, int i) { int r, c; if (!compact_place(b, i, &r, &c)) return -1; int p = r * compact_n() + c; return p < 12 ? p : -1; }
+static const int k_gparts = 7;                  // (7 Dec) the job gauges' parts (draw_gauges), hit in layout mode
+static float g_gp[k_gparts][4]; static int g_gp_on[k_gparts];
+static float g_gp_union[4]; static int g_gp_union_on;   // (8 Dec) all the parts' rectangle (together mode: dragged as one)
+// (8 Dec, the owner: collective and split modes for the job gauges) hb_gauge_split 1: each part has its own offset and is
+// dragged on its own (7 Dec); 0: together, the per-part offsets are ignored and the whole set moves by hb_gauge_dx/dy,
+// dragged as one. Petit Trois has no such switch for the set (its utility_gauges.lua fuses only SCH's sub-panels with the
+// gem gauge, toggled by //htb sch gems); this is the hotbar's own setting (also /htb gauges together|split, the Cfg row).
+static int pos_get(const char *key, int def);
+static int gauge_split() { return pos_get("hb_gauge_split", 1); }
+static bool in(const float r[4], int x, int y);
+static const float k_off = -10000.0f;          // a slot on another page: its rectangle is off the screen (nothing drawn, no hit)
+static void bar_rect(const HbBar &b, float r[4]) {
+  if (compact()) { r[0] = r[2] = r[1] = r[3] = k_off; return; }
+  bar_rect_full(b, r);
+}
+static void slot_rect(const HbBar &b, int i, float r[4]) {
+  if (!compact()) { slot_rect_full(b, i, r); return; }
+  int row, col; float br[4], ar[4];
+  if (!compact_place((int)(&b - g_cfg.bar), i, &row, &col)) { r[0] = r[2] = r[1] = r[3] = k_off; return; }
+  compact_block(br, ar); float k = scale();
+  float x0 = (compact() == 2 ? br[0] : ar[2]) / unit_x();
+  float ox = (P + col * (S + gap())) * k, oy = (P + row * (S + gap())) * k;
+  r[0] = (x0 + ox) * unit_x(); r[1] = br[1] + oy * unit_y(); r[2] = r[0] + S * k * unit_x(); r[3] = r[1] + S * k * unit_y();
+}
 // the environment tag, left of bar 1 (click: field <-> battle)
 static int tag_rect(float r[4]) {
+  if (compact()) {                                          // (7 Dec, the owner: no field/battle button by the compact
+    float br[4], ar[4]; compact_block(br, ar); float k = scale();   // block) centred above the block, between the page
+    float cx = (br[0] + br[2]) / 2, w = 34 * k * unit_x();          // number and the inventory count
+    r[0] = cx - w / 2; r[2] = cx + w / 2; r[3] = br[1] - 1 * unit_y(); r[1] = r[3] - 14 * k * unit_y();
+    return 1;
+  }
   if (!g_cfg.bar[0].used) return 0;
   float b[4]; bar_rect(g_cfg.bar[0], b); float k = scale();
   r[2] = b[0] - (g_host->setting_int("hb_barnums", 1) ? 10 : 2) * unit_x(); r[0] = r[2] - 34 * k * unit_x(); r[1] = b[1]; r[3] = b[1] + 14 * k * unit_y();
   return 1;
 }
 static int cursor(int *x, int *y) { return xiui::cursor(x, y); }
-// bar*100+slot (both from 1) under the point, -bar over a bar's frame, 1000 the environment tag, 0 elsewhere
+// ---- (8 Dec, the owner: a lock/unlock button that enters and leaves move mode) Petit Trois's edit button (lib/ui.lua
+// setup_lock_panel, update_edit_button): the lock image (images/other/lock.png, alpha 180) left of bar 1; clicking it toggles
+// layout mode (xivhotbar2.lua toggle_edit_mode), where it shows unlock.png (alpha 255) and carries a grip strip above it
+// that drags it (lib/utility_panel.lua; its content click stays the toggle). Its place is saved (hb_lock_dx, hb_lock_dy).
+// Here (a choice): 14 units square, under the Field/Battle tag; with compact mode on, left of the tag above the block.
+// hb_lock 0 hides it. over(): 1003 the button, 1004 its grip strip (layout mode).
+static const int k_lock = 14;
+static const float k_grip_h = 10, k_grip_gap = 2;       // Petit Trois's GRIP_H and GRIP_GAP (utility_panel.lua), in 640x480 units
+static int lock_rect(float r[4], float strip[4]) {
+  if (!g_host->setting_int("hb_lock", 1)) return 0;
+  float t[4]; if (!tag_rect(t)) return 0; float k = scale();
+  float w = k_lock * k * unit_x(), h = k_lock * k * unit_y();
+  if (compact()) { r[2] = t[0] - 1 * unit_x(); r[0] = r[2] - w; r[1] = t[1]; }
+  else { r[2] = t[2]; r[0] = r[2] - w; r[1] = t[3] + (1 + 6 + k_grip_gap) * unit_y(); }      // under the tag, with room for its grip strip between
+  r[0] += pos_get("hb_lock_dx", 0) * unit_x(); r[2] += pos_get("hb_lock_dx", 0) * unit_x();
+  r[1] += pos_get("hb_lock_dy", 0) * unit_y(); r[3] = r[1] + h;
+  hb_grip_strip(r, 6 * unit_y(), k_grip_gap * unit_y(), strip);
+  return 1;
+}
+// a strip above a gauge part (6 units high: the gauges are small), and the compact block's, under it (the tag, the page
+// number and the inventory count sit above the block), 5 units high and touching it, so it is inside the block's grip margin
+static void gauge_strip(const float r[4], float out[4]) { hb_grip_strip(r, 6 * unit_y(), k_grip_gap * unit_y(), out); }
+static void compact_strip(float out[4]) { float r[4], a[4]; compact_block(r, a); out[0] = r[0]; out[2] = r[2]; out[1] = r[3]; out[3] = r[3] + 5 * unit_y(); }
+// (7 Dec, the owner: "you cannot grip the background of the hotbars (outside of the slots) to move them") a bar's frame is
+// its 4-unit padding and the 3-unit gaps: too thin to find. It now reaches hb_grip units (6, a choice) past the bar's
+// edge, and a drag on it moves the bar in layout mode and out of it (hb_drag_bars), the compact block the same.
+static int grip() { int g = g_host->setting_int("hb_grip", 6); return g < 0 ? 0 : g > 20 ? 20 : g; }
+// bar*100+slot (both from 1) under the point, -bar over a bar's frame, 1000 the environment tag, 1001 and 1002 the compact
+// block's arrows, 1003 the lock button, 1004 its grip strip, 2000+ a bar's handle, 3000+ a gauge part, 5000+ the picker, 0 elsewhere
 static int over(int x, int y) {
   if (ui_hidden()) return 0;
-  if (g_edit) { int e = edit_over(x, y); if (e) return e; }
+  if (g_edit) { int e = edit_over(x, y); if (e) return e;
+    float st[4];
+    if (gauge_split()) { for (int p = 0; p < k_gparts; p++) if (g_gp_on[p]) { gauge_strip(g_gp[p], st); if (in(g_gp[p], x, y) || in(st, x, y)) return 3000 + p; } }
+    else if (g_gp_union_on) { gauge_strip(g_gp_union, st); if (in(g_gp_union, x, y) || in(st, x, y)) return 3000 + k_gparts; } }
+  { float l[4], st[4]; if (lock_rect(l, st)) { if (in(l, x, y)) return 1003; if (g_edit && in(st, x, y)) return 1004; } }
+  if (compact()) {                                          // (6 Dec) the arrows (1001 previous, 1002 next), a slot, the block
+    float r[4], a[4]; compact_block(r, a);
+    { float t[4]; if (tag_rect(t) && x >= t[0] && x < t[2] && y >= t[1] && y < t[3]) return 1000; }
+    float gx = grip() * unit_x(), gy = grip() * unit_y();
+    if (x < r[0] - gx || x >= r[2] + gx || y < r[1] - gy || y >= r[3] + gy) return 0;
+    if (x >= a[0] && x < a[2] && y >= a[1] && y < a[3]) return y < (a[1] + a[3]) / 2 ? 1001 : 1002;
+    for (int b = 0; b < HB_BARS; b++) { const HbBar &bar = g_cfg.bar[b]; if (!bar.used) continue;
+      for (int i = 0; i < bar.slots; i++) { float s[4]; slot_rect(bar, i, s); if (x >= s[0] && x < s[2] && y >= s[1] && y < s[3]) return (b + 1) * 100 + i + 1; } }
+    return -1;                                               // the block's own frame: kept from the game, nothing done
+  }
   float t[4]; if (tag_rect(t) && x >= t[0] && x < t[2] && y >= t[1] && y < t[3]) return 1000;
   for (int b = 0; b < HB_BARS; b++) {
     const HbBar &bar = g_cfg.bar[b]; if (!bar.used) continue;
-    float r[4]; bar_rect(bar, r);
-    if (x < r[0] || x >= r[2] || y < r[1] || y >= r[3]) continue;
+    float r[4]; bar_rect(bar, r); float gx = grip() * unit_x(), gy = grip() * unit_y();
+    if (x < r[0] - gx || x >= r[2] + gx || y < r[1] - gy || y >= r[3] + gy) continue;
     for (int i = 0; i < bar.slots; i++) { float s[4]; slot_rect(bar, i, s); if (x >= s[0] && x < s[2] && y >= s[1] && y < s[3]) return (b + 1) * 100 + i + 1; }
     return -(b + 1);
   }
@@ -176,6 +346,7 @@ static void textures_release() {
 static void close_palettes();
 static void inventory_read();
 static int g_user_job;   // "hb job" was typed: the game's own job is not followed until "hb job game"
+static void walls_load();   // (6 Dec) the wallpapers, below
 static void reload(bool force) {
   const char *dir = g_host->dir ? g_host->dir : ".";
   long long m = hb_mtime(dir);
@@ -185,15 +356,20 @@ static void reload(bool force) {
   inventory_read();                                                 // (autoitem slots are made from it)
   // "htb job" / "htb set" / the game's job chose other tables: hb_read reads with them (29 Nov: before, they were set
   // here and cleared by hb_read, so the tables read stayed hotbar.txt's)
+  // (7 Dec) the rows are checked against the game's levels (Petit Trois's action_req_check), unless a typed "htb job"
+  // chose another job than the game's (its levels are not the game's: no level check then; the learned lists still are)
+  { int ml = 0, sl = 0; xistate::job(0, &ml); xistate::job(1, &sl); hb_set_levels(g_user_job ? 0 : ml, g_user_job ? 0 : sl); }
   if (!hb_read(dir, &c, &l, err, sizeof err, note, sizeof note, g_have_ovr ? &g_ovr : nullptr)) { g_host->log("hotbar: %s (no bars)", err); g_cfg = HbConfig(); g_lay = HbLayout(); return; }
   int env_was_set = g_frame > 0;
   g_cfg = c; g_lay = l;
+  walls_load();                                                     // (6 Dec) the wallpapers found now
   if (!env_was_set) g_env = c.env;
   int n[2] = { 0, 0 };
   for (int e = 0; e < 2; e++) for (int b = 0; b < HB_BARS; b++) for (int i = 0; i < HB_SLOTS; i++) n[e] += g_lay.a[e][b][i].used;
   g_host->log("hotbar: hotbar.txt read: %d bars; slots: field %d, battle %d%s%s%s%s%s%s", g_cfg.nbars, n[0], n[1],
               g_cfg.job[0] ? "; job " : "", g_cfg.job, g_cfg.sub[0] ? "/" : "", g_cfg.sub, err[0] ? "; " : "", err);
   if (note[0]) g_host->log("hotbar: %s", note);
+  { char f1[64]; int rj = hb_rejected(f1, sizeof f1); if (rj) g_host->log("hotbar: %d rows left out (not the job's, its level not reached, or not learned: Petit Trois's rule), the first \"%s\"", rj, f1); }
   { static char last[200]; const char *dn = hb_dat_note(); if (dn[0] && strcmp(dn, last)) { hb_copy(last, sizeof last, dn); g_host->log("hotbar: %s", dn); } }
 }
 // (29 Nov) items: the game's inventory (xistate::item: the message handlers' table), as Petit Trois reads Windower's
@@ -251,7 +427,7 @@ static void hb_command(const char *cmd) {
   char w[8][64] = { "", "", "", "", "", "", "", "" };
   int n = 0; const char *p = cmd;
   while (*p && n < 8) { while (*p == ' ') p++; int l = 0; while (*p && *p != ' ' && l < 63) w[n][l++] = *p++; w[n][l] = 0; if (l) n++; while (*p && *p != ' ') p++; }
-  if (n < 2) { g_host->log("hotbar: /htb move | set <row> <slot> <type> <action> [target] [alias] | clear <row> <slot> | rename <row> <slot> <label> | bar <n> <slots> [h|v] | bar <n> off | env | job | mode | run | execute | reload | hide | show | sc [props] | horizon [on|off]"); return; }
+  if (n < 2) { g_host->log("hotbar: /htb move | set <row> <slot> <type> <action> [target] [alias] | clear <row> <slot> | rename <row> <slot> <label> | bar <n> <slots> [h|v] | bar <n> off | env | job | mode | run | execute | reload | hide | show | gauges [together|split] | lock [on|off] | sc [props] | horizon [on|off]"); return; }
   // (29 Nov) Petit Trois's commands (xivhotbar2.lua): move (layout mode), set, clear / delete, rename, execute; and bar
   int r1 = n >= 3 ? num(w[2]) : 0, r2 = n >= 4 ? num(w[3]) : 0;
   bool rs = r1 >= 1 && r1 <= HB_BARS && r2 >= 1 && r2 <= HB_SLOTS;
@@ -318,6 +494,22 @@ static void hb_command(const char *cmd) {
   else if (hb_ieq(w[1], "reload")) reload(true);
   else if (hb_ieq(w[1], "hide")) g_hidden_by_cmd = n >= 3 ? !hb_ieq(w[2], "off") : !g_hidden_by_cmd;
   else if (hb_ieq(w[1], "show")) g_hidden_by_cmd = 0;
+  else if (hb_ieq(w[1], "compact")) {                       // (6 Dec) /htb compact [right|left|off|next|prev|<page>]
+    if (n < 3) g_host->set_int("hb_compact", g_host->setting_int("hb_compact", 0) ? 0 : 1);
+    else if (hb_ieq(w[2], "right") || hb_ieq(w[2], "on")) g_host->set_int("hb_compact", 1);
+    else if (hb_ieq(w[2], "left")) g_host->set_int("hb_compact", 2);
+    else if (hb_ieq(w[2], "off")) g_host->set_int("hb_compact", 0);
+    else if (hb_ieq(w[2], "next")) compact_flip(1);
+    else if (hb_ieq(w[2], "prev")) compact_flip(-1);
+    else { int pg = 0; for (const char *q = w[2]; *q >= '0' && *q <= '9'; q++) pg = pg * 10 + (*q - '0'); if (pg >= 1) { g_cpage = 0; compact_flip(pg - 1); } }
+    g_host->log("hotbar: compact mode %s, page %d of %d", !g_host->setting_int("hb_compact", 0) ? "off" : g_host->setting_int("hb_compact", 0) == 2 ? "left" : "right", g_cpage + 1, compact_pages());
+  }
+  else if (hb_ieq(w[1], "gauges") || hb_ieq(w[1], "gauge")) {  // (8 Dec) /htb gauges [together|split]: the job gauges as one set or each part on its own
+    int v = n >= 3 ? (hb_ieq(w[2], "split") ? 1 : hb_ieq(w[2], "together") || hb_ieq(w[2], "collective") ? 0 : -1) : !gauge_split();
+    if (v < 0) g_host->log("hotbar: /htb gauges together | split");
+    else { pos_set("hb_gauge_split", v); g_host->log("hotbar: the job gauges %s", v ? "split: each part has its own place" : "together: one set, moved as one"); }
+  }
+  else if (hb_ieq(w[1], "lock")) { g_host->set_int("hb_lock", n >= 3 ? !hb_ieq(w[2], "off") : !g_host->setting_int("hb_lock", 1)); }   // (8 Dec) /htb lock [on|off]: the lock button shown
   else if (hb_ieq(w[1], "mode")) {                          // /htb mode [hotbar|macro]: hb_mode, kept in xikit_mods.ini
     int m = n >= 3 ? (hb_ieq(w[2], "hotbar") ? 1 : hb_ieq(w[2], "macro") || hb_ieq(w[2], "macros") ? 0 : -1) : !g_host->setting_int("hb_mode", 1);
     if (m < 0) g_host->log("hotbar: /htb mode hotbar | macro");
@@ -336,6 +528,14 @@ static void start_slot(int b, int s, const char *how) {
   if (!a.used) return;
   g_flash[b][s] = 8;
   if (hb_ieq(a.kind, "hb")) { if (g_host->setting_int("hb_log", 1)) g_host->log("hotbar: %d.%d %s %s", b + 1, s + 1, how, a.line[0]); hb_command(a.line[0]); return; }
+  // (7 Dec) Petit Trois's ConfirmSubtargetIfNecessary (lib/player.lua 325-338; defaults.lua: on): a ja, ws or ma slot
+  // pressed while a sub-target cursor a command line opened (<st>, <stpc>, <stnpc>) is up confirms that target, as Enter
+  // does, instead of a new command (xiui::subtarget_from_line, subtarget_confirm: docs/HOTBAR_CURSOR.md)
+  if (g_host->setting_int("hb_confirm_st", 1) && (hb_ieq(a.kind, "ja") || hb_ieq(a.kind, "ws") || hb_ieq(a.kind, "ma")) && xiui::subtarget_from_line()) {
+    bool ok = !g_host->setting_int("hb_dry", 0) && xiui::subtarget_confirm();
+    if (g_host->setting_int("hb_log", 1)) g_host->log("hotbar: %d.%d %s: the sub-target confirmed%s", b + 1, s + 1, how, ok ? "" : " (not: no target under the cursor, or hb_dry)");
+    return;
+  }
   for (int i = 0; i < 8; i++) if (!g_seq[i].a) { g_seq[i] = { &a, 0, hb_now_ms() + (unsigned)a.wait_ms[0], b, s, how }; return; }
   g_host->log("hotbar: 8 macros already running: %d.%d not started", b + 1, s + 1);
 }
@@ -354,12 +554,17 @@ static void run_due() {
 static void seq_clear() { for (int i = 0; i < 8; i++) g_seq[i].a = nullptr; }
 
 static void *game_hwnd() { return xiui::window(); }
+static void take_keys_update();                // (6 Dec) below, beside the hook on Cell_TestFlagKind
+static int g_pad_set; static uint16_t g_pad_prev; static long g_pad_runs, g_pad_taken; static int g_test_pad = -1;   // (6 Dec) the controller, below
+static int pad_on() { return g_test_pad >= 0 ? g_test_pad : g_host->setting_int("hb_pad", 0); }
 
 static int g_test_force;
 static int hb_mode() { return g_host->setting_int("hb_mode", 1); }
 // a default key not used in this mode: macros mode, every bar but bar 1; hotbar mode, slots 1-10 of bars 2 and 3
 // (the game's macro keys run them, through the QueueEntry hook below)
-static bool default_key_off(int b, int i) { return hb_mode() == 0 ? b >= 1 : (b == 1 || b == 2) && i < 10; }
+static int compact();
+static int cnum_on();
+static bool default_key_off(int b, int i) { if (cnum_on()) return true; return hb_mode() == 0 ? b >= 1 : (b == 1 || b == 2) && i < 10; }
 // A key press waits kTypedWait frames (a choice) and runs only if the chat line's text did not change meanwhile
 // (xiui::chat_line_stamp): a number typed into the chat line is not a slot press. Which frames the game's message loop
 // writes the character in is not read; 3 covers the press frame and two after it.
@@ -367,9 +572,18 @@ static const int kTypedWait = 3;
 static int g_pend_b = -1, g_pend_s, g_pend_frames; static uint32_t g_pend_stamp; static long g_typed_drops;
 static unsigned stamp_now() { return xiui::chat_line_stamp(); }
 static bool same_key(const HbKey &a, const HbKey &b) { return a.vk && a.vk == b.vk && a.ctrl == b.ctrl && a.alt == b.alt && a.shift == b.shift; }
-static void press(int b, int i, unsigned stamp) { if (g_pend_b < 0) { g_pend_b = b; g_pend_s = i; g_pend_frames = 0; g_pend_stamp = stamp; } }
+static void press(int b, int i, unsigned stamp) { if ((g_host->setting_int("hb_hide_event", 1) && xistate::in_event()) || no_player()) return;   // (6 Dec) no slot runs in an event
+  if (g_pend_b < 0) { g_pend_b = b; g_pend_s = i; g_pend_frames = 0; g_pend_stamp = stamp; } }
 static int g_msg_ok = -1; static long g_msg_logged;
+// (6 Dec) a page flip waits as a slot's press does, so "[" or "]" typed into the chat line flips nothing
+static int g_flip_d, g_flip_frames; static uint32_t g_flip_stamp;
+static void flip_later(int d, uint32_t stamp) { g_flip_d = d; g_flip_frames = 0; g_flip_stamp = stamp; }
+static int g_prev_num[12];
 static void poll_keys() {
+  if (g_flip_d) {
+    if (xiui::chat_line_stamp() != g_flip_stamp) g_flip_d = 0;
+    else if (++g_flip_frames >= kTypedWait) { compact_flip(g_flip_d); g_flip_d = 0; }
+  }
   // a pending press: run kTypedWait frames later, unless the chat line's text changed since the key went down
   if (g_pend_b >= 0) {
     if (xiui::chat_line_stamp() != g_pend_stamp) {
@@ -391,6 +605,12 @@ static void poll_keys() {
     HbPress p;
     while (hb_msg_next(&p)) {
       if (same_key(p.key, g_cfg.env_key)) { g_env = !g_env; continue; }
+      if (compact() && same_key(p.key, g_cfg.cprev)) { flip_later(-1, p.stamp); continue; }
+      if (compact() && same_key(p.key, g_cfg.cnext)) { flip_later(1, p.stamp); continue; }
+      if (cnum_on() && !p.key.ctrl && !p.key.alt && !p.key.shift) {
+        int pos = numline_pos(p.key.vk), b, i;
+        if (pos >= 0) { if (cnum_slot(pos, &b, &i)) press(b, i, p.stamp); continue; }
+      }
       for (int b = 0; b < HB_BARS; b++) for (int i = 0; i < HB_SLOTS; i++) {
         const HbKey &k = g_cfg.bar[b].key[i];
         if ((k.dflt && default_key_off(b, i)) || b >= g_cfg.nbars || !g_cfg.bar[b].used) continue;
@@ -410,24 +630,59 @@ static void poll_keys() {
     if (d && !g_prev_key[b][i]) press(b, i, xiui::chat_line_stamp());
     g_prev_key[b][i] = d;
   }
+  for (int p = 0; p < 12; p++) {                       // (6 Dec) compact mode on the number line
+    int dn = 0;
+    if (cnum_on() && fg) { HbKey k; memset(&k, 0, sizeof k); k.vk = k_numvk[p]; dn = hb_key_down(&k); }
+    int b, i; if (dn && !g_prev_num[p] && cnum_slot(p, &b, &i)) press(b, i, xiui::chat_line_stamp());
+    g_prev_num[p] = dn;
+  }
   int d = g_cfg.env_key.vk && fg && hb_key_down(&g_cfg.env_key);
   if (d && !g_prev_env_key) g_env = !g_env;
   g_prev_env_key = d;
+}
+
+// (6 Dec) the cost a slot shows, as Petit Trois's ui:get_true_mp_cost / get_true_tp_cost (lib/ui.lua 1478-1525) and its
+// player:update_costs (lib/player.lua 155-180) give it: Manafont or Manawell (statuses 47, 229) make a spell cost 0;
+// Penury (360) halves white magic, Parsimony (361) black magic, rounded up; Apogee (583) makes blood pacts 1.5 times,
+// rounded up; Trance (376) makes Sambas, Steps and Waltzes cost 0 TP; a pet's own skill ("Monster") keeps its cost.
+// The status numbers are Petit Trois's (Windower's), a lead: the game's code read does not name its statuses
+// (xikit_state.hpp, has_status). Weapon skills' TP (Petit Trois: max(1000, TP)) is not done: the player's own TP is
+// not read yet. hb_true_costs=0 shows the tables' costs as before.
+static int shown_cost(const HbAct &a) {
+  int c = a.mp ? a.mp : a.tp;
+  if (!g_host->setting_int("hb_true_costs", 1) || !strcmp(a.rtype, "Monster")) return c;
+  if (a.mp) {
+    if (xistate::has_status(47) || xistate::has_status(229)) c = 0;
+    else if (!strcmp(a.rtype, "WhiteMagic") && xistate::has_status(360)) c = (c + 1) / 2;
+    else if (!strcmp(a.rtype, "BlackMagic") && xistate::has_status(361)) c = (c + 1) / 2;
+    if ((!strcmp(a.rtype, "BloodPactRage") || !strcmp(a.rtype, "BloodPactWard")) && xistate::has_status(583)) c = (c * 3 + 1) / 2;
+  } else if ((!strcmp(a.rtype, "Samba") || !strcmp(a.rtype, "Step") || !strcmp(a.rtype, "Waltz")) && xistate::has_status(376)) c = 0;
+  return c;
 }
 
 // ---------------------------------------------------------------------------------------------- drawing
 struct Vtx { float x, y, z, rhw; unsigned color; };
 struct TVtx { float x, y, z, rhw; unsigned color; float u, v; };
 static Vtx g_v[6000]; static int g_nv;
+// (8 Dec, the owner: guard the limits hit before; vanadiel's 3000-vertex buffer dropped its marks silently) a full
+// buffer still drops what does not fit (a flush here could draw with an icon's texture still set: icon() sets it
+// between batches), but the drops are counted and the first is logged (flush_quads)
+static volatile long g_nv_dropped;
 static void quad(float x0, float y0, float x1, float y1, unsigned top, unsigned bottom) {
-  if (g_nv + 6 > 6000) return;
+  if (g_nv + 6 > 6000) { g_nv_dropped++; return; }
   Vtx a = { x0, y0, 0, 1, top }, b = { x1, y0, 0, 1, top }, c = { x0, y1, 0, 1, bottom }, d = { x1, y1, 0, 1, bottom };
   g_v[g_nv++] = a; g_v[g_nv++] = b; g_v[g_nv++] = c; g_v[g_nv++] = b; g_v[g_nv++] = d; g_v[g_nv++] = c;
 }
 static void frame(float x0, float y0, float x1, float y1, float t, unsigned c) {
   quad(x0, y0, x1, y0 + t, c, c); quad(x0, y1 - t, x1, y1, c, c); quad(x0, y0 + t, x0 + t, y1 - t, c, c); quad(x1 - t, y0 + t, x1, y1 - t, c, c);
 }
-static void text(float x, float y, const char *s, unsigned color, float sc) { xiui::text(x, y, s, color, sc); }
+// (7 Dec, the owner: "hotbar text is really hard to see") every text with a dark outline: the string drawn black one
+// pixel off in the four directions first (a choice: hb_outline 0 turns it off)
+static void text(float x, float y, const char *s, unsigned color, float sc) {
+  if (g_host->setting_int("hb_outline", 1)) { const float o[4][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
+    for (auto &d : o) xiui::text(x + d[0], y + d[1], s, 0x80000000u, sc); }
+  xiui::text(x, y, s, color, sc);
+}
 static float measure(const char *s) { return xiui::text_width(s); }
 
 static const D3DRENDERSTATETYPE k_rs[] = { D3DRS_ZENABLE, D3DRS_ZWRITEENABLE, D3DRS_LIGHTING, D3DRS_FOGENABLE, D3DRS_CULLMODE,
@@ -452,7 +707,10 @@ static void plain_states(IDirect3DDevice8 *dev) {
   dev->SetTextureStageState(0, D3DTSS_ALPHAOP, TOP_SELECTARG1); dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, TA_DIFFUSE);
   dev->SetTexture(0, nullptr); dev->SetVertexShader(FVF_XYZRHW | FVF_DIFFUSE);
 }
-static void flush_quads(IDirect3DDevice8 *dev) { if (g_nv) dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, g_nv / 3, g_v, sizeof(Vtx)); g_nv = 0; }
+static void flush_quads(IDirect3DDevice8 *dev) {
+  if (g_nv) dev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, g_nv / 3, g_v, sizeof(Vtx)); g_nv = 0;
+  static bool told; if (g_nv_dropped && !told) { told = true; g_host->log("hotbar: the shape buffer (6000 vertices) filled before a flush: shapes past it not drawn (%ld so far; the first time only)", g_nv_dropped); }
+}
 static void icon(IDirect3DDevice8 *dev, IDirect3DTexture8 *t, float x0, float y0, float x1, float y1, unsigned c) {
   TVtx v[4] = { { x0, y0, 0, 1, c, 0, 0 }, { x1, y0, 0, 1, c, 1, 0 }, { x0, y1, 0, 1, c, 0, 1 }, { x1, y1, 0, 1, c, 1, 1 } };
   dev->SetTexture(0, reinterpret_cast<IDirect3DBaseTexture8 *>(t));
@@ -460,7 +718,7 @@ static void icon(IDirect3DDevice8 *dev, IDirect3DTexture8 *t, float x0, float y0
 }
 
 struct Saved; static void draw_edit(IDirect3DDevice8 *dev, const Saved &sv, int hov);
-enum { DR_NONE, DR_BAR, DR_SLOT, DR_PICK, DR_PANEL };
+enum { DR_NONE, DR_BAR, DR_SLOT, DR_PICK, DR_PANEL, DR_GAUGE, DR_CMP, DR_LOCK };
 static int g_dr, g_dr_b, g_dr_s, g_dr_pick;
 
 // ---------------------------------------------------------------------------------------------- what the game says of a slot (29 Nov)
@@ -497,7 +755,10 @@ static void slot_update(int e, int b, int i, bool full) {
   if (st.rec == -2 && xistate::ability_record(0)) {
     int r = k == 2 ? xistate::job_ability_record(a.id) : a.id;
     int rid = xistate::ability_record_id(r), tid = xistate::ability_timer_id(r);
-    bool ok = rid == a.id && (k == 3 || a.recast_id < 0 || tid == a.recast_id);
+    // (7 Dec, the owner's run: 18 of 18 SCH abilities logged "record id + 0x200 has id id + 0x200, timer = recast_id")
+    // a job ability's record holds its own number (id + 0x200) at +0, not Petit Trois's id: that, with the timer equal
+    // to Petit Trois's recast_id, confirms it; a weapon skill's record is its id
+    bool ok = (rid == a.id || (k == 2 && rid == r)) && (k == 3 || a.recast_id < 0 || tid == a.recast_id);
     st.rec = ok ? r : -1;
     if (!g_ss_logged[e][b][i]) {
       g_ss_logged[e][b][i] = 1;
@@ -591,7 +852,7 @@ static void sweep(float x0, float y0, float x1, float y1, float frac, unsigned c
   for (int k = 0; k < N; k++) {
     float a = a0 + (6.2831853f - a0) * k / N, bnext = a0 + (6.2831853f - a0) * (k + 1) / N, px, py, qx, qy;
     edge(a, px, py); edge(bnext, qx, qy);
-    if (g_nv + 3 > 6000) return;
+    if (g_nv + 3 > 6000) { g_nv_dropped++; return; }
     Vtx v0 = { cx, cy, 0, 1, c }, v1 = { px, py, 0, 1, c }, v2 = { qx, qy, 0, 1, c };
     g_v[g_nv++] = v0; g_v[g_nv++] = v1; g_v[g_nv++] = v2;
   }
@@ -641,6 +902,198 @@ struct ScSlot; static int tip_lines(const HbAct &a, const SlotState &st, const S
   return n;
 }
 
+// (6 Dec) the game's own window frame (hb_bg 10 grey, 11 blue), drawn as the game draws a window's: 0x10234A90
+// (6A995428; 6AE818B4 0x102360C0), thiscall, ret 0x1C (data/purges.json: 28), on a 12-byte object {W, H, a byte: 1 the
+// blue background (element 9), 0 the grey (element 0)}, with (x, y, float sx, float sy, colour, blend 0: each cell's
+// own, a byte: 1 the background only). Menu_DrawWindowItems calls it so (0x10117BB5..0x10117BE1). It draws the current
+// window style's shape set (file 14 + the style's first type-0x31 chunk: the owner's file 14 holds "menu    win00",
+// 10 elements: two backgrounds, four corners 24 x 24, four edges 5 wide, tiled), which it takes from [0x106218F4]
+// (6AE818B4 0x10622AAC) through 0x10220D10 without a check: null before the menu manager has loaded it, so the frame is
+// drawn only when that global is set. It sets its own texture, blending and vertex format (0x1011EF60); the hotbar's
+// own states are set after it. Read from the disassembly (docs/HOTBAR_PLAN.md 3); not yet run in the game.
+struct GameFrame { uint32_t w, h; uint8_t blue, pad[3]; };
+static bool game_frame(float x0, float y0, float x1, float y1, int blue) {
+  if (!*xikit::game<void *>(0x106218F4u)) return false;
+  GameFrame f = { (uint32_t)(x1 - x0), (uint32_t)(y1 - y0), (uint8_t)(blue ? 1 : 0), { 0, 0, 0 } };
+  typedef void (__thiscall *DrawFrame)(GameFrame *, int, int, float, float, uint32_t, uint32_t, uint32_t);
+  reinterpret_cast<DrawFrame>(XI_GAME(0x10234A90u))(&f, (int)x0, (int)y0, 1.0f, 1.0f, 0x80808080u, 0, 0);
+  return true;
+}
+
+// ---- (6 Dec, the owner: "add back in the custom and wallpaper backgrounds") Petit Trois's panel themes (lib/
+// action_picker.lua PANEL_THEMES: eight colours, PlayOnline's wallpapers, the user's own images) for the picker and Cfg
+// panel (hb_panel_bg), and the same images for the bars (hb_bg 12 and up). The wallpapers are the images found under
+// XIVhotbar2's images\ (hb_wallpapers); "Custom" is hotbar.txt's "background <file>". An image is stretched over the
+// panel or bar at hb_wall_alpha (Petit Trois's 180), as its themes draw them.
+static char g_wall[128][260], g_wname[128][40]; static int g_nwall = -1;
+static void walls_load() { g_nwall = hb_wallpapers(g_wall, g_wname, 128); }
+static int walls() { if (g_nwall < 0) walls_load(); return g_nwall; }
+// an image background: 1 Custom, 2+k wallpaper k; its file, "" none
+static const char *bg_file(int img) {
+  if (img == 1) return g_cfg.custombg;
+  int k = img - 2; return k >= 0 && k < walls() ? g_wall[k] : "";
+}
+static const char *bg_name(int img) { if (img == 1) return g_cfg.custombg[0] ? "Custom" : "Custom (none set)"; int k = img - 2; return k >= 0 && k < walls() ? g_wname[k] : "?"; }
+// draw an image stretched over r, the texture states set and put back to the plain ones after
+static bool wall_draw(IDirect3DDevice8 *dev, int img, const float r[4]) {
+  const char *f = bg_file(img); if (!f[0]) return false;
+  IDirect3DTexture8 *t = texture(f); if (!t) return false;
+  flush_quads(dev);
+  dev->SetVertexShader(FVF_XYZRHW | FVF_DIFFUSE | FVF_TEX1);
+  dev->SetTextureStageState(0, D3DTSS_COLOROP, TOP_MODULATE); dev->SetTextureStageState(0, D3DTSS_COLORARG1, TA_TEXTURE); dev->SetTextureStageState(0, D3DTSS_COLORARG2, TA_DIFFUSE);
+  dev->SetTextureStageState(0, D3DTSS_ALPHAOP, TOP_MODULATE); dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, TA_TEXTURE); dev->SetTextureStageState(0, D3DTSS_ALPHAARG2, TA_DIFFUSE);
+  dev->SetTextureStageState(0, D3DTSS_MAGFILTER, TEXF_LINEAR); dev->SetTextureStageState(0, D3DTSS_MINFILTER, TEXF_LINEAR);
+  unsigned a = (unsigned)g_host->setting_int("hb_wall_alpha", 180) & 0xFF;
+  icon(dev, t, r[0], r[1], r[2], r[3], (a << 24) | 0xFFFFFFu);
+  plain_states(dev);
+  return true;
+}
+// the picker and Cfg panel's background: 0 the hotbar's own, 1-8 Petit Trois's colours (dark, blue, sky blue,
+// purple, yellow, pine, red, orange: their r, g, b, a), 9 Custom, 10+ the wallpapers
+static void panel_bg(IDirect3DDevice8 *dev, const float r[4], float t) {
+  static const unsigned k_pc[9] = { 0, 0xE60F1219u, 0xD7122862u, 0xCD3764B4u, 0xD7440F62u, 0xD2C3A50Cu, 0xD70C441Cu, 0xD7760C0Cu, 0xD79E4108u };
+  int v = g_host->setting_int("hb_panel_bg", 0);
+  if (v >= 9) { quad(r[0], r[1], r[2], r[3], 0xFF000000u, 0xFF000000u); flush_quads(dev); if (wall_draw(dev, v - 8, r)) { frame(r[0], r[1], r[2], r[3], t, 0x90A8B0C8u); return; } }
+  if (v >= 1 && v <= 8) quad(r[0], r[1], r[2], r[3], k_pc[v], k_pc[v]);
+  else quad(r[0], r[1], r[2], r[3], 0xE0182848u, 0xE0080C20u);
+  frame(r[0], r[1], r[2], r[3], t, 0x90A8B0C8u);
+}
+
+// ---- (6 Dec, the owner: "the job gauges ... did not port over") XIVhotbar2 Petit Trois's job gauges (lib/
+// utility_gauges.lua, BSD-3; its images under images/): DNC finishing moves, SCH stratagem charges (and the addendum
+// dagger), COR's two last rolls on cards, RUN's runes on the arch with the rune recast's ring. Drawn when the main or
+// support job is that job, above the compact block or bar 1, scaled by hb_gauge_scale (percent of the art's pixels at
+// a 640-wide unit: a choice, 40). Sources: the jobs and levels, the charges (MenuPanels_GetSlotInfo: SCH's count and
+// time to the next are the game's own, not Petit Trois's ledger), the recasts and the statuses are the game's
+// (xikit_state.hpp); which status number is which buff (DNC 381-385 and 588, SCH 401/402, COR 310-339 and 600, RUN
+// 523-530) is Petit Trois's and Windower's, a lead, as the hotbar's other status numbers are; COR's roll number comes
+// from the action messages (category 6, messages 420 roll and 424 double-up: Windower's numbers, a lead) through the
+// hook the hotbar already has (fn_1018D170).
+static int g_cor_buff[2], g_cor_num[2];      // the two last rolls seen, newest first
+static int cor_buff_of(int ability) {        // Petit Trois's COR_ROLL_PARAMS (Windower's job_abilities.lua)
+  if (ability >= 98 && ability <= 122) return ability + 212;
+  if (ability >= 302 && ability <= 305) return ability + 33;
+  return ability == 390 ? 339 : ability == 391 ? 600 : 0;
+}
+static const char *cor_key(int buff) {       // its name image: COR_ROLL_BUFFS
+  static const char *const k[] = { "Fght", "Mnk", "Heal", "Wiz", "Wrlk", "Rog", "Gal", "Chaos", "Beast", "Choral", "Hunt", "Sam", "Nin", "Drag", "Evo",
+                                   "Mag", "Cor", "Pup", "Dnc", "Sch", "Bltr", "Cstr", "Crsr", "Bltz", "Tact", "Ally", "Msr", "Comp", "Avg", "Natu" };
+  return buff >= 310 && buff <= 339 ? k[buff - 310] : buff == 600 ? "Rune" : nullptr;
+}
+static unsigned cor_color(int buff, int n) {  // COR_LUCKY: lucky green, unlucky red, else gold
+  static const uint8_t lk[31][2] = { {5,9},{3,7},{3,7},{5,9},{4,8},{5,9},{3,7},{4,8},{4,8},{2,6},{4,8},{2,6},{4,8},{4,8},{5,9},{3,7},{5,9},{4,8},{3,7},{5,9},
+                                     {3,7},{2,6},{4,8},{4,8},{5,9},{3,7},{5,9},{4,8},{4,8},{3,7},{4,8} };
+  int k = buff >= 310 && buff <= 339 ? buff - 310 : buff == 600 ? 30 : -1;
+  if (k >= 0 && n == lk[k][0]) return 0xFF5AEB5Au; if (k >= 0 && n == lk[k][1]) return 0xFFEB4B4Bu; return 0xFFFFD23Cu;
+}
+static void cor_seen(int ability, int n) {
+  int b = cor_buff_of(ability); if (!b) return;
+  if (g_cor_buff[0] != b) { g_cor_buff[1] = g_cor_buff[0]; g_cor_num[1] = g_cor_num[0]; }
+  g_cor_buff[0] = b; g_cor_num[0] = n;
+}
+static int g_strat_rec = -2;                 // the stratagems' ability record (type 0x0F), found once
+static float g_run_full, g_run_prev;         // RUN: the rune recast's full length, learned when it jumps up (Petit Trois's way)
+static IDirect3DTexture8 *gimg(const char *rel) { char p[260]; return hb_res_path(rel, p, sizeof p) ? texture(p) : nullptr; }
+static int g_test_gjob, g_test_glvl;          // (tests) a job and level for the gauges alone (the bars do not follow it)
+static int job_level(int j) { if (g_test_gjob) return j == g_test_gjob ? g_test_glvl : 0; int l0 = 0, l1 = 0; int a = xistate::job(0, &l0), b = xistate::job(1, &l1); return a == j ? l0 : b == j ? l1 : 0; }
+// (7 Dec, the owner: "you can't move the job gauges independently") each part has its own offset (hb_gp<n>_dx, _dy,
+// 640x480 units), dragged in layout mode (/htb move) as Petit Trois's parts are: 0 DNC, 1 SCH's dagger, 2 SCH's gems,
+// 3 SCH's stratagems, 4 SCH's Sublimation, 5 COR, 6 RUN. Each part's rectangle as drawn last, for layout mode's hits.
+static const char *gp_key(int p, int y) {
+  static char k[k_gparts][2][16]; if (!k[p][y][0]) hb_fmt(k[p][y], 16, "hb_gp%d_%s", p, y ? "dy" : "dx"); return k[p][y]; }
+static const char *gauge_key(int p, int y) { return p >= k_gparts ? (y ? "hb_gauge_dy" : "hb_gauge_dx") : gp_key(p, y); }   // k_gparts: the whole set
+static int g_gp_start[2];
+static void draw_gauges(IDirect3DDevice8 *dev) {
+  for (int p = 0; p < k_gparts; p++) g_gp_on[p] = 0;
+  g_gp_union_on = 0;
+  if (!g_host->setting_int("hb_gauges", 1)) return;
+  int dnc = job_level(19), sch = job_level(20), cor = job_level(17), run = job_level(22);
+  if (!dnc && !sch && !cor && !run) return;
+  float g = g_host->setting_int("hb_gauge_scale", 40) / 100.0f * unit_x(), r[4], a[4];
+  if (compact()) compact_block(r, a); else bar_rect(g_cfg.bar[0], r);
+  float x = r[0] + pos_get("hb_gauge_dx", 0) * unit_x(), base = r[1] - 6 * unit_y() + pos_get("hb_gauge_dy", 0) * unit_y();
+  dev->SetVertexShader(FVF_XYZRHW | FVF_DIFFUSE | FVF_TEX1);
+  dev->SetTextureStageState(0, D3DTSS_COLOROP, TOP_MODULATE); dev->SetTextureStageState(0, D3DTSS_COLORARG1, TA_TEXTURE); dev->SetTextureStageState(0, D3DTSS_COLORARG2, TA_DIFFUSE);
+  dev->SetTextureStageState(0, D3DTSS_ALPHAOP, TOP_MODULATE); dev->SetTextureStageState(0, D3DTSS_ALPHAARG1, TA_TEXTURE); dev->SetTextureStageState(0, D3DTSS_ALPHAARG2, TA_DIFFUSE);
+  dev->SetTextureStageState(0, D3DTSS_MAGFILTER, TEXF_LINEAR); dev->SetTextureStageState(0, D3DTSS_MINFILTER, TEXF_LINEAR);
+  int part = -1; float ox = 0, oy = 0;
+  const int split = gauge_split();
+  auto begin = [&](int p) { part = p; ox = split ? pos_get(gp_key(p, 0), 0) * unit_x() : 0; oy = split ? pos_get(gp_key(p, 1), 0) * unit_y() : 0; };
+  auto img = [&](const char *rel, float x0, float y0, float w, float h, unsigned c) {
+    x0 += ox; y0 += oy; float x1 = x0 + w * g, y1 = y0 + h * g;
+    if (part >= 0) { float *r = g_gp[part]; if (!g_gp_on[part]) { r[0] = x0; r[1] = y0; r[2] = x1; r[3] = y1; g_gp_on[part] = 1; }
+                     else { if (x0 < r[0]) r[0] = x0; if (y0 < r[1]) r[1] = y0; if (x1 > r[2]) r[2] = x1; if (y1 > r[3]) r[3] = y1; } }
+    if (IDirect3DTexture8 *t = gimg(rel)) icon(dev, t, x0, y0, x1, y1, c); };
+  if (dnc) {                                  // 6 pips, 10 px, 3 apart, (80, 215, 155) lit
+    begin(0); int fm = 0; for (int k = 0; k < 5; k++) if (xistate::has_status(381 + k)) fm = k + 1; if (xistate::has_status(588)) fm = 6;
+    float y = base - 10 * g;
+    for (int k = 0; k < 6; k++) img("images/other/pip.png", x + k * 13 * g, y, 10, 10, k < fm ? 0xFF50D79Bu : 0x60404040u);
+    x += (6 * 13 + 12) * g;
+  }
+  if (sch) {                                  // the gauge's own width for n charges (n x 38 + 45, 77 high), gems 46 at 38, 76, ...
+    if (g_strat_rec == -2) { g_strat_rec = -1; for (int i = 0; i < 0xB00; i++) if (xistate::ability_type(i) == 0x0F) { g_strat_rec = i; break; } }
+    int have = 0; if (g_strat_rec >= 0) xistate::ability_recast(g_strat_rec, &have);
+    int n = (sch - 10) / 20 + 1; if (n < 1) n = 1; if (n > 5) n = 5; if (have < 0) have = 0;
+    float w = n * 38 + 45.0f, y = base - 77 * g;
+    begin(1); if (xistate::has_status(401) || xistate::has_status(402)) { img("images/other/dagger.png", x, base - 54 * g, 36, 54, xistate::has_status(401) ? 0xFFFFFFFFu : 0xFF707080u); x += 40 * g; }
+    begin(2); char bg[48]; hb_fmt(bg, sizeof bg, n >= 5 ? "images/sch/sch_gauge_bg.png" : "images/sch/sch_gauge_bg_%d.png", n);
+    img(bg, x, y, w, 77, 0xFFFFFFFFu);
+    // (8 Dec, the owner: no empty gem slots on the gauge) only the lit gems are drawn; a spent charge leaves its place bare
+    for (int k = 0; k < n && k < have; k++) img("images/sch/sch_pip_on.png", x + (38 + 38 * k - 23) * g, y + 14 * g, 46, 46, 0xFFFFFFFFu);
+    // (6 Dec) the stratagems in effect, a row of 7 (32 px, 2 apart) centred over the gauge, 4 above it: the Light Arts
+    // set, or the Dark Arts set while Dark Arts (359) or Addendum: Black (402) holds (Petit Trois's SCH_STRAT_LIST and
+    // render). The status numbers are Windower's buffs.lua entries for the names Petit Trois looks up (360 Penury, 362
+    // Celerity, 366 Accession, 364 Rapture, 412 Altruism, 414 Tranquility, 469 Perpetuance; 361 Parsimony, 363
+    // Alacrity, 367 Manifestation, 365 Ebullience, 413 Focalization, 415 Equanimity, 470 Immanence), a lead.
+    static const int k_light[7] = { 360, 362, 366, 364, 412, 414, 469 }, k_dark[7] = { 361, 363, 367, 365, 413, 415, 470 };
+    static const char *const k_lname[7] = { "penury", "celerity", "accession", "rapture", "altruism", "tranquility", "perpetuance" };
+    static const char *const k_dname[7] = { "parsimony", "alacrity", "manifestation", "ebullience", "focalization", "equanimity", "immanence" };
+    begin(3); bool dark = xistate::has_status(359) || xistate::has_status(402);
+    float sx0 = x + (w - (7 * 32 + 6 * 2)) / 2 * g;
+    for (int k = 0; k < 7; k++) if (xistate::has_status(dark ? k_dark[k] : k_light[k])) {
+      char p[64]; hb_fmt(p, sizeof p, "images/sch/sch_sym_%s.png", dark ? k_dname[k] : k_lname[k]);
+      img(p, sx0 + k * 34 * g, y - 36 * g, 32, 32, 0xFFFFFFFFu);
+    }
+    // Sublimation, flush right of the gauge (34 x 82): red while it charges (187 Sublimation: Activated), green when
+    // full (188 Sublimation: Complete; Windower's buffs.lua, a lead), Petit Trois's palette
+    begin(4); int sub = xistate::has_status(188) ? 2 : xistate::has_status(187) ? 1 : 0;
+    if (sub) { img("images/sch/sch_sublim.png", x + (w + 2) * g, base - 82 * g, 34, 82, sub == 2 ? 0xFF3CDC64u : 0xFFFF503Cu); x += 36 * g; }
+    x += (w + 12) * g;
+  }
+  if (cor) {                                  // two fanned cards: the older behind (left, 14 lower), the newer in front
+    begin(5); int act[2] = { 0, 0 }, na = 0;
+    for (int i = 0; i < 32 && na < 2; i++) { int b = xistate::status_at(i); if (cor_key(b)) { bool dup = na && act[0] == b; if (!dup) act[na++] = b; } }
+    if (na) {
+      float y = base - 88 * g;
+      for (int c = 0; c < 2; c++) {
+        int b = c == 0 ? (na > 1 ? act[1] : 0) : act[0]; if (!b) continue;
+        bool back = c == 0; float cx = x + (back ? 0 : 32) * g, cy = y + (back ? 14 : 0) * g;
+        const char *sfx = back ? "back" : "front"; float cw = back ? 60 : 52, ch = back ? 74 : 68;
+        char p[64]; hb_fmt(p, sizeof p, "images/cor/card_%s.png", sfx); img(p, cx, cy, cw, ch, 0xFFFFFFFFu);
+        int num = g_cor_buff[0] == b ? g_cor_num[0] : g_cor_buff[1] == b ? g_cor_num[1] : 0;
+        if (num >= 1 && num <= 12) { float nw = back ? 44 : 40, nh = back ? 50 : 46; hb_fmt(p, sizeof p, "images/cor/num_%d_%s.png", num, sfx); img(p, cx + (cw - nw) / 2 * g, cy + (ch - nh) / 2 * g, nw, nh, cor_color(b, num)); }
+        float mw = back ? 59 : 50, mh = back ? 32 : 20; hb_fmt(p, sizeof p, "images/cor/name_%s_%s.png", cor_key(b), sfx); img(p, cx + (cw - mw) / 2 * g, cy + 1 * g, mw, mh, 0xFFEBE1C8u);
+      }
+      x += (84 + 12) * g;
+    }
+  }
+  if (run) {                                  // the arch (290 x 314), three rune glyphs in its sockets, the recast's ring of 5 below
+    static const char *const glyph[8] = { "ignis", "gelus", "flabra", "tellus", "sulpor", "unda", "lux", "tenebrae" };
+    begin(6); int act[3], na = 0; for (int i = 0; i < 32 && na < 3; i++) { int b = xistate::status_at(i); if (b >= 523 && b <= 530) act[na++] = b; }
+    float y = base - 314 * g, tx = x + 41.25f * g, ty = y + 11 * g;
+    img("images/other/runes/rune_arch.png", x, y, 290.5f, 314.25f, 0xFFFFFFFFu);
+    for (int k = 0; k < na; k++) { char p[64]; hb_fmt(p, sizeof p, "images/other/runes/glyph_%s.png", glyph[act[k] - 523]);
+      img(p, tx + k * 76 * g, ty + (k == 1 ? 0 : 32) * g, 56, 56, 0xFFFFFFFFu); }
+    int tk = xistate::ability_recast_ticks(10); float rem = tk > 0 ? tk / 60.0f : 0;
+    if (rem > g_run_prev + 0.05f) g_run_full = rem;
+    g_run_prev = rem;
+    float full = g_run_full > 0 ? g_run_full : 5, frac = rem <= 0 ? 1 : (full - rem) / full; if (frac < 0) frac = 0;
+    float rx = tx + (104 - 40) * g, ry = ty + (56 + 32 + 16) * g;
+    for (int k = 1; k <= 5; k++) { char p[64]; hb_fmt(p, sizeof p, "images/other/runes/ring_seg%d.png", k); img(p, rx, ry, 80, 80, k <= (int)(frac * 5 + 0.001f) ? 0xFF468CE6u : 0x40468CE6u); }
+  }
+  for (int p = 0; p < k_gparts; p++) if (g_gp_on[p]) {                 // (8 Dec) the whole set's rectangle
+    if (!g_gp_union_on) { memcpy(g_gp_union, g_gp[p], sizeof g_gp_union); g_gp_union_on = 1; } else hb_rect_union(g_gp_union, g_gp[p], g_gp_union); }
+}
 static void draw(IDirect3DDevice8 *dev) {
   int cx = -1, cy = -1; cursor(&cx, &cy); int hov = over(cx, cy);
   int show_empty = g_host->setting_int("hb_empty", 1) || g_edit;
@@ -648,13 +1101,32 @@ static void draw(IDirect3DDevice8 *dev) {
   int recasts = g_host->setting_int("hb_recasts", 1), sweeps = g_host->setting_int("hb_sweep", 1), barnums = g_host->setting_int("hb_barnums", 1);
   // (29 Nov) the backdrop (hb_bg): 0 this hotbar's own; 1.. Petit Trois's BarBackground colours (theme.lua's
   // HOTBAR_THEME_LOOKUP: none, dark, blue, skyblue, purple, yellow, pine, red, orange); slot alpha hb_alpha (SlotAlpha)
-  static const unsigned k_bg[10] = { 0, 0x00000000u, 0xA50F1219u, 0x91122862u, 0x873764B4u, 0x91440F62u, 0x87C3A50Cu, 0x910C441Cu, 0x91760C0Cu, 0x919E4108u };
-  int bg = g_host->setting_int("hb_bg", 0); if (bg < 0 || bg > 9) bg = 0;
+  static const unsigned k_bg[12] = { 0, 0x00000000u, 0xA50F1219u, 0x91122862u, 0x873764B4u, 0x91440F62u, 0x87C3A50Cu, 0x910C441Cu, 0x91760C0Cu, 0x919E4108u, 0, 0 };   // 10, 11: the game's own frame (game_frame)
+  int bgi = g_host->setting_int("hb_bg", 0), bg = bgi >= 12 ? 1 : bgi < 0 || bgi > 11 ? 0 : bgi;   // 12+: an image (below), the colours "none"
   unsigned al = (unsigned)g_host->setting_int("hb_alpha", 160) & 0xFF;
   states_update();
   Saved sv; save(dev, sv);
+  if (bg >= 10) {                                             // (6 Dec) the game's frame, before the hotbar's own states
+    int cmp0 = compact(); float r[4], a[4];
+    if (cmp0) { compact_block(r, a); game_frame(r[0], r[1], r[2], r[3], bg == 11); }
+    else for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) { bar_rect(g_cfg.bar[b], r); game_frame(r[0], r[1], r[2], r[3], bg == 11); }
+  }
   plain_states(dev);
+  if (bgi >= 12) {                                            // (6 Dec) Custom (12) or a wallpaper (13+) over each bar or the block
+    float r[4], a[4];
+    if (compact()) { compact_block(r, a); wall_draw(dev, bgi - 11, r); }
+    else for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) { bar_rect(g_cfg.bar[b], r); wall_draw(dev, bgi - 11, r); }
+  }
   float t = unit_x() * scale();
+  float cr[4], ca[4]; int cmp = compact();
+  if (cmp) {                                                  // (6 Dec) compact mode's block and its two arrows
+    compact_block(cr, ca);
+    unsigned top = bg == 0 ? 0xB0182848u : k_bg[bg], bot = bg == 0 ? 0xB0080C20u : k_bg[bg];
+    if (bg == 0 || (k_bg[bg] >> 24)) { quad(cr[0], cr[1], cr[2], cr[3], top, bot); frame(cr[0], cr[1], cr[2], cr[3], t, 0x90A8B0C8u); }
+    float mid = (ca[1] + ca[3]) / 2;
+    quad(ca[0] + t, ca[1] + t, ca[2] - t, mid - t, hov == 1001 ? 0xC0405080u : 0x80283048u, 0x80283048u);
+    quad(ca[0] + t, mid + t, ca[2] - t, ca[3] - t, hov == 1002 ? 0xC0405080u : 0x80283048u, 0x80283048u);
+  }
   for (int b = 0; b < HB_BARS; b++) {
     const HbBar &bar = g_cfg.bar[b]; if (!bar.used) continue;
     float r[4]; bar_rect(bar, r);
@@ -677,8 +1149,15 @@ static void draw(IDirect3DDevice8 *dev) {
       }
     }
   }
+  if (g_pad_set && pad_on()) {                                // (6 Dec) the bar a trigger holds: its first 8 slots outlined
+    int pb = g_host->setting_int(g_pad_set == 1 ? "hb_pad_l" : g_pad_set == 2 ? "hb_pad_r" : "hb_pad_lr", g_pad_set) - 1;
+    if (pb >= 0 && pb < HB_BARS && g_cfg.bar[pb].used)
+      for (int i = 0; i < 8 && i < g_cfg.bar[pb].slots; i++) { float s[4]; slot_rect(g_cfg.bar[pb], i, s); frame(s[0] - t, s[1] - t, s[2] + t, s[3] + t, t, 0xFF40C0FFu); }
+  }
   float tg[4];
   if (tag_rect(tg)) { quad(tg[0], tg[1], tg[2], tg[3], 0xB0182848u, 0xB0080C20u); frame(tg[0], tg[1], tg[2], tg[3], t, hov == 1000 ? 0xFFFFA040u : 0x90A8B0C8u); }
+  float lk[4], lks[4]; int has_lock = lock_rect(lk, lks);                // (8 Dec) the lock button
+  if (has_lock) { quad(lk[0], lk[1], lk[2], lk[3], 0xB0182848u, 0xB0080C20u); frame(lk[0], lk[1], lk[2], lk[3], t, hov == 1003 ? 0xFFFFA040u : g_edit ? 0xFF40A0FFu : 0x90A8B0C8u); }
   flush_quads(dev);
   // icons: as they are when usable, darker while a recast runs, dim when the game's check says no
   dev->SetVertexShader(FVF_XYZRHW | FVF_DIFFUSE | FVF_TEX1);
@@ -697,6 +1176,9 @@ static void draw(IDirect3DDevice8 *dev) {
       icon(dev, tx, s[0] + m, s[1] + m, s[2] - m, s[3] - m, c);
     }
   }
+  // (8 Dec) the lock button's image: lock.png at alpha 180, unlock.png at 255 in layout mode (Petit Trois's update_edit_button)
+  IDirect3DTexture8 *lock_tex = has_lock ? gimg(g_edit ? "images/other/unlock.png" : "images/other/lock.png") : nullptr;
+  if (lock_tex) icon(dev, lock_tex, lk[0] + t, lk[1] + t, lk[2] - t, lk[3] - t, g_edit ? 0xFFFFFFFFu : 0xB4FFFFFFu);
   // the sweeps, over the icons
   if (sweeps && recasts) {
     plain_states(dev);
@@ -711,28 +1193,54 @@ static void draw(IDirect3DDevice8 *dev) {
     }
     flush_quads(dev);
   }
+  draw_gauges(dev);                                           // (6 Dec) the job gauges
   // text with the game's states (FontGlyphs_DrawString leaves the colour operation to them)
   restore(dev, sv);
+  if (cmp) {                                                  // the arrows' marks and the page ("2/4") above the block
+    float sc = 0.45f * unit_x() * scale(), mid = (ca[1] + ca[3]) / 2, cx = (ca[0] + ca[2]) / 2;
+    text(cx - measure("^") * sc / 2, ca[1] + (mid - ca[1]) / 2 - 8 * sc, "^", 0x80808080u, sc);
+    text(cx - measure("v") * sc / 2, mid + (ca[3] - mid) / 2 - 8 * sc, "v", 0x80808080u, sc);
+    char pg[16]; hb_fmt(pg, sizeof pg, "%d/%d", g_cpage + 1, compact_pages());
+    text(compact() == 2 ? cr[0] : cr[2] - measure(pg) * sc, cr[1] - 16 * sc, pg, 0x80808080u, sc);
+  }
+  // (6 Dec) the inventory's count, as Petit Trois's ui:get_inventory_count (lib/ui.lua 562-571): used/size, yellow at
+  // 10 free or fewer, red at 5 or fewer; above bar 1's right end (or compact mode's block). Bag 0 and index 0 left out
+  // as Petit Trois's Windower data has them (0 the inventory, index 0 gil: Windower's leads, xikit_state.hpp item());
+  // the size is the game's byte for bag 0 (the 0x01C handler's table): whether it counts index 0 is to be seen in a run
+  if (g_inv_known && g_host->setting_int("hb_inv", 1)) {
+    int size = xistate::bag_size(0), used = 0;
+    for (int i = 1; i < xistate::kBagSlots; i++) { int id = 0, c = 0; if (xistate::item(0, i, &id, &c)) used++; }
+    if (size > 0) {
+      char iv[24]; hb_fmt(iv, sizeof iv, "%d/%d", used, size); int fr = size - used;
+      float sc = 0.45f * unit_x() * scale(), ix, iy; float r[4], a[4];
+      if (cmp) { compact_block(r, a); ix = compact() == 2 ? r[2] - measure(iv) * sc : r[0]; iy = r[1] - 16 * sc; }
+      else { bar_rect(g_cfg.bar[0], r); ix = r[2] - measure(iv) * sc; iy = r[1] - 16 * sc; }
+      if (cmp || g_cfg.bar[0].used) text(ix, iy, iv, fr <= 5 ? 0x80802020u : fr <= 10 ? 0x80807820u : 0x80808080u, sc);
+    }
+  }
   for (int b = 0; b < HB_BARS; b++) {
     const HbBar &bar = g_cfg.bar[b]; if (!bar.used) continue;
-    if (barnums) { float r[4]; bar_rect(bar, r); char nb[4]; hb_fmt(nb, sizeof nb, "%d", b + 1); float sc = 0.4f * unit_x() * scale();
-                   text(r[0] - measure(nb) * sc - 2 * unit_x(), r[1] + (r[3] - r[1]) / 2 - 8 * sc, nb, 0x80606060u, sc); }
+    if (barnums && !cmp) { float r[4]; bar_rect(bar, r); char nb[4]; hb_fmt(nb, sizeof nb, "%d", b + 1); float sc = 0.4f * unit_x() * scale();
+                   text(r[0] - measure(nb) * sc - 2 * unit_x(), r[1] + (r[3] - r[1]) / 2 - 8 * sc, nb, 0x80808080u, sc); }
     for (int i = 0; i < bar.slots; i++) {
       const HbAct &a = g_lay.a[g_env][b][i]; float s[4]; slot_rect(bar, i, s);
       float w = s[2] - s[0], h = s[3] - s[1];
       const HbKey &k = bar.key[i];
-      if (keys && k.name[0] && (a.used || show_empty)) text(s[0] + 1, s[1], k.name, 0x80606060u, 0.4f * unit_x() * scale());
+      const char *kn = k.dflt && default_key_off(b, i) ? "" : k.name;
+      if (cnum_on()) { int p = cnum_pos(b, i); if (p >= 0) kn = k_numname[p]; }
+      if (keys && kn[0] && (a.used || show_empty)) text(s[0] + 1, s[1], kn, 0x80808080u, 0.45f * unit_x() * scale());
       if (!a.used || (g_dr == DR_SLOT && g_dr_b == b && g_dr_s == i)) continue;
       const SlotState &st = g_ss[g_env][b][i];
       if (kind_is(a, "item") && a.id > 0 && g_inv_known) {              // (29 Nov) the item's count (Petit Trois: in the cost corner)
         char c[12]; int n = item_count(a.id); hb_fmt(c, sizeof c, "%d", n);
         float sc = 0.4f * unit_x() * scale(); text(s[2] - measure(c) * sc - 1, s[1], c, n ? 0x80808080u : 0x80802020u, sc);
       } else if (costs && (a.mp || a.tp)) {
-        char c[12]; hb_fmt(c, sizeof c, "%d", a.mp ? a.mp : a.tp);
+        char c[12]; hb_fmt(c, sizeof c, "%d", shown_cost(a));
         bool short_of = blocked(st) && ((st.kind == 1 && st.state == 3) || (st.kind != 1 && (st.state == 4 || st.state == 5)));
         float sc = 0.4f * unit_x() * scale(); text(s[2] - measure(c) * sc - 1, s[1], c, short_of ? 0x80802020u : a.mp ? 0x80508080u : 0x80807040u, sc);
       }
       // the recast left (the game's countdowns), or for a charged ability the charges and the seconds to the next
+      float num_w = 0;                                              // (8 Dec) the width of the bottom-right number, for the label
       if (recasts && st.kind) {
         int sec = st.charges >= 0 ? st.next : (st.ticks + 59) / 60;
         if (sec > 0) {
@@ -740,17 +1248,25 @@ static void draw(IDirect3DDevice8 *dev) {
           float sc = 0.6f * unit_x() * scale(), mw = measure(c) * sc;
           text(s[0] + (w - mw) / 2, s[1] + h / 2 - 10 * sc, c, 0x80809060u, sc);
         }
-        if (st.charges >= 0) { char c[8]; hb_fmt(c, sizeof c, "%d", st.charges); float sc = 0.45f * unit_x() * scale();
-                               text(s[2] - measure(c) * sc - 1, s[3] - 16 * sc, c, st.charges ? 0x80808080u : 0x80802020u, sc); }
+        if (st.charges >= 0) { char c[8]; hb_fmt(c, sizeof c, "%d", st.charges); float sc = 0.45f * unit_x() * scale(); num_w = measure(c) * sc;
+                               text(s[2] - num_w - 1, s[3] - 16 * sc, c, st.charges ? 0x80808080u : 0x80802020u, sc); }
       }
       if (names && a.label[0]) {
-        float sc = 0.5f * unit_x() * scale(), mw = measure(a.label) * sc;
-        if (mw > w - 2 && mw > 0) { sc *= (w - 2) / mw; mw = w - 2; }
+        // (7 Dec, the owner: "the icon text is too much and not unified in length and size") one size for every label
+        // (0.42, a choice), cut to the slot's width rather than shrunk to it; the tooltip has the full name
+        float sc = 0.45f * unit_x() * scale();
+        // (8 Dec, the owner: the bottom title and the bottom-right number overlapped) the label is cut to the room the number
+        // leaves and placed clear of it (hb_label_room, hb_label_x: hotbar_core.cpp, tested in hotbar_core_test.py)
+        float room = hb_label_room(w, num_w, 2 * unit_x());
+        char lb[48]; hb_copy(lb, sizeof lb, a.label);
+        for (size_t l = strlen(lb); l > 1 && measure(lb) * sc > room; ) lb[--l] = 0;
+        float mw = measure(lb) * sc;
         unsigned c = hov == (b + 1) * 100 + i + 1 ? 0x80805020u : blocked(st) ? 0x80585858u : 0x80808080u;
-        text(s[0] + (w - mw) / 2, s[1] + h - 16 * sc - 1, a.label, c, sc);
+        text(s[0] + hb_label_x(w, mw, num_w, 2 * unit_x()), s[1] + h - 16 * sc - 1, lb, c, sc);
       }
     }
   }
+  if (has_lock && !lock_tex) text(lk[0] + (lk[2] - lk[0] - measure(g_edit ? "U" : "L") * 0.5f * unit_x() * scale()) / 2, lk[1], g_edit ? "U" : "L", hov == 1003 ? 0x80805020u : 0x80808080u, 0.5f * unit_x() * scale());   // no image: a letter
   if (tag_rect(tg)) {
     char tag[40]; hb_fmt(tag, sizeof tag, "%s", g_env ? "Battle" : "Field");
     float sc = 0.45f * unit_x() * scale(); text(tg[0] + 2, tg[1] + 1, tag, hov == 1000 ? 0x80805020u : 0x80808080u, sc);
@@ -780,24 +1296,29 @@ static void draw(IDirect3DDevice8 *dev) {
 // the bars (xivhotbar2.lua toggle_edit_mode). In layout mode: a bar's frame or its handle drags the bar; a slot dragged
 // onto another swaps the two, dragged off every bar empties it; an action dragged from the picker onto a slot puts it
 // there; the handle's H/V turns the bar across or down, its - and + take a slot away or add one. The picker's tabs are
-// Petit Trois's: Magic, Trusts, Ability, WSkills, Cfg (lib/action_picker.lua), with a filter or two a tab: Magic by type
-// and school, Ability by type, WSkills by weapon (Petit Trois's role and scope filters use name lists of its own: not
-// taken). Cfg holds the settings below. Moves save at once: the bars to hotbar_layout.txt, the slots to
+// Petit Trois's: Magic, Trusts, Ability, WSkills, Cfg (lib/action_picker.lua), with filters a tab: Magic by type,
+// school and scope, Trusts by role, Ability by type and scope, WSkills by weapon and scope (6 Dec: the role and scope
+// from Petit Trois's own name lists and rules, hotbar_core.cpp trust_role, scope_of). Cfg holds the settings below. Moves save at once: the bars to hotbar_layout.txt, the slots to
 // hotbar_slots_<job>.txt (hotbar_core.cpp, hb_save_bars, hb_save_slot); hotbar.txt and XIVhotbar2's files are not
 // written (Petit Trois writes its job files; this hotbar keeps its changes in files of its own, read last).
 // What the picker lists: hotbar_core.cpp hb_pick_list. The learned spells are the game's own list (xistate::spell_learned,
 // message 0xAA); the abilities and weapon skills a character has are not read (Petit Trois asks Windower's
 // get_abilities), so those tabs list by the job and level tables (abilities) or every weapon skill (weapon skills).
 static float g_dr_dx, g_dr_dy;
-static int g_pk_x = 440, g_pk_y = 40, g_pk_tab, g_pk_scroll, g_pk_f[2];
+static int g_pk_x = 440, g_pk_y = 40, g_pk_tab, g_pk_scroll, g_pk_f[3];
 static HbPick g_pk_all[1600]; static int g_pk_nall = -1, g_pk_built_tab = -1, g_pk_built_job = -1, g_pk_learned_seen = -2;
 static int g_pk_view[1600], g_pk_nv;
-static const char *g_pk_opts[2][32]; static int g_pk_nopt[2];
+static const char *g_pk_opts[3][32]; static int g_pk_nopt[3];
+// (6 Dec) the strips a tab has and the field each filters: Magic type, school, scope; Trusts role; Ability type,
+// scope; WSkills weapon, scope (Petit Trois's TAB_FILTER_CHAIN, its WS physical/magical strip left out: see above)
+static const char *pk_field(const HbPick &p, int tab, int f) { return f == 0 ? p.group : (tab == 0 && f == 1) ? p.sub : p.scope; }
 static const char *const k_tabs[5] = { "Magic", "Trusts", "Ability", "WSkills", "Cfg" };
 static const int PK_COLS = 6, PK_ROWS = 6, PK_CELL = 27, PK_W = PK_COLS * PK_CELL + 8, PK_HEAD = 14, PK_TABS = 14, PK_STRIP = 12;
-static int pk_strips() { return g_pk_tab == 0 ? 2 : g_pk_tab == 2 || g_pk_tab == 3 ? 1 : 0; }
-static int pk_grid_y() { return PK_HEAD + PK_TABS + 2 * PK_STRIP + 2; }
-static int pk_h() { return pk_grid_y() + PK_ROWS * PK_CELL + 28; }
+static int pk_strips() { return g_pk_tab == 0 ? 3 : g_pk_tab == 1 ? 1 : g_pk_tab == 2 || g_pk_tab == 3 ? 2 : 0; }
+static int pk_grid_y() { return PK_HEAD + PK_TABS + 3 * PK_STRIP + 2; }
+static int pk_ncfg();
+// (6 Dec, the owner: the Cfg tab ran past its background) the panel as tall as its tab: the grid, or the Cfg rows
+static int pk_h() { int g = pk_grid_y() + PK_ROWS * PK_CELL + 28; int c = PK_HEAD + PK_TABS + 4 + pk_ncfg() * 12 + 8; return g_pk_tab == 4 && c > g ? c : g; }
 static float pk_k() { return scale(); }
 // a rectangle of the panel (its own units, from its top left) in pixels
 static void pk_rect(float x, float y, float w, float h, float r[4]) {
@@ -806,6 +1327,9 @@ static void pk_rect(float x, float y, float w, float h, float r[4]) {
 static bool in(const float r[4], int x, int y) { return x >= r[0] && x < r[2] && y >= r[1] && y < r[3]; }
 
 // the game's lists for the picker: spells by id; job abilities as record id + 0x200; weapon skills as record id
+// (7 Dec) a combat skill's value by Windower's skill number (xistate::combat_skill: words of message 0x062, RECORD.md
+// 13; that word i is Windower's skill i is a lead, Ashita's), -1 not known
+static int skill_cb(int id) { return xistate::combat_skill(id); }
 static int learned_cb(int tab, int id) {
   if (tab <= 1) return xistate::spell_learned(id);
   return xistate::ability_learned(tab == 2 ? xistate::job_ability_record(id) : id);
@@ -825,11 +1349,11 @@ static void pk_build() {
   const char *mn = m > 0 ? xistate::job_name(m) : "", *sn = sj > 0 ? xistate::job_name(sj) : "";
   g_pk_nall = g_pk_tab < 4 ? hb_pick_list(g_pk_tab, mn, lv, sn, slv, learned_cb, g_pk_all, 1600) : 0;
   // the filters: the values present, in the order they first come (the list is by name)
-  for (int f = 0; f < 2; f++) {
+  for (int f = 0; f < 3; f++) {
     g_pk_nopt[f] = 0; if (f >= pk_strips()) continue;
     g_pk_opts[f][g_pk_nopt[f]++] = "All";
     for (int i = 0; i < g_pk_nall && g_pk_nopt[f] < 32; i++) {
-      const char *v = f == 0 ? g_pk_all[i].group : g_pk_all[i].sub; if (!v[0]) continue;
+      const char *v = pk_field(g_pk_all[i], g_pk_tab, f); if (!v[0]) continue;
       int seen = 0; for (int j = 1; j < g_pk_nopt[f]; j++) if (!strcmp(g_pk_opts[f][j], v)) seen = 1;
       if (!seen) g_pk_opts[f][g_pk_nopt[f]++] = v;
     }
@@ -841,8 +1365,9 @@ static void pk_build() {
 static void pk_filter() {
   pk_build(); g_pk_nv = 0;
   for (int i = 0; i < g_pk_nall; i++) {
-    if (g_pk_f[0] > 0 && strcmp(g_pk_all[i].group, g_pk_opts[0][g_pk_f[0]])) continue;
-    if (g_pk_f[1] > 0 && strcmp(g_pk_all[i].sub, g_pk_opts[1][g_pk_f[1]])) continue;
+    bool keep = true;
+    for (int f = 0; f < pk_strips(); f++) if (g_pk_f[f] > 0 && strcmp(pk_field(g_pk_all[i], g_pk_tab, f), g_pk_opts[f][g_pk_f[f]])) keep = false;
+    if (!keep) continue;
     g_pk_view[g_pk_nv++] = i;
   }
   int pages = (g_pk_nv + PK_COLS - 1) / PK_COLS - PK_ROWS; if (g_pk_scroll > pages) g_pk_scroll = pages > 0 ? pages : 0;
@@ -850,7 +1375,7 @@ static void pk_filter() {
 
 // Cfg: the settings (xikit_mods.ini [hotbar]) and the bar count
 struct CfgRow { const char *label, *setting; int lo, hi, step; const char *off, *on; };
-static const char *const k_bg_names[10] = { "Default", "None", "Dark", "Blue", "Sky Blue", "Purple", "Yellow", "Pine", "Red", "Orange" };
+static const char *const k_bg_names[12] = { "Default", "None", "Dark", "Blue", "Sky Blue", "Purple", "Yellow", "Pine", "Red", "Orange", "Game (grey)", "Game (blue)" };
 static const CfgRow k_cfg[] = {
   { "Hotbars", nullptr, 1, HB_BARS, 1, nullptr, nullptr },
   { "Scale %", "hb_scale", 50, 300, 10, nullptr, nullptr },
@@ -868,18 +1393,30 @@ static const CfgRow k_cfg[] = {
   { "Weapon switching", "hb_weapons", 0, 1, 1, "Off", "On" },
   { "Horizon spells", "hb_horizon", 0, 1, 1, "Off", "On" },
   { "Magic bursts", "hb_mb", 0, 1, 1, "Off", "On" },
-  { "Backdrop", "hb_bg", 0, 9, 1, nullptr, nullptr },
+  { "Backdrop", "hb_bg", 0, 999, 1, nullptr, nullptr },
+  { "Panel BG", "hb_panel_bg", 0, 999, 1, nullptr, nullptr },
+  { "Image alpha", "hb_wall_alpha", 0, 255, 15, nullptr, nullptr },
   { "Slot alpha", "hb_alpha", 0, 255, 15, nullptr, nullptr },
   { "Macro keys", "hb_mode", 0, 1, 1, "Macros", "Hotbar" },
   { "Follow job", "hb_follow_job", 0, 1, 1, "Off", "On" },
+  { "Compact (0 off, 1 R, 2 L)", "hb_compact", 0, 2, 1, nullptr, nullptr },
+  { "Compact slots", "hb_compact_slots", 1, 24, 1, nullptr, nullptr },
+  { "Compact number keys", "hb_compact_numbers", 0, 1, 1, "Off", "On" },
+  { "Compact above chat", "hb_compact_above_log", 0, 1, 1, "Off", "On" },
+  { "Job gauges", "hb_gauges", 0, 1, 1, "Hide", "Show" },
+  { "Gauges together/split", "hb_gauge_split", 0, 1, 1, "Together", "Split" },
+  { "Lock button", "hb_lock", 0, 1, 1, "Hide", "Show" },
 };
 static const int k_ncfg = sizeof k_cfg / sizeof *k_cfg;
+static int pk_ncfg() { return k_ncfg; }
 static int used_bars() { int n = 0; for (int b = 0; b < HB_BARS; b++) n += g_cfg.bar[b].used; return n; }
 static void cfg_value(int i, char *out, int n) {
   const CfgRow &c = k_cfg[i];
   if (!c.setting) { hb_fmt(out, n, "%d", used_bars()); return; }
-  int v = g_host->setting_int(c.setting, 0);
-  if (!strcmp(c.setting, "hb_bg")) hb_fmt(out, n, "%s", k_bg_names[v < 0 || v > 9 ? 0 : v]);
+  int v = !strcmp(c.setting, "hb_gauge_split") ? gauge_split() : g_host->setting_int(c.setting, 0);
+  static const char *const k_pn[9] = { "Default", "Dark", "Blue", "Sky Blue", "Purple", "Yellow", "Pine", "Red", "Orange" };
+  if (!strcmp(c.setting, "hb_bg")) hb_fmt(out, n, "%s", v >= 12 ? bg_name(v - 11) : k_bg_names[v < 0 ? 0 : v]);
+  else if (!strcmp(c.setting, "hb_panel_bg")) hb_fmt(out, n, "%s", v >= 9 ? bg_name(v - 8) : k_pn[v < 0 ? 0 : v]);
   else if (c.on) hb_fmt(out, n, "%s", v ? c.on : c.off);
   else hb_fmt(out, n, "%d", v);
 }
@@ -896,8 +1433,15 @@ static void cfg_step(int i, int d) {
     if (d < 0 && n > 1) for (int b = HB_BARS - 1; b >= 0; b--) if (g_cfg.bar[b].used) { g_cfg.bar[b].used = 0; break; }
     save_bars(); return;
   }
+  if (!strcmp(c.setting, "hb_gauge_split")) { pos_set(c.setting, !gauge_split()); return; }   // (8 Dec) shown at once (see pos_get)
   int v = g_host->setting_int(c.setting, 0) + d * c.step;
   if (c.on) v = !g_host->setting_int(c.setting, 0);
+  // (6 Dec) the backgrounds: their last is the last wallpaper found; they wrap round
+  if (!strcmp(c.setting, "hb_bg") || !strcmp(c.setting, "hb_panel_bg")) {
+    int last = (!strcmp(c.setting, "hb_bg") ? 12 : 9) + walls();
+    if (v < 0) v = last; if (v > last) v = 0;
+    g_host->set_int(c.setting, v); return;
+  }
   if (v < c.lo) v = c.lo;
   if (v > c.hi) v = c.hi;
   g_host->set_int(c.setting, v);
@@ -929,11 +1473,16 @@ static int pk_hit(int x, int y) {
 }
 // a bar's handle in layout mode, above it: its number (drag), its shape (columns x rows: click for the next),
 // - and + (a slot less, a slot more), S (shared: the same slots for every job)
+// (8 Dec, the owner: drag bars) part 5 is a grip strip, Petit Trois's (utility_panel.lua: images/other/grip.png above each panel,
+// shown in edit mode only), filling the row right of the buttons (from 64 units to the bar's right edge, nothing when the
+// bar is narrower); dragging it moves the bar. The buttons' row keeps its 10-unit height, the strip's.
 static const int k_hx[5] = { 0, 11, 30, 41, 52 }, k_hw[5] = { 10, 18, 10, 10, 10 };
-static const int k_nparts = 5;
+static const int k_nparts = 6, k_grip_x = 64;
 static void handle_rect(int b, int part, float r[4]) {
   float br[4]; bar_rect(g_cfg.bar[b], br); float k = scale();
-  r[0] = br[0] + k_hx[part] * k * unit_x(); r[2] = r[0] + k_hw[part] * k * unit_x(); r[3] = br[1] - 1; r[1] = r[3] - 10 * k * unit_y();
+  if (part == 5) { r[0] = br[0] + k_grip_x * k * unit_x(); r[2] = br[2]; if (r[2] < r[0]) r[2] = r[0]; }
+  else { r[0] = br[0] + k_hx[part] * k * unit_x(); r[2] = r[0] + k_hw[part] * k * unit_x(); }
+  r[3] = br[1] - 1; r[1] = r[3] - k_grip_h * k * unit_y();
 }
 // the next shape: the columns that divide the slots evenly, from one row down to one column, then round again
 static int next_cols(const HbBar &b) {
@@ -943,7 +1492,7 @@ static int next_cols(const HbBar &b) {
 }
 static int edit_over(int x, int y) {
   int p = pk_hit(x, y); if (p) return 5000 + p;
-  for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) for (int part = 0; part < k_nparts; part++) { float r[4]; handle_rect(b, part, r); if (in(r, x, y)) return 2000 + b * 10 + part; }
+  if (!compact()) for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) for (int part = 0; part < k_nparts; part++) { float r[4]; handle_rect(b, part, r); if (in(r, x, y)) return 2000 + b * 10 + part; }
   return 0;
 }
 
@@ -973,8 +1522,8 @@ static void edit_down(int x, int y, int o) {
     int p = o - 5000; float r[4]; pk_rect(0, 0, 1, 1, r);
     if (p == 2) { g_dr = DR_PANEL; g_dr_dx = x - r[0]; g_dr_dy = y - r[1]; }
     else if (p == 3) toggle_edit(0);
-    else if (p >= 10 && p < 15) { g_pk_tab = p - 10; g_pk_f[0] = g_pk_f[1] = 0; g_pk_scroll = 0; }
-    else if (p >= 20 && p < 24) { int f = (p - 20) / 2, d = (p - 20) % 2 ? 1 : -1; pk_filter(); int n = g_pk_nopt[f]; if (n) g_pk_f[f] = (g_pk_f[f] + d + n) % n; g_pk_scroll = 0; }
+    else if (p >= 10 && p < 15) { g_pk_tab = p - 10; g_pk_f[0] = g_pk_f[1] = g_pk_f[2] = 0; g_pk_scroll = 0; }
+    else if (p >= 20 && p < 26) { int f = (p - 20) / 2, d = (p - 20) % 2 ? 1 : -1; pk_filter(); int n = g_pk_nopt[f]; if (n) g_pk_f[f] = (g_pk_f[f] + d + n) % n; g_pk_scroll = 0; }
     else if (p == 30) { if (g_pk_scroll > 0) g_pk_scroll--; }
     else if (p == 31) g_pk_scroll++;
     else if (p >= 100 && p < 200) { pk_filter(); int i = g_pk_scroll * PK_COLS + (p - 100); if (i < g_pk_nv) { g_dr = DR_PICK; g_dr_pick = g_pk_view[i]; } }
@@ -983,19 +1532,27 @@ static void edit_down(int x, int y, int o) {
   }
   if (o >= 2000 && o < 3000) {
     int b = (o - 2000) / 10, part = (o - 2000) % 10; HbBar &bar = g_cfg.bar[b];
-    if (part == 0) { float r[4]; bar_rect(bar, r); g_dr = DR_BAR; g_dr_b = b; g_dr_dx = x - r[0]; g_dr_dy = y - r[1]; }
+    if (part == 0 || part == 5) { float r[4]; bar_rect(bar, r); g_dr = DR_BAR; g_dr_b = b; g_dr_dx = x - r[0]; g_dr_dy = y - r[1]; }
     else if (part == 1) { bar.cols = next_cols(bar); bar.vertical = bar.cols == 1 && bar.slots > 1; save_bars(); }
     else if (part == 2 && bar.slots > 1) { int one_row = bar_cols(bar) == bar.slots; bar.slots--; if (one_row || bar.cols > bar.slots) bar.cols = bar.slots; save_bars(); }
     else if (part == 3 && bar.slots < HB_SLOTS) { int one_row = bar_cols(bar) == bar.slots; bar.slots++; if (one_row) bar.cols = bar.slots; save_bars(); }
     else if (part == 4) { bar.shared = !bar.shared; save_bars(); g_host->log("hotbar: bar %d %s", b + 1, bar.shared ? "shared: the same slots for every job (hotbar_slots.txt)" : "the job's own (hotbar_slots_<job>.txt)"); }
     return;
   }
+  if (o >= 3000 && o <= 3000 + k_gparts) { g_dr = DR_GAUGE; g_dr_b = o - 3000; g_dr_dx = (float)x; g_dr_dy = (float)y;     // k_gparts: the whole set (together mode)
+    g_gp_start[0] = pos_get(gauge_key(g_dr_b, 0), 0); g_gp_start[1] = pos_get(gauge_key(g_dr_b, 1), 0); return; }
   if (o == 1000) { g_queue_tag = 1; return; }
-  if (o > 0) { int b = o / 100 - 1, s = o % 100 - 1; if (g_lay.a[g_env][b][s].used) { g_dr = DR_SLOT; g_dr_b = b; g_dr_s = s; } return; }
+  // (8 Dec) the lock button: a click leaves layout mode, a drag (or its grip strip) moves it
+  if (o == 1003 || o == 1004) { g_dr = DR_LOCK; g_dr_s = o == 1004; g_dr_dx = (float)x; g_dr_dy = (float)y;
+    g_gp_start[0] = pos_get("hb_lock_dx", 0); g_gp_start[1] = pos_get("hb_lock_dy", 0); return; }
+  if (o == 1001 || o == 1002) { compact_flip(o == 1001 ? -1 : 1); return; }          // (8 Dec) the compact block's page arrows
+  if (o > 0 && o < 1000) { int b = o / 100 - 1, s = o % 100 - 1; if (g_lay.a[g_env][b][s].used) { g_dr = DR_SLOT; g_dr_b = b; g_dr_s = s; } return; }
+  if (o < 0 && compact()) { g_dr = DR_CMP; g_dr_dx = (float)x; g_dr_dy = (float)y; g_gp_start[0] = pos_get("hb_compact_dx", 0); g_gp_start[1] = pos_get("hb_compact_dy", 0); return; }
   if (o < 0) { int b = -o - 1; float r[4]; bar_rect(g_cfg.bar[b], r); g_dr = DR_BAR; g_dr_b = b; g_dr_dx = x - r[0]; g_dr_dy = y - r[1]; }
 }
 static void edit_up(int x, int y) {
   int d = g_dr; g_dr = DR_NONE;
+  if (d == DR_LOCK) { if (!g_dr_s && hb_is_click(g_dr_dx, g_dr_dy, (float)x, (float)y, 3)) toggle_edit(0); return; }   // (8 Dec) the button clicked: layout mode ends
   int o = over(x, y), slot = o > 0 && o < 1000;
   if (d == DR_SLOT) {
     if (slot) { int b = o / 100 - 1, s = o % 100 - 1; if (b != g_dr_b || s != g_dr_s) swap_slots(g_dr_b, g_dr_s, b, s); }
@@ -1010,6 +1567,10 @@ static void edit_up(int x, int y) {
 static void edit_frame() {
   int x, y; if (!g_dr || !cursor(&x, &y)) return;
   if (g_dr == DR_BAR) { HbBar &b = g_cfg.bar[g_dr_b]; b.x = (int)((x - g_dr_dx) / unit_x()); b.y = (int)((y - g_dr_dy) / unit_y()); if (b.x < 0) b.x = 0; if (b.y < 0) b.y = 0; }
+  if (g_dr == DR_GAUGE) { pos_set(gauge_key(g_dr_b, 0), g_gp_start[0] + (int)((x - g_dr_dx) / unit_x())); pos_set(gauge_key(g_dr_b, 1), g_gp_start[1] + (int)((y - g_dr_dy) / unit_y())); }
+  if (g_dr == DR_LOCK && (g_dr_s || !hb_is_click(g_dr_dx, g_dr_dy, (float)x, (float)y, 3))) {     // (8 Dec) moves once it is a drag (3 px), so a click stays put
+    pos_set("hb_lock_dx", g_gp_start[0] + (int)((x - g_dr_dx) / unit_x())); pos_set("hb_lock_dy", g_gp_start[1] + (int)((y - g_dr_dy) / unit_y())); }
+  if (g_dr == DR_CMP) { pos_set("hb_compact_dx", g_gp_start[0] + (int)((x - g_dr_dx) / unit_x())); pos_set("hb_compact_dy", g_gp_start[1] + (int)((y - g_dr_dy) / unit_y())); }
   if (g_dr == DR_PANEL) { g_pk_x = (int)((x - g_dr_dx) / unit_x()); g_pk_y = (int)((y - g_dr_dy) / unit_y()); if (g_pk_x < 0) g_pk_x = 0; if (g_pk_y < 0) g_pk_y = 0; }
 }
 
@@ -1020,20 +1581,37 @@ static void tex_states(IDirect3DDevice8 *dev) {
   dev->SetTextureStageState(0, D3DTSS_MAGFILTER, TEXF_LINEAR); dev->SetTextureStageState(0, D3DTSS_MINFILTER, TEXF_LINEAR);
 }
 // layout mode's drawing, over the bars: the handles, the picker, what is dragged
+// (8 Dec) the grip strips shown in layout mode (Petit Trois's utility_panel.lua): each bar's (part 5 of its handles), the
+// lock button's, the compact block's, each gauge part's (split) or the whole set's (together); id: what over() returns on it
+static int edit_strips(float s[][4], int id[], int max) {
+  int n = 0;
+  if (!compact()) for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used && n < max) { handle_rect(b, 5, s[n]); if (s[n][2] > s[n][0]) id[n++] = 2000 + b * 10 + 5; }
+  if (compact() && n < max) { compact_strip(s[n]); id[n++] = -1; }
+  { float l[4]; if (n < max && lock_rect(l, s[n])) id[n++] = 1004; }
+  if (gauge_split()) { for (int p = 0; p < k_gparts && n < max; p++) if (g_gp_on[p]) { gauge_strip(g_gp[p], s[n]); id[n++] = 3000 + p; } }
+  else if (g_gp_union_on && n < max) { gauge_strip(g_gp_union, s[n]); id[n++] = 3000 + k_gparts; }
+  return n;
+}
 static void draw_edit(IDirect3DDevice8 *dev, const Saved &sv, int hov) {
   int cx = -1, cy = -1; cursor(&cx, &cy);
   float t = unit_x() * scale(), k = pk_k(), sc = 0.5f * unit_x() * k;
   if (g_pk_tab < 4) pk_filter();
   plain_states(dev);
-  for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) {
+  static float strips[HB_BARS + 12][4]; static int strip_id[HB_BARS + 12]; int nstrips = edit_strips(strips, strip_id, HB_BARS + 12);
+  IDirect3DTexture8 *grip_tex = gimg("images/other/grip.png");
+  for (int i = 0; i < nstrips; i++)                              // the strips' own colour where grip.png is not there
+    if (!grip_tex) { quad(strips[i][0], strips[i][1], strips[i][2], strips[i][3], 0xD0406890u, 0xD0203858u); frame(strips[i][0], strips[i][1], strips[i][2], strips[i][3], t, hov == strip_id[i] ? 0xFFFFA040u : 0x90A8B0C8u); }
+  if (compact()) { float cr[4], ca[4]; compact_block(cr, ca); frame(cr[0], cr[1], cr[2], cr[3], t, 0xFF40A0FFu); }   // (8 Dec) the compact block, previewed
+  else for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) {
     float r[4]; bar_rect(g_cfg.bar[b], r); frame(r[0], r[1], r[2], r[3], t, 0xFF40A0FFu);
-    for (int part = 0; part < k_nparts; part++) {
+    for (int part = 0; part < 5; part++) {
       float h[4]; handle_rect(b, part, h); int lit = part == 4 && g_cfg.bar[b].shared;
       quad(h[0], h[1], h[2], h[3], lit ? 0xE0406030u : 0xD0182848u, lit ? 0xE0203018u : 0xD0080C20u); frame(h[0], h[1], h[2], h[3], t, hov == 2000 + b * 10 + part ? 0xFFFFA040u : 0x90A8B0C8u);
     }
   }
+  if (g_gp_union_on && !gauge_split()) frame(g_gp_union[0], g_gp_union[1], g_gp_union[2], g_gp_union[3], t, 0xFF40A0FFu);
   float r[4]; pk_rect(0, 0, PK_W, pk_h(), r);
-  quad(r[0], r[1], r[2], r[3], 0xE0182848u, 0xE0080C20u); frame(r[0], r[1], r[2], r[3], t, 0x90A8B0C8u);
+  panel_bg(dev, r, t);                                        // (6 Dec) its theme: a colour, Custom or a wallpaper
   float tw = (PK_W - 4) / 5.0f;
   for (int i = 0; i < 5; i++) { float q[4]; pk_rect(2 + i * tw, PK_HEAD, tw - 1, PK_TABS - 1, q); quad(q[0], q[1], q[2], q[3], i == g_pk_tab ? 0xE0405880u : 0xC0101830u, i == g_pk_tab ? 0xE0203050u : 0xC0080C20u); }
   float gy = (float)pk_grid_y();
@@ -1044,6 +1622,7 @@ static void draw_edit(IDirect3DDevice8 *dev, const Saved &sv, int hov) {
   }
   flush_quads(dev);
   tex_states(dev);
+  if (grip_tex) for (int i = 0; i < nstrips; i++) icon(dev, grip_tex, strips[i][0], strips[i][1], strips[i][2], strips[i][3], hov == strip_id[i] ? 0xFFFFD0A0u : 0xD2FFFFFFu);   // alpha 210 (utility_panel.lua)
   if (g_pk_tab < 4) for (int i = 0; i < PK_COLS * PK_ROWS; i++) {
     int vi = g_pk_scroll * PK_COLS + i; if (vi >= g_pk_nv) break;
     IDirect3DTexture8 *tx = texture(g_pk_all[g_pk_view[vi]].icon); if (!tx) continue;
@@ -1055,10 +1634,10 @@ static void draw_edit(IDirect3DDevice8 *dev, const Saved &sv, int hov) {
   if (dicon[0]) { IDirect3DTexture8 *tx = texture(dicon); float w = S * scale() * unit_x(), h = S * scale() * unit_y(); if (tx) icon(dev, tx, cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, 0xC0FFFFFFu); }
   restore(dev, sv);
   // text
-  for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) {
+  if (!compact()) for (int b = 0; b < HB_BARS; b++) if (g_cfg.bar[b].used) {
     static const char *const parts[5] = { "", "", "-", "+", "S" }; char n[8], shp[12];
     hb_fmt(shp, sizeof shp, "%dx%d", bar_cols(g_cfg.bar[b]), bar_rows(g_cfg.bar[b]));
-    for (int part = 0; part < k_nparts; part++) {
+    for (int part = 0; part < 5; part++) {
       float h[4]; handle_rect(b, part, h);
       const char *l = part == 0 ? (hb_fmt(n, sizeof n, "%d", b + 1), n) : part == 1 ? shp : parts[part];
       float s2 = 0.4f * unit_x() * scale(); text(h[0] + (h[2] - h[0] - measure(l) * s2) / 2, h[1], l, hov == 2000 + b * 10 + part ? 0x80805020u : 0x80808080u, s2);
@@ -1076,7 +1655,7 @@ static void draw_edit(IDirect3DDevice8 *dev, const Saved &sv, int hov) {
       pk_rect(PK_W - 14, y, 1, 1, r); text(r[0], r[1], ">", hov == 5201 + 2 * i ? 0x80805020u : 0x80808080u, sc);
     }
   } else {
-    static const char *const fname[4][2] = { { "Type", "School" }, { "", "" }, { "Type", "" }, { "Weapon", "" } };
+    static const char *const fname[4][3] = { { "Type", "School", "Scope" }, { "Role", "", "" }, { "Type", "Scope", "" }, { "Weapon", "Scope", "" } };
     for (int f = 0; f < pk_strips(); f++) {
       char l[64]; hb_fmt(l, sizeof l, "%s: %s", fname[g_pk_tab][f], g_pk_nopt[f] ? g_pk_opts[f][g_pk_f[f]] : "All");
       float y = (float)(PK_HEAD + PK_TABS + f * PK_STRIP);
@@ -1098,18 +1677,61 @@ static void draw_edit(IDirect3DDevice8 *dev, const Saved &sv, int hov) {
 }
 
 // ---------------------------------------------------------------------------------------------- hooks
+// (6 Dec) the chat log's highest top: the game's windows "menu    logwindo" and "menu    logwin2" (the menu manager's
+// list at [0x10621838]: a node +0 next, +0x10 the window; a window's name at (window +4) +0x46, visible while +0x70 is
+// 0, its place the shorts +0x8C x, +0x8E y in screen pixels: ui_layout.cpp, MENUS.md). The smallest top seen is kept
+// in hb_compact_log_top (480-high units), so the block stays above the log at the largest it has been.
+// (8 Dec, the audit: the value only ever went up the screen and was saved, so a log moved or made smaller was never
+// followed.) Chosen: follow the log. The top of the highest shown log window is read each scan (30 frames); a value that
+// differs from the saved one is taken once the same value has been seen on 4 scans in a row (4 is a choice: about 2 s),
+// so a log being dragged or resized is not followed step by step, and one moved down or up is followed. A first value (the
+// saved one 0) is taken at once, as before. Not known: whether the game moves the log's windows by itself for a moment
+// (a chat line opening); that is what the 4 scans are for. /htb compact reset was not added: following is safe with the wait.
+static void log_watch() {
+  if (!g_host->setting_int("hb_compact_above_log", 1)) return;
+  uint8_t *node = *xikit::game<uint8_t *>(0x10621838u); int guard = 0;
+  int best = g_host->setting_int("hb_compact_log_top", 0), was = best, seen = 0;
+  static int cand, cand_n;
+  for (; node && guard < 512; node = *reinterpret_cast<uint8_t **>(node), guard++) {
+    uint8_t *w = *reinterpret_cast<uint8_t **>(node + 0x10); if (!w) continue;
+    uint8_t *rec = *reinterpret_cast<uint8_t **>(w + 4); if (!rec) continue;
+    const char *nm = reinterpret_cast<const char *>(rec + 0x46);
+    if (memcmp(nm, "menu    logwindo", 16) && memcmp(nm, "menu    logwin2 ", 16)) continue;
+    if (w[0x70]) continue;
+    int top = (int)(*reinterpret_cast<int16_t *>(w + 0x8E) / unit_y());
+    if (top > 40 && top < 480 && (!seen || top < seen)) seen = top;   // this scan's highest shown log window
+  }
+  if (seen && was <= 0) best = seen;                                 // a first value is taken at once
+  else if (seen && seen != was) {                                    // a different one (higher or lower): when it has held
+    if (seen == cand) cand_n++; else { cand = seen; cand_n = 1; }
+    if (cand_n >= 4) best = seen;
+  }
+  if (!seen || seen == was || best != was) cand_n = 0;
+  if (best != was) { g_host->set_int("hb_compact_log_top", best); g_host->log("hotbar: the chat log's top is now %d (480-high units): the compact block keeps above it", best); }
+}
 static xikit::fn<decltype(&Menu_DrawLayers)> prev_Draw;
 static void __thiscall my_Draw(void *mng) {
   prev_Draw(mng);                                     // the game's windows first; the bars over them
   if (!g_host->setting_int("hb_show", 1)) return;
   if (++g_frame % 30 == 0) {
+    log_watch();
     reload(false);
     // (28 Nov) follow the game's own jobs (xistate::job, job_name): when they change, read the job's tables, as
     // "hb job" would. hb_follow_job=0, or a typed "hb job", turns it off.
     static int last_m = -1, last_s = -1;
     // (29 Nov) the inventory changed: autoitem slots made again from it (Petit Trois makes them at load and on changes)
     { unsigned was = g_inv_hash; inventory_read(); if (g_inv_hash != was && has_autoitem()) reload(true); }
-    { static unsigned lh; unsigned h = learned_hash(); if (h != lh) { lh = h; if (has_spec("xiv|bstpet|")) reload(true); } }
+    { static unsigned lh; unsigned h = learned_hash(); if (h != lh) { lh = h; reload(true); } }   // (7 Dec) any learned change: rows checked again (Petit Trois reloads on learning)
+    { static char pet[32] = "\x01";   // (7 Dec) the pet's table follows the pet out (Petit Trois's 0x068 reload): its name
+      char now[32] = ""; xistate::pet_name(now, sizeof now);                    // (xistate::pet_name: record +0x1FA, RECORD.md 13)
+      if (strcmp(now, pet)) { bool first = pet[0] == 1; hb_copy(pet, sizeof pet, now); hb_set_pet(now);
+        if (!first) { g_host->log("hotbar: the pet: %s", now[0] ? now : "none"); reload(true); } } }
+    { static int was = -1;   // (7 Dec) Petit Trois's gain/lose buff reloads (xivhotbar2.lua 1080-1113): Level Restriction 143,
+      // Level Sync 269, Astral Flow 55, Tabula Rasa 377 (Windower's numbers, a lead, as the hotbar's other statuses)
+      int now = (xistate::has_status(143) ? 1 : 0) | (xistate::has_status(269) ? 2 : 0) | (xistate::has_status(55) ? 4 : 0) | (xistate::has_status(377) ? 8 : 0);
+      if (now != was) { bool first = was < 0; was = now; if (!first) reload(true); } }
+    { static int pl = -1, ps = -1; int l0 = 0, l1 = 0; xistate::job(0, &l0); xistate::job(1, &l1);   // (7 Dec) a level change (up, down, a level sync):
+      if (l0 != pl || l1 != ps) { bool was = pl >= 0; pl = l0; ps = l1; if (was) reload(true); } }    // rows checked again, as Petit Trois's 0x061 reload
     { static int hz = -1; int h = g_host->setting_int("hb_horizon", 0); if (h != hz) { bool was = hz >= 0; hz = h; hb_set_horizon(h); if (was) reload(true); } }
     // (29 Nov) Petit Trois's weapon switching (xivhotbar2.lua set_weapon_type, action_manager.lua): the main and ranged
     // weapons' skills name tables of the job file ("Sword", "Club"...: weaponskill_types) that are read as sets.
@@ -1133,6 +1755,35 @@ static void __thiscall my_Draw(void *mng) {
                     cur[0][0] ? cur[0] : "none", cur[1][0] ? ", " : "", cur[1]);
         hb_copy(cur[0], 32, now[0]); hb_copy(cur[1], 32, now[1]);
       }
+      // (7 Dec, the owner's run: SCH's bar 1, the weapon skills, empty, and no "weapons' sets" line) say once what the
+      // main weapon's lookup gave, so a run shows whether the item or its skill is not found
+      static int said_item = -1; int it0 = g_test_inv >= 0 ? g_test_inv : xistate::equipped_item(0);
+      if (g_host->setting_int("hb_weapons", 1) && it0 != said_item) {
+        said_item = it0;
+        g_host->log("hotbar: the main weapon: item %d (equipment slot 0), its weapon set \"%s\"%s", it0, hb_weapon_set(it0), hb_weapon_set(it0)[0] ? "" : ": none, so no weapon skill table is read");
+      }
+    }
+    // (7 Dec, the owner: SCH's bars mostly empty) Petit Trois's stance tables (action_manager.lua buff_table and the
+    // STANCE step of parse_binds): 'Light Arts', 'Dark Arts', 'Addendum: White', 'Addendum: Black', an Addendum's Arts
+    // with it. Petit Trois follows the last stance ability used; here the statuses in effect, by Windower's numbers
+    // (buffs.lua: 358 Light Arts, 359 Dark Arts, 401 Addendum: White, 402 Addendum: Black; a lead, as the SCH gauge's).
+    {
+      static char cur[2][32];
+      char now[2][32] = { "", "" };
+      if (xistate::has_status(401)) { hb_copy(now[0], 32, "Light Arts"); hb_copy(now[1], 32, "Addendum: White"); }
+      else if (xistate::has_status(402)) { hb_copy(now[0], 32, "Dark Arts"); hb_copy(now[1], 32, "Addendum: Black"); }
+      else if (xistate::has_status(358)) hb_copy(now[0], 32, "Light Arts");
+      else if (xistate::has_status(359)) hb_copy(now[0], 32, "Dark Arts");
+      if (strcmp(now[0], cur[0]) || strcmp(now[1], cur[1])) {
+        if (!g_have_ovr) { g_ovr = g_cfg; g_have_ovr = 1; }
+        for (int k = 0; k < 2; k++) if (cur[k][0] && strcmp(cur[k], now[0]) && strcmp(cur[k], now[1])) set_override(nullptr, nullptr, 1, cur[k]);   // off
+        for (int k = 0; k < 2; k++) if (now[k][0] && strcmp(now[k], cur[0]) && strcmp(now[k], cur[1])) {
+          bool on = false; for (int i = 0; i < g_ovr.nsets; i++) on |= hb_ieq(g_ovr.sets[i], now[k]);
+          if (!on) set_override(nullptr, nullptr, 1, now[k]);
+        }
+        g_host->log("hotbar: the stance's sets: %s%s%s", now[0][0] ? now[0] : "none", now[1][0] ? ", " : "", now[1]);
+        hb_copy(cur[0], 32, now[0]); hb_copy(cur[1], 32, now[1]);
+      }
     }
     if (g_host->setting_int("hb_follow_job", 1) && !g_user_job) {
       int m = xistate::job(0, nullptr), sj = xistate::job(1, nullptr);
@@ -1145,7 +1796,8 @@ static void __thiscall my_Draw(void *mng) {
   g_made_this_frame = 0;
   for (int b = 0; b < HB_BARS; b++) for (int i = 0; i < HB_SLOTS; i++) if (g_flash[b][i] > 0) g_flash[b][i]--;
   poll_keys();
-  if (g_edit) edit_frame();
+  take_keys_update();                                              // (6 Dec) the keys taken from the game's actions
+  if (g_edit || g_dr) edit_frame();
   CDx *cdx = *xikit::game<CDx *>(0x1045666Cu);
   if (cdx && cdx->pDevice) { g_dev = cdx->pDevice; if (!ui_hidden()) draw(cdx->pDevice); }
   if (g_queue_tag) { g_queue_tag = 0; g_env = !g_env; }
@@ -1167,6 +1819,11 @@ static void __thiscall my_Down(void *self) {
     g_swallow = 1;
     if (g_edit) { edit_down(x, y, o); return; }
     if (o == 1000) g_queue_tag = 1;
+    else if (o == 1003) toggle_edit(-1);                                  // (8 Dec) the lock button: layout mode on
+    else if (o == 1001 || o == 1002) compact_flip(o == 1001 ? -1 : 1);
+    else if (o < 0 && g_host->setting_int("hb_drag_bars", 1)) {           // (7 Dec) the bar's (or the block's) frame: drag it
+      if (compact()) { g_dr = DR_CMP; g_dr_dx = (float)x; g_dr_dy = (float)y; g_gp_start[0] = pos_get("hb_compact_dx", 0); g_gp_start[1] = pos_get("hb_compact_dy", 0); }
+      else { int b = -o - 1; float r[4]; bar_rect(g_cfg.bar[b], r); g_dr = DR_BAR; g_dr_b = b; g_dr_dx = x - r[0]; g_dr_dy = y - r[1]; } }
     else if (o > 0 && g_queue_b < 0) { g_queue_b = o / 100 - 1; g_queue_s = o % 100 - 1; g_queue_how = "(click)"; }
     return;
   }
@@ -1174,7 +1831,7 @@ static void __thiscall my_Down(void *self) {
 }
 static xikit::fn<decltype(&Cursor_ToggleFlag1)> prev_Up;
 static void __thiscall my_Up(void *self) {
-  if (g_swallow) { g_swallow = 0; int x, y; if (g_edit && g_dr && cursor(&x, &y)) edit_up(x, y); else g_dr = DR_NONE; return; }
+  if (g_swallow) { g_swallow = 0; int x, y; if (g_dr && cursor(&x, &y)) edit_up(x, y); else g_dr = DR_NONE; return; }
   prev_Up(self);
 }
 
@@ -1195,6 +1852,88 @@ static bits32 __thiscall my_Queue(void *self, int n) {
   return prev_Queue(self, n);
 }
 extern "C" __declspec(dllexport) void hb_test_macros(long *taken, long *passed) { *taken = g_macro_taken; *passed = g_macro_passed; }
+
+// (6 Dec, the owner: keys the game does not also act on) A slot's key taken from the game. Every key binding of the
+// game's actions is tested through Cell_TestFlagKind (0x10123380, cdecl (DIK key, kind); the action query 0x10123A70
+// calls it for the bound key: tree/src/NetCellFont.cpp, NetCellFont_TestCommand36CF60; docs/INPUT.md 4). Answering
+// "not pressed" there for a key a slot is bound to (with the slot's own Ctrl/Alt/Shift held, as same_key matches it)
+// keeps the game's actions off that key; the hotbar itself reads keys from the window's messages, not from there.
+// What it does not cover (INPUT.md 8): the two listeners told inside the poll (the key-binding screens, which only store
+// a key while they are open) and the chat line's own Enter/Esc; the macro keys are QueueEntry's, above. A key's DIK
+// code is its scan code, with 0x80 for an E0-prefixed one (dinput.h: DIK_RCONTROL 0x9D = DIK_LCONTROL 0x1D | 0x80),
+// from Windows' MapVirtualKey(vk, MAPVK_VK_TO_VSC_EX), read once per key. hb_take_keys=0 lets the game see them.
+static uint8_t g_take[256];              // per DIK key, a bit per Ctrl/Alt/Shift combination a slot is bound with
+static long g_keys_taken;
+static int vk_dik(int vk) {
+  static int16_t cache[256]; static bool done[256];
+  if (vk <= 0 || vk > 255) return 0;
+  if (!done[vk]) { unsigned sc = MapVirtualKeyA((unsigned)vk, 4 /* MAPVK_VK_TO_VSC_EX */); cache[vk] = (int16_t)(((sc >> 8) == 0xE0 ? 0x80 : 0) | (sc & 0x7F)); done[vk] = true; }
+  return cache[vk];
+}
+static int mods_bit(int ctrl, int alt, int shift) { return 1 << ((ctrl ? 1 : 0) | (alt ? 2 : 0) | (shift ? 4 : 0)); }
+static void take_keys_update() {
+  memset(g_take, 0, sizeof g_take);
+  // (6 Dec) not while the bars are hidden (an event among them: its dialogue keys stay the game's)
+  if (!g_host->setting_int("hb_take_keys", 1) || !g_host->setting_int("hb_show", 1) || ui_hidden()) return;
+  auto add = [](const HbKey &k) { int d = vk_dik(k.vk); if (d > 0 && d < 256) g_take[d] |= (uint8_t)mods_bit(k.ctrl, k.alt, k.shift); };
+  if (g_cfg.env_key.vk) add(g_cfg.env_key);
+  if (compact() && g_cfg.cprev.vk) add(g_cfg.cprev);
+  if (compact() && g_cfg.cnext.vk) add(g_cfg.cnext);
+  if (cnum_on()) for (int p = 0; p < 12; p++) { HbKey k; memset(&k, 0, sizeof k); k.vk = k_numvk[p]; int b, i; if (cnum_slot(p, &b, &i)) add(k); }
+  for (int b = 0; b < HB_BARS && b < g_cfg.nbars; b++) {
+    if (!g_cfg.bar[b].used) continue;
+    for (int i = 0; i < HB_SLOTS; i++) { const HbKey &k = g_cfg.bar[b].key[i]; if (!k.vk || (k.dflt && default_key_off(b, i))) continue; add(k); }
+  }
+}
+static xikit::fn<decltype(&Cell_TestFlagKind)> prev_Key;
+static undefined4 __cdecl my_Key(uint32_t key, undefined4 kind) {
+  if (key < 256 && g_take[key]) {
+    auto held = [](uint32_t a, uint32_t b) { return (char)prev_Key(a, 4) != 0 || (char)prev_Key(b, 4) != 0; };
+    if (g_take[key] & mods_bit(held(0x1D, 0x9D), held(0x38, 0xB8), held(0x2A, 0x36))) { g_keys_taken++; return 0; }
+  }
+  return prev_Key(key, kind);
+}
+extern "C" __declspec(dllexport) long hb_test_keys_taken(void) { return g_keys_taken; }
+// (tests) compact mode: mode (-1 back to the settings), row length, a flip; returns the page (from 1) and the pages
+extern "C" __declspec(dllexport) int hb_test_compact(int mode, int n, int flip, int *pages) {
+  g_test_cmp = mode; g_test_cn = n; if (flip) compact_flip(flip); if (pages) *pages = compact_pages(); return g_cpage + 1;
+}
+
+// ---- (6 Dec) a controller, as FFXIV's cross hotbar (docs/HOTBAR_PLAN.md 5; the model from XIVCrossbar and Thorny's
+// Crossbar, ideas only). The game's pad read (6A995428; docs/INPUT.md 3): the poll (0x10005A40) calls
+// InputDevices_CallPtr10456550IfEnabled (0x10008EA0, stdcall (user, state), ret 8: purges.json) at 0x10006CF7, its one
+// call; it calls the pointer 0x10456550 (the game's xinputdll.dll's XInputGetState_) as cdecl (`add esp, 8` after it,
+// 0x10008EBE) and returns its result (0: a state). The poll reads the 16-byte state it passed (zeroed at
+// 0x10006CD7..0x10006CF3) as XInput.h's XINPUT_STATE: the buttons word at +4 (`and edx, 0xFFFF` of [esp+0x58]), the
+// left trigger byte at +6 ([esp+0x5A]), the right at +7 ([esp+0x5B]). The hook sees the state first and changes it
+// before the game reads it: so the game never sees a button the hotbar takes.
+// The model (hb_pad=1; choices of this hotbar, stated): hold the left trigger for bar hb_pad_l's first 8 slots, the
+// right for hb_pad_r's, both for hb_pad_lr's; the d-pad's up, right, down, left are slots 1-4 and the face buttons' top,
+// right, bottom, left (Y, B, A, X) slots 5-8 (FFXIV's two crosses). While a trigger is held the d-pad, the face
+// buttons and the shoulders are taken from the game; the triggers are always taken (the game's default puts its macro
+// palettes on them, which hotbar mode hides). A trigger counts past XInput.h's XINPUT_GAMEPAD_TRIGGER_THRESHOLD, 30.
+// The button bits are XInput.h's (DPAD_UP 0x1, DOWN 0x2, LEFT 0x4, RIGHT 0x8, LEFT_SHOULDER 0x100, RIGHT_SHOULDER 0x200,
+// A 0x1000, B 0x2000, X 0x4000, Y 0x8000). A DirectInput pad (the game's other path) is not read yet.
+struct PadState { uint32_t packet; uint16_t buttons; uint8_t lt, rt; int16_t lx, ly, rx, ry; };
+static xikit::fn<decltype(&InputDevices_CallPtr10456550IfEnabled)> prev_Pad;
+static undefined4 __stdcall my_Pad(undefined4 user, undefined4 state) {
+  undefined4 r = prev_Pad(user, state);
+  if (r != 0 || !state || !pad_on() || ui_hidden()) { g_pad_set = 0; return r; }
+  PadState *ps = reinterpret_cast<PadState *>((uintptr_t)state);
+  int l = ps->lt > 30, rr = ps->rt > 30; g_pad_set = l && rr ? 3 : l ? 1 : rr ? 2 : 0;
+  static const uint16_t bit[8] = { 0x0001, 0x0008, 0x0002, 0x0004, 0x8000, 0x2000, 0x1000, 0x4000 };   // up right down left Y B A X
+  uint16_t now = ps->buttons, edge = (uint16_t)(now & ~g_pad_prev); g_pad_prev = now;
+  if (g_pad_set) {
+    int b = g_host->setting_int(g_pad_set == 1 ? "hb_pad_l" : g_pad_set == 2 ? "hb_pad_r" : "hb_pad_lr", g_pad_set) - 1;
+    for (int i = 0; i < 8; i++) if ((edge & bit[i]) && b >= 0 && b < HB_BARS && g_cfg.bar[b].used && i < g_cfg.bar[b].slots && g_queue_b < 0) {
+      g_queue_b = b; g_queue_s = i; g_queue_how = "(pad)"; g_pad_runs++;
+    }
+    ps->buttons &= (uint16_t)~(0x000F | 0x0300 | 0xF000); g_pad_taken++;
+  }
+  ps->lt = ps->rt = 0;
+  return r;
+}
+extern "C" __declspec(dllexport) void hb_test_pad(int on, int *set, long *runs, long *taken) { g_test_pad = on; if (set) *set = g_pad_set; if (runs) *runs = g_pad_runs; if (taken) *taken = g_pad_taken; }
 
 // The game's macro palettes, never shown in hotbar mode. TextInputFiles_UpdateMenuState (0x101A2E80) is the only code
 // that opens them: MenuMng_OpenByName (0x1015E350) with "menu    mcr1pall" or "menu    mcr2pall" (the requested name;
@@ -1226,11 +1965,20 @@ static void __thiscall my_Act(void *self, undefined4 *rec) {
     namespace A = xistate::action;
     if (A::targets(rec) >= 1 && A::actions(rec, 0) >= 1 &&
         hb_sc_action(A::actor_id(rec), A::param(rec), A::target_id(rec, 0), A::message(rec, 0, 0), hb_now_ms())) g_sc_used++;
+    // (6 Dec) COR's roll number for the gauge: the player's own job ability (category 6) with message 420 (a roll) or
+    // 424 (double-up), its param the roll's ability, the action's param the number (Windower's numbers, a lead)
+    if (A::category(rec) == 6 && A::targets(rec) >= 1 && A::actions(rec, 0) >= 1) {
+      int m = A::message(rec, 0, 0); void *me = xistate::self_record();
+      if ((m == 420 || m == 424) && me && A::actor_id(rec) == xistate::record_id(me)) cor_seen((int)A::param(rec), (int)A::action_param(rec, 0, 0));
+    }
   }
   prev_Act(self, rec);
 }
 extern "C" __declspec(dllexport) void hb_test_sc(unsigned target, int statuses, long *seen, long *used) { g_test_target = target; g_test_status = statuses; if (seen) *seen = g_sc_seen; if (used) *used = g_sc_used; }
 extern "C" __declspec(dllexport) void hb_test_clock(int ms) { hb_clock_add(ms); }
+extern "C" __declspec(dllexport) void hb_test_gauge_job(int j, int lvl) { g_test_gjob = j; g_test_glvl = lvl; }
+extern "C" __declspec(dllexport) int hb_test_walls(char *first, char *second, int n) { walls_load(); hb_copy(first, n, g_nwall > 0 ? g_wname[0] : ""); hb_copy(second, n, g_nwall > 1 ? g_wname[1] : ""); return g_nwall; }
+extern "C" __declspec(dllexport) int hb_test_pk_h(int tab, int *need) { int t = g_pk_tab; g_pk_tab = tab; int h = pk_h(); g_pk_tab = t; if (need) *need = PK_HEAD + PK_TABS + 4 + k_ncfg * 12; return h; }
 extern "C" __declspec(dllexport) void hb_test_weapon(int item_id) { g_test_inv = item_id; }   // a main weapon's item id for the test; -1 the game's
 extern "C" __declspec(dllexport) int hb_test_item(int b, int s, int *id, int *count) {
   if (b < 1 || b > HB_BARS || s < 1 || s > HB_SLOTS) return 0;
@@ -1277,6 +2025,16 @@ extern "C" __declspec(dllexport) int hb_test_pk_rect(int code, float *r4) {
 }
 extern "C" __declspec(dllexport) int hb_test_pick(int *tab, char *first, int firstlen) { pk_filter(); *tab = g_pk_tab; hb_copy(first, firstlen, g_pk_nv ? g_pk_all[g_pk_view[0]].name : ""); return g_pk_nv; }
 extern "C" __declspec(dllexport) int hb_test_edit(void) { return g_edit; }
+// (8 Dec) the lock button's rectangle and its grip strip (1 when there is one), the whole gauge set's rectangle and a part's
+// (as drawn last; 1 when drawn), and the compact block's strip
+extern "C" __declspec(dllexport) int hb_test_lock(float *r4, float *strip4) { float a[4], b[4]; if (!lock_rect(a, b)) return 0; memcpy(r4, a, 16); memcpy(strip4, b, 16); return 1; }
+extern "C" __declspec(dllexport) int hb_test_gauge_rect(int part, float *r4, float *strip4) {      // part 0..k_gparts-1, or k_gparts: the whole set
+  const float *r = part == k_gparts ? g_gp_union : part >= 0 && part < k_gparts ? g_gp[part] : nullptr;
+  int on = part == k_gparts ? g_gp_union_on : r ? g_gp_on[part] : 0;
+  if (on) { memcpy(r4, r, 16); gauge_strip(r, strip4); }
+  return on;
+}
+extern "C" __declspec(dllexport) void hb_test_compact_strip(float *r4) { compact_strip(r4); }
 // (29 Nov) a slot's state as the game gives it (kind, record, ticks, total, charges, next, state) and its tooltip lines
 extern "C" __declspec(dllexport) int hb_test_slotstate(int b, int s, int *o7) {
   if (b < 1 || b > HB_BARS || s < 1 || s > HB_SLOTS) return 0;
@@ -1320,18 +2078,24 @@ static const char *k_default =
   "# <row> <slot>, /htb rename <row> <slot> <label> (underscores for spaces). What layout mode changes is kept in\n"
   "# hotbar_layout.txt (bars) and hotbar_slots_<job>.txt (slots), read after this file; this file is not written.\n"
   "# Click the Field/Battle tag left of bar 1 to switch too.\n"
+  "# (7 Dec, the owner) The slots by default: XIVhotbar2 Petit Trois Edition's examples (its data/Examples: General.lua\n"
+  "# and one file a job), which Prishe installs in prishe\\hotbar\\data; with no \"xiv\" line they are read from there, the\n"
+  "# job and subjob followed from the game. Its seven bars (its defaults.lua HotbarCount 7: bars 1-4 and 7 across, 5 and\n"
+  "# 6 on the right, each two across and six down: the owner's, 7 Dec), placed in this hotbar's units. The controller's crosses run bars 1, 2 and 3 (hb_pad_l, _r, _lr).\n"
   "bar 1 12 165 -110\n"
-  "bar 2 12 165 -140\n"
-  "1.1 none Attack = /attack <t>\n"
-  "1.2 none Check = /check <t>\n"
-  "1.3 none Heal = /heal\n"
-  "1.4 none Follow = /follow <t>\n"
-  "1.5 none Map = /map\n"
-  "2.1 none Wave = /wave\n"
-  "2.2 none Bow = /bow\n";
+  "bar 2 12 165 -142\n"
+  "bar 3 12 165 -174\n"
+  "bar 4 12 165 -206\n"
+  "bar 5 12 478 -110 c2\n"
+  "bar 6 12 537 -110 c2\n"
+  "bar 7 12 165 -238\n";
 
 extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   g_host = host;
+  host->declare_int("hb_compact_skip", 1, 0, 1, "compact mode: 1 leaves out the rows with no action in the environment shown (field or battle), so the pages are full");
+  host->declare_int("hb_grip", 6, 0, 20, "how far past a bar's edge its frame can be gripped to drag it (640x480 units)");
+  host->declare_int("hb_drag_bars", 1, 0, 1, "1: a bar (or the compact block) moves when dragged by its frame, also outside layout mode");
+  host->declare_int("hb_outline", 1, 0, 1, "1: the hotbar's text with a dark outline");
   host->declare_int("hb_show", 1, 0, 1, "1: show the hotbar (clicks work only while it shows; keys while hb_show is 1)");
   host->declare_int("hb_dry", 0, 0, 1, "1: log a slot's line instead of running it (to try a hotbar.txt)");
   host->declare_int("hb_log", 1, 0, 1, "1: a line in xikit.log each time a slot runs");
@@ -1345,20 +2109,55 @@ extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   host->declare_int("hb_names", 1, 0, 1, "1: the action's name under its slot");
   host->declare_int("hb_costs", 1, 0, 1, "1: the MP or TP cost in the slot's corner");
   host->declare_int("hb_keys", 1, 0, 1, "1: the slot's key in its corner");
-  host->declare_int("hb_bg", 0, 0, 9, "the bars' backdrop: 0 the hotbar's own, 1 none, 2-9 Petit Trois's dark, blue, sky blue, purple, yellow, pine, red, orange");
+  host->declare_int("hb_bg", 0, 0, 999, "the bars' backdrop: 0 the hotbar's own, 1 none, 2-9 Petit Trois's dark, blue, sky blue, purple, yellow, pine, red, orange; 10, 11 the game's own window frame (grey, blue); 12 Custom (hotbar.txt's background line), 13+ the wallpapers found under XIVhotbar2's images\\");
+  host->declare_int("hb_panel_bg", 0, 0, 999, "the picker and Cfg panel's background: 0 the hotbar's own, 1-8 Petit Trois's colours, 9 Custom, 10+ the wallpapers");
+  host->declare_int("hb_wall_alpha", 180, 0, 255, "a background image's opacity (Petit Trois's 180)");
   host->declare_int("hb_alpha", 160, 0, 255, "the slots' opacity (empty slots 3/5 of it)");
   host->declare_int("hb_sweep", 1, 0, 1, "1: a dark sweep over a slot while its recast runs (the part left)");
   host->declare_int("hb_barnums", 1, 0, 1, "1: each bar's number at its left");
   host->declare_int("hb_horizon", 0, 0, 1, "1: the spells of the Horizon server (Petit Trois's priv_res/horizon_spells.lua) instead of spells.lua");
   hb_set_horizon(host->setting_int("hb_horizon", 0));
   hb_set_learned(learned_cb);
+  hb_set_skills(skill_cb);                                // (7 Dec) weapon skills' min_skill against the game's skill values
   host->declare_int("hb_weapons", 1, 0, 1, "1: read the job file's tables named for the main and ranged weapons' skills (Sword, Club...) as sets (Petit Trois's weapon switching)");
   host->declare_int("hb_sc", 1, 0, 1, "1: outline the slots that would make a skillchain on the target now (Petit Trois's rules)");
   host->declare_int("hb_mb", 1, 0, 1, "1: outline the spells that would magic burst on the target now");
   host->declare_int("hb_desc", 1, 0, 1, "1: the action's description in the tooltip (XIVhotbar2's priv_res descriptions)");
+  host->declare_int("hb_pad", 0, 0, 1, "1: a controller (XInput) runs the bars as FFXIV's cross hotbar: hold a trigger, press the d-pad or a face button");
+  host->declare_int("hb_pad_l", 1, 1, 10, "controller: the bar the left trigger holds (its first 8 slots)");
+  host->declare_int("hb_pad_r", 2, 1, 10, "controller: the bar the right trigger holds");
+  host->declare_int("hb_pad_lr", 3, 1, 10, "controller: the bar both triggers hold");
+  host->declare_int("hb_hide_nochar", 1, 0, 1, "1: the bars are hidden while there is no player (the title and login screens: the game's player record index is 0)");
+  host->declare_int("hb_hide_event", 1, 0, 1, "1: the bars are hidden while an event (a cutscene) runs (the game's own event flag)");
+  host->declare_int("hb_inv", 1, 0, 1, "1: the inventory's count (used/size) above the bars, yellow at 10 free or fewer, red at 5 (Petit Trois)");
+  host->declare_int("hb_compact", 0, 0, 2, "compact mode: 0 off, 1 a two-row block at the bottom right, 2 at the bottom left (/htb compact)");
+  host->declare_int("hb_compact_slots", 6, 1, 24, "compact mode: slots in a row");
+  host->declare_int("hb_compact_dx", 0, -640, 640, "compact mode: the block moved right (640x480 units)");
+  host->declare_int("hb_compact_dy", 0, -480, 480, "compact mode: the block moved down (640x480 units)");
+  host->declare_int("hb_confirm_st", 1, 0, 1, "1: a spell, ability or weapon skill slot pressed while a sub-target cursor (<st>) is up confirms that target (Petit Trois's ConfirmSubtargetIfNecessary)");
+  host->declare_int("hb_gauges", 1, 0, 1, "1: XIVhotbar2's job gauges (DNC, SCH, COR, RUN) above the bars");
+  host->declare_int("hb_gauge_scale", 40, 10, 200, "the job gauges' size, percent of their art at a 640-wide unit (a choice: 40)");
+  host->declare_int("hb_gauge_split", 1, 0, 1, "job gauges: 1 split (each part has its own place, dragged on its own), 0 together (the set moves as one by hb_gauge_dx/dy; /htb gauges together|split)");
+  host->declare_int("hb_lock", 1, 0, 1, "1: Petit Trois's lock/unlock button left of bar 1: a click enters and leaves layout mode");
+  host->declare_int("hb_lock_dx", 0, -640, 640, "the lock button moved right (640x480 units; dragged by its grip strip in layout mode)");
+  host->declare_int("hb_lock_dy", 0, -480, 480, "the lock button moved down (640x480 units)");
+  host->declare_int("hb_gauge_dx", 0, -640, 640, "the job gauges moved right (640x480 units)");
+  host->declare_int("hb_gauge_dy", 0, -480, 480, "the job gauges moved down (640x480 units)");
+  for (int p = 0; p < k_gparts; p++) {                    // (7 Dec) each part on its own (drag it in /htb move)
+    static const char *const nm[k_gparts] = { "DNC's finishing moves", "SCH's dagger", "SCH's gems", "SCH's stratagems", "SCH's Sublimation", "COR's cards", "RUN's runes" };
+    static char d[k_gparts][2][64]; hb_fmt(d[p][0], 64, "%s moved right (640x480 units)", nm[p]); hb_fmt(d[p][1], 64, "%s moved down (640x480 units)", nm[p]);
+    host->declare_int(gp_key(p, 0), 0, -640, 640, d[p][0]); host->declare_int(gp_key(p, 1), 0, -480, 480, d[p][1]);
+  }
+  host->declare_int("hb_compact_numbers", 1, 0, 1, "compact mode: 1 the shown slots run on the plain number line (1-0 - =), the bars' default keys off");
+  host->declare_int("hb_compact_above_log", 1, 0, 1, "compact mode: 1 keep the block above the chat log at the largest it has been");
+  host->declare_int("hb_compact_log_top", 0, 0, 480, "compact mode: the chat log's top the compact block keeps above (480-high units; set by the hotbar: followed when the log moves and the new top holds for 4 scans; 0 to forget)");
+  host->declare_int("hb_true_costs", 1, 0, 1, "1: costs follow the buffs that change them (Manafont, Penury, Parsimony, Apogee, Trance; Petit Trois's rules)");
+  host->declare_int("hb_take_keys", 1, 0, 1, "1: the game's own actions do not see a key a slot is bound to (with the slot's Ctrl/Alt/Shift)");
   host->declare_int("hb_mode", 1, 0, 1, "1 hotbar: the game's macro keys run bars 2 and 3 and its macro palettes stay hidden; 0 macro: the game's macros run, keys for bar 1 (/htb mode)");
   const char *dir = host->dir ? host->dir : ".";
-  if (!hb_mtime(dir) && hb_write_file(dir, "hotbar.txt", k_default)) host->log("hotbar: wrote an example hotbar.txt");
+  if (!hb_mtime(dir) && hb_create_file(dir, "hotbar.txt", k_default)) host->log("hotbar: wrote an example hotbar.txt");
+  else if (!hb_mtime(dir)) host->log("hotbar: no example hotbar.txt written: one is there whose time and size could not be read (_stat64 failed; it is kept), or the folder %s cannot be written", dir);
+  else if (int m = hb_migrate_defaults(dir)) host->log("hotbar: bars 5 and 6 at the earlier defaults made two across, six down (%d lines)", m);
   reload(true);
   xicmd::add("htb", typed_hb);                                      // /htb, as Petit Trois's //htb (one slash: no Windower)
   if (xicmd::install(host) != XIKIT_OK) host->log("hotbar: Command_RunLine not hooked: typed /htb commands go to the game");
@@ -1367,6 +2166,10 @@ extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   if (r) return r;
   if (XI_HOOK(host, TextInputFiles_QueueEntry, my_Queue, prev_Queue))
     host->log("hotbar: TextInputFiles_QueueEntry not hooked: the game's macros always run (hotbar mode has no effect)");
+  if (XI_HOOK(host, Cell_TestFlagKind, my_Key, prev_Key))
+    host->log("hotbar: Cell_TestFlagKind not hooked: the game also acts on the slots' keys");
+  if (XI_HOOK(host, InputDevices_CallPtr10456550IfEnabled, my_Pad, prev_Pad))
+    host->log("hotbar: the pad's read (InputDevices_CallPtr10456550IfEnabled) not hooked: no controller (hb_pad)");
   if (XI_HOOK(host, MenuMng_OpenByName, my_Open, prev_Open))
     host->log("hotbar: MenuMng_OpenByName not hooked: the game's macro palettes show in hotbar mode");
   g_sc_hooked = !XI_HOOK(host, fn_1018D170, my_Act, prev_Act);

@@ -1,4 +1,5 @@
 // hotbar_core.cpp -- the hotbar's Windows side (Windows headers only; the tree's headers define some Windows names
+// Licence: tables in this file come from XIVhotbar2 Petit Trois Edition (BSD-3); hotbar_NOTICE.txt carries its notice.
 // themselves): hotbar.txt, XIVhotbar2's job files, resource tables and keybinds, key state, images (WIC), the clock.
 #include <windows.h>
 #include <wincodec.h>
@@ -17,6 +18,16 @@ int hb_ieq(const char *a, const char *b) { return _stricmp(a, b) == 0; }
 static int g_clock_add;                                              // (tests: hb_clock_add moves the clock on)
 unsigned hb_now_ms(void) { return GetTickCount() + (unsigned)g_clock_add; }
 extern "C" void hb_clock_add(int ms) { g_clock_add += ms; }
+// (8 Dec, the owner: their hotbar.txt found missing or the example at every start) a file written only if none is there:
+// CREATE_NEW never opens an existing file, so the example can never replace the player's hotbar.txt, whatever
+// hb_mtime said (it answers "none" for any failure of _stat64, not only for a missing file)
+int hb_create_file(const char *dir, const char *name, const char *text) {
+  char path[MAX_PATH]; snprintf(path, sizeof path, "%s\\%s", dir, name);
+  HANDLE h = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (h == INVALID_HANDLE_VALUE) return 0;
+  DWORD n = (DWORD)strlen(text), put = 0; BOOL ok = WriteFile(h, text, n, &put, nullptr); CloseHandle(h);
+  return ok && put == n;
+}
 int hb_write_file(const char *dir, const char *name, const char *text) {
   char path[MAX_PATH]; snprintf(path, sizeof path, "%s\\%s", dir, name);
   FILE *f = fopen(path, "w"); if (!f) return 0;
@@ -257,6 +268,34 @@ static const Res *find_res(const ResTab *t, const char *name) {
 static int g_horizon, g_res_horizon = -1; static int (*g_learned)(int, int);
 extern "C" void hb_set_horizon(int on) { g_horizon = on != 0; }
 extern "C" void hb_set_learned(int (*learned)(int, int)) { g_learned = learned; }
+// (7 Dec, the owner: "it tries to show every job and subjob possible") the levels the rows are checked against
+// (hb_set_levels; 0: not known, no level check), and the rows left out by the check at the last hb_read
+static int g_ml, g_sl, g_rejected; static char g_rej_first[64];
+extern "C" void hb_set_levels(int main_lv, int sub_lv) { g_ml = main_lv; g_sl = sub_lv; }
+// (7 Dec) the pet's name (its job-file table, Petit Trois's petname_actions: after the subjob's), "" none; and the
+// player's combat skills by Windower's skill number (-1 not known: no skill check)
+static char g_pet[32]; static int (*g_skill)(int);
+extern "C" void hb_set_pet(const char *name) { snprintf(g_pet, sizeof g_pet, "%s", name ? name : ""); }
+extern "C" void hb_set_skills(int (*skill)(int)) { g_skill = skill; }
+// Petit Trois's priv_res/weapon_skills_levels.lua: '[n] = { id = n, en = "...", skill = s, min_skill = k, min_level = l }'
+struct WsLv { int id, skill, min_skill, min_level; };
+static WsLv *g_wslv; static int g_nwslv; static char g_wslv_dir[MAX_PATH];
+static int lua_int(const char *line, const char *key) { const char *p = strstr(line, key); if (!p) return 0; p += strlen(key); while (*p == ' ' || *p == '=') p++; return atoi(p); }
+static void load_wslv(const char *xiv) {
+  if (!_stricmp(g_wslv_dir, xiv)) return; snprintf(g_wslv_dir, sizeof g_wslv_dir, "%s", xiv);
+  free(g_wslv); g_wslv = nullptr; g_nwslv = 0;
+  char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\priv_res\\weapon_skills_levels.lua", xiv);
+  long len = 0; char *b = read_file(p, &len); if (!b) return;
+  int cap = 0; for (char *q = b; *q; q++) cap += *q == '\n'; g_wslv = (WsLv *)calloc(cap + 1, sizeof *g_wslv);
+  for (char *line = strtok(b, "\n"); line; line = strtok(nullptr, "\n")) {
+    const char *t = line; while (*t == ' ' || *t == '\t') t++; if (*t != '[' || !strstr(t, "id =")) continue;
+    const char *sk = strstr(t, " skill ="); WsLv w = { lua_int(t, "id ="), sk ? lua_int(sk, " skill =") : 0, lua_int(t, "min_skill ="), lua_int(t, "min_level =") };
+    if (g_wslv) g_wslv[g_nwslv++] = w;
+  }
+  free(b);
+}
+static const WsLv *wslv(int id) { for (int i = 0; i < g_nwslv; i++) if (g_wslv[i].id == id) return &g_wslv[i]; return nullptr; }
+extern "C" int hb_rejected(char *first, int n) { if (first) snprintf(first, n, "%s", g_rej_first); return g_rejected; }
 static void load_resources(const char *xiv, const char *windower) {
   // (29 Nov) Windower's monster abilities: <windower>\res\monster_abilities.lua, the folder hotbar.txt's "windower" line
   // names, else the Windower that holds XIVhotbar2 (<Windower>\addons\<it>, as Windower installs addons)
@@ -519,7 +558,7 @@ static int make_xiv(HbAct *a, const char *type, const char *action, const char *
     const Res *r = !_stricmp(type, "ma") ? find_res(&g_spells, action) : !_stricmp(type, "ja") || !_stricmp(type, "pet") ? find_res(&g_abils, action)
                  : !_stricmp(type, "ws") ? find_res(&g_ws, action) : nullptr;
     if (r) {
-      a->mp = r->mp; a->tp = r->tp; a->id = r->id; a->recast_id = r->recast_id;
+      a->mp = r->mp; a->tp = r->tp; a->id = r->id; a->recast_id = r->recast_id; snprintf(a->rtype, sizeof a->rtype, "%s", r->type);
       if (!_stricmp(type, "ma")) snprintf(rel, sizeof rel, "images/icons/spells/%05d.png", r->id);
       else if (!_stricmp(type, "ws")) snprintf(rel, sizeof rel, "images/icons/weapons/%02d.png", ws_icon(r->id));
       // (28 Nov) abilities' icons are named by their recast_id: XIVhotbar2 Petit Trois Edition (the reference,
@@ -616,10 +655,68 @@ static int env_of(const char *e) {
   if (!_stricmp(e, "battle") || !_stricmp(e, "b")) return 1;
   return -1;
 }
+static int g_rows_off;   // (7 Dec) rows for bars that are not on (hb_read's message)
+static int usable(const Res &r, int mj, int ml, int sj, int sl);
+static int job_number(const char *ens);
+// (7 Dec) Petit Trois's action_req_check (lib/action_manager.lua 432-515), each row before it may take its slot, as it
+// is written there:
+// - ma: meets_spell_level_req (517-566): a spell the game says the character knows passes; else the main job's level
+//   if the main job has the spell at all, else the subjob's; no level data passes. Then is_spell_learned (692-697):
+//   learned passes; not learned takes the slot only as a placeholder when no row of the same slot just before it passed
+//   (previous_slot_key, last_eligible_spell: consecutive rows of one slot).
+// - ja: meets_ability_level_req (568-611, the same rule over job_abilities_levels), then learned (782-791).
+// - ws: learned (835-851); meets_weaponskill_level_req (639-690: level and skill value) is not ported: the skill values
+//   are not read.
+// - ct, pet, input, macro, gs, autoitem pass; bstpet is checked where it is made; any other kind (item, ra, s) refused.
+// The learned lists are the game's (hb_set_learned: 1, 0, -1 not come: then taken as learned); the levels
+// hb_set_levels's (0: no level check). Returns 0 refused, 1 taken, 2 taken as a not-learned placeholder, 3 a spell
+// taken as learned. (8 Dec) Only 3 marks the slot as held for the next rows of the same slot: Petit Trois sets
+// last_eligible_spell in one place only, the ma branch when is_spell_learned is true (action_manager.lua 454-457); a
+// macro, ja, ws, input ... row that passes leaves it as it was (476-510), so a not-learned spell after one is still
+// taken as the placeholder (General.lua 10-11: field 1 8 the Warp Ring macro, then Warp).
+static int lua_level_ok(const Res &r, int mj, int ml, int sj, int sl) {
+  if (!r.has_lv || !mj) return 1;
+  if (mj < 24 && r.lv[mj]) return ml >= r.lv[mj];
+  if (sj <= 0 || sj >= 24 || sl <= 0 || !r.lv[sj]) return 0;
+  return sl >= r.lv[sj];
+}
+static int req_ok(const char *type, const char *action, const HbConfig *cfg, bool slot_has) {
+  int ma = !_stricmp(type, "ma"), ja = !_stricmp(type, "ja"), ws = !_stricmp(type, "ws");
+  if (!_stricmp(type, "ct") || !_stricmp(type, "pet") || !_stricmp(type, "input") || !_stricmp(type, "macro") || !_stricmp(type, "gs") ||
+      !_stricmp(type, "autoitem") || !_stricmp(type, "bstpet")) return 1;
+  if (!ma && !ja && !ws) return 0;
+  const Res *r = ma ? find_res(&g_spells, action) : ja ? find_res(&g_abils, action) : find_res(&g_ws, action);
+  int mj = g_ml > 0 ? job_number(cfg->job) : 0, sj = g_sl > 0 ? job_number(cfg->sub) : 0;
+  if (ma) {
+    if (!r) return 1;                                   // not in the tables: "assume true, might be new patch data"
+    int lr = g_learned ? g_learned(!_stricmp(r->type, "Trust") ? 1 : 0, r->id) : -1;
+    if (lr != 1 && !lua_level_ok(*r, mj, g_ml, sj, g_sl)) return 0;
+    if (lr != 0) return 3;
+    return slot_has ? 0 : 2;
+  }
+  if (ja) {
+    if (!r) return 1;                                   // "assume its a patch skill"
+    if (!lua_level_ok(*r, mj, g_ml, sj, g_sl)) return 0;
+    return g_learned && g_learned(2, r->id) == 0 ? 0 : 1;
+  }
+  if (!r) return 0;                                     // "not found in ws_list -- row will be rejected"
+  // (7 Dec) meets_weaponskill_level_req (639-690): the main job's level against min_level, the weapon's skill against
+  // min_skill; no row in weapon_skills_levels.lua: passes; a level or a skill not known here: that check is not made
+  if (const WsLv *w = wslv(r->id)) {
+    if (w->min_level && g_ml > 0 && g_ml < w->min_level) return 0;
+    int v = g_skill ? g_skill(w->skill) : -1;
+    if (w->min_skill && v >= 0 && v < w->min_skill) return 0;
+  }
+  return g_learned && g_learned(3, r->id) == 0 ? 0 : 1;
+}
+// (8 Dec) Petit Trois's previous_slot_key and last_eligible_spell are globals (action_manager.lua 438-445): set by every
+// row action_req_check sees, in every table of a load (Base, the subjob's, the pet's, the stances', the weapons', then
+// General's Root: 853-994, 1185-1243) and kept from one load to the next; never reset. Kept here the same way.
+static char g_prev_slot[32]; static bool g_slot_has;
 // one XIVhotbar2 file: the rows of the named tables into the layout (later rows win, as in XIVhotbar2's add_action)
 static int load_xiv_file(const char *path, const char *const *tables, int ntables, HbLayout *lay, const HbConfig *cfg, char *note, int notelen) {
   long len = 0; char *b = read_file(path, &len); if (!b) return 0;
-  char table[32] = ""; int rows = 0;
+  char table[32] = ""; int rows = 0; char *prev_slot = g_prev_slot; bool &slot_has = g_slot_has;
   for (char *line = strtok(b, "\n"); line; line = strtok(nullptr, "\n")) {
     char nm[32];
     if (lua_table(line, nm, sizeof nm)) { snprintf(table, sizeof table, "%s", nm); continue; }
@@ -631,9 +728,21 @@ static int load_xiv_file(const char *path, const char *const *tables, int ntable
     char env[16]; int bar = 0, slot = 0;
     if (sscanf(f[0], "%15s %d %d", env, &bar, &slot) != 3) continue;
     int e = env_of(env); if (e < 0 || bar < 1 || bar > HB_BARS || slot < 1 || slot > HB_SLOTS) continue;
-    if (bar > cfg->nbars) continue;
     HbAct a;
-    if (make_xiv(&a, f[1], f[2], n > 3 ? f[3] : "", n > 4 ? f[4] : "", n > 5 ? f[5] : "", table, note, notelen)) { lay->a[e][bar - 1][slot - 1] = a; rows++; }
+    if (strcmp(prev_slot, f[0])) { snprintf(prev_slot, sizeof g_prev_slot, "%s", f[0]); slot_has = false; }   // Petit Trois's previous_slot_key
+    // (8 Dec) action_req_check sees a row before add_action drops one for a bar past the hotbar's rows (parse_binds,
+    // then add_action 262-263), so the slot state moves on for it too; it is not counted as left out
+    int ok = req_ok(f[1], f[2], cfg, slot_has);
+    if (ok == 3) slot_has = true;                       // last_eligible_spell (454-457): a spell taken as learned only
+    if (bar > cfg->nbars) { g_rows_off++; continue; }   // (7 Dec) counted for the message below
+    if (!ok) { if (!g_rejected++) snprintf(g_rej_first, sizeof g_rej_first, "%s %s", f[1], f[2]); continue; }
+    if (make_xiv(&a, f[1], f[2], n > 3 ? f[3] : "", n > 4 ? f[4] : "", n > 5 ? f[5] : "", table, note, notelen)) {
+      if (ok == 2) {                                    // not learned yet: Petit Trois shows a scroll (not_learned_spells_row_slot)
+        char sp[MAX_PATH]; icon_path(sp, sizeof sp, "images/icons/custom/scroll.png"); if (sp[0]) snprintf(a.icon, sizeof a.icon, "%s", sp);
+        snprintf(a.tip, sizeof a.tip, "%s: not learned yet", f[2]);
+      }
+      lay->a[e][bar - 1][slot - 1] = a; rows++;
+    }
   }
   free(b);
   return rows;
@@ -701,6 +810,35 @@ extern "C" int hb_save_bars(const char *dir, const HbConfig *c) {
     else fprintf(f, "off %d\n", b + 1);
   }
   fclose(f); return 1;
+}
+// (7 Dec, the owner: the two vertical bars two across and six down by default) The files the mod wrote with the earlier
+// defaults are brought along where those defaults still stand, line for line: hotbar.txt's "bar 5 12 478 -110 v" and
+// "bar 6 12 512 -110 v", and hotbar_layout.txt's same bars as layout mode saved them ("... c1"). A bar moved or reshaped
+// by the owner no longer matches and is left as it is. Returns the lines changed.
+static int swap_line(char *&b, long &len, const char *old_l, const char *new_l) {
+  size_t ol = strlen(old_l);
+  for (char *p = b; (p = strstr(p, old_l)) != nullptr; p += ol) {
+    if (p != b && p[-1] != '\n') continue;
+    if (p[ol] && p[ol] != '\r' && p[ol] != '\n') continue;
+    size_t nl = strlen(new_l), at = (size_t)(p - b); char *nb = (char *)malloc(len - ol + nl + 1); if (!nb) return 0;
+    memcpy(nb, b, at); memcpy(nb + at, new_l, nl); memcpy(nb + at + nl, p + ol, len - at - ol); len = (long)(len - ol + nl); nb[len] = 0;
+    free(b); b = nb; return 1;
+  }
+  return 0;
+}
+extern "C" int hb_migrate_defaults(const char *dir) {
+  static const char *const k[2][5] = {
+    { "hotbar.txt", "bar 5 12 478 -110 v", "bar 5 12 478 -110 c2", "bar 6 12 512 -110 v", "bar 6 12 537 -110 c2" },
+    { "hotbar_layout.txt", "bar 5 12 478 -110 c1", "bar 5 12 478 -110 c2", "bar 6 12 512 -110 c1", "bar 6 12 537 -110 c2" } };
+  int n = 0;
+  for (auto &f : k) {
+    char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\%s", dir, f[0]);
+    long len = 0; char *b = read_file(p, &len); if (!b) continue;
+    int m = swap_line(b, len, f[1], f[2]) + swap_line(b, len, f[3], f[4]);
+    if (m) { FILE *o = fopen(p, "wb"); if (o) { fwrite(b, 1, len, o); fclose(o); n += m; } }
+    free(b);
+  }
+  return n;
 }
 extern "C" int hb_save_slot(const char *dir, const char *job, int env, int bar, int slot, const char *spec) {
   char p[MAX_PATH]; slots_path(p, sizeof p, dir, job);
@@ -813,15 +951,19 @@ extern "C" int hb_read(const char *dir, HbConfig *c, HbLayout *lay, char *err, i
   // The default keys: 1 2 3 4 5 6 7 8 9 0 - = for slots 1-12; bar 1 alone, bar 2 with Ctrl, bar 3 with Alt, bar 4 with
   // Shift (the owner's choice). hotbar.txt's "key" lines and slot keys, and XIVhotbar2's keybinds, replace them; a
   // default whose key another slot was given is dropped (below), so one key runs one slot.
-  static const char *kDefKeys[HB_SLOTS] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=" };
+  static const char *kDefKeys[12] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=" };
   static const char *kDefMods[4] = { "", "c-", "a-", "s-" };
   HbKey defs[4][HB_SLOTS];
   for (int b = 0; b < 4; b++) for (int i = 0; i < HB_SLOTS; i++) {
+    if (i >= 12) { memset(&defs[b][i], 0, sizeof defs[b][i]); c->bar[b].key[i] = defs[b][i]; continue; }   // slots 13-24: no default key
     char k[8]; snprintf(k, sizeof k, "%s%s", kDefMods[b], kDefKeys[i]);
     if (!strcmp(k, "-")) { memset(&defs[b][i], 0, sizeof defs[b][i]); defs[b][i].vk = VK_OEM_MINUS; snprintf(defs[b][i].name, sizeof defs[b][i].name, "-"); }
     else parse_key(k, &defs[b][i]);                     // (a lone "-" means "none" to parse_key)
     defs[b][i].dflt = 1; c->bar[b].key[i] = defs[b][i];
   }
+  // (6 Dec, the owner: compact mode needs default page keys) "[" previous, "]" next: a choice; hotbar.txt's
+  // "compactkeys <prev> <next>" replaces them
+  parse_key("[", &c->cprev); parse_key("]", &c->cnext);
   FILE *f = fopen(path, "r");
   if (!f) { snprintf(err, errlen, "no %s", path); return 0; }
   char line[1024]; int ln = 0;
@@ -849,6 +991,15 @@ extern "C" int hb_read(const char *dir, HbConfig *c, HbLayout *lay, char *err, i
     if (!_strnicmp(s, "set ", 4)) { if (c->nsets < HB_SETS) snprintf(c->sets[c->nsets++], 32, "%s", trim(s + 4)); continue; }
     if (!_strnicmp(s, "env ", 4)) { int e = env_of(trim(s + 4)); if (e >= 0) c->env = e; continue; }
     if (!_strnicmp(s, "envkey ", 7)) { parse_key(trim(s + 7), &c->env_key); continue; }
+    if (!_strnicmp(s, "background ", 11)) {             // (6 Dec) the "Custom" background: a file, or one in the kit's folder
+      char *p = trim(s + 11);
+      if (strchr(p, ':') || p[0] == '\\') snprintf(c->custombg, sizeof c->custombg, "%s", p); else snprintf(c->custombg, sizeof c->custombg, "%s\\%s", dir, p);
+      continue;
+    }
+    if (!_strnicmp(s, "compactkeys ", 12)) {             // (6 Dec) compact mode's two keys: "compactkeys pageup pagedown"
+      char k1[32] = "", k2[32] = ""; if (sscanf(trim(s + 12), "%31s %31s", k1, k2) == 2) { parse_key(k1, &c->cprev); parse_key(k2, &c->cnext); }
+      continue;
+    }
     if (!_strnicmp(s, "windower ", 9)) {                 // (29 Nov) Windower's folder (res\monster_abilities.lua)
       char *p = trim(s + 9);
       if (strchr(p, ':') || p[0] == '\\') snprintf(c->windower, sizeof c->windower, "%s", p); else snprintf(c->windower, sizeof c->windower, "%s\\%s", dir, p);
@@ -888,26 +1039,45 @@ extern "C" int hb_read(const char *dir, HbConfig *c, HbLayout *lay, char *err, i
     c->nsets = ovr->nsets; for (int i = 0; i < c->nsets; i++) snprintf(c->sets[i], 32, "%s", ovr->sets[i]);
   }
   read_layout(dir, c);
+  // (6 Dec, the owner: "include a copy of XIVHTB2's images in the prishe repo") with no "xiv" line, the copy Prishe
+  // installs, <kit folder>\prishe\hotbar (XIVhotbar2 Petit Trois Edition's images, priv_res tables, blue_spells.lua,
+  // bloodpacts.lua and default_keybinds.lua; BSD-3), when it is there: icons, names and costs without XIVhotbar2. (7 Dec,
+  // the owner) It carries XIVhotbar2's examples as its job files (data\General.lua, data\<job>.lua): the default slots.
+  if (!c->xiv[0]) {
+    char q[MAX_PATH]; snprintf(q, sizeof q, "%s\\prishe\\hotbar\\priv_res\\spells.lua", dir);
+    if (file_exists(q)) snprintf(c->xiv, sizeof c->xiv, "%s\\prishe\\hotbar", dir);
+  }
   // XIVhotbar2's files: General.lua's Root, the job file's Base, its subjob table, then the sets named; hotbar.txt's own
   // slots last (each later source wins a slot, as in XIVhotbar2)
   if (c->xiv[0]) {
-    load_resources(c->xiv, c->windower);
+    g_rows_off = 0; g_rejected = 0; g_rej_first[0] = 0;
+    load_resources(c->xiv, c->windower); load_wslv(c->xiv);
     if (c->xiv_keys) load_xiv_keys(c->xiv, c);
     char p[MAX_PATH];
-    const char *root[] = { "Root" };
-    snprintf(p, sizeof p, "%s\\data\\General.lua", c->xiv);
-    if (!load_xiv_file(p, root, 1, lay, c, note, notelen)) { snprintf(p, sizeof p, "%s\\data\\general.lua", c->xiv); load_xiv_file(p, root, 1, lay, c, note, notelen); }
     if (c->job[0]) {
-      const char *tabs[2 + HB_SETS]; int nt = 0;
+      // (7 Dec) Petit Trois's order (action_manager.lua load and parse_binds): Base, the subjob, (the pet: not read
+      // here), the stance tables, the weapon tables, and General's Root last (load 1225-1243); a later row wins its slot
+      static const char *const k_weap[] = { "Hand-to-hand", "Dagger", "Sword", "Great Sword", "Axe", "Great Axe", "Scythe", "Polearm",
+                                            "Katana", "Great Katana", "Club", "Staff", "Bow", "Marksmanship", "Archery" };
+      auto is_weap = [&](const char *n) { for (auto w : k_weap) if (!_stricmp(n, w)) return true; return false; };
+      const char *tabs[3 + HB_SETS]; int nt = 0;
       tabs[nt++] = "Base"; if (c->sub[0]) tabs[nt++] = c->sub;
-      for (int i = 0; i < c->nsets; i++) tabs[nt++] = c->sets[i];
+      if (g_pet[0]) tabs[nt++] = g_pet;                   // (7 Dec) the pet's table, after the subjob's (parse_binds 932-947)
+      for (int i = 0; i < c->nsets; i++) if (!is_weap(c->sets[i])) tabs[nt++] = c->sets[i];
+      for (int i = 0; i < c->nsets; i++) if (is_weap(c->sets[i])) tabs[nt++] = c->sets[i];
       char lj[16]; snprintf(lj, sizeof lj, "%s", c->job); for (char *q = lj; *q; q++) *q = (char)tolower(*q);
       snprintf(p, sizeof p, "%s\\data\\%s.lua", c->xiv, lj);
       // a table's rows in the order the tables are named: load table by table
       int any = 0;
       for (int i = 0; i < nt; i++) any += load_xiv_file(p, &tabs[i], 1, lay, c, note, notelen);
-      if (!any && err && !err[0]) snprintf(err, errlen, "no rows for job %s in %s", c->job, p);
+      if (!any && err && !err[0]) {
+        if (g_rows_off) snprintf(err, errlen, "no rows for job %s on the bars that are on (%d bars; %d rows are for higher bars: add \"bar\" lines, or delete hotbar.txt for the 7 default bars) in %s", c->job, c->nbars, g_rows_off, p);
+        else snprintf(err, errlen, "no rows for job %s in %s", c->job, p);
+      }
     }
+    const char *root[] = { "Root" };                    // (7 Dec) General's Root last, as Petit Trois's
+    snprintf(p, sizeof p, "%s\\data\\General.lua", c->xiv);
+    if (!load_xiv_file(p, root, 1, lay, c, note, notelen)) { snprintf(p, sizeof p, "%s\\data\\general.lua", c->xiv); load_xiv_file(p, root, 1, lay, c, note, notelen); }
   }
   drop_shadowed_defaults(c, defs);                      // (after XIVhotbar2's keybinds too)
   for (int i = 0; i < nnat; i++) {
@@ -934,6 +1104,58 @@ static const char *skill_name(int s) {      // Petit Trois's SKILL_NAMES (lib/ac
 // Petit Trois's target rule (action_picker.lua build_actions): only Self -> me; Player/Party/Ally and not Enemy -> stpc;
 // else t. The bits are Windower's resource encoding (Self 1, Player 2, Party 4, Ally 8, NPC 16, Enemy 32): a lead,
 // consistent with the rows (Cure 63, Provoke 32, Mighty Strikes 1), not read in the game's code.
+// (6 Dec) Petit Trois's picker filters (lib/action_picker.lua; its rules and lists, named as its own, not the game's):
+// a trust's role from its TRUST_ROLES (291-334: 82 names; any other is "Other"), and an action's scope from its
+// get_scope (521-541) over the resource's target bits (Windower's: 1 self, 2 player, 4 party, 8 ally, 32 enemy):
+// self only is Self; party or ally without player or enemy is AoE; an enemy target whose name ends in -ga or -ja, or
+// is in AOE_ENEMY_NAMES (486-519: 53 names), is AoE; anything else Single.
+static const char *const k_roles[][2] = {
+  {"valaineral","Tank"},{"curilla","Tank"},{"iron eater","Tank"},{"naja salaheem","Tank"},{"mnejing","Tank"},{"zeid ii","Tank"},
+  {"leonoyne","Tank"},{"rughadjeen","Tank"},{"rongelouts n distaud","Tank"},{"volker","Tank"},{"gessho","Tank"},{"mayakov","Tank"},
+  {"amchuchu","Tank"},{"klara","Tank"},{"prishe ii","Tank"},{"balamor","Tank"},
+  {"apururu","Healer"},{"apururu (uc)","Healer"},{"kupipi","Healer"},{"yoran-oran","Healer"},{"yoran-oran (u.)","Healer"},
+  {"yoran-oran (uc)","Healer"},{"mihli aliapoh","Healer"},{"areuhat","Healer"},{"cherukiki","Healer"},{"sakura","Healer"},
+  {"luquy","Healer"},{"selh'teus","Healer"},{"koru-moru","Healer"},{"domina shantotto","Healer"},{"ferrous coffin","Healer"},
+  {"monberaux","Healer"},{"nashmeira ii","Healer"},{"arciela ii","Healer"},
+  {"ulmia","Support"},{"ovjang","Support"},{"joachim","Support"},{"najelith","Support"},{"august","Support"},{"rainemard","Support"},
+  {"qultada","Support"},{"lhu mhakaracca","Support"},{"lion","Support"},{"briaris","Support"},{"king of hearts","Support"},
+  {"karaha-baruha","Support"},{"arciela","Support"},
+  {"shantotto","Caster"},{"shantotto ii","Caster"},{"ullegore","Caster"},{"ingrid","Caster"},{"kayeel-payeel","Caster"},
+  {"gadalar","Caster"},{"lion ii","Caster"},
+  {"tenzen","Melee"},{"tenzen ii","Melee"},{"gilgamesh","Melee"},{"zeid","Melee"},{"prishe","Melee"},{"ayame","Melee"},
+  {"iroha","Melee"},{"iroha ii","Melee"},{"laila","Melee"},{"darrcuiln","Melee"},{"zazarg","Melee"},{"nashmeira","Melee"},
+  {"ark angel hm","Melee"},{"ark angel ef","Melee"},{"ark angel gg","Melee"},{"ark angel mr","Melee"},{"ark angel tg","Melee"},
+  {"lilisette","Melee"},{"lilisette ii","Melee"},{"excenmille","Melee"},{"maat","Melee"},{"margret","Melee"},{"aldo","Melee"},
+  {"naji","Melee"},{"rosulatia","Melee"},{"lehko habhoka","Melee"},
+  {"shikaree z","Ranged"},{"semih lafihna","Ranged"},
+};
+static const char *const k_aoe_enemy[] = {
+  "quake","tornado","flood","freeze","burst","quake ii","tornado ii","flood ii","freeze ii","burst ii","comet","meteor",
+  "sheep song","soporific","stinking gas","geist wall","magnetite cloud","cimicine discharge","cold wave","bad breath",
+  "jettatura","blank gaze","frightful roar","sound blast","lowing","bomb toss","blastbomb","self-destruct","heat breath",
+  "blitzstrahl","actinic burst","temporal shift","whirl of rage","benthic typhoon","leafstorm","thunderbolt","corrosive ooze",
+  "nectarous deluge","rending deluge","embalming earth","maelstrom","tearing gust","tempestuous upheaval","searing tempest",
+  "tenebral crush","spectral flow","crashing thunder","entomb","cesspool","sandspin","1000 needles","anvil lightning","thermal pulse",
+};
+static const char *trust_role(const char *name) {
+  for (auto &r : k_roles) if (!_stricmp(r[0], name)) return r[1];
+  return "Other";
+}
+static const char *scope_of(const Res &r) {
+  int t = r.targets;
+  if ((t & 1) && !(t & (2 | 4 | 8 | 32))) return "Self";
+  if ((t & (4 | 8)) && !(t & (2 | 32))) return "AoE";
+  if (t & 32) {
+    size_t l = strlen(r.name);
+    if (l >= 2 && (!_stricmp(r.name + l - 2, "ga") || !_stricmp(r.name + l - 2, "ja"))) return "AoE";
+    for (auto *n : k_aoe_enemy) if (!_stricmp(n, r.name)) return "AoE";
+  }
+  return "Single";
+}
+extern "C" __declspec(dllexport) void hb_test_role_scope(const char *name, int targets, char *role, char *scope) {   // (tests)
+  Res r; memset(&r, 0, sizeof r); snprintf(r.name, sizeof r.name, "%s", name); r.targets = targets;
+  snprintf(role, 16, "%s", trust_role(name)); snprintf(scope, 8, "%s", scope_of(r));
+}
 static const char *target_rule(int t, int self_default) {
   if (t == 1) return "me";
   if ((t & (2 | 4 | 8)) && !(t & 32)) return "stpc";
@@ -988,7 +1210,8 @@ extern "C" int hb_pick_list(int tab, const char *main_job, int main_lv, const ch
     char rel[64];
     if (tab <= 1) {
       snprintf(p.type, sizeof p.type, "ma"); snprintf(p.target, sizeof p.target, "%s", trust ? "me" : target_rule(r.targets, 0));
-      snprintf(p.group, sizeof p.group, "%s", r.type); snprintf(p.sub, sizeof p.sub, "%s", skill_name(r.skill));
+      if (trust) snprintf(p.group, sizeof p.group, "%s", trust_role(r.name));        // (6 Dec) the role, Petit Trois's
+      else { snprintf(p.group, sizeof p.group, "%s", r.type); snprintf(p.sub, sizeof p.sub, "%s", skill_name(r.skill)); }
       snprintf(rel, sizeof rel, "images/icons/spells/%05d.png", r.id);
     } else if (tab == 2) {
       snprintf(p.type, sizeof p.type, "%s", !_stricmp(r.prefix, "/pet") ? "pet" : "ja"); snprintf(p.target, sizeof p.target, "%s", target_rule(r.targets, 1));
@@ -1001,6 +1224,7 @@ extern "C" int hb_pick_list(int tab, const char *main_job, int main_lv, const ch
       // table gives Combo and Fast Blade element 6, so the element does not tell it here)
       snprintf(rel, sizeof rel, "images/icons/weapons/%02d.png", ws_icon(r.id));
     }
+    snprintf(p.scope, sizeof p.scope, "%s", scope_of(r));
     icon_path(p.icon, sizeof p.icon, rel);
     if (!p.icon[0]) icon_path(p.icon, sizeof p.icon, "images/icons/custom/gear3.png");
     n++;
@@ -1209,3 +1433,58 @@ extern "C" int hb_sc_state(unsigned target, unsigned now, char *props, int n, in
   return t->n;
 }
 extern "C" void hb_sc_reset(void) { memset(g_sc, 0, sizeof g_sc); memset(g_sc_ca, 0, sizeof g_sc_ca); }
+
+// (6 Dec) the job gauges' images (hotbar.cpp): a file of XIVhotbar2's folder, as the icons are found
+extern "C" int hb_res_path(const char *rel, char *out, int n) { icon_path(out, n, rel); return out[0] != 0; }
+
+// (6 Dec) the wallpapers (hb_wallpapers above): Petit Trois's panel themes take PlayOnline's exported wallpapers from
+// images\<category>\<name>.png and the user's own from images\backgrounds\ (lib/action_picker.lua 52-229); here every
+// image found there is offered, rather than a fixed list of names
+static int g_wn;
+static void wall_scan(const char *dir, int depth, char (*path)[260], char (*name)[40], int max) {
+  if (depth > 3) return;
+  char pat[MAX_PATH]; snprintf(pat, sizeof pat, "%s\\*", dir);
+  WIN32_FIND_DATAA fd; HANDLE h = FindFirstFileA(pat, &fd); if (h == INVALID_HANDLE_VALUE) return;
+  do {
+    if (fd.cFileName[0] == '.') continue;
+    char full[MAX_PATH]; snprintf(full, sizeof full, "%s\\%s", dir, fd.cFileName);
+    if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+      static const char *const skip[] = { "icons", "other", "cor", "sch", "cooldown", "themes" };
+      bool sk = false; if (depth == 0) for (auto q : skip) sk |= !_stricmp(fd.cFileName, q);
+      if (!sk) wall_scan(full, depth + 1, path, name, max);
+      continue;
+    }
+    if (depth == 0) continue;                       // images\ itself holds no wallpapers
+    const char *dot = strrchr(fd.cFileName, '.');
+    if (!dot || (_stricmp(dot, ".png") && _stricmp(dot, ".bmp") && _stricmp(dot, ".jpg"))) continue;
+    if (g_wn >= max) break;
+    snprintf(path[g_wn], 260, "%s", full);
+    char nm[MAX_PATH]; snprintf(nm, sizeof nm, "%.*s", (int)(dot - fd.cFileName), fd.cFileName);
+    char *tag = strstr(nm, " [wp_"); if (tag) *tag = 0;
+    snprintf(name[g_wn], 40, "%s", nm); g_wn++;
+  } while (FindNextFileA(h, &fd));
+  FindClose(h);
+}
+extern "C" int hb_wallpapers(char (*path)[260], char (*name)[40], int max) {
+  g_wn = 0; if (!g_res_dir[0]) return 0;
+  char d[MAX_PATH]; snprintf(d, sizeof d, "%s\\images", g_res_dir); wall_scan(d, 0, path, name, max);
+  for (int i = 1; i < g_wn; i++) for (int j = i; j > 0 && _stricmp(path[j - 1], path[j]) > 0; j--) {   // by path
+    char tp[260], tn[40]; memcpy(tp, path[j], 260); memcpy(tn, name[j], 40); memcpy(path[j], path[j - 1], 260); memcpy(name[j], name[j - 1], 40); memcpy(path[j - 1], tp, 260); memcpy(name[j - 1], tn, 40);
+  }
+  return g_wn;
+}
+
+// ---- (8 Dec) layout functions (hotbar_core.h)
+float hb_label_room(float w, float nw, float gap) { float r = w - 2 - (nw > 0 ? nw + gap : 0); return r > 0 ? r : 0; }
+float hb_label_x(float w, float lw, float nw, float gap) {
+  float x = (w - lw) / 2;                                              // centred in the slot
+  if (nw > 0 && x + lw > w - 1 - nw - gap) x = 1 + (hb_label_room(w, nw, gap) - lw) / 2;   // else centred in the room left of the number
+  return x < 1 ? 1 : x;
+}
+void hb_grip_strip(const float r[4], float h, float gap, float out[4]) { out[0] = r[0]; out[2] = r[2]; out[3] = r[1] - gap; out[1] = out[3] - h; }
+void hb_rect_union(const float a[4], const float b[4], float out[4]) {
+  out[0] = a[0] < b[0] ? a[0] : b[0]; out[1] = a[1] < b[1] ? a[1] : b[1]; out[2] = a[2] > b[2] ? a[2] : b[2]; out[3] = a[3] > b[3] ? a[3] : b[3];
+}
+int hb_is_click(float x0, float y0, float x1, float y1, float slop) {
+  float dx = x1 - x0, dy = y1 - y0; return (dx < 0 ? -dx : dx) < slop && (dy < 0 ? -dy : dy) < slop;
+}

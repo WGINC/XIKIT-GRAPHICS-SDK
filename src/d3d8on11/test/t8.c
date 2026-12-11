@@ -1418,6 +1418,16 @@ int main(int argc, char **argv) {
   HWND w = window(); D3DPRESENT_PARAMETERS pp;
   HRESULT hr = make(w, &pp);
   if (FAILED(hr)) { printf("FAIL: CreateDevice 0x%08lX\n", (unsigned long)hr); return 2; }
+  /* t8 bigtex (1 Dec, ISSUES 1.2): the texture of the owner's log, 8388608x1 A8R8G8B8 managed, past Direct3D 11/12's
+     16384; d3d8on11 must name who asked (this program). Prints the result it got; the request is answered as before */
+  if (argc > 1 && !strcmp(argv[1], "bigtex")) {
+    IDirect3DTexture8 *tx = NULL;
+    HRESULT h = IDirect3DDevice8_CreateTexture(d, 8388608, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &tx);
+    printf("bigtex: CreateTexture 8388608x1: 0x%08lX\n", (unsigned long)h);
+    if (tx) IDirect3DTexture8_Release(tx);
+    IDirect3DDevice8_Present(d, NULL, NULL, NULL, NULL);
+    IDirect3DDevice8_Release(d); IDirect3D8_Release(g_d3d); return 0;
+  }
   /* t8 manysnap N (22 Nov): N 16x16 lockable render targets, each copied from the back buffer, as speedfix's
      occlusion_late keeps three per occlusion object; after two Presents each do-not-wait lock must find its snapshot
      (none told "not yet"): prints how many of N did */

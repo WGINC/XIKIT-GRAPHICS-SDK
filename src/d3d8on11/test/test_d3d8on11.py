@@ -964,6 +964,17 @@ if os.path.exists(log):
     t = open(log).read()
     for l in t.splitlines():
         if 'not implemented' in l or 'failed' in l or 'skipped' in l: print('  log:', l)
+# (1 Dec, ISSUES 1.2) a texture past Direct3D 11/12's 16384 a side: the owner's log had "CreateTexture2D 8388608x1
+# format 21: 0x80070057" with no caller. d3d8on11 logs who asked at the Direct3D 8 call and, by default
+# (refuse_too_large=1), refuses it with D3DERR_INVALIDCALL as Wine's d3d8 and the hardware's limits do; with 0, it is
+# answered D3D_OK as before 1 Dec
+for rb, want_hr, want_word in (('1', '0x8876086C', 'refused (D3DERR_INVALIDCALL)'), ('0', '0x00000000', 'answered D3D_OK (refuse_too_large=0)')):
+    if os.path.exists(log): os.remove(log)
+    out = run(ours, 'bigtex', True, 'thread', {'D8ON11_REFUSE_TOO_LARGE': rb})
+    t = open(log).read() if os.path.exists(log) else ''
+    line = next((x for x in t.splitlines() if 'too large for Direct3D 11/12' in x), '')
+    ok = 'CreateTexture 8388608x1 format 21' in line and 'asked by t8.exe+' in line and want_word in line and ('bigtex: CreateTexture 8388608x1: ' + want_hr) in out
+    print('%s: refuse_too_large=%s: a texture of 8388608x1 is logged with who asked and %s (%s)' % ('ok' if ok else 'FAIL', rb, want_word, out.strip())); bad += not ok
 if os.environ.get('KEEP'): print('kept', w)
 else: shutil.rmtree(w, ignore_errors=True)
 print('ALL OK' if not bad else 'FAILED (%d)' % bad)

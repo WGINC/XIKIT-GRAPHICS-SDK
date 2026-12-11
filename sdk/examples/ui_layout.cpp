@@ -25,7 +25,10 @@
 // <kit folder>\ui_layout.txt ("<name> <dx> <dy>", the name being its 16 characters without spaces, lower case). What
 // the game asked for is kept as the window's base; when the settings or the file change, the windows still in the
 // menu manager's list are placed again (in the next Menu_DrawLayers, through the same game function, snap on) at
-// base + the new offset. ui_list=1 logs each window's name and the rectangle the game gave it, once.
+// base + the new offset. (8 Dec, the audit of this header: the file was read only at start and on a settings change, so
+// "when the file changes" was not true.) Now every 60 frames of Menu_DrawLayers the file's last write time is looked at
+// (ul_file_time, GetFileAttributesExA) and, when it differs from the one at the last read, the file is read again and the
+// windows placed again; the 60 frames are a choice. ui_list=1 logs each window's name and the rectangle the game gave it, once.
 // Units: the game's own (the rectangles it passes; the owner's log shows screen pixels at 1512x949, not 512x448).
 // Not known: whether some window is placed by code that writes the fields without this function (none in the tree's
 // source; the functions without source are not read); whether a moved window is clamped to the screen by its own
@@ -39,6 +42,7 @@
 XIKIT_MOD_GLOBALS
 
 extern "C" int ul_read(const char *dir, char (*keys)[17], short *dx, short *dy, int max);   // ui_layout_core.cpp
+extern "C" unsigned long long ul_file_time(const char *dir);                                   // ui_layout_core.cpp
 
 static const XikitHost *g_host;
 struct Rule { char key[17]; short dx, dy; };
@@ -50,8 +54,10 @@ static void key_of(const char *name16, char out[17]) {
   int k = 0; for (int i = 0; i < 16 && name16[i]; i++) if (name16[i] != ' ') { char c = name16[i]; out[k++] = c >= 'A' && c <= 'Z' ? c + 32 : c; }
   out[k] = 0;
 }
+static unsigned long long g_file_time;
 static void read_rules() {
   static char k[128][17]; static short dx[128], dy[128];
+  g_file_time = ul_file_time(g_host->dir ? g_host->dir : ".");
   g_nrules = ul_read(g_host->dir ? g_host->dir : ".", k, dx, dy, 128);
   for (int i = 0; i < g_nrules; i++) { memcpy(g_rules[i].key, k[i], 17); g_rules[i].dx = dx[i]; g_rules[i].dy = dy[i]; }
   g_host->log("ui_layout: %d windows in ui_layout.txt; ui_dx %d, ui_dy %d", g_nrules, g_host->setting_int("ui_dx", 0), g_host->setting_int("ui_dy", 0));
@@ -100,7 +106,12 @@ static void replace_visible() {                             // the settings chan
 }
 
 static xikit::fn<decltype(&Menu_DrawLayers)> prev_Draw;
-static void __thiscall my_Draw(void *mng) { if (g_replace) { g_replace = false; replace_visible(); } prev_Draw(mng); }
+static void __thiscall my_Draw(void *mng) {
+  static unsigned frame;                                    // (8 Dec) the file's write time each 60 frames (a choice): a change reads it and places the windows again
+  if (++frame % 60 == 0 && ul_file_time(g_host->dir ? g_host->dir : ".") != g_file_time) { read_rules(); g_replace = true; }
+  if (g_replace) { g_replace = false; replace_visible(); }
+  prev_Draw(mng);
+}
 
 extern "C" __declspec(dllexport) void xikit_mod_settings(void) { read_rules(); g_replace = true; }
 extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {

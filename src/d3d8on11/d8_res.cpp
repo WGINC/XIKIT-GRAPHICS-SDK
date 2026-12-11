@@ -36,9 +36,12 @@ HRESULT TexCore::init(Dev *d, UINT w_, UINT h_, UINT lv, UINT faces_, DWORD u, D
     d->link->put(X_TEX, &t, sizeof t);
   }
   cpu.resize(faces * levels); surfs.assign(faces * levels, nullptr);
+  live_b = id ? d8_tex_bytes(f, w, h, xlevels, faces) : 0;
+  d8_live_add((usage & (D3DUSAGE_RENDERTARGET | D3DUSAGE_DEPTHSTENCIL)) ? D8L_TARGET : D8L_TEX, live_b);
   return D3D_OK;
 }
 void TexCore::destroy() {
+  if (live_b >= 0) { d8_live_sub((usage & (D3DUSAGE_RENDERTARGET | D3DUSAGE_DEPTHSTENCIL)) ? D8L_TARGET : D8L_TEX, live_b); live_b = -1; }
   if (mipped && id) dev->mip_live.erase(id);
   for (Surf *s : surfs) if (s) { s->container = nullptr; s->Release(); }
   dev->destroy_obj(id); id = 0;
@@ -259,8 +262,11 @@ HRESULT CubeTex::UnlockRect(D3DCUBEMAP_FACES f, UINT l) { return c.unlock((UINT)
 
 // ---- surfaces -----------------------------------------------------------------------------------------------------------
 Surf::Surf(Dev *d, SurfKind k, UINT w_, UINT h_, D3DFORMAT f, D3DPOOL p, DWORD u)
-    : dev(d), kind(k), w(w_), h(h_), fmt(f), pool(p), usage(u) {}
+    : dev(d), kind(k), w(w_), h(h_), fmt(f), pool(p), usage(u) {
+  if (k == SK_RT || k == SK_DS) d8_live_add(D8L_TARGET, d8_tex_bytes(f, w_, h_, 1, 1)); else if (k == SK_IMAGE) d8_live_add(D8L_IMAGE, 0);
+}
 Surf::~Surf() {
+  if (kind == SK_RT || kind == SK_DS) d8_live_sub(D8L_TARGET, d8_tex_bytes(fmt, w, h, 1, 1)); else if (kind == SK_IMAGE) d8_live_sub(D8L_IMAGE, 0);
   if (kind == SK_RT || kind == SK_DS) dev->destroy_obj(id);   // (the back buffer is the swap chain's)
   if (snap >= 0) dev->snap_free.push_back(snap);               // its id is not reused, so the slot's old contents never match
 }
@@ -368,9 +374,11 @@ HRESULT BufCore::init(Dev *d, UINT len_, DWORD u, DWORD fvf_, D3DFORMAT f, D3DPO
   cpu.assign(len, 0);
   dyn = pool != D3DPOOL_SYSTEMMEM && (u & D3DUSAGE_DYNAMIC) && d->dynamic_buffers;
   if (pool != D3DPOOL_SYSTEMMEM) { id = d->new_id(); XBuf b = {id, len, idx ? 1u : 0u, dyn ? 1u : 0u}; d->link->put(X_BUF, &b, sizeof b); }
+  d8_live_add(idx ? D8L_IB : D8L_VB, id ? (long long)len : 0); live = true;
   return D3D_OK;
 }
 void BufCore::destroy() {
+  if (live) { d8_live_sub(index ? D8L_IB : D8L_VB, id ? (long long)len : 0); live = false; }
   for (SkinSrc &k : skin) { if (k.id) dev->destroy_obj(k.id); k.id = 0; }   // gpu skinning's sources made for this mesh
   dev->destroy_obj(id); id = 0;
 }

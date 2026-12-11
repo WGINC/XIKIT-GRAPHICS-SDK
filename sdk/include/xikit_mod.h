@@ -81,6 +81,10 @@ typedef struct XikitHost {
                                                      still return into it) but is never called again
      void xikit_mod_settings(void);                  optional (version 4): a declared setting changed in xikit_mods.ini;
                                                      render thread; read the new values with setting_int
+     void xikit_mod_crash_note(char *buf, int len);  optional (10 Dec, kit/xikit/safety.c): lines for the kit's crash
+                                                     report (what the mod was doing, e.g. Prishe's last files); called
+                                                     from the crashing thread, other threads still running: copy what
+                                                     you have, take no lock, allocate nothing
      uintptr_t xi_rel;                               optional data export: set to host->rel before init (the tree
                                                      headers' XI_GAME / orig:: / globals use it)
      int32_t xi_shift[], xi_shift_cap;               data exports: the build's moved code ranges, set before init.

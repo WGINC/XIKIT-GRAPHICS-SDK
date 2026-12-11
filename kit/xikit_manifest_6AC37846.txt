@@ -1,4 +1,4 @@
-# xikit manifest: RVA FLAGS EXPORT EXPECTED RELOCS NAME T=TRAMPOLINE (kit/xikit/make_manifest.py; flags 1=SEH 2=speedfix site 4=untested 8=register input 16=render path 32=kept on the game's code in this build)
+# xikit manifest: RVA FLAGS EXPORT EXPECTED RELOCS NAME T=TRAMPOLINE (kit/xikit/make_manifest.py; flags 1=SEH 2=speedfix site 4=untested 8=register input 16=render path 32=kept on the game's code in this build 64=hook only: not reconstructed, hook_only.json)
 # FFXiMain.dll TimeDateStamp 6AC37846 (translated from 0x6A995428
 !no_swap the public kit has no reconstruction DLL
 !game_timestamp 6AC37846
@@ -1514,6 +1514,7 @@
 0009ADE0 4 _Z26Acter_SetFieldsAt134And138Pvjjjiii 90909090538B5C2410558B6C240C56578B7C2418 - Acter_SetFieldsAt134And138 T=5
 0009AEC0 4 _Z24Acter_GetField138ClampedPv 90909090518B81380100008BC8C1E10AC1F9160F - Acter_GetField138Clamped T=7
 0009AF60 4 _Z20Acter_SetFlagBits138Pvjji 240059C353568B74240C578B7C24148BD985F674 - Acter_SetFlagBits138 T=6
+0009E700 68 ActionMessage_DisplayClass 9090909083EC085356578B7C241881E7FFFF0000 - ActionMessage_DisplayClass T=5
 0009F3F0 4 _Z26Acter_ClearGlobals10488800v 9090909057B90800000033C0BF00884810F3AB5F 13 Acter_ClearGlobals10488800 T=6
 000A0010 12 _Z25Acter_IndexIfMatchesKinds10undefined4S_ 5E5BC390668B4424040FBFC88B0C8DF00A481085 15 Acter_IndexIfMatchesKinds T=5
 000A0080 4 _Z28Acter_FindFirstMatchingKindsv C390909056E87AC205006685C0740E50E87FFFFF - Acter_FindFirstMatchingKinds T=6:2

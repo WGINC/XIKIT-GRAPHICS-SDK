@@ -166,12 +166,20 @@ What that interpreter's scripts are, read 27 Nov (disassembly):
   **The time of day the light is blended for (read 28 Nov, Ghidra on 6AE818B4's `Zone_GetClock` and
   `Env_BlendTimeOfDay`; RESEARCH F2):** `Zone_GetClock` gives **XiZone + 0x1C8 when it is 0 or more and the byte
   g_pCamera + 9 is set, otherwise the game's clock at 0x1065CB18** (analysed). The clock counts 1/60 s of game time:
-  `Time_GetModulo3600Div60` minutes, `Time_GetModulo216000Div3600` hours, `Time_GetModulo5184000Div216000` days of a
-  30-day month, `Time_SetModulo155520000Div5184000` months; a day is 0x4F1A00 (5,184,000). `Env_BlendTimeOfDay` keeps
+  `Time_GetModulo3600Div60` seconds, `Time_GetModulo216000Div3600` minutes, `Time_GetModulo5184000Div216000` hours,
+  `Time_SetModulo155520000Div5184000` days of a 30-day month; a day is 0x4F1A00 (5,184,000). (Corrected 2 Dec: this
+  line named each one unit too large. The source: 0x1018BF50, which `WeatherRes_GetTimeKey` uses for a record's HH,
+  multiplies hours by 0x34BC0 = 216,000, and 5,184,000 / 216,000 = 24.) `Env_BlendTimeOfDay` keeps
   the zone's two weather records whose time keys (`WeatherRes_GetTimeKey`: the four-digit ids, 0000..2100) are at or
   before and after that time, and blends them by where the time falls between the keys, wrapping at a day. So a mod
   can hold the light's time of day by setting XiZone + 0x1C8 (in 1/60 s since midnight) while g_pCamera + 9 is set;
-  what else reads +0x1C8 is not read. **g_pCamera + 9** (read 28 Nov, `Frame_Render`'s state switch, kit/speedfix's fork
+  what else reads +0x1C8 is not read. (2 Dec, disassembly of 6A995428, the scan of every load of [g_pXiZone] and then
+  +0x1C8: `Zone_GetClock` (0x10189C72; its seven callers 0x10189CB2..0x1018A4B6 are all the environment's key code) and
+  `ZoneMap_UpdateOrbit` (0x1018772B, which also prefers it, without the +9 test, over its argument [0x1065CB18], and
+  turns the clock into the angle of the zone's two light positions, clock x (1/5184000) x 6.283); the writers are
+  XiZone's constructor (0x1018B195) and its reset (0x1018B641), both -1. A reader that holds the zone object in
+  another register was not ruled out. world_light's `time_of_day` replaces the clock for those two readers instead
+  of writing +0x1C8: sdk/examples/world_light.cpp.) **g_pCamera + 9** (read 28 Nov, `Frame_Render`'s state switch, kit/speedfix's fork
 of it, lines ~288-350): set to 1 when the game's scene starts (after `Game_InitSceneState`, or when the lobby hands
 over, `App_GetGlobal_104569C8`), and to 0 when the application setting +40 is 0; so it is 1 while you play.
   Checked 26 Nov on a real file: the owner's file 218 (`ROM/0/71.DAT`, zone 118 taken from row 118 of the English

@@ -52,6 +52,8 @@ STATEDLL = os.path.join(os.path.dirname(MODDLL), 'mod_state.dll')            # t
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), STATEDLL, os.path.join(H, 'mod_state.cpp')], check=True)
 FAULTDLL = os.path.join(os.path.dirname(MODDLL), 'mod_fault.dll')          # the modfault run's mod (Prishe P4: a mod that faults stays alone)
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), FAULTDLL, os.path.join(H, 'mod_fault.cpp')], check=True)
+HOOKFAULTDLL = os.path.join(os.path.dirname(MODDLL), 'mod_hookfault.dll')  # (10 Dec, build plan 0.7) a mod whose hook faults in the game's call
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), HOOKFAULTDLL, os.path.join(H, 'mod_hookfault.cpp')], check=True)
 FACTS = os.path.join(os.path.dirname(MODDLL), 'xikit_facts.txt')
 # a facts file is in the analysed build's numbering, with its bytes: made from the analysed DLL ($FFXI_DLL_6A995428
 # when the run is on another build). On a build where a site's code moved and its bytes hold a moved address (the
@@ -89,7 +91,7 @@ def run_host(cmd, d, env, mode, timeout=600):
     print('-- files: ' + ', '.join('%s %d' % (f, os.path.getsize(os.path.join(d, f))) for f in sorted(os.listdir(d)) if os.path.isfile(os.path.join(d, f))))
     print('-- kept for reading: %s' % d)
     return None
-ALL_MODES = ('base', 'relocated', 'profile', 'traceblock', 'mod', 'modrel', 'reload', 'chain', 'modfault', 'staterun', 'capture', 'facts', 'ab', 'realdev', 'realdev_ours', 'texmod', 'fxmod', 'cammod', 'ovlmod', 'audmod', 'envmod', 'phomod', 'cfmod', 'uimod', 'ctmod', 'hbmod', 'igmod', 'xtmod', 'fx2mod', 'prishe', 'prishert', 'native', 'measure') + TOOL_MODES
+ALL_MODES = ('base', 'relocated', 'profile', 'traceblock', 'mod', 'modrel', 'reload', 'chain', 'modfault', 'safemode', 'staterun', 'capture', 'facts', 'ab', 'realdev', 'realdev_ours', 'texmod', 'fxmod', 'cammod', 'ovlmod', 'audmod', 'envmod', 'phomod', 'cfmod', 'uimod', 'ctmod', 'hbmod', 'vdmod', 'igmod', 'xtmod', 'fx2mod', 'prishe', 'prishert', 'native', 'measure') + TOOL_MODES
 # texmod: sdk/examples/texture_replace through the kit with the game's TexObj_Create/TexObj_Upload on Wine's d3d8
 TEXMOD = os.path.join(os.path.dirname(MODDLL), 'texture_replace.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), TEXMOD, os.path.join(SDK, 'examples', 'texture_replace.cpp'),
@@ -107,13 +109,18 @@ PRTMOD = os.path.join(os.path.dirname(MODDLL), 'prishe.dll')         # Prishe's 
 if HAVE_PRISHE:                        # with Prishe's own build.sh (the in-game panel too, when this SDK has xiimgui)
     subprocess.run([os.path.join(PRISHE, 'build.sh'), os.path.dirname(MODDLL)], check=True, env=dict(os.environ, XIKIT_SDK=os.path.abspath(SDK)))
 def prishert_files(d):                 # what host.c's prishert_run expects (its comment)
-    for rel, s in (('ROM/1/2.DAT', 'orig2'), ('ROM/1/3.DAT', 'orig3'), ('prishe/packs/a_one/files/ROM/1/2.DAT', 'packA'),
+    for rel, s in (('ROM/1/2.DAT', 'orig2'), ('ROM/1/3.DAT', 'orig3'), ('prishe/packs/a_one/files/ROM/1/2.DAT', 'packA larger'),
                    ('prishe/packs/b_two/files/rom/1/2.dat', 'packB'), ('prishe/packs/c_off/files/ROM/1/3.DAT', 'packC')):
         os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True); open(os.path.join(d, rel), 'w').write(s)
     for f, n in (('a_one', 'One'), ('b_two', 'Two'), ('c_off', 'Off')):
         open(os.path.join(d, 'prishe', 'packs', f, 'prishe.json'), 'w').write('{"prishe": 1, "name": "%s"}' % n)
     os.makedirs(os.path.join(d, 'prishe', 'looks'), exist_ok=True)   # (Prishe C1) Alice's slot 2 (body) as 0x2077
     open(os.path.join(d, 'prishe', 'looks', 'mine.json'), 'w').write('{"prishe_look": 1, "name": "Alice", "race": 2, "slots": {"2": 8311}}')
+    os.makedirs(os.path.join(d, 'prishe', 'effects'), exist_ok=True)   # (2 Dec, Prishe S8) Alice's action asking file 3405 gets 4919
+    open(os.path.join(d, 'prishe', 'effects', 'redirects.txt'), 'w').write('# name|from|to\nAlice|3405|4919\n')
+    # (2 Dec, Prishe M2/S2, M7) Bob: a model of one's own for slot 2, and file 500 replaced by the game's 600
+    open(os.path.join(d, 'prishe', 'looks', 'local.json'), 'w').write('{"prishe_look": 1, "name": "Bob", "race": 2, "models": {"2": "bob_body.dat"}, "files": {"500": "#600"}}')
+    os.makedirs(os.path.join(d, 'prishe', 'models'), exist_ok=True); open(os.path.join(d, 'prishe', 'models', 'bob_body.dat'), 'w').write('cust1')
     open(os.path.join(d, 'prishe', 'profile.json'), 'w').write('{"prishe": 1, "packs": [{"folder": "a_one", "priority": 20}, {"folder": "b_two", "priority": 10}, {"folder": "c_off", "enabled": false}]}')
     import struct                          # textures: prtex01 in a_one (16x16, 0xFF112233) and b_two (0xFF445566): a_one wins
     for f, v in (('a_one', 0xFF112233), ('b_two', 0xFF445566)):
@@ -146,6 +153,12 @@ HBMOD = os.path.join(os.path.dirname(MODDLL), 'hotbar.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), HBMOD, os.path.join(SDK, 'examples', 'hotbar.cpp'), os.path.join(SDK, 'examples', 'hotbar_core.cpp'), '--', '-lwindowscodecs', '-lole32'], check=True)
 # icons for the hotbar test: XIVhotbar2's own (WGINC/XIVhotbar2-Petit_Trois_Edition at XIVHOTBAR_SRC, else a sibling folder)
 XIVHB = os.environ.get('XIVHOTBAR_SRC', os.path.join(SDK, '..', '..', 'xivhotbar2-petit_trois_edition'))
+# (8 Dec) without that checkout the hbmod icon and wallpaper checks failed for want of their images, not of the code:
+# Prishe's copy of the addon's images (prishe/hotbar, the same files: its README.txt) is used then
+if not os.path.isdir(os.path.join(XIVHB, 'images')) and os.path.isdir(os.path.join(PRISHE, 'hotbar', 'images')): XIVHB = os.path.join(PRISHE, 'hotbar')
+if not os.path.isdir(os.path.join(XIVHB, 'images')): print('note: no XIVhotbar2 images at %s or in Prishe (set XIVHOTBAR_SRC): the hbmod icon checks will fail' % XIVHB)
+VDMOD = os.path.join(os.path.dirname(MODDLL), 'vanadiel.dll')
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), VDMOD, os.path.join(SDK, 'examples', 'vanadiel.cpp'), os.path.join(SDK, 'examples', 'vanadiel_core.cpp')], check=True)
 CTMOD = os.path.join(os.path.dirname(MODDLL), 'click_target.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), CTMOD, os.path.join(SDK, 'examples', 'click_target.cpp')], check=True)
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), UIMOD, os.path.join(SDK, 'examples', 'ui_layout.cpp'), os.path.join(SDK, 'examples', 'ui_layout_core.cpp')], check=True)
@@ -199,8 +212,10 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
     if mode.startswith('mod') or mode in ('reload', 'chain'): shutil.copy(MODDLL, d)
     if mode in ('reload', 'chain'): shutil.copy(MODDLL2, d)
     if mode == 'chain': shutil.copy(CHAINDLL, d)
-    if mode == 'modfault': shutil.copy(MODDLL, d); shutil.copy(FAULTDLL, d)
+    if mode == 'modfault': shutil.copy(MODDLL, d); shutil.copy(FAULTDLL, d); shutil.copy(HOOKFAULTDLL, d)
+    if mode == 'safemode': shutil.copy(MODDLL, d)
     if mode == 'staterun': shutil.copy(STATEDLL, d)
+    if os.environ.get('EXTRA_MOD'): shutil.copy(os.environ['EXTRA_MOD'], d); os.environ['XIKIT_EXTRA_MOD'] = os.path.basename(os.environ['EXTRA_MOD'])   # (host.c's touch_ini adds it to mods=)   # (10 Dec) one more mod in every mode (EXTRA_KEEP: a folder its output files are copied to)
     if mode.startswith('toolhook_'):
         shutil.copy(CMDDLL, d)
         if '_pub_' in mode:                      # the public kit's manifests: fingerprints (H...) and J=, no bytes
@@ -220,6 +235,7 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
     if mode == 'uimod': shutil.copy(UIMOD, d)
     if mode == 'ctmod': shutil.copy(CTMOD, d)
     if mode == 'igmod': shutil.copy(IGMOD, d)
+    if mode == 'vdmod': shutil.copy(VDMOD, d)
     if mode == 'xtmod': shutil.copy(XTMOD, d); shutil.copy(XTBMOD, d)
     if mode == 'hbmod':
         shutil.copy(HBMOD, d)
@@ -227,6 +243,13 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
             src = os.path.join(XIVHB, rel)
             if os.path.isfile(src):
                 os.makedirs(os.path.join(d, 'xiv', os.path.dirname(rel)), exist_ok=True); shutil.copy(src, os.path.join(d, 'xiv', rel))
+        # (6 Dec) two wallpapers (any PNG will do: an icon) and SCH's gauge images, for the backgrounds and the gauge
+        icon0 = os.path.join(XIVHB, 'images/icons/spells/00001.png')
+        for rel in ('images/backgrounds/Mine.png', 'images/Final Fantasy XI/FINAL FANTASY XI LOGO [wp_ffxi_001].png'):
+            if os.path.isfile(icon0):
+                os.makedirs(os.path.join(d, 'xiv', os.path.dirname(rel)), exist_ok=True); shutil.copy(icon0, os.path.join(d, 'xiv', rel))
+        sch = os.path.join(XIVHB, 'images', 'sch')
+        if os.path.isdir(sch): shutil.copytree(sch, os.path.join(d, 'xiv', 'images', 'sch'), dirs_exist_ok=True)
     if mode == 'cfmod':                           # on kit/d3d8on11 (shader passes); its own kit load off (realdev_ours says why)
         shutil.copy(CFMOD, d); shutil.copy(os.path.join(H, '..', '..', 'd3d8on11', 'dist', 'd3d8.dll'), d)
         with open(os.path.join(d, 'd3d8on11.ini'), 'w') as f: f.write('[d3d8on11]\r\nload_kit=0\r\n')
@@ -238,7 +261,7 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
         env['WINEPREFIX'] = os.path.join(d, 'pfx64'); subprocess.run(['wineboot', '-i'], env=env, capture_output=True, timeout=600)
     if mode == 'measure':                         # a window for DispatchMessageA: a virtual X server
         env.update(measure_table(d)); cmd = ['xvfb-run', '-a', '-s', '-screen 0 1024x768x24', 'wine', 'host.exe', 'measure']
-    if mode in ('texmod', 'fxmod', 'cammod', 'ovlmod', 'audmod', 'envmod', 'phomod', 'cfmod', 'uimod', 'ctmod', 'hbmod', 'igmod', 'xtmod', 'fx2mod', 'prishe', 'prishert'): cmd = ['xvfb-run', '-a', '-s', '-screen 0 1024x768x24', 'wine', 'host.exe', mode]
+    if mode in ('texmod', 'fxmod', 'cammod', 'ovlmod', 'audmod', 'envmod', 'phomod', 'cfmod', 'uimod', 'ctmod', 'hbmod', 'vdmod', 'igmod', 'xtmod', 'fx2mod', 'prishe', 'prishert'): cmd = ['xvfb-run', '-a', '-s', '-screen 0 1024x768x24', 'wine', 'host.exe', mode]
     if mode == 'cfmod': env['WINEDLLOVERRIDES'] = 'd3d8=n'
     if mode.startswith('realdev'):                # a real D3D8 device: Wine's d3d8, then kit/d3d8on11's (thread mode)
         cmd = ['xvfb-run', '-a', '-s', '-screen 0 1024x768x24', 'wine', 'host.exe', 'realdev']
@@ -414,6 +437,10 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
             if '_A4830_' in x: ok = ok and "args ['0x5566AABB']" in r.stdout          # SetColor's argument, read off the captured stack
             print('%s: %s replays through the gate: PASS on all 8 trials, from the captured this and arguments' % ('ok' if ok else 'FAIL', x))
             bad += not ok
+    if os.environ.get('EXTRA_KEEP'):
+        os.makedirs(os.environ['EXTRA_KEEP'], exist_ok=True)
+        for f in os.listdir(d):
+            if f.endswith('.txt') and not f.startswith('xikit_manifest'): shutil.copy(os.path.join(d, f), os.path.join(os.environ['EXTRA_KEEP'], mode + '_' + f))
     if os.environ.get("KEEP"): print("kept", d)
     else: shutil.rmtree(d, ignore_errors=True)
 sys.exit(1 if bad else 0)

@@ -8,7 +8,7 @@ X="$S/examples"; fails=0
 build() { local out="$1"; shift; if "$S/build_mod.sh" "$O/$out" "$@" >"$O/$out.log" 2>&1; then echo "ok: $out"; else echo "FAIL: $out"; tail -20 "$O/$out.log"; fails=$((fails + 1)); fi; }
 for m in texture_replace:texture_replace_core effect_comfort:effect_comfort_core camera_view file_overlay audio_mix world_light \
          photo_mode:photo_mode_core color_filter:color_filter_core ui_layout:ui_layout_core click_target hotbar:hotbar_core \
-         status_text:status_text_core overlay scene_tint scene_shader depth_view; do
+         status_text:status_text_core points:points_core overlay scene_tint scene_shader depth_view; do
   n="${m%%:*}"; [ -f "$X/$n.cpp" ] || continue
   src=("$X/$n.cpp"); [ "$m" != "$n" ] && src+=("$X/${m#*:}.cpp")
   extra=(); [ "$n" = hotbar ] && extra=(-- -lwindowscodecs -lole32)

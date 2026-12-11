@@ -46,6 +46,9 @@
 // memory are the merged ones. Swapping one effect for another is file_overlay's: the effect's DAT file replaced by
 // another's.
 //
+// effects.txt is read again when its write time changes (looked at each 60 frames of xikit_mod_frame, a choice), as well
+// as at start and on a settings change.
+//
 // Tested offline (kit/xikit/test, mode fx2mod): the game's own YmElem_SetupDevice and YmElem_RestoreDevice on an
 // element whose resource path is spel/fire, effects.txt "spel/fire 0": a draw between them is left out, the same draw
 // after them is drawn, and fx_list logs the path; an element under a file's root (+0x1A bit 1, file 4321 at +0x34, as
@@ -67,6 +70,7 @@ static long g_scaled, g_skipped, g_flashes, g_left_out;
 static long g_sk_ps, g_sk_tf, g_sk_stage, g_sk_blend, g_sc_tf; static unsigned g_sk_src;
 static int g_elem_pct = 100;           // the current element's percent from effects.txt
 extern "C" int ec_read(const char *dir, char (*keys)[96], int *pct, int max);   // effect_comfort_core.cpp
+extern "C" unsigned long long ec_file_time(const char *dir);                      // effect_comfort_core.cpp
 static char g_keys[256][96]; static int g_pcts[256], g_nkeys;
 struct Listed { void *res; unsigned id; int pct; };
 static Listed g_cache[512]; static int g_ncache;
@@ -112,7 +116,8 @@ static int elem_percent(void *e) {
   g_cache[g_ncache++] = { res, id0, pct };
   return pct;
 }
-static void read_effects() { g_nkeys = ec_read(g_host->dir ? g_host->dir : ".", g_keys, g_pcts, 256); g_ncache = 0; }
+static unsigned long long g_file_time;
+static void read_effects() { g_file_time = ec_file_time(g_host->dir ? g_host->dir : "."); g_nkeys = ec_read(g_host->dir ? g_host->dir : ".", g_keys, g_pcts, 256); g_ncache = 0; }
 // values from d3d8types.h that the tree does not name
 enum : unsigned { TSS_COLOROP = 1, TSS_COLORARG1 = 2, TSS_COLORARG2 = 3, TSS_ALPHAOP = 4, TSS_ALPHAARG1 = 5, TSS_ALPHAARG2 = 6,
                   TOP_DISABLE = 1, TOP_SELECTARG1 = 2, TOP_MODULATE = 4, TA_CURRENT = 1, TA_TFACTOR = 3, TA_SELECTMASK = 0xF,
@@ -233,6 +238,9 @@ static int __thiscall my_Setup(void *e, int a1) { int r = prev_Setup(e, a1); ent
 static int __thiscall my_Restore(uint16_t *e, short a4) { g_in_elem = 0; return prev_Restore(e, a4); }
 extern "C" __declspec(dllexport) void xikit_mod_frame(void *) {
   static unsigned n;
+  // (8 Dec, the audit) effects.txt was read only at start and on a settings change; now its last write time is looked at each
+  // 60 frames (a choice) and the file read again when it differs from the one at the last read (the path cache is cleared with it)
+  if (n % 60 == 59 && ec_file_time(g_host->dir ? g_host->dir : ".") != g_file_time) read_effects();
   if (++n % 1800 == 0 && (g_scaled || g_skipped || g_flashes || g_left_out))
     g_host->log("effect_comfort: %ld effect draws scaled (%ld through their own texture factor), %ld left as they are (pixel shader %ld, own stages use the texture factor otherwise %ld, no free stage %ld, source blend %ld, the last D3DBLEND %u), %ld left out, %ld flash frames limited; fx_intensity %d, flash_limit %d",
                 g_scaled, g_sc_tf, g_skipped, g_sk_ps, g_sk_tf, g_sk_stage, g_sk_blend, g_sk_src, g_left_out, g_flashes, g_host->setting_int("fx_intensity", 100), g_host->setting_int("flash_limit", 100)),

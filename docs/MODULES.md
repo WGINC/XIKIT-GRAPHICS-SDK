@@ -388,7 +388,7 @@ The source files (`sdk/tree_src`) grouped by the first part of their names (publ
 
 ## Fit
 
-- [FitFont](functions/FitFont.md): 27 functions. FontGlyphCache_* and the FiT font engine (FiTRodinL-U.fit, FiTWrapperd.dll, CreateFiTWrapper), and a TCP server and client with its own threads (the strings "server start (port %d)", "client accepted(%d)."; its socket code is in data/security_set.json) (an address range between two evidenced source files, holding several of the original files: named for its main contents). Named for the font code: the TCP library is in data/security_set.json (debuglink) and is not in the public kit
+- [FitFont](functions/FitFont.md): 27 functions. FontGlyphCache_* and the FiT font engine (FiTRodinL-U.fit, FiTWrapperd.dll, CreateFiTWrapper), and a TCP server and client with its own threads (known by its own log strings; those and its socket code are in data/security_set.json) (an address range between two evidenced source files, holding several of the original files: named for its main contents). Named for the font code: the TCP library is in data/security_set.json (debuglink) and is not in the public kit
 
 ## Font
 

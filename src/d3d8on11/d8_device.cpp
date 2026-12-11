@@ -94,6 +94,9 @@ HRESULT Dev::init(D8 *o, HWND focus, DWORD beh, D3DPRESENT_PARAMETERS *p) { sgen
   // resource with a depth view and a shader view; on Direct3D 12 without DENY_SHADER_RESOURCE), so a shader pass
   // (D8ON11_PassDepth) can read one at t1. Off, depth surfaces are made as before. Before X_INIT (the automatic depth
   // surface is made there). D8ON11_DEPTH_READS overrides it
+  { int rb = (int)GetPrivateProfileIntA("d3d8on11", "refuse_too_large", 1, ini); char e[16];
+    DWORD n = GetEnvironmentVariableA("D8ON11_REFUSE_TOO_LARGE", e, sizeof e); if (n > 0 && n < sizeof e) rb = atoi(e);
+    d8_refuse_big = rb != 0; }
   { int dr = (int)GetPrivateProfileIntA("d3d8on11", "depth_reads", 0, ini); char e[16];
     DWORD n = GetEnvironmentVariableA("D8ON11_DEPTH_READS", e, sizeof e); if (n > 0 && n < sizeof e) dr = atoi(e);
     depth_reads = dr != 0;
@@ -417,6 +420,7 @@ HRESULT Dev::Present(const RECT *s, const RECT *d, HWND w, const RGNDATA *) {
                           (unsigned long long)mip_built, (unsigned long long)mip_parts, mip_ms, mip_ms_max, (unsigned long long)mip_textures, (unsigned long long)mip_dropped);
                    mip_built = mip_parts = 0; mip_ms = mip_ms_max = 0; } }
   if (++snap_frames >= 600) { D8StatsScope q;
+    d8_live_log();                                   // (8 Dec) what the device holds
     if (snap_hits + snap_misses)
       d8_log("readback snapshots, %u frames: %u locks of a copied render target read its snapshot (no wait), %u read it "
              "back (the snapshot was not there yet), %u do-not-wait locks were told it was not there yet (no wait)",
@@ -511,12 +515,14 @@ HRESULT Dev::Clear(DWORD n, const D3DRECT *r, DWORD flags, D3DCOLOR color, float
 // ---- resources --------------------------------------------------------------------------------------------------------
 HRESULT Dev::CreateTexture(UINT w, UINT h, UINT l, DWORD u, D3DFORMAT f, D3DPOOL p, IDirect3DTexture8 **o) {
   if (!o || !w || !h) return D3DERR_INVALIDCALL;
+  if (d8_too_big(w, h)) { d8_big_note("CreateTexture", w, h, (unsigned)f, l, u, (unsigned)p, __builtin_return_address(0)); if (d8_refuse_big) { *o = NULL; return D3DERR_INVALIDCALL; } }
   Tex *t = new Tex(); HRESULT hr = t->c.init(this, w, h, l, 1, u, f, p);
   if (FAILED(hr)) { delete t; *o = NULL; return hr; }
   *o = t; return D3D_OK;
 }
 HRESULT Dev::CreateCubeTexture(UINT e, UINT l, DWORD u, D3DFORMAT f, D3DPOOL p, IDirect3DCubeTexture8 **o) {
   if (!o || !e) return D3DERR_INVALIDCALL;
+  if (d8_too_big(e, e)) { d8_big_note("CreateCubeTexture", e, e, (unsigned)f, l, u, (unsigned)p, __builtin_return_address(0)); if (d8_refuse_big) { *o = NULL; return D3DERR_INVALIDCALL; } }
   CubeTex *t = new CubeTex(); HRESULT hr = t->c.init(this, e, e, l, 6, u, f, p);
   if (FAILED(hr)) { delete t; *o = NULL; return hr; }
   *o = t; return D3D_OK;
@@ -537,6 +543,7 @@ HRESULT Dev::CreateIndexBuffer(UINT len, DWORD u, D3DFORMAT f, D3DPOOL p, IDirec
 }
 HRESULT Dev::CreateRenderTarget(UINT w, UINT h, D3DFORMAT f, D3DMULTISAMPLE_TYPE ms, WINBOOL lockable, IDirect3DSurface8 **o) {
   if (!o) return D3DERR_INVALIDCALL;
+  if (d8_too_big(w, h)) { d8_big_note("CreateRenderTarget", w, h, (unsigned)f, 1, D3DUSAGE_RENDERTARGET, (unsigned)D3DPOOL_DEFAULT, __builtin_return_address(0)); if (d8_refuse_big) { *o = NULL; return D3DERR_INVALIDCALL; } }
   FmtInfo fi = d8_fmt(f);
   if (ms != D3DMULTISAMPLE_NONE || fi.dxgi == DXGI_FORMAT_UNKNOWN || fi.depth || fi.block) { d8_notimpl("CreateRenderTarget of this format or multisampling"); return D3DERR_INVALIDCALL; }
   Surf *s = new Surf(this, SK_RT, w, h, f, D3DPOOL_DEFAULT, D3DUSAGE_RENDERTARGET); s->lockable = lockable != 0;
@@ -545,6 +552,7 @@ HRESULT Dev::CreateRenderTarget(UINT w, UINT h, D3DFORMAT f, D3DMULTISAMPLE_TYPE
 }
 HRESULT Dev::CreateDepthStencilSurface(UINT w, UINT h, D3DFORMAT f, D3DMULTISAMPLE_TYPE ms, IDirect3DSurface8 **o) {
   if (!o) return D3DERR_INVALIDCALL;
+  if (d8_too_big(w, h)) { d8_big_note("CreateDepthStencilSurface", w, h, (unsigned)f, 1, D3DUSAGE_DEPTHSTENCIL, (unsigned)D3DPOOL_DEFAULT, __builtin_return_address(0)); if (d8_refuse_big) { *o = NULL; return D3DERR_INVALIDCALL; } }
   FmtInfo fi = d8_fmt(f);
   if (ms != D3DMULTISAMPLE_NONE || !fi.depth) { d8_notimpl("CreateDepthStencilSurface of this format or multisampling"); return D3DERR_INVALIDCALL; }
   Surf *s = new Surf(this, SK_DS, w, h, f, D3DPOOL_DEFAULT, D3DUSAGE_DEPTHSTENCIL);
@@ -553,6 +561,7 @@ HRESULT Dev::CreateDepthStencilSurface(UINT w, UINT h, D3DFORMAT f, D3DMULTISAMP
 }
 HRESULT Dev::CreateImageSurface(UINT w, UINT h, D3DFORMAT f, IDirect3DSurface8 **o) {
   if (!o || d8_fmt(f).dxgi == DXGI_FORMAT_UNKNOWN) return D3DERR_INVALIDCALL;
+  if (d8_too_big(w, h)) { d8_big_note("CreateImageSurface", w, h, (unsigned)f, 1, 0, (unsigned)D3DPOOL_SYSTEMMEM, __builtin_return_address(0)); if (d8_refuse_big) { *o = NULL; return D3DERR_INVALIDCALL; } }
   Surf *s = new Surf(this, SK_IMAGE, w, h, f, D3DPOOL_SYSTEMMEM, 0);
   s->cpu.assign((size_t)d8_pitch(f, w) * d8_rows(f, h), 0);
   *o = s; return D3D_OK;
