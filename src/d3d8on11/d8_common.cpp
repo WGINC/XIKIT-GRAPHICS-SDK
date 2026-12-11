@@ -119,6 +119,23 @@ void d8_rb_count(double ms) {
   void *via = game_caller_of(d8_rb_site);
   EnterCriticalSection(&g_rb_cs); auto &e = g_rb[{d8_rb_site, via}]; e.first++; e.second += ms; LeaveCriticalSection(&g_rb_cs);
 }
+bool d8_refuse_big = true;
+static bool in_code(uintptr_t v);
+void d8_big_note(const char *what, unsigned w, unsigned h, unsigned fmt, unsigned levels, unsigned usage, unsigned pool, void *ra) {
+  static volatile LONG n; if (InterlockedIncrement(&n) > 16) return;
+  char w0[MAX_PATH + 16], line[1000]; size_t L = 0; int k = 0;
+  d8_caller(ra, w0, sizeof w0);
+  L += snprintf(line + L, sizeof line - L, "too large for Direct3D 11/12 (16384 a side): %s %ux%u format %u levels %u usage 0x%X pool %u, asked by %s, %s; stack values pointing into code:",
+                what, w, h, fmt, levels, usage, pool, ra ? w0 : "(unknown)", d8_refuse_big ? "refused (D3DERR_INVALIDCALL)" : "answered D3D_OK (refuse_too_large=0)");
+  uintptr_t sp = (uintptr_t)__builtin_frame_address(0);
+  for (int i = 0; i < 256 && k < 16 && L < sizeof line - 80; i++) {
+    MEMORY_BASIC_INFORMATION mb; uintptr_t a = sp + (uintptr_t)i * sizeof(void *);
+    if (!VirtualQuery((void *)a, &mb, sizeof mb) || mb.State != MEM_COMMIT || (mb.Protect & (PAGE_NOACCESS | PAGE_GUARD))) break;
+    uintptr_t v = *(uintptr_t *)a;
+    if (in_code(v)) { char w[MAX_PATH + 16]; d8_caller((void *)v, w, sizeof w); L += snprintf(line + L, sizeof line - L, " %s", w); k++; }
+  }
+  d8_log("%s", line);
+}
 void d8_rb_log(unsigned frames) {
   if (!g_rb_init) return;
   EnterCriticalSection(&g_rb_cs);
@@ -204,4 +221,27 @@ void d8_crash_install() {
   AddVectoredExceptionHandler(0, crash_vectored);
   g_prev_filter = SetUnhandledExceptionFilter(crash_filter);
   d8_log("crash reporting: exceptions of the fatal kinds logged with their module and offset (first chance, and unhandled)");
+}
+
+// ---- (8 Dec) what the device holds (d8_common.h, D8LiveKind) -----------------------------------------------------------
+#include <atomic>
+static std::atomic<long long> g_live_n[D8L_N], g_live_b[D8L_N], g_live_made[D8L_N], g_live_freed[D8L_N];
+void d8_live_add(int k, long long b) { g_live_n[k]++; g_live_b[k] += b; g_live_made[k]++; }
+void d8_live_sub(int k, long long b) { g_live_n[k]--; g_live_b[k] -= b; g_live_freed[k]++; }
+long long d8_tex_bytes(D3DFORMAT f, unsigned w, unsigned h, unsigned levels, unsigned faces) {
+  FmtInfo fi = d8_fmt(f); long long t = 0;
+  for (unsigned l = 0; l < levels; l++) {
+    unsigned lw = w >> l ? w >> l : 1, lh = h >> l ? h >> l : 1;
+    t += fi.block ? (long long)((lw + 3) / 4) * ((lh + 3) / 4) * fi.block : (long long)lw * lh * (fi.bpp / 8);
+  }
+  return t * (faces ? faces : 1);
+}
+void d8_live_log(void) {
+  static const char *nm[D8L_N] = { "textures", "render targets and depth surfaces", "image surfaces", "vertex buffers", "index buffers" };
+  long long tot = 0; for (int k = 0; k < D8L_N; k++) tot += g_live_b[k];
+  d8_log("held now: %.1f MB of GPU resources in all", tot / 1048576.0);
+  for (int k = 0; k < D8L_N; k++) {
+    long long made = g_live_made[k].exchange(0), freed = g_live_freed[k].exchange(0);
+    d8_log("  %s: %lld live, %.1f MB; %lld made and %lld released since the last line", nm[k], (long long)g_live_n[k], g_live_b[k] / 1048576.0, made, freed);
+  }
 }

@@ -3,6 +3,12 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+// (8 Dec) the file's last write time (100 ns units, 0 when there is no file), to see that ui_layout.txt changed
+extern "C" unsigned long long ul_file_time(const char *dir) {
+  char path[MAX_PATH]; snprintf(path, sizeof path, "%s\\ui_layout.txt", dir);
+  WIN32_FILE_ATTRIBUTE_DATA d; if (!GetFileAttributesExA(path, GetFileExInfoStandard, &d)) return 0;
+  return ((unsigned long long)d.ftLastWriteTime.dwHighDateTime << 32) | d.ftLastWriteTime.dwLowDateTime;
+}
 extern "C" int ul_read(const char *dir, char (*keys)[17], short *dx, short *dy, int max) {
   char path[MAX_PATH]; snprintf(path, sizeof path, "%s\\ui_layout.txt", dir);
   FILE *f = fopen(path, "r"); if (!f) return 0;

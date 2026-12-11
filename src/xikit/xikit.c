@@ -243,6 +243,11 @@ static const char DEFAULT_INI[] =
   "; 1: load each mod from a copy and load it again when its file changes (a rebuilt mod, while the game runs; also\r\n"
   ";    on creating xikit_reload_now.txt); takes effect at the next start\r\n"
   "mod_reload=0\r\n"
+  "; (10 Dec, Prishe build plan 0) safe_mode=1: load no mod (also: xikit_safe_mode.txt next to xikit.dll, until deleted;\r\n"
+  ";    xikit_safe_mode_once.txt, for one start). guard_hooks=1: a fault inside a mod's hook while the game calls it\r\n"
+  ";    turns that mod off and the game's call goes on without it. crash_report=1: an unhandled exception writes\r\n"
+  ";    crash\\xikit_crash_<time>.txt and, crash_dump=1, a small minidump beside it (2: with data sections; 0: none)\r\n"
+  "safe_mode=0\r\nguard_hooks=1\r\ncrash_report=1\r\ncrash_dump=1\r\n"
   "; record real calls for the gate (docs/KIT.md): manifest names, comma-separated; each writes an .xcap\r\n"
   "; capture_follow: for the call's own pointers (registers, the first 8 arguments), also the pages after each, up\r\n"
   ";    to this many (an object or list longer than a page)\r\n"
@@ -1470,7 +1475,9 @@ static int guard_catch(EXCEPTION_POINTERS *e) {
   return 1;
 }
 
+static int hook_catch(EXCEPTION_POINTERS *e);   /* (safety.c, 10 Dec, build plan 0.7) */
 static LONG CALLBACK on_exception(EXCEPTION_POINTERS *e) {
+  if (hook_catch(e)) return EXCEPTION_CONTINUE_EXECUTION;    /* (0.7: a fault in a mod's hook the game called; the innermost first) */
   if (guard_catch(e)) return EXCEPTION_CONTINUE_EXECUTION;   /* (P4: a fault in a guarded mod callback) */
   DWORD code = e->ExceptionRecord->ExceptionCode;
   if (code == EXCEPTION_BREAKPOINT || code == EXCEPTION_SINGLE_STEP || code == 0xE06D7363u || code == 0x406D1388u
@@ -1578,9 +1585,13 @@ static void *build_tramp(Fn *f) {
    `previous` that mod was given; the slot holds what comes next inward: the hook of the mod that hooked it before, or
    the game's code. The entry jumps to the outermost hook. A mod taken off (a reload) only re-aims the slots, so every
    other mod's previous stays valid. jmp [mem] leaves every register and flag as it found them (Intel SDM, JMP). */
-typedef struct { uint8_t thunk[6]; uint8_t pad[2]; void *volatile slot; void *repl; int mod; int used; } Link;
+typedef struct { uint8_t thunk[6]; uint8_t pad[2]; void *volatile slot; void *repl; int mod; int used;
+                 uint8_t guard[20]; volatile LONG off; } Link;   /* (10 Dec, plan 0.7) guard: the stub the entry goes to (safety.c); off: past the hook */
 #define MAXLINK 1024
 static Link *g_link; static int g_nlink;
+static int g_guard_hooks = 1;                  /* (10 Dec, build plan 0.7) guard_hooks= of xikit.ini, read before the mods load */
+static void guard_build(Link *l, int idx);     /* (safety.c) */
+static void *link_entry(Link *l) { return g_guard_hooks ? (void *)l->guard : l->repl; }
 static int link_new(void *repl, int mod) {
   if (!g_link) g_link = (Link *)VirtualAlloc(NULL, MAXLINK * sizeof(Link), MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
   if (!g_link) return -1;
@@ -1590,12 +1601,13 @@ static int link_new(void *repl, int mod) {
   Link *l = &g_link[i]; memset(l, 0, sizeof *l);
   l->thunk[0] = 0xFF; l->thunk[1] = 0x25; uint32_t a = (uint32_t)(uintptr_t)&l->slot; memcpy(l->thunk + 2, &a, 4);
   l->repl = repl; l->mod = mod; l->used = 1;
+  guard_build(l, i);
   FlushInstructionCache(GetCurrentProcess(), l, sizeof *l);
   return i;
 }
 static void chain_aim(Fn *f) {                 /* each link's slot to what is inside it; the entry to the outermost */
-  for (int k = 0; k < f->nchain; k++) g_link[f->chain[k]].slot = k ? g_link[f->chain[k - 1]].repl : f->chain_base;
-  if (f->nchain) { Link *o = &g_link[f->chain[f->nchain - 1]]; f->mod_target = o->repl; f->mod = o->mod; }
+  for (int k = 0; k < f->nchain; k++) g_link[f->chain[k]].slot = k ? link_entry(&g_link[f->chain[k - 1]]) : f->chain_base;
+  if (f->nchain) { Link *o = &g_link[f->chain[f->nchain - 1]]; f->mod_target = link_entry(o); f->mod = o->mod; }
   else { f->mod_target = NULL; f->mod = 0; f->mod_on_recon = 0; }
   g_dirty = 1;
 }
@@ -1888,10 +1900,17 @@ static int start_mod(int i, HMODULE h, const char *loaded) {
   return 1;
 }
 
+#include "safety.c"                     /* (10 Dec, Prishe build plan phase 0: hook guards, crash report, per-mod cost, safe mode) */
+
 /* mods= (read once, at the start): load each, give it xi_rel, call its init */
 static void load_mods(void *dev, HMODULE rec) {
   char list[1024]; GetPrivateProfileStringA("xikit", "mods", "", list, sizeof list, g_ini);
   if (!list[0]) return;
+  { const char *why = NULL;                     /* (10 Dec, build plan 0.1) safe mode: no mods, so no packs, looks or extensions */
+    if (safe_mode_on(&why)) { klog("SAFE MODE (%s): no mod is loaded (mods=%s). The game runs with the kit alone", why, list); return; } }
+  g_guard_hooks = GetPrivateProfileIntA("xikit", "guard_hooks", 1, g_ini) != 0;   /* (0.7) */
+  if (g_guard_hooks && g_hf_tls == TLS_OUT_OF_INDEXES) g_hf_tls = TlsAlloc();
+  if (g_guard_hooks && g_hf_tls == TLS_OUT_OF_INDEXES) { g_guard_hooks = 0; klog("guard_hooks: no TLS slot: mods' hooks are not guarded"); }
   g_mod_reload = GetPrivateProfileIntA("xikit", "mod_reload", 0, g_ini);
   if (!g_tramps) g_tramps = (uint8_t *)VirtualAlloc(NULL, MAXFN * 32, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
   make_dcode();
@@ -1900,12 +1919,13 @@ static void load_mods(void *dev, HMODULE rec) {
   g_host.log = host_log; g_host.hook = host_hook; g_host.reconstruction = host_recon; g_host.device_hook = host_device_hook; g_host.hook_keeping_registers = host_hook_regs;
   g_host.declare_int = host_declare_int; g_host.setting_int = host_setting_int; g_host.set_int = host_set_int;
   snprintf(g_set_ini, sizeof g_set_ini, "%s\\xikit_mods.ini", g_dir);
-  for (char *p = list; *p && g_nmods < MAXMODS;) {
+  for (char *p = list; *p;) {
     char nm[64]; int n = 0;
     while (*p == ' ' || *p == ',' || *p == '\t') p++;
     while (*p && *p != ',' && n < 63) nm[n++] = *p++;
     while (n && (nm[n - 1] == ' ' || nm[n - 1] == '\t')) n--;
     nm[n] = 0; if (!n) continue;
+    if (g_nmods >= MAXMODS) { klog("mods=: %s not loaded: the kit holds %d mods at most (8 Dec, a limit guard)", nm, MAXMODS); continue; }
     Mod *m = &g_mods[g_nmods]; memset(m, 0, sizeof *m);
     snprintf(m->name, sizeof m->name, "%s", nm); snprintf(m->path, sizeof m->path, "%s\\%s", g_dir, nm);
     char loaded[MAX_PATH]; HMODULE h = load_build(m, loaded, sizeof loaded);
@@ -1969,8 +1989,14 @@ static void mods_watch(void) {
 }
 
 static void mods_frame(void *dev) {
-  for (int i = 0; i < g_nmods; i++) if (g_mods[i].frame) { g_mod_cur = i; MOD_GUARDED(i, "frame callback (xikit_mod_frame)", g_mods[i].frame(dev)); }
+  hook_faults_frame();                  /* (0.7) a mod whose hook faulted since the last frame goes off */
+  for (int i = 0; i < g_nmods; i++) if (g_mods[i].frame) {
+    LARGE_INTEGER t0, t1; QueryPerformanceCounter(&t0);
+    g_mod_cur = i; MOD_GUARDED(i, "frame callback (xikit_mod_frame)", g_mods[i].frame(dev));
+    QueryPerformanceCounter(&t1); cost_add(i, t0, t1);   /* (0.5) */
+  }
   g_mod_cur = -1;
+  if (g_frame % (uint32_t)g_cfg.report_every == 0) cost_report();
 }
 
 
@@ -2523,6 +2549,7 @@ static DWORD WINAPI start(LPVOID self) {
   /* the device: [[g_pCDx]+0xC], once the game has made it */
   void ***cdx = (void ***)(uintptr_t)live_of(G_PCDX); void **dev = NULL;
   for (;;) { void **c = (void **)*cdx; if (c && (dev = (void **)c[CDX_DEVICE_OFF / 4]) != NULL) break; Sleep(200); }
+  crash_install();                            /* (10 Dec, build plan 0.4) before the mods: a crash in a mod's start is reported too */
   load_mods(dev, rec);                        /* before the Present hook: nothing is written at any entry yet */
   setup_captures();                           /* (likewise: trampolines are built from the untouched entries) */
   start_sampler();

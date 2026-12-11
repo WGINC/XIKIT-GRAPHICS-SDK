@@ -111,7 +111,11 @@ kind 2 only while the window's +0x78 is set) that has a shape is drawn by **0x10
 when the window's +0x6A is set and its +0x10 is not 0xE, **the handler's +0x10, which draws the window's own
 contents**; then the viewport is put back when +0x9B is set. So a frame without a window is 0x1011FC80 called on a
 frame shape (the shapes `ShapeMng_FindShape` gives from files 14..21, DATA_FILES.md section 3) at a rectangle; it has
-not been tried. Until then, the hotbar keeps drawing its own frame (xiui).
+not been tried. Until then, the hotbar keeps drawing its own frame (xiui). **Corrected 6 Dec (disassembly; docs/HOTBAR_PLAN.md 3):** 0x1011FC80 is thiscall on the shape element with (x, y,
+float x-scale, float y-scale, colour, centre, blend, cells to skip), `ret 0x20`: its third and fourth arguments are
+scales, not a width and height. 0x1011A150 and 0x1011A250 draw an item's zoom-and-fade animation, not the title and
+edges. A window's frame is an element of the language's `menu    frames..` set (`framesus` in English); which
+element, the data says.
 
 ## 4. What a mod uses
 

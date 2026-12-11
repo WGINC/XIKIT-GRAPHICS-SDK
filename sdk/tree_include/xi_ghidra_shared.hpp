@@ -24,7 +24,7 @@ struct bits32 {
     bits32 &operator++() { ++v; return *this; } bits32 &operator--() { --v; return *this; }
     uint32_t operator++(int) { return v++; } uint32_t operator--(int) { return v--; }
 };
-typedef bits32 bits32;  // the public tree's name for it (sdk/public_clean): mods written for either tree compile on both
+typedef bits32 undefined4;  // the public tree's name for it (sdk/public_clean): mods written for either tree compile on both
 
 // An argument slot of a called game function: 4 bytes on the stack, holding the bits of whatever the
 // caller passes (int, pointer or float), exactly as the original pushes them.

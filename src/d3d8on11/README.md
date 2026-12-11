@@ -509,6 +509,14 @@ Measured on Microsoft's reference device and not taken (each a reference-device 
   from it here among them; rhw_texture all 1024 of its point-sampled pixels, none of which differed
   anywhere (a coordinate exactly on a boundary that arrives exact is read alike): the count is an upper bound.
 
+Textures and surfaces past 16384 a side (1 Dec, ISSUES 1.2): Direct3D 11 and 12 cannot make them
+(D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION, d3d11.h), and this device's caps say 16384. Each such request is logged with
+who asked (the caller's module and offset, and the code addresses on the stack above it). With `refuse_too_large=1` (the
+default; `d3d8on11.ini`, or D8ON11_REFUSE_TOO_LARGE) it is refused with D3DERR_INVALIDCALL, as Wine's d3d8 refuses it
+(D3DERR_NOTAVAILABLE) and as hardware capped at these sizes does. Which code Microsoft's runtime gives is not
+documented; INVALIDCALL is the documented CreateTexture failure for a bad argument. With 0, it is answered D3D_OK, as
+before 1 Dec, and the executor's CreateTexture2D fails. The owner's log had a request for 8388608x1 A8R8G8B8.
+
 Known gaps, each logged when hit:
 - full screen (renders windowed);
 - palettized texture formats (the palettes themselves are kept and read back; the game creates no palettized texture);

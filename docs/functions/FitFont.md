@@ -2,7 +2,7 @@
 
 Group: `Fit` (by the file name only). Source: `sdk/tree_src/FitFont.cpp`.
 
-Why the file has this name (data/unit_names.json): FontGlyphCache_* and the FiT font engine (FiTRodinL-U.fit, FiTWrapperd.dll, CreateFiTWrapper), and a TCP server and client with its own threads (the strings "server start (port %d)", "client accepted(%d)."; its socket code is in data/security_set.json) (an address range between two evidenced source files, holding several of the original files: named for its main contents). Named for the font code: the TCP library is in data/security_set.json (debuglink) and is not in the public kit
+Why the file has this name (data/unit_names.json): FontGlyphCache_* and the FiT font engine (FiTRodinL-U.fit, FiTWrapperd.dll, CreateFiTWrapper), and a TCP server and client with its own threads (known by its own log strings; those and its socket code are in data/security_set.json) (an address range between two evidenced source files, holding several of the original files: named for its main contents). Named for the font code: the TCP library is in data/security_set.json (debuglink) and is not in the public kit
 
 27 functions.
 

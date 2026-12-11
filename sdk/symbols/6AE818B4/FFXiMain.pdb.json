@@ -33811,11 +33811,19 @@
 },
 {
 "address": "0x1009E700",
-"name": "game_1009E700",
+"name": "ActionMessage_DisplayClass",
 "kind": "function",
 "size": 453,
-"source": "none",
+"source": "tree",
 "analysed_address": "0x1009E700"
+},
+{
+"address": "0x1009EB10",
+"name": "game_1009EB10",
+"kind": "function",
+"size": 430,
+"source": "none",
+"analysed_address": "0x1009EB10"
 },
 {
 "address": "0x1009F2F0",
@@ -33888,6 +33896,14 @@
 "size": 52,
 "source": "tree",
 "analysed_address": "0x100A0080"
+},
+{
+"address": "0x100A0590",
+"name": "game_100A0590",
+"kind": "function",
+"size": 76,
+"source": "none",
+"analysed_address": "0x100A0590"
 },
 {
 "address": "0x100A0B60",

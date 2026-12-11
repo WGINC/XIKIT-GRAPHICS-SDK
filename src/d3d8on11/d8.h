@@ -61,6 +61,7 @@ struct TexCore {
   // regen_frame on (a texture that rebuilds more than twice its size in 60 frames stops getting levels: it would cost
   // every frame); mcpu: the made levels (kept to make again only the part a write reaches: mip_update); cut: a cutout
   // (always made whole); dirty: the part of level 0 locked for writing since the last build (dall: all of it)
+  long long live_b = -1;                         // (8 Dec) its GPU bytes as counted in d8_live (-1: not counted)
   UINT xlevels = 0; bool gen = false, mipped = false, cut = false, dall = false, dany = false; uint32_t regen_frame = 0; uint64_t regen = 0;
   UINT dx0 = 0, dy0 = 0, dx1 = 0, dy1 = 0; std::vector<std::vector<uint8_t>> mcpu;
   uint32_t mserial = 0;                          // mip_async: the build whose levels may be taken (a newer write makes older builds void)
@@ -130,6 +131,7 @@ struct ITrack {
 struct BufCore {
   Dev *dev; UINT len; DWORD usage, fvf; D3DFORMAT fmt; D3DPOOL pool; bool index;
   std::vector<uint8_t> cpu; uint32_t id = 0;     // the executor's buffer (0: system memory only)
+  bool live = false;                             // (8 Dec) counted in d8_live
   UINT lo = 0, hi = 0; int locks = 0;            // the range written since the last upload
   DWORD lflags = 0; bool dyn = false;            // the locks' DISCARD / NOOVERWRITE since then; a dynamic executor buffer
   // gpu skinning (d8_skin.h): this vertex buffer stands for a skinned mesh's positions (virt 1, its normals' buffer in

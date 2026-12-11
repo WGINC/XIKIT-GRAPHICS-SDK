@@ -111,8 +111,12 @@ extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   host->declare_int("vol_music", 100, 0, 200, "percent of the game's music volume (the background music); at most 127 of 127, so above 100% it only raises music the game plays below full");
   read_settings();
   int r = 0;
-  for (int i = 0; i < 4; i++) r |= host->hook_keeping_registers(kNames[i], (void *)kStubs[i], &g_au_prev[i]);
+  // (8 Dec, the audit) the same check as photo_mode.cpp:309: an older kit's host table has no hook_keeping_registers. Without
+  // it the four setters' hooks and the track-start hook are left out (a choice: the music's command-8 hook needs none and stays)
+  bool keep = host->version >= 3 && host->size >= offsetof(XikitHost, hook_keeping_registers) + sizeof(void *);
+  if (!keep) host->log("audio_mix: kit API version %u has no hook_keeping_registers: the interface, effects, ambient and scheduled volumes and the music's track start are not scaled", host->version);
+  else for (int i = 0; i < 4; i++) r |= host->hook_keeping_registers(kNames[i], (void *)kStubs[i], &g_au_prev[i]);
   r |= host->hook("LobbyThread_SendCmd8", (void *)cmd8_hook, (void **)&g_cmd8_prev);
-  r |= host->hook_keeping_registers("Music_LoadTrackIfRunning", (void *)bgm_load_stub, &g_bgm_load_prev);
+  if (keep) r |= host->hook_keeping_registers("Music_LoadTrackIfRunning", (void *)bgm_load_stub, &g_bgm_load_prev);
   return r;
 }

@@ -215,6 +215,24 @@ def main(recon, out, report=None, raw_json=None):
         if len(c['candidate']) > 255 or len(name) > 95: sys.exit('make_manifest: %s: export or name too long for xikit.c' % name)
         lines.append('%08X %d %s %s %s %s T=%s' % (ea - BASE, flags, c['candidate'], raw.hex().upper(),
                                                    ','.join(map(str, rel)) or '-', name.replace(' ', '_'), tr))
+    # (9 Dec) hook-only entries (hook_only.json): game functions with no reconstruction, listed so mods may hook them on
+    # the game's own code (flag 64; the export name is the NAME, which the reconstruction does not have, so the kit marks
+    # them refused for swapping, as every entry is in the public kit). The same entry checks as above.
+    ho = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hook_only.json')))
+    rep['hook_only'] = {}
+    for key, h in sorted((k, v) for k, v in ho.items() if not k.startswith('_')):
+        ea = int(key, 16); rs = ext.get('0x%x' % ea); why = None
+        if not rs or not any(a <= ea and ea + 5 <= b for a, b in rs): why = 'no extent of 5 bytes or more at its entry'
+        elif any(t in targets for t in range(ea + 1, ea + 5)): why = 'a jump into its first 5 bytes'
+        elif any(l.startswith('%08X ' % (ea - BASE)) for l in lines): why = 'already listed (reconstructed)'
+        if why: rep['hook_only'][key] = why; continue
+        raw = bytes(img[ea - 4 - BASE:ea + 16 - BASE]); rel = [r - (ea - 4) for r in sorted(relocs) if ea - 7 <= r <= ea + 15]
+        flags = 64 | 4 | (1 if b'\x64\xA1\x00\x00\x00\x00' in bytes(img[ea - BASE:ea - BASE + 64]) else 0)
+        tr, tw = trampoline(ea, rs, img, targets)
+        if tr == '-': rep['hook_only'][key] = 'no trampoline: ' + str(tw); continue
+        lines.append('%08X %d %s %s %s %s T=%s' % (ea - BASE, flags, h['name'], raw.hex().upper(), ','.join(map(str, rel)) or '-', h['name'], tr))
+        rep['hook_only'][key] = 'listed'
+    lines.sort(key=lambda l: int(l.split()[0], 16))
     rd = open(recon, 'rb').read(); import zlib
     # the reconstruction DLL's code symbols (its COFF symbol table, the DLL this manifest is tied to by CRC): which
     # function a fault inside it is in. A '.cold' part (code GCC moved out of line) belongs to its function.
@@ -227,7 +245,7 @@ def main(recon, out, report=None, raw_json=None):
             sym = p[2][1:] if p[2].startswith('_') else p[2]        # (the i686 C symbol underscore)
             code.append('!code %X %s' % (int(p[0], 16) - rbase, sym[:-5] if sym.endswith('.cold') else sym))
     with open(out, 'w', newline='\n') as f:
-        f.write('# xikit manifest: RVA FLAGS EXPORT EXPECTED RELOCS NAME T=TRAMPOLINE (kit/xikit/make_manifest.py; flags 1=SEH 2=speedfix site 4=untested 8=register input 16=render path 32=kept on the game\'s code in this build)\n')
+        f.write('# xikit manifest: RVA FLAGS EXPORT EXPECTED RELOCS NAME T=TRAMPOLINE (kit/xikit/make_manifest.py; flags 1=SEH 2=speedfix site 4=untested 8=register input 16=render path 32=kept on the game\'s code in this build 64=hook only: not reconstructed, hook_only.json)\n')
         f.write('# FFXiMain.dll TimeDateStamp 0x%08X\n' % pe.FILE_HEADER.TimeDateStamp)
         f.write('!game_timestamp %08X\n!recon_size %d\n!recon_crc32 %08X\n' % (pe.FILE_HEADER.TimeDateStamp, len(rd), zlib.crc32(rd) & 0xFFFFFFFF))
         f.write('\n'.join(lines) + '\n')

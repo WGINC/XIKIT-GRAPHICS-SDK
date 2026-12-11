@@ -28,11 +28,12 @@ cp "$ROOT/kit/fcap/frame_inspect.py" "$ROOT/kit/fcap/compare.py" "$R/tools/fcap/
 cp "$ROOT/kit/d3dprof/pictures.py" "$R/tools/d3dprof/"
 mkdir -p "$R/mods"; X="$ROOT/sdk/examples"
 for m in texture_replace:texture_replace_core effect_comfort:effect_comfort_core camera_view file_overlay audio_mix world_light \
-         photo_mode:photo_mode_core color_filter:color_filter_core ui_layout:ui_layout_core click_target hotbar:hotbar_core status_text:status_text_core; do
+         photo_mode:photo_mode_core color_filter:color_filter_core ui_layout:ui_layout_core click_target hotbar:hotbar_core status_text:status_text_core points:points_core; do
   src=(); for s in ${m//:/ }; do src+=("$X/$s.cpp"); done
   extra=(); [ "${m%%:*}" = hotbar ] && extra=(-- -lwindowscodecs -lole32)    # (the hotbar reads icons with WIC)
   "$ROOT/sdk/build_mod.sh" "$R/mods/${m%%:*}.dll" "${src[@]}" "${extra[@]}" >/dev/null
 done
+cp "$X/hotbar_NOTICE.txt" "$R/mods/"    # (the BSD-3 notice the hotbar's tables need)
 cp "$H/README.md" "$R/"
 ( cd "$R" && find . -type f ! -name README.md ! -name SHA256SUMS.txt | sed 's|^\./||' | sort | xargs sha256sum > SHA256SUMS.txt )
 i686-w64-mingw32-gcc -O2 -Wall -std=gnu99 -static-libgcc -Wl,--no-insert-timestamp -o "$R/devkit_check.exe" "$H/check.c" -lbcrypt

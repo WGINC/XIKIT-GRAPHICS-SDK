@@ -174,6 +174,28 @@ cursor object `[0x104E1D4C]` +0x58 held, +0x5C trigger, +0x60 pressed, +0x64 rel
 procedure sets those bits on WM_LBUTTONDOWN, WM_RBUTTONDOWN and WM_MBUTTONDOWN (message - 0x200 = 1, 4, 7) through
 `Cursor_EnterMode1/2/4`, and clears the held bit on the button's up message).
 
+### 3d. The XInput call (read 6 Dec, disassembly of 6A995428 and 6AE818B4)
+
+- **The wrapper.** `InputDevices_CallPtr10456550IfEnabled` (0x10008EA0, the same address in both builds; in the kit's
+  manifest) is stdcall (user, state), `ret 8` (purges.json: 8). It does the following:
+  - returns 1 unless both the enable word 0x1045654C (6AE818B4 0x104576FC) and the pointer 0x10456550
+    (6AE818B4 0x10457700) are set;
+  - otherwise calls the pointer with (user, state) as **cdecl** (`add esp, 8` after `call eax`, 0x10008EBE) and
+    returns its result.
+- **The pointer** is the game's own `xinputdll.dll` export `XInputGetState_` (section 2).
+- **Its one caller** is the poll, at 0x10006CF7, with `[ebx+0xC9C]` as the user and a 16-byte local state zeroed
+  first (0x10006CD7..0x10006CF3). After a 0 return, the poll reads the state as the Windows SDK's XInput.h
+  `XINPUT_STATE` lays it out:
+  - the buttons word at +4 (`and edx, 0xFFFF` on [esp+0x58], 0x10006D35);
+  - the left trigger byte at +6 ([esp+0x5A]);
+  - the right trigger byte at +7 ([esp+0x5B]).
+- **How the buttons are matched.** The poll compares them with the record table 0x10329810 (16-byte records from
+  0x1032981C):
+  - a record's mask 0x10000 is the left trigger, 0x20000 the right;
+  - any other mask is a buttons bit.
+- **What a mod can do.** A mod that hooks the wrapper sees the state before the game and may change it (the hotbar's
+  controller does: sdk/examples/hotbar.cpp, my_Pad).
+
 ## 4. Keys to actions: the bindings
 
 **The plain key query**, 0x10123380 (key, kind); kind 0 trigger, 1 pressed, 2 take trigger, 3 take pressed, 4 held,

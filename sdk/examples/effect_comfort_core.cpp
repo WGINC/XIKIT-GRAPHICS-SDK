@@ -2,6 +2,12 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+// (8 Dec) the file's last write time (100 ns units, 0 when there is no file), to see that effects.txt changed
+extern "C" unsigned long long ec_file_time(const char *dir) {
+  char path[MAX_PATH]; snprintf(path, sizeof path, "%s\\effects.txt", dir);
+  WIN32_FILE_ATTRIBUTE_DATA d; if (!GetFileAttributesExA(path, GetFileExInfoStandard, &d)) return 0;
+  return ((unsigned long long)d.ftLastWriteTime.dwHighDateTime << 32) | d.ftLastWriteTime.dwLowDateTime;
+}
 extern "C" int ec_read(const char *dir, char (*keys)[96], int *pct, int max) {
   char path[MAX_PATH]; snprintf(path, sizeof path, "%s\\effects.txt", dir);
   FILE *f = fopen(path, "r"); if (!f) return 0;

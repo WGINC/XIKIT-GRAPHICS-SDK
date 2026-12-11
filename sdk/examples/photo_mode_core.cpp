@@ -25,7 +25,27 @@ extern "C" void ph_orbit(const float eye[3], const float at[3], float yaw_deg, f
   out[2] = (float)(at[2] + rr * cos(pitch) * cos(yaw));
 }
 
-extern "C" int ph_shot(void *device, void *texture) {
+extern "C" void ph_dir_angles(const float from[3], const float to[3], float *yaw_deg, float *pitch_deg) {
+  double dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2], r = sqrt(dx * dx + dy * dy + dz * dz);
+  if (r < 1e-6) { *yaw_deg = 0; *pitch_deg = 0; return; }
+  double q = dy / r; if (q > 1) q = 1; if (q < -1) q = -1;
+  *yaw_deg = (float)(atan2(dx, dz) * 180.0 / kPi); *pitch_deg = (float)(asin(q) * 180.0 / kPi);
+}
+extern "C" void ph_dir(float yaw_deg, float pitch_deg, float out[3]) {
+  double y = yaw_deg * kPi / 180.0, p = pitch_deg * kPi / 180.0;
+  out[0] = (float)(cos(p) * sin(y)); out[1] = (float)sin(p); out[2] = (float)(cos(p) * cos(y));
+}
+extern "C" void ph_step(const float pos[3], float yaw_deg, float pitch_deg, float fwd, float side, float up, float out[3]) {
+  float f[3]; ph_dir(yaw_deg, pitch_deg, f); double y = yaw_deg * kPi / 180.0;
+  out[0] = (float)(pos[0] + fwd * f[0] + side * cos(y));
+  out[1] = (float)(pos[1] + fwd * f[1] + up);
+  out[2] = (float)(pos[2] + fwd * f[2] - side * sin(y));
+}
+
+extern "C" int ph_shot(void *device, void *texture) { return ph_shot_bits(device, texture, 0); }
+// (7 Dec, Prishe G5) alpha32: a 32-bit BMP (BITMAPV5HEADER, BI_BITFIELDS with an alpha mask: the "V5" form the
+// Windows SDK's wingdi.h declares) keeping the texture's alpha, named photo_..._alpha.bmp; else the 24-bit picture
+extern "C" int ph_shot_bits(void *device, void *texture, int alpha32) {
   IDirect3DDevice8 *dev = (IDirect3DDevice8 *)device; IDirect3DTexture8 *tex = (IDirect3DTexture8 *)texture;
   IDirect3DSurface8 *src = nullptr, *img = nullptr; D3DSURFACE_DESC sd = {}; int ok = 0;
   if (FAILED(tex->GetSurfaceLevel(0, &src)) || !src) return 0;
@@ -36,9 +56,20 @@ extern "C" int ph_shot(void *device, void *texture) {
     if (SUCCEEDED(img->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
       CreateDirectoryA((g_dir + "\\screenshots").c_str(), nullptr);
       SYSTEMTIME t; GetLocalTime(&t); char name[64];
-      snprintf(name, sizeof name, "\\screenshots\\photo_%04u%02u%02u_%02u%02u%02u_%03u.bmp", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+      snprintf(name, sizeof name, "\\screenshots\\photo_%04u%02u%02u_%02u%02u%02u_%03u%s.bmp", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds, alpha32 ? "_alpha" : "");
       FILE *f = fopen((g_dir + name).c_str(), "wb");
-      if (f) {
+      if (f && alpha32) {
+        unsigned row = sd.Width * 4, size = row * sd.Height;
+        BITMAPFILEHEADER fh = {}; BITMAPV5HEADER vh = {};
+        fh.bfType = 0x4D42; fh.bfOffBits = sizeof fh + sizeof vh; fh.bfSize = fh.bfOffBits + size;
+        vh.bV5Size = sizeof vh; vh.bV5Width = sd.Width; vh.bV5Height = sd.Height; vh.bV5Planes = 1; vh.bV5BitCount = 32;
+        vh.bV5Compression = BI_BITFIELDS; vh.bV5SizeImage = size; vh.bV5RedMask = 0x00FF0000; vh.bV5GreenMask = 0x0000FF00;
+        vh.bV5BlueMask = 0x000000FF; vh.bV5AlphaMask = 0xFF000000; vh.bV5CSType = 0x73524742;   /* LCS_sRGB ('sRGB', wingdi.h) */ vh.bV5Intent = LCS_GM_IMAGES;
+        fwrite(&fh, sizeof fh, 1, f); fwrite(&vh, sizeof vh, 1, f);
+        for (int y = (int)sd.Height - 1; y >= 0; y--) fwrite((const unsigned char *)lr.pBits + (size_t)y * lr.Pitch, 1, row, f);   // B, G, R, A as the surface holds them
+        fclose(f); ok = 1;
+        logf("photo_mode: %s (%ux%u, 32-bit with alpha)", name + 1, sd.Width, sd.Height);
+      } else if (f) {
         unsigned row = (sd.Width * 3 + 3) & ~3u, size = row * sd.Height;
         BITMAPFILEHEADER fh = {}; BITMAPINFOHEADER ih = {};
         fh.bfType = 0x4D42; fh.bfOffBits = sizeof fh + sizeof ih; fh.bfSize = fh.bfOffBits + size;
@@ -87,3 +118,26 @@ extern "C" void ph_cover(void *device, void *texture) {
   dev->SetTexture(0, old); if (old) old->Release();
   dev->ApplyStateBlock(sb); dev->DeleteStateBlock(sb);
 }
+
+// (7 Dec, G5) the transparent picture: a render-target texture of the world's size (kept between shots), one depth
+// pass into it (pass: D8ON11_PassDepth through xikit_render.h), then the 32-bit picture. 1 written, 0 no texture or
+// file, -1 the pass refused
+static IDirect3DTexture8 *g_atex; static UINT g_aw, g_ah;
+extern "C" int ph_shot_depth(void *device, void *scene, void *depth, int (__stdcall *pass)(unsigned, void *, void *, void *, const float *, unsigned), unsigned shader) {
+  IDirect3DDevice8 *dev = (IDirect3DDevice8 *)device; IDirect3DTexture8 *src = (IDirect3DTexture8 *)scene;
+  IDirect3DSurface8 *lv = nullptr; D3DSURFACE_DESC sd = {};
+  if (FAILED(src->GetSurfaceLevel(0, &lv)) || !lv) return 0;
+  lv->GetDesc(&sd); lv->Release();
+  if (!g_atex || g_aw != sd.Width || g_ah != sd.Height) {
+    if (g_atex) { g_atex->Release(); g_atex = nullptr; }
+    if (FAILED(dev->CreateTexture(sd.Width, sd.Height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &g_atex)) || !g_atex) { logf("photo_mode: photo_shot_alpha: no %ux%u texture for the picture", sd.Width, sd.Height); return 0; }
+    g_aw = sd.Width; g_ah = sd.Height;
+  }
+  IDirect3DSurface8 *dst = nullptr; int r = 0;
+  if (SUCCEEDED(g_atex->GetSurfaceLevel(0, &dst)) && dst) {
+    r = pass(shader, src, depth, dst, nullptr, 0) ? (ph_shot_bits(dev, g_atex, 1) ? 1 : 0) : -1;
+    dst->Release();
+  }
+  return r;
+}
+extern "C" void ph_alpha_release(void) { if (g_atex) { g_atex->Release(); g_atex = nullptr; } }

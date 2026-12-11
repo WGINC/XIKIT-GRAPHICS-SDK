@@ -1,7 +1,19 @@
-# xikit devkit, release 4
+# xikit devkit, release 5
 
 A kit for changing how FINAL FANTASY XI draws, for the game's builds 6A995428 (3 Sep 2026), 6AC37846 and 6AE818B4
 (2 Nov 2026, the current one). It holds no game code or data.
+
+## What changed in release 5
+
+- **Hook guards** (`guard_hooks=1`, the default): a fault inside a mod's DLL during one of its hooks is caught, the
+  game's own code runs instead, and that mod is turned off (docs/SDK.md, "Hook guards").
+- **Crash reports** (`crash_report=1`, `crash_dump=1`): `crash\xikit_crash_<time>_<pid>.txt` and a minidump, and
+  `crash\last_crash.txt`, logged at the next start. Mods may export `xikit_mod_crash_note` to add a line.
+- **Safe mode**: `safe_mode=1`, `xikit_safe_mode.txt` or `xikit_safe_mode_once.txt` start with no mods.
+- **Per-mod frame cost**: `xikit_mod_costs`. `xiui::menus()`: the game's open windows (xikit_ui.hpp).
+- The EXP chain message handler (0x02D) released from the security set, and the points example showing chain numbers.
+- A manifest for the game build 6B113B4B (no PDB for it in this release).
+- Tested offline (kit/xikit/test); not yet run in the game.
 
 ## What changed since release 2
 

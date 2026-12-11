@@ -140,8 +140,12 @@ static int box_crosses_near(void *self, int m) {
   return 0;
 }
 static xikit::fn<decltype(&CXiSkeletonActor::Slot244_Unknown)> prev_Box;
+// (8 Dec, the owner: guard the limits hit before) the boxes and the name plates are kept for 256 characters; past
+// that a character is not considered (the game's own pick is used for it), counted and the first time logged
+static volatile long g_ct_over;
 static bits32 __thiscall my_Box(void *self, float *mn, float *mx, int m) {
   bits32 r = prev_Box(self, mn, mx, m);
+  if (g_in_pick && g_cur.n >= 256) g_ct_over++;
   if (g_in_pick && g_cur.n < 256) {
     Box &b = g_cur.b[g_cur.n++];
     b.actor = self; b.ok = (char)r != 0; b.near = 0;
@@ -195,6 +199,7 @@ static void __thiscall my_Name(void *self, bits32 *pos, char *text, float scale,
   g_name_actor = self; g_nany = 0; g_plate_actor = self; g_plate_index = -1;
   prev_Name(self, pos, text, scale, color, c2);
   g_name_actor = nullptr;
+  if (g_nany && g_nnames[g_nw] >= 256) g_ct_over++;
   if (!g_nany || g_nnames[g_nw] >= 256) return;
   float w, h;
   if (!xiui::render_target_size(&w, &h)) return;
@@ -267,6 +272,7 @@ static void rect(float x0, float y0, float x1, float y1, unsigned c) {
 }
 
 extern "C" __declspec(dllexport) void xikit_mod_frame(void *device) {
+  { static bool told; if (g_ct_over && !told) { told = true; g_host->log("click_target: more than 256 characters' boxes or name plates in one frame: the ones past 256 are left to the game's own pick (%ld so far; the first time only)", g_ct_over); } }
   // the names drawn this frame become the last frame's
   g_nw ^= 1; g_nnames[g_nw] = 0;
   IDirect3DDevice8 *dev = static_cast<IDirect3DDevice8 *>(device);

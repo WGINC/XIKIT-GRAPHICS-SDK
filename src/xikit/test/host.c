@@ -97,8 +97,26 @@ static uint8_t g_other_class[16];
 static void *__attribute__((thiscall)) runtime_class_skeleton(void *self) { (void)self; return (void *)ga(0x10330EBCu); }
 static void *__attribute__((thiscall)) runtime_class_other(void *self) { (void)self; return g_other_class; }
 static const char *__attribute__((thiscall)) actor_drawn_name_bob(void *self) { (void)self; return "Bob"; }
+/* (staterun, 2 Dec, L22) a stand-in actor's virtuals +0x400 and +0x1DC as SetMotionFromSources calls them:
+   __thiscall (actor, &out), the handle written to out, out returned (CXiSkeletonActor's 0x100A47F0, 0x10082200) */
+static void **g_motion_handle;
+static void **__attribute__((thiscall)) vt_handle_none(void *self, void **out) { (void)self; *out = NULL; return out; }
+static void **__attribute__((thiscall)) vt_handle_motion(void *self, void **out) { (void)self; *out = g_motion_handle; return out; }
 /* (prishert) a stand-in actor's vtable slot that returns 0 (GetModelPartWord's +0x3B4 test: the record path) */
 static int __attribute__((thiscall)) vt_zero(void *self) { (void)self; return 0; }
+/* (prishert, 1 Dec) the stand-in actor's virtual +0x18, which Acter_ReleaseAllSlots (0x10092900) calls with 1 to release
+   the actor (__thiscall (actor, int), as the tree's source casts it): it notes the argument */
+static int g_released = -1;
+static int __attribute__((thiscall)) vt_release(void *self, int how) { (void)self; g_released = how; return 0; }
+/* (prishert, 1 Dec) Prishe's host channel (its core/host_channel.h, version 3 since 2 Dec; offsets from its static_asserts): the
+   commands ring (head at 0xE040, entries of 128 bytes at 0xE050: kind, text), the events ring (head at 0x6030, entries
+   of 128 at 0x6040: seq, kind, index, text), the party at 0x10050 (count, alliance leader, leaders[3], numbers[3],
+   counts[3]; members of 96 bytes from 0x10070: slot, flags, id, index, present, name[32], then (version 3) hp, mp, tp at
+   +52, hpp, mpp, main job, main level, sub job, sub level at +64, zone (u16) at +70); 0x10730 bytes in all; (9 Dec, version 4) CharEx[256] at 0x10730, the player at 0x12730, the inventory at 0x127F0; (version 5) the learned lists at 0x1DE50; (version 6) PlayerEx at 0x1E050; (10 Dec, version 7) State7 at 0x1E0F0: 0x1EB10 bytes */
+static void prishe_cmd(uint8_t *blk, uint32_t kind, const char *text) {
+  uint32_t h = *(volatile uint32_t *)(blk + 0xE040); uint8_t *c = blk + 0xE050 + (h % 64) * 128;
+  memset(c, 0, 128); memcpy(c, &kind, 4); strncpy((char *)c + 4, text, 123); MemoryBarrier(); *(volatile uint32_t *)(blk + 0xE040) = h + 1;
+}
 static void check(int cond, const char *what) { printf("%s: %s\n", cond ? "ok" : "FAIL", what); if (!cond) fails++; }
 static void paint(void) {        /* the top band animates smoothly (a triangle wave); the bottom band is GetColor's */
   int t = presents % 400; uint32_t a = (uint32_t)(t < 200 ? t : 400 - t), b = g_paint_site && g_paint_site[0] == 0xE9 ? 200 : 50;
@@ -124,6 +142,50 @@ static void call_returning_to(uintptr_t entry, uintptr_t site, void *ecx_, int n
   cf_stub(entry, site, ecx_, nargs, arg);
   memcpy((void *)site, save, 5); VirtualProtect((void *)site, 5, old, &old); FlushInstructionCache(GetCurrentProcess(), (void *)site, 5);
 }
+/* (2 Dec, staterun, xifx S8) run the game's own call of CMoResource::FindOrCreateTask in UseMagic_SchStatus: jump to
+   0x100A94BC (`lea ecx,[esp+0x1C]; push ebx; push ecx; mov ecx,[0x1047D128]; call 0x100730E0`) with ebx = the number
+   and the slot UseMagic_SchStatus keeps its this in ([esp+0x10] of its body, 0x100A923E) holding `caster`; the return
+   site 0x100A94CD jumps back here for the call, and the handle the call wrote (*out) is kept in fxs_out */
+uintptr_t fxs_saved_esp, fxs_out;
+extern uintptr_t fxs_stub(uintptr_t entry, void *caster, uint32_t number);
+extern char fxs_back[];
+__asm__(".globl _fxs_stub\n_fxs_stub:\n"
+        "  pushl %ebp\n  movl %esp, %ebp\n  pushl %ebx\n  pushl %esi\n  pushl %edi\n"
+        "  movl %esp, _fxs_saved_esp\n  subl $0x40, %esp\n"
+        "  movl 12(%ebp), %eax\n  movl %eax, 0x10(%esp)\n  movl 16(%ebp), %ebx\n  xorl %esi, %esi\n  xorl %edi, %edi\n"
+        "  jmp *8(%ebp)\n"
+        ".globl _fxs_back\n_fxs_back:\n"
+        "  movl (%eax), %eax\n  movl %eax, _fxs_out\n"
+        "  movl _fxs_saved_esp, %esp\n  popl %edi\n  popl %esi\n  popl %ebx\n  popl %ebp\n  ret\n");
+static uintptr_t use_magic_file_call(void *caster, uint32_t number) {
+  uintptr_t site = ga(0x100A94CDu); uint8_t save[5]; DWORD old;
+  VirtualProtect((void *)site, 5, PAGE_EXECUTE_READWRITE, &old); memcpy(save, (void *)site, 5);
+  uint8_t *p = (uint8_t *)site; p[0] = 0xE9; *(int32_t *)(p + 1) = (int32_t)((uintptr_t)fxs_back - (site + 5));
+  FlushInstructionCache(GetCurrentProcess(), (void *)site, 5);
+  fxs_out = 0; fxs_stub(ga(0x100A94BCu), caster, number);
+  memcpy((void *)site, save, 5); VirtualProtect((void *)site, 5, old, &old); FlushInstructionCache(GetCurrentProcess(), (void *)site, 5);
+  return fxs_out;
+}
+/* (2 Dec, staterun, xifx) a stand-in sequence's vtable slot 6 (+0x18, the scalar deleting destructor CMoTask_Release
+   calls with 1): it takes the task out of the stand-in task manager with the game's own CMoTaskMng::UnlinkTask */
+static void *g_fx_mgr; static int g_fx_released;
+static void __attribute__((thiscall)) fx_task_release(void *task, int how) {
+  (void)how; g_fx_released++;
+  ((void (__attribute__((thiscall)) *)(void *, void *))(void *)ga(0x100751B0u))(g_fx_mgr, task);
+}
+/* (2 Dec) the same with two stack arguments (a stdcall callee such as CMoResource::FindOrCreateTask) */
+extern void cf_stub2(uintptr_t entry, uintptr_t ret_site, void *ecx_, uint32_t a1, uint32_t a2);
+__asm__(".globl _cf_stub2\n_cf_stub2:\n"
+        "  pushl %ebp\n  movl %esp, %ebp\n  pushl %ebx\n  pushl %esi\n  pushl %edi\n"
+        "  movl %esp, _cf_saved_esp\n"
+        "  movl 16(%ebp), %ecx\n  pushl 24(%ebp)\n  pushl 20(%ebp)\n  pushl 12(%ebp)\n  jmp *8(%ebp)\n");
+static void call_returning_to2(uintptr_t entry, uintptr_t site, void *ecx_, uint32_t a1, uint32_t a2) {
+  uint8_t save[5]; DWORD old; VirtualProtect((void *)site, 5, PAGE_EXECUTE_READWRITE, &old); memcpy(save, (void *)site, 5);
+  uint8_t *p = (uint8_t *)site; p[0] = 0xE9; *(int32_t *)(p + 1) = (int32_t)((uintptr_t)cf_back - (site + 5));
+  FlushInstructionCache(GetCurrentProcess(), (void *)site, 5);
+  cf_stub2(entry, site, ecx_, a1, a2);
+  memcpy((void *)site, save, 5); VirtualProtect((void *)site, 5, old, &old); FlushInstructionCache(GetCurrentProcess(), (void *)site, 5);
+}
 /* (29 Nov) the game's area allocator (Mem_AllocFromArea) is not set up in this host: while a test runs game code that
    allocates, its allocate and free entries (cdecl, tree/src/MathVector.cpp, MemAllocDefault.cpp) jump to the host's */
 static void *__cdecl t_alloc2(int n, int a) { (void)a; return calloc(1, n > 0 ? n : 1); }
@@ -143,6 +205,13 @@ static void host_allocator(int on) {
 static void present(int n) { for (int i = 0; i < n; i++) { paint(); ((HRESULT (__stdcall *)(void *, const RECT *, const RECT *, HWND, const void *))g_dev.vt[15])(&g_dev, 0, 0, 0, 0); } }
 static void touch_ini(const char *ini, const char *body) {
   Sleep(20); FILE *f = fopen(ini, "w"); fputs(body, f); fclose(f);
+  /* (10 Dec) XIKIT_EXTRA_MOD (test_xikit.py's EXTRA_MOD): one more mod in the kit's mods= of every mode */
+  const char *em = getenv("XIKIT_EXTRA_MOD");
+  if (em && *em && strstr(ini, "xikit.ini") && strstr(body, "[xikit]")) {
+    char cur[512], nv[640], path[MAX_PATH]; GetFullPathNameA(ini, sizeof path, path, NULL);
+    GetPrivateProfileStringA("xikit", "mods", "", cur, sizeof cur, path);
+    snprintf(nv, sizeof nv, "%s%s%s", cur, *cur ? "," : "", em); WritePrivateProfileStringA("xikit", "mods", nv, path);
+  }
 }
 
 static jmp_buf jb; static volatile int armed; static uintptr_t landing_sp;
@@ -599,6 +668,18 @@ static int envmod_run(IDirect3DDevice8 *dev) {
   ((AmbFn)(void *)ga(0x10188E00u))(env, &a0, 0); ((AmbFn)(void *)ga(0x10188E00u))(env, &a1, 1);
   snprintf(what, sizeof what, "envmod: ambient %06lx (0x404040 * 1.5 = 606060), light %06lx (0x202020 * 2 = 404040)", (unsigned long)a0, (unsigned long)a1);
   check(a0 == 0x606060u && a1 == 0x404040u, what);
+  { /* (2 Dec, G6) time_of_day=600: the game's own Zone_GetClock (0x10189C60) with g_pCamera +9 set and XiZone +0x1C8 -1
+       gives the game's clock 0x1065CB18 (2 days 5:00) with its time replaced: 2 days 10:00 (2 x 5184000 + 600 x 3600);
+       with +0x1C8 7 (the game's own override) it gives 7. Acter_UpdateFrame's and ZoneMap_UpdateOrbit's entries hooked. */
+    static uint8_t cam[0x40], zone[0x400]; memset(cam, 0, sizeof cam); memset(zone, 0, sizeof zone); cam[9] = 1; *(int32_t *)(zone + 0x1C8) = -1;
+    void **pc = (void **)ga(0x104568FCu), *oc = *pc, **pz = (void **)ga(0x1065CB04u), *oz = *pz; int32_t *clk = (int32_t *)ga(0x1065CB18u), ock = *clk;
+    *pc = cam; *pz = zone; *clk = 2 * 5184000 + 5 * 216000;
+    typedef void (__stdcall *ClockFn)(int *); int t1 = 0, t2 = 0;
+    ((ClockFn)(void *)ga(0x10189C60u))(&t1); *(int32_t *)(zone + 0x1C8) = 7; ((ClockFn)(void *)ga(0x10189C60u))(&t2);
+    *pc = oc; *pz = oz; *clk = ock;
+    snprintf(what, sizeof what, "envmod: time_of_day=600: Zone_GetClock gives %d (%d), with the game's override 7: %d (7); entries of Zone_GetClock, ZoneMap_UpdateOrbit, Acter_UpdateFrame %02x %02x %02x",
+             t1, 2 * 5184000 + 600 * 3600, t2, *(uint8_t *)ga(0x10189C60u), *(uint8_t *)ga(0x10187720u), *(uint8_t *)ga(0x10096640u));
+    check(t1 == 2 * 5184000 + 600 * 3600 && t2 == 7 && *(uint8_t *)ga(0x10189C60u) == 0xE9 && *(uint8_t *)ga(0x10187720u) == 0xE9 && *(uint8_t *)ga(0x10096640u) == 0xE9, what); }
   return 0;
 }
 
@@ -612,6 +693,75 @@ static int envmod_run(IDirect3DDevice8 *dev) {
    render target (a lockable one here), read back. */
 typedef int (__thiscall *SnapFn)(void *);
 typedef int (__thiscall *CompFn)(void *, int, int, int, int);
+/* (2 Dec, Prishe PHOTO_MODE.md G2, G3) photo_mode's free flight, nameplates and target arrow. The settings are written
+   to xikit_mods.ini while running and the frames played until the kit has read them back (it does within 30).
+   1: photo_free=1 with the orbit of the run above (yaw 120, distance 200 %) on a controller whose eye is (0,0,-10)
+   and look-at the origin: the game's Camera_SnapshotState makes the mod write the orbit's eye (-17.32, 0, 10) as
+   photo_fx/fy/fz (hundredths), its direction to the origin as photo_fyaw 120 / photo_fpitch 0, and photo_free 2.
+   2: photo_step_fwd=1000: the eye moves 10 along (sin 120, 0, cos 120) to (-8.66, 0, 5), the step back to 0.
+   3: the view the game builds from there: forward (0.866, 0, -0.5) (or its negative), |_43| = 10 (the eye's distance
+   along it), the game's eye and look-at put back. 4: photo_hide_names=1: the game's DrawName2IfVisible called with
+   eax 0x12345678 on an actor whose +0xB2 is 0 returns at once (the stub) with eax as it was; DrawNameIfVisible's
+   entry is hooked. 5: the game's TargetMenu_UpdateTargetMarker on a handler, with a target manager whose target's
+   vtable +0x27C puts the target at screen (100, 50): +0xBC/+0xBE are 100, 50 with photo_hide_arrow=0 and 0, 50 with
+   photo_hide_arrow=1. */
+static int ph_ini(const char *k) { char cwd[MAX_PATH], ini[MAX_PATH + 20], b[32]; GetCurrentDirectoryA(sizeof cwd, cwd); snprintf(ini, sizeof ini, "%s\\xikit_mods.ini", cwd);
+  GetPrivateProfileStringA("photo_mode", k, "-99999", b, sizeof b, ini); return atoi(b); }
+static void ph_set(const char *k, int v) { char cwd[MAX_PATH], ini[MAX_PATH + 20], b[32]; GetCurrentDirectoryA(sizeof cwd, cwd); snprintf(ini, sizeof ini, "%s\\xikit_mods.ini", cwd);
+  snprintf(b, sizeof b, "%d", v); WritePrivateProfileStringA("photo_mode", k, b, ini); }
+static void ph_frame(IDirect3DDevice8 *dev) { IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(30); }
+static uint8_t __attribute__((thiscall)) ph_fake_arrow_pos(void *actor, float *v, void *a, void *b) { (void)actor; (void)a; (void)b; v[0] = 100.0f; v[1] = 50.0f; return 1; }
+static void phomod_scene(IDirect3DDevice8 *dev) {
+  static uint8_t ctl[0x200]; float *c = (float *)ctl; char what[300];
+  #define PH_CTL() do { memset(ctl, 0, sizeof ctl); c[0x44 / 4 + 2] = -10.0f; c[0xA8 / 4 + 1] = 1.0f; } while (0)
+  ph_set("photo_free", 1);
+  for (int f = 0; f < 120 && ph_ini("photo_free") != 2; f++) { ph_frame(dev); PH_CTL(); ((SnapFn)(void *)ga(0x10021B70u))(ctl); }
+  int fx = ph_ini("photo_fx"), fy = ph_ini("photo_fy"), fz = ph_ini("photo_fz"), fyaw = ph_ini("photo_fyaw"), fp = ph_ini("photo_fpitch");
+  snprintf(what, sizeof what, "phomod: photo_free=1: free flight starts at the orbit's eye: photo_free %d (2), fx fy fz %d %d %d (-1732 0 1000), fyaw %d (120), fpitch %d (0)", ph_ini("photo_free"), fx, fy, fz, fyaw, fp);
+  check(ph_ini("photo_free") == 2 && abs(fx + 1732) <= 1 && fy == 0 && abs(fz - 1000) <= 1 && fyaw == 120 && fp == 0, what);
+  ph_set("photo_step_fwd", 1000);
+  for (int f = 0; f < 120 && ph_ini("photo_step_fwd") != 0; f++) ph_frame(dev);
+  fx = ph_ini("photo_fx"); fz = ph_ini("photo_fz");
+  snprintf(what, sizeof what, "phomod: photo_step_fwd=1000: the eye moved to %d %d (-866 500), the step back to %d (0)", fx, fz, ph_ini("photo_step_fwd"));
+  check(abs(fx + 866) <= 1 && abs(fz - 500) <= 1 && ph_ini("photo_step_fwd") == 0, what);
+  for (int f = 0; f < 40; f++) ph_frame(dev);                 /* the kit's copy of the settings up to date */
+  PH_CTL(); ((SnapFn)(void *)ga(0x10021B70u))(ctl);
+  float *m = c + 1, s = m[2] > 0 ? 1.0f : -1.0f;
+  snprintf(what, sizeof what, "phomod: the free camera's view: forward (%.3f %.3f %.3f) (+-(0.866 0 -0.5)), _43 %.3f (|10|); the game's eye (%.1f %.1f %.1f) and look-at (%.1f %.1f %.1f) back",
+           m[2], m[6], m[10], m[14], c[0x44 / 4], c[0x44 / 4 + 1], c[0x44 / 4 + 2], c[0x50 / 4], c[0x50 / 4 + 1], c[0x50 / 4 + 2]);
+  check(fabsf(m[2] - s * 0.8660f) < 2e-3f && fabsf(m[6]) < 1e-3f && fabsf(m[10] + s * 0.5f) < 2e-3f && fabsf(fabsf(m[14]) - 10.0f) < 2e-2f &&
+        c[0x44 / 4] == 0 && c[0x44 / 4 + 2] == -10.0f && c[0x50 / 4] == 0 && c[0x50 / 4 + 2] == 0, what);
+  ph_set("photo_free", 0);
+  /* 4: the nameplates */
+  ph_set("photo_hide_names", 1);
+  for (int f = 0; f < 40; f++) ph_frame(dev);
+  static uint8_t actor[0x400]; memset(actor, 0, sizeof actor); uint32_t eax_out = 0; void *n2 = (void *)ga(0x100D08B0u);
+  if (*(uint8_t *)n2 == 0xE9)
+    __asm__ volatile("pushl $0\n\tpushl $0\n\tpushl $0\n\tmovl %2, %%ecx\n\tmovl $0x12345678, %%eax\n\tcall *%1\n\t"
+                     : "=a"(eax_out) : "r"(n2), "r"(actor) : "ecx", "edx", "memory");
+  snprintf(what, sizeof what, "phomod: photo_hide_names=1: DrawNameIfVisible's and DrawName2IfVisible's entries jump (%02x %02x); DrawName2IfVisible on an actor with +0xB2 0 returned at once, eax %08lx (12345678)",
+           *(uint8_t *)ga(0x100D0880u), *(uint8_t *)n2, (unsigned long)eax_out);
+  check(*(uint8_t *)ga(0x100D0880u) == 0xE9 && *(uint8_t *)n2 == 0xE9 && eax_out == 0x12345678u, what);
+  /* 5: the target arrow */
+  static uint8_t mng[0x100], tgt[0x100], hnd[0x100], cam[0x400]; static void *vt[0x300 / 4];
+  memset(mng, 0, sizeof mng); memset(tgt, 0, sizeof tgt); memset(hnd, 0, sizeof hnd); memset(cam, 0, sizeof cam);
+  vt[0x27C / 4] = (void *)ph_fake_arrow_pos; *(void **)tgt = vt;
+  mng[0x20] = 1; *(void **)(mng + 0xC) = tgt; hnd[0xB9] = 1; *(float *)(cam + 0x28) = 1.0f;
+  void **ptm = (void **)ga(0x1057876Cu), *otm = *ptm, **pcam = (void **)ga(0x104568FCu), *ocam = *pcam; *ptm = mng; *pcam = cam;
+  typedef void (__thiscall *UpdFn)(void *, int);
+  int got[4];
+  for (int pass = 0; pass < 2; pass++) {
+    ph_set("photo_hide_arrow", pass); for (int f = 0; f < 40; f++) ph_frame(dev);
+    *pcam = cam; *ptm = mng;
+    ((UpdFn)(void *)ga(0x10150090u))(hnd, 0);
+    got[pass * 2] = *(int16_t *)(hnd + 0xBC); got[pass * 2 + 1] = *(int16_t *)(hnd + 0xBE);
+  }
+  *ptm = otm; *pcam = ocam;
+  snprintf(what, sizeof what, "phomod: the game's TargetMenu_UpdateTargetMarker (entry %02x): photo_hide_arrow=0 leaves the arrow at %d,%d (100,50); =1 at %d,%d (0,50)",
+           *(uint8_t *)ga(0x10150090u), got[0], got[1], got[2], got[3]);
+  check(*(uint8_t *)ga(0x10150090u) == 0xE9 && got[0] == 100 && got[1] == 50 && got[2] == 0 && got[3] == 50, what);
+  ph_set("photo_hide_arrow", 0); ph_set("photo_hide_names", 0);
+}
 static int phomod_run(IDirect3DDevice8 *dev) {
   for (int t = 0; t < 400 && *(uint8_t *)ga(0x10021B70u) != 0xE9; t++) {
     IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(50);
@@ -670,6 +820,24 @@ static int phomod_run(IDirect3DDevice8 *dev) {
   char line[256]; int reset = 0; FILE *mi = fopen("xikit_mods.ini", "r");
   if (mi) { while (fgets(line, sizeof line, mi)) if (!strncmp(line, "photo_shot=0", 12)) reset = 1; fclose(mi); }
   check(reset, "phomod: photo_shot is 0 again in xikit_mods.ini");
+  { /* (7 Dec, Prishe G5) photo_shot_alpha's picture: 32-bit, BITMAPV5HEADER with BI_BITFIELDS and an alpha mask, the
+       texture's B, G, R, A kept (here the cleared FF336699). The depth pass itself is d3d8on11's (t8 depth_pass);
+       Wine's d3d8 here has none */
+    typedef int (*Shot32)(void *, void *); HMODULE pm = GetModuleHandleA("photo_mode.dll");
+    Shot32 s32 = pm ? (Shot32)(void *)GetProcAddress(pm, "ph_test_shot32") : NULL; int good32 = 0; char p32[MAX_PATH] = "";
+    if (s32 && s32(dev, tex)) {
+      WIN32_FIND_DATAA f2; HANDLE h2 = FindFirstFileA("screenshots\\photo_*_alpha.bmp", &f2);
+      if (h2 != INVALID_HANDLE_VALUE) {
+        snprintf(p32, sizeof p32, "screenshots\\%s", f2.cFileName); FindClose(h2);
+        FILE *f = fopen(p32, "rb"); uint8_t hd[14 + 124], px[4];
+        if (f && fread(hd, 1, sizeof hd, f) == sizeof hd && fread(px, 1, 4, f) == 4)
+          good32 = *(uint32_t *)(hd + 10) == 14 + 124 && *(uint32_t *)(hd + 14) == 124 && *(uint16_t *)(hd + 28) == 32 && *(uint32_t *)(hd + 30) == 3 &&
+                   *(uint32_t *)(hd + 14 + 52) == 0xFF000000u && px[0] == 0x99 && px[1] == 0x66 && px[2] == 0x33 && px[3] == 0xFF;
+        if (f) fclose(f);
+      }
+    }
+    snprintf(what, sizeof what, "phomod: the transparent picture's file (photo_shot_alpha): %s, 32-bit V5 with an alpha mask, pixel 336699 alpha FF", p32[0] ? p32 : "none");
+    check(good32, what); }
   { /* the chat command: "/photo turn 30" through the game's Command_RunLine entry is taken and writes photo_yaw (90 -> 120) */
     typedef int (__cdecl *RunFn)(char *, uint32_t); char cl[] = "/photo turn 30";
     int rr = ((RunFn)(void *)ga(0x10080DC0u))(cl, 0); char cwd[MAX_PATH], ini[MAX_PATH + 20];
@@ -677,6 +845,15 @@ static int phomod_run(IDirect3DDevice8 *dev) {
     int yaw = GetPrivateProfileIntA("photo_mode", "photo_yaw", -999, ini);
     snprintf(what, sizeof what, "phomod: \"/photo turn 30\" through Command_RunLine: returned %d (0); photo_yaw in xikit_mods.ini %d (120)", rr, yaw);
     check(*(uint8_t *)ga(0x10080DC0u) == 0xE9 && rr == 0 && yaw == 120, what); }
+  { /* (8 Dec, the owner: the interface hidden "permanently") photo_hide_ui=1 written before the start is 0 once the mod
+       has loaded; "/photo ui" turns it on for the cover checks below */
+    typedef int (__cdecl *RunFn)(char *, uint32_t); char cwd[MAX_PATH], ini[MAX_PATH + 20], cl[] = "/photo ui";
+    GetCurrentDirectoryA(sizeof cwd, cwd); snprintf(ini, sizeof ini, "%s\\xikit_mods.ini", cwd);
+    int at_start = GetPrivateProfileIntA("photo_mode", "photo_hide_ui", -1, ini);
+    ((RunFn)(void *)ga(0x10080DC0u))(cl, 0);
+    int after = GetPrivateProfileIntA("photo_mode", "photo_hide_ui", -1, ini);
+    snprintf(what, sizeof what, "phomod: photo_hide_ui written as 1 before the start reads %d once loaded (0); \"/photo ui\" makes it %d (1)", at_start, after);
+    check(at_start == 0 && after == 1, what); }
   hr = IDirect3DDevice8_CreateRenderTarget(dev, 16, 16, D3DFMT_A8R8G8B8, D3DMULTISAMPLE_NONE, TRUE, &rt);
   if (SUCCEEDED(hr) && rt) {
     IDirect3DDevice8_SetRenderTarget(dev, rt, NULL); IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0);
@@ -685,8 +862,26 @@ static int phomod_run(IDirect3DDevice8 *dev) {
     if (SUCCEEDED(IDirect3DSurface8_LockRect(rt, &lr, NULL, D3DLOCK_READONLY))) { v = ((uint32_t *)lr.pBits)[8 * lr.Pitch / 4 + 8]; IDirect3DSurface8_UnlockRect(rt); }
     snprintf(what, sizeof what, "phomod: photo_hide_ui=1: the frame's render target holds the world texture after the mod's frame (%08lx)", (unsigned long)v);
     check((v & 0xFFFFFF) == 0x336699u, what);
+    { /* (8 Dec) photo_mode_cover, the export Prishe calls to draw its windows over the cover: it covers when called, and
+         the mod's own frame then skips its cover once (no second cover over what was drawn after it), then covers again */
+      typedef int (*CoverFn)(void *); HMODULE pm = GetModuleHandleA("photo_mode.dll");
+      CoverFn cv = pm ? (CoverFn)(void *)GetProcAddress(pm, "photo_mode_cover") : NULL;
+      uint32_t c1 = 0, c2 = 0, c3 = 0; int rc = -1;
+      #define PX(out) do { if (SUCCEEDED(IDirect3DSurface8_LockRect(rt, &lr, NULL, D3DLOCK_READONLY))) { out = ((uint32_t *)lr.pBits)[8 * lr.Pitch / 4 + 8]; IDirect3DSurface8_UnlockRect(rt); } } while (0)
+      if (cv) {
+        IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0);
+        IDirect3DDevice8_BeginScene(dev); rc = cv(dev); IDirect3DDevice8_EndScene(dev); PX(c1);
+        IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0);
+        IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); PX(c2);
+        IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0);
+        IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); PX(c3);
+      }
+      #undef PX
+      snprintf(what, sizeof what, "phomod: photo_mode_cover returned %d (1) and covered (%08lx); the next frame not covered again (%08lx, black); the one after covered (%08lx)", rc, (unsigned long)c1, (unsigned long)c2, (unsigned long)c3);
+      check(cv && rc == 1 && (c1 & 0xFFFFFF) == 0x336699u && (c2 & 0xFFFFFF) == 0 && (c3 & 0xFFFFFF) == 0x336699u, what); }
     IDirect3DDevice8_SetRenderTarget(dev, old, oldz); IDirect3DSurface8_Release(rt);
   } else check(0, "phomod: a lockable render target");
+  phomod_scene(dev);
   if (old) IDirect3DSurface8_Release(old); if (oldz) IDirect3DSurface8_Release(oldz); IDirect3DSurface8_Release(ts);
   return 0;
 }
@@ -977,7 +1172,8 @@ typedef void (__thiscall *CurFn)(void *);
    24 Nov): a jmp rel32 at its entry to this stub, written before the kit loads. The kit puts the mod's hook in front
    of it, so a line the mod does not take reaches the stub (it answers 7 and runs no game code). */
 static volatile long g_fake_tool_calls;
-static int __cdecl fake_tool_runline(char *line, uint32_t mode) { (void)line; (void)mode; g_fake_tool_calls++; return 7; }
+static char g_fake_tool_line[200]; static uint32_t g_fake_tool_mode;   /* (9 Dec) the last line and mode that reached it */
+static int __cdecl fake_tool_runline(char *line, uint32_t mode) { g_fake_tool_calls++; lstrcpynA(g_fake_tool_line, line ? line : "", sizeof g_fake_tool_line); g_fake_tool_mode = mode; return 7; }
 /* (25 Nov) the forms another tool's hook can take at an entry (prishe_probe's jump_of): XT_TOOL_FORM = e9 (jmp rel32,
    the instruction's sixth byte left as it was), e990 (jmp rel32 and a nop over the rest of the 6-byte instruction),
    ff25 (jmp [slot]), pushret (push imm32; ret), bad (e990 with a byte after the first instruction changed: refused) */
@@ -1002,6 +1198,205 @@ static void fake_tool_hook(void) {
   VirtualProtect(e, 5, o, &o); FlushInstructionCache(GetCurrentProcess(), e, 5);
 }
 
+/* (6 Dec) a stand-in for the game's XInputGetState_ (cdecl, as 0x10008EA0 calls it): the left trigger full, the d-pad's up */
+static uint32_t __cdecl fake_xinput(uint32_t user, uint8_t *st) { (void)user; memset(st, 0, 16); st[4] = 0x01; st[6] = 255; return 0; }
+
+/* ------------------------------------------------------------------------------------------------ long runs (8 Dec)
+   The owner's 8 Dec runs: the frame time climbed for thousands of frames while kit_ms and present_ms stayed small. A mod
+   mode's run ends with XK_LONGRUN=N more frames (Menu_DrawLayers inside a scene, then Present, as the game's frame
+   does), and prints, per window of XK_LONGRUN_WIN frames (500): the frame's time, the device calls a frame makes
+   (draws, render- and stage-state sets, textures and state blocks made), the process's private bytes and handles, and
+   the kit log's size. The counts come from wrappers this host puts in the device's method table (after the kit's and the
+   mods' hooks, so every call through the table is counted). Off (0) in the suites' normal runs. */
+static volatile long g_lr_draws, g_lr_rs, g_lr_tss, g_lr_tex, g_lr_sb, g_lr_sbdel, g_lr_settex;
+static HRESULT (__stdcall *o_DP)(IDirect3DDevice8 *, D3DPRIMITIVETYPE, UINT, UINT);
+static HRESULT (__stdcall *o_DIP)(IDirect3DDevice8 *, D3DPRIMITIVETYPE, UINT, UINT, UINT, UINT);
+static HRESULT (__stdcall *o_DPUP)(IDirect3DDevice8 *, D3DPRIMITIVETYPE, UINT, const void *, UINT);
+static HRESULT (__stdcall *o_DIPUP)(IDirect3DDevice8 *, D3DPRIMITIVETYPE, UINT, UINT, UINT, const void *, D3DFORMAT, const void *, UINT);
+static HRESULT (__stdcall *o_RS)(IDirect3DDevice8 *, D3DRENDERSTATETYPE, DWORD);
+static HRESULT (__stdcall *o_TSS)(IDirect3DDevice8 *, DWORD, D3DTEXTURESTAGESTATETYPE, DWORD);
+static HRESULT (__stdcall *o_ST)(IDirect3DDevice8 *, DWORD, IDirect3DBaseTexture8 *);
+static HRESULT (__stdcall *o_CT)(IDirect3DDevice8 *, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, IDirect3DTexture8 **);
+static HRESULT (__stdcall *o_CSB)(IDirect3DDevice8 *, D3DSTATEBLOCKTYPE, DWORD *);
+static HRESULT (__stdcall *o_ESB)(IDirect3DDevice8 *, DWORD *);
+static HRESULT (__stdcall *o_DSB)(IDirect3DDevice8 *, DWORD);
+static HRESULT __stdcall w_DP(IDirect3DDevice8 *d, D3DPRIMITIVETYPE t, UINT a, UINT b) { g_lr_draws++; return o_DP(d, t, a, b); }
+static HRESULT __stdcall w_DIP(IDirect3DDevice8 *d, D3DPRIMITIVETYPE t, UINT a, UINT b, UINT c, UINT e) { g_lr_draws++; return o_DIP(d, t, a, b, c, e); }
+static HRESULT __stdcall w_DPUP(IDirect3DDevice8 *d, D3DPRIMITIVETYPE t, UINT a, const void *v, UINT s) { g_lr_draws++; return o_DPUP(d, t, a, v, s); }
+static HRESULT __stdcall w_DIPUP(IDirect3DDevice8 *d, D3DPRIMITIVETYPE t, UINT a, UINT b, UINT c, const void *i, D3DFORMAT f, const void *v, UINT s) { g_lr_draws++; return o_DIPUP(d, t, a, b, c, i, f, v, s); }
+static HRESULT __stdcall w_RS(IDirect3DDevice8 *d, D3DRENDERSTATETYPE s, DWORD v) { g_lr_rs++; return o_RS(d, s, v); }
+static HRESULT __stdcall w_TSS(IDirect3DDevice8 *d, DWORD st, D3DTEXTURESTAGESTATETYPE s, DWORD v) { g_lr_tss++; return o_TSS(d, st, s, v); }
+static HRESULT __stdcall w_ST(IDirect3DDevice8 *d, DWORD st, IDirect3DBaseTexture8 *t) { g_lr_settex++; return o_ST(d, st, t); }
+static HRESULT __stdcall w_CT(IDirect3DDevice8 *d, UINT w, UINT h, UINT l, DWORD u, D3DFORMAT f, D3DPOOL p, IDirect3DTexture8 **o) { g_lr_tex++; return o_CT(d, w, h, l, u, f, p, o); }
+static HRESULT __stdcall w_CSB(IDirect3DDevice8 *d, D3DSTATEBLOCKTYPE t, DWORD *o) { g_lr_sb++; return o_CSB(d, t, o); }
+static HRESULT __stdcall w_ESB(IDirect3DDevice8 *d, DWORD *o) { g_lr_sb++; return o_ESB(d, o); }
+static HRESULT __stdcall w_DSB(IDirect3DDevice8 *d, DWORD h) { g_lr_sbdel++; return o_DSB(d, h); }
+static void lr_wrap(IDirect3DDevice8 *dev) {
+  IDirect3DDevice8Vtbl *vt = (IDirect3DDevice8Vtbl *)dev->lpVtbl; if (o_DP) return;
+  DWORD o; VirtualProtect(vt, sizeof *vt, PAGE_READWRITE, &o);
+  #define LR_W(f, w, s) do { s = vt->f; vt->f = w; } while (0)
+  LR_W(DrawPrimitive, w_DP, o_DP); LR_W(DrawIndexedPrimitive, w_DIP, o_DIP); LR_W(DrawPrimitiveUP, w_DPUP, o_DPUP);
+  LR_W(DrawIndexedPrimitiveUP, w_DIPUP, o_DIPUP); LR_W(SetRenderState, w_RS, o_RS); LR_W(SetTextureStageState, w_TSS, o_TSS);
+  LR_W(SetTexture, w_ST, o_ST); LR_W(CreateTexture, w_CT, o_CT); LR_W(CreateStateBlock, w_CSB, o_CSB); LR_W(EndStateBlock, w_ESB, o_ESB);
+  LR_W(DeleteStateBlock, w_DSB, o_DSB);
+  #undef LR_W
+  VirtualProtect(vt, sizeof *vt, o, &o);
+}
+/* The game's text: the host has no font object, so xiui::text draws nothing (it returns while [0x104E1B90] is 0). For a
+   long run the host gives it one (a zeroed block) and puts a jump at FontGlyphs_DrawString (0x1011C080; thiscall, ret 32
+   in data/purges.json: 8 arguments, the third the string, as xikit_ui.hpp's text() passes them) and at Font_MeasureText
+   (0x1011CF70; cdecl, ret 0: text, 0) to stubs that count the strings and their bytes (each glyph is one draw in the game:
+   docs/TEXT_FONTS.md 1a, Font_DrawGlyphQuad) and measure 8 pixels a byte. */
+static volatile long g_lr_strs, g_lr_chars, g_lr_maxlen;
+static int __thiscall lr_drawstr(void *fg, int x, int y, int s, int a4, int color, int flags, int sx, int sy) {
+  (void)fg; (void)x; (void)y; (void)a4; (void)color; (void)flags; (void)sx; (void)sy;
+  long n = s ? (long)strlen((const char *)(uintptr_t)s) : 0; g_lr_strs++; g_lr_chars += n; if (n > g_lr_maxlen) g_lr_maxlen = n; return 0;
+}
+static int __cdecl lr_measure(const char *s, unsigned f) { (void)f; return s ? 8 * (int)strlen(s) : 0; }
+static void lr_jump(uintptr_t at, void *to) {
+  uint8_t *e = (uint8_t *)at; DWORD o; VirtualProtect(e, 5, PAGE_EXECUTE_READWRITE, &o);
+  int32_t d = (int32_t)((uintptr_t)to - ((uintptr_t)e + 5)); e[0] = 0xE9; memcpy(e + 1, &d, 4);
+  VirtualProtect(e, 5, o, &o); FlushInstructionCache(GetCurrentProcess(), e, 5);
+}
+static uint8_t g_lr_font[0x1000];
+static void lr_text_on(void) {
+  void **pf = (void **)ga(0x104E1B90u); if (*pf) return;
+  lr_jump(ga(0x1011C080u), (void *)lr_drawstr); lr_jump(ga(0x1011CF70u), (void *)lr_measure); *pf = g_lr_font;
+}
+static SIZE_T lr_private(void) {     /* committed private memory: the address space walked with VirtualQuery */
+  SIZE_T sum = 0; MEMORY_BASIC_INFORMATION mb; uint8_t *p = NULL;
+  while (VirtualQuery(p, &mb, sizeof mb) == sizeof mb) {
+    if (mb.State == MEM_COMMIT && mb.Type == MEM_PRIVATE) sum += mb.RegionSize;
+    uint8_t *n = (uint8_t *)mb.BaseAddress + mb.RegionSize; if (n <= p) break; p = n;
+  }
+  return sum;
+}
+static long lr_logsize(void) { WIN32_FILE_ATTRIBUTE_DATA a; return GetFileAttributesExA("xikit.log", GetFileExInfoStandard, &a) ? (long)a.nFileSizeLow : -1; }
+typedef struct { double ms, draws, rs, tss, settex, strs, chars; long maxlen, tex, sb, sbdel; SIZE_T priv; DWORD handles; long log; } LrWin;
+/* N frames of draw(mng) in a scene and a Present; per window one line; *first and *last the first and last windows (the
+   first window after a warm-up one). Returns the number of windows; 0 when XK_LONGRUN is not set. */
+static int longrun(IDirect3DDevice8 *dev, const char *mode, void (*frame)(IDirect3DDevice8 *, void *), void *ctx, LrWin *first, LrWin *last) {
+  const char *e = getenv("XK_LONGRUN"); int n = e ? atoi(e) : 0; if (n <= 0) return 0;
+  const char *ew = getenv("XK_LONGRUN_WIN"); int win = ew && atoi(ew) > 0 ? atoi(ew) : 500;
+  lr_wrap(dev); if (!getenv("XK_LONGRUN_NOTEXT")) lr_text_on(); LARGE_INTEGER qf; QueryPerformanceFrequency(&qf); int nw = 0;
+  printf("  longrun %s: %d frames, windows of %d: frame_ms draws rs tss settex strings chars /frame; textures and state blocks made (total); private KB; handles; xikit.log bytes\n", mode, n, win);
+  for (int f0 = 0; f0 + win <= n; f0 += win) {
+    long d0 = g_lr_draws, r0 = g_lr_rs, t0 = g_lr_tss, s0 = g_lr_settex, q0 = g_lr_strs, c0 = g_lr_chars; LARGE_INTEGER a, b; double ms = 0; g_lr_maxlen = 0;
+    for (int f = 0; f < win; f++) {
+      QueryPerformanceCounter(&a); IDirect3DDevice8_BeginScene(dev); frame(dev, ctx); IDirect3DDevice8_EndScene(dev);
+      IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); QueryPerformanceCounter(&b);
+      ms += (double)(b.QuadPart - a.QuadPart) * 1000.0 / (double)qf.QuadPart;
+    }
+    DWORD hc = 0; GetProcessHandleCount(GetCurrentProcess(), &hc);
+    LrWin w = { ms / win, (double)(g_lr_draws - d0) / win, (double)(g_lr_rs - r0) / win, (double)(g_lr_tss - t0) / win, (double)(g_lr_settex - s0) / win,
+                (double)(g_lr_strs - q0) / win, (double)(g_lr_chars - c0) / win, g_lr_maxlen, g_lr_tex, g_lr_sb, g_lr_sbdel, lr_private(), hc, lr_logsize() };
+    printf("  longrun %s %6d: %8.3f ms %8.1f draws %8.1f rs %8.1f tss %7.1f settex %6.1f strings %8.1f chars (longest %ld)  tex %ld sb %ld-%ld  %lu KB  %lu handles  log %ld\n", mode, f0 + win,
+           w.ms, w.draws, w.rs, w.tss, w.settex, w.strs, w.chars, w.maxlen, w.tex, w.sb, w.sbdel, (unsigned long)(w.priv / 1024), (unsigned long)w.handles, w.log);
+    fflush(stdout);
+    if (nw == 1) *first = w;
+    *last = w; nw++;
+  }
+  return nw;
+}
+typedef struct { DrawLayersFn draw; void *mng; } LrCtx;
+static void lr_frame(IDirect3DDevice8 *dev, void *c) { (void)dev; ((LrCtx *)c)->draw(((LrCtx *)c)->mng); }
+/* the checks a long run makes: nothing a frame does grows (the last window against the first after warm-up): draws and
+   state sets per frame equal, no textures or state blocks made after the first window, the frame time not doubled */
+static void longrun_check(const char *mode, int nw, const LrWin *a, const LrWin *b) {
+  char what[400]; if (nw < 3) return;
+  snprintf(what, sizeof what, "%s longrun: draws a frame %.1f -> %.1f, render states %.1f -> %.1f, stage states %.1f -> %.1f (equal)", mode, a->draws, b->draws, a->rs, b->rs, a->tss, b->tss);
+  check(fabs(b->draws - a->draws) < 0.5 && fabs(b->rs - a->rs) < 0.5 && fabs(b->tss - a->tss) < 0.5, what);
+  snprintf(what, sizeof what, "%s longrun: strings a frame %.1f -> %.1f, their bytes %.1f -> %.1f (a glyph a draw in the game; equal), the longest %ld -> %ld", mode, a->strs, b->strs, a->chars, b->chars, a->maxlen, b->maxlen);
+  check(fabs(b->strs - a->strs) < 0.5 && fabs(b->chars - a->chars) < 0.5, what);
+  snprintf(what, sizeof what, "%s longrun: textures made %ld -> %ld, state blocks made %ld -> %ld, deleted %ld -> %ld (none more after the first window)", mode, a->tex, b->tex, a->sb, b->sb, a->sbdel, b->sbdel);
+  check(b->tex == a->tex && b->sb - b->sbdel == a->sb - a->sbdel, what);
+  snprintf(what, sizeof what, "%s longrun: frame %.3f ms -> %.3f ms (not doubled)", mode, a->ms, b->ms); check(b->ms < 2 * a->ms + 0.05, what);
+}
+
+/* ------------------------------------------------------------------------------------------------ vdmod mode
+   sdk/examples/vanadiel.dll through the kit (vd_dry=1: a chat line logged, not run; vd_log_quiet=30; vd_map=1;
+   vd_compass=1). The time, weather and zone given through the mod's vd_test_set (its readers are the game's words:
+   xikit_state.hpp); lines typed through the game's Command_RunLine, whose entry the mod's chain takes. Checks: an alarm
+   added by "/vana alarm add 6:00 lightsday -- dawn" rings at 6:00 on Lightsday and not before; the weather log writes a
+   line when the weather has held 30 frames, and another when it changes; "/vana weather" and "/vana now" answer; the
+   map readers on the DLL's own table (West Ronfaure: its entry, file number, not owned with the flags at zero, the
+   grid); the draw runs with no font, frame or map objects (nothing the game has not made is touched). */
+typedef int (__cdecl *RunLineFn)(char *, uint32_t);
+static int vdmod_run(IDirect3DDevice8 *dev) {
+  for (int t = 0; t < 400 && *(uint8_t *)ga(0x1015F6A0u) != 0xE9; t++) {
+    IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(50);
+  }
+  check(*(uint8_t *)ga(0x1015F6A0u) == 0xE9 && *(uint8_t *)ga(0x10080DC0u) == 0xE9 && *(uint8_t *)ga(0x1021ED90u) == 0xE9, "vdmod: Menu_DrawLayers', Command_RunLine's and the clock panel's (0x1021ED90) entries jump (the mod's hooks)");
+  HMODULE m = GetModuleHandleA("vanadiel.dll"); char what[400], said[200];
+  void (*set)(uint32_t, int, int) = (void (*)(uint32_t, int, int))(void *)GetProcAddress(m, "vd_test_set");
+  int (*says)(char *, int) = (int (*)(char *, int))(void *)GetProcAddress(m, "vd_test_said");
+  int (*frames)(void) = (int (*)(void))(void *)GetProcAddress(m, "vd_test_frames");
+  int (*widget)(int *) = (int (*)(int *))(void *)GetProcAddress(m, "vd_test_widget");   /* (8 Dec) draw_widget calls, map lookups */
+  int (*mapq)(int, int, float, float, int *, int *, float *, float *, char *, char *, int) =
+    (int (*)(int, int, float, float, int *, int *, float *, float *, char *, char *, int))(void *)GetProcAddress(m, "vd_test_map");
+  check(m && set && says && frames && mapq && widget, "vdmod: the mod's test exports");
+  if (!(m && set && says && frames && mapq && widget)) return 0;
+  uint8_t *mng = (uint8_t *)ga(0x10621838u); uint8_t saved[0xC0]; memcpy(saved, mng, sizeof saved); memset(mng, 0, sizeof saved);
+  short *sr = (short *)ga(0x106218B4u); sr[0] = 0; sr[1] = 0; sr[2] = 1280; sr[3] = 960;
+  static uint8_t resmng[0x10000]; memset(resmng, 0, sizeof resmng);      /* as hbmod: the resource manager and the device wrapper */
+  void **pres = (void **)ga(0x1047BFA8u), *orr = *pres; if (!*pres) { *pres = resmng; *(IDirect3DDevice8 **)(resmng + 0xEBC) = dev; *(void **)(resmng + 0xDC8) = g_cdx; }
+  if (!*(void **)(g_cdx + 0xC)) *(IDirect3DDevice8 **)(g_cdx + 0xC) = dev;
+  static uint8_t vcursor[0x400]; memset(vcursor, 0, sizeof vcursor);      /* as hbmod: a cursor object for the game's menu code */
+  void **pcur = (void **)ga(0x104E1D4Cu), *ocur = *pcur; if (!*pcur) *pcur = vcursor;
+  DrawLayersFn draw = (DrawLayersFn)(void *)ga(0x1015F6A0u); RunLineFn run = (RunLineFn)(void *)ga(0x10080DC0u);
+  #define VD_FRAMES(n) do { for (int f_ = 0; f_ < (n); f_++) { IDirect3DDevice8_BeginScene(dev); draw(mng); IDirect3DDevice8_EndScene(dev); } } while (0)
+  { /* (7 Dec, the owner's crash at FFXiMain.dll + 0xDBF30) before the game's clock exists ([0x10492E10] null, as at the
+       title): frames drawn and "/vana now" asked, the game's clock never called (it reads through that pointer at once) */
+    void **ptm = (void **)ga(0x10492E10u), *otm = *ptm; *ptm = NULL; int f0 = frames();
+    VD_FRAMES(3); char lnow[] = "/vana now"; run(lnow, 0); says(said, sizeof said);
+    snprintf(what, sizeof what, "vdmod: with no game clock, 3 frames drawn (%d) and \"/vana now\" answered \"%s\", no crash", frames() - f0, said);
+    check(frames() - f0 == 3 && strstr(said, "not running") != NULL, what); *ptm = otm; }
+  uint32_t day46 = 46u * 3456u;                                   /* day 46 of the moon's 84: 100 %; weekday 46 % 8 = 6, Lightsday */
+  set(day46 + 5u * 144u + 130u, 6, 100); VD_FRAMES(5);
+  char l1[] = "/vana alarm add 6:00 lightsday -- dawn"; int r = run(l1, 0); int n0 = says(said, sizeof said);
+  snprintf(what, sizeof what, "vdmod: \"%s\" taken (returns %d, 0) and answered \"%s\"", l1, r, said); check(r == 0 && strstr(said, "Alarm 1: 6:00 Lightsday -- dawn") != NULL, what);
+  VD_FRAMES(10); int n1 = says(said, sizeof said);
+  snprintf(what, sizeof what, "vdmod: at 5:54 the alarm does not ring (%d lines, %d before)", n1, n0); check(n1 == n0, what);
+  set(day46 + 6u * 144u, 6, 100); VD_FRAMES(3); int n2 = says(said, sizeof said);
+  snprintf(what, sizeof what, "vdmod: at 6:00 it rings once: \"%s\" (%d lines after %d)", said, n2, n1); check(n2 == n1 + 1 && strstr(said, "[Vana'diel] dawn (Lightsday 6:00)") != NULL, what);
+  VD_FRAMES(40);                                                  /* the weather (rain in zone 100) has held 30 frames */
+  set(day46 + 7u * 144u, 1, 100); VD_FRAMES(40);                  /* then sunshine */
+  FILE *lf = fopen("vanadiel_weather.csv", "r"); char ln[3][80] = { "", "", "" }; int nl = 0;
+  if (lf) { char b[80]; while (fgets(b, sizeof b, lf)) { if (nl < 3) { b[strcspn(b, "\r\n")] = 0; snprintf(ln[nl], 80, "%s", b); } nl++; } fclose(lf); }
+  snprintf(what, sizeof what, "vdmod: the weather log: %d lines (2), \"%.40s\" ends 100,6; \"%.40s\" ends 100,1", nl, ln[0], ln[1]);
+  check(nl == 2 && strstr(ln[0], ",100,6") && strstr(ln[1], ",100,1"), what);
+  int nw0 = says(said, sizeof said); char l2[] = "/vana weather"; run(l2, 0); int nw = says(said, sizeof said) - nw0;
+  snprintf(what, sizeof what, "vdmod: /vana weather: %d lines (2: Sunshine, then Rain), the last \"%s\" (Rain: 1 of 2 (50%%))", nw, said); check(nw == 2 && strstr(said, "Rain: 1 of 2 (50%)") != NULL, what);
+  char l3[] = "/vana now"; run(l3, 0); says(said, sizeof said);
+  snprintf(what, sizeof what, "vdmod: /vana now \"%s\"", said); check(strstr(said, "Lightsday, 2/17, 7:00. Full Moon (100%). Sunshine.") != NULL, what);
+  int file = 0, owned = -1; float mx = 0, my = 0; char grid[8] = "", name[64] = "";
+  int e = mapq(100, 0, 0.0f, 0.0f, &file, &owned, &mx, &my, grid, name, sizeof name);
+  snprintf(what, sizeof what, "vdmod: West Ronfaure's map: entry %d (0), file %d (5313), owned %d (0: no flags set here), the origin at %.0f,%.0f (312,248) grid %s (J-8), name \"%s\"",
+           e, file, owned, mx, my, grid, name);
+  check(e == 0 && file == 5313 && owned == 0 && (int)mx == 312 && (int)my == 248 && !strcmp(grid, "J-8") && !strcmp(name, "West Ronfaure"), what);
+  { /* (8 Dec, the audit) style 2 (the default): bare "/vana" toggles vd_show and the widget follows it. Whether a frame
+       reaches draw_widget is read from the mod's counter; the map lookups are not asked here (no self record in this harness:
+       draw_widget returns before them), they are checked in vanadiel_core_test (vd_lookup_due, checks 34 and 35). */
+    /* a settings change reaches the mod through the kit's file watch (each 30 of its frames, xikit.c settings_watch), so after
+       each "/vana" frames are drawn and presented until the widget's count stops growing (at most 400 frames) */
+    #define VD_SETTLE() do { for (int q_ = 0; q_ < 400; q_++) { int a_ = widget(&lk); VD_FRAMES(1); IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(2); if (widget(&lk) == a_ && q_ > 2) break; } } while (0)
+    int lk = 0; set(day46 + 7u * 144u, 1, 100); VD_FRAMES(2); int w0 = widget(&lk); VD_FRAMES(3); int w1 = widget(&lk);
+    char lv[] = "/vana"; run(lv, 0); VD_SETTLE(); int wa = widget(&lk); VD_FRAMES(3); int w2 = widget(&lk);
+    run(lv, 0); for (int q_ = 0; q_ < 400; q_++) { int a_ = widget(&lk); VD_FRAMES(1); IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(2); if (widget(&lk) > a_) break; }
+    VD_FRAMES(3); int w3 = widget(&lk);   /* hidden until the watch has read the file, then drawn again */
+    snprintf(what, sizeof what, "vdmod: style 2: the widget is reached by frames while vd_show is 1 (%d -> %d), not after \"/vana\" (%d -> %d), again after a second \"/vana\" (%d)", w0, w1, wa, w2, w3);
+    check(w1 > w0 && w2 == wa && w3 > w2, what); }
+  snprintf(what, sizeof what, "vdmod: %d frames drawn with the clock, the map and the compass asked for, no game objects made", frames()); check(frames() >= 90, what);
+  { /* (8 Dec) XK_LONGRUN: the clock bar and the widget drawn for many frames (longrun above); a player record as hbmod
+       gives one (index 3, slot 3 of the record table, zeroed), so draw_widget runs past its self_record test */
+    static uint8_t prec[0x300]; memset(prec, 0, sizeof prec);
+    int16_t *pidx = (int16_t *)(uintptr_t)ga(0x10485F7Au), oidx = *pidx; uint32_t *ptab = (uint32_t *)(uintptr_t)(ga(0x10480AF0u) + 12), otab = *ptab;
+    *pidx = 3; *ptab = (uint32_t)(uintptr_t)prec;
+    LrCtx lc = { draw, mng }; LrWin a, b; int nw = longrun(dev, "vdmod", lr_frame, &lc, &a, &b); longrun_check("vdmod", nw, &a, &b);
+    *pidx = oidx; *ptab = otab; }
+  memcpy(mng, saved, sizeof saved); *pres = orr; *pcur = ocur;
+  return 0;
+}
 static int hbmod_run(IDirect3DDevice8 *dev) {
   for (int t = 0; t < 400 && *(uint8_t *)ga(0x1015F6A0u) != 0xE9; t++) {
     IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(50);
@@ -1018,6 +1413,11 @@ static int hbmod_run(IDirect3DDevice8 *dev) {
   int (*texs)(void) = (int (*)(void))(void *)GetProcAddress(m, "hb_test_textures");
   check(m && over && rect && state && focus && env && slot && texs, "hbmod: the mod's test exports");
   if (!(m && over && rect && state && focus && env && slot && texs)) return 0;
+  /* (8 Dec) the hotbar hides while there is no player (the game's player record index, the word at 0x10485F7A, is 0: the title
+     and login screens): the test gives it one, as measure_run does: index 3, and slot 3 of the record table (0x10480AF0) a zeroed record */
+  static uint8_t prec[0x300]; memset(prec, 0, sizeof prec);
+  int16_t *pidx = (int16_t *)(uintptr_t)ga(0x10485F7Au), oidx = *pidx; uint32_t *ptab = (uint32_t *)(uintptr_t)(ga(0x10480AF0u) + 12), otab = *ptab;
+  *pidx = 3; *ptab = (uint32_t)(uintptr_t)prec;
   short *sr = (short *)ga(0x106218B4u); short osr[4]; memcpy(osr, sr, 8); sr[0] = 0; sr[1] = 0; sr[2] = 1280; sr[3] = 960;
   env(1);
   int nb = 0, ns = 0; char last[256] = ""; int runs = state(&nb, &ns, last, sizeof last);
@@ -1026,8 +1426,8 @@ static int hbmod_run(IDirect3DDevice8 *dev) {
   snprintf(what, sizeof what, "hbmod: bar 1 at %.0f,%.0f..%.0f,%.0f (200,200..360,260), slot 1 %.0f,%.0f..%.0f,%.0f (208,208..252,252); bar 2 (down) slot 2 %.0f,%.0f..%.0f,%.0f (28,78..72,122)",
            b[0], b[1], b[2], b[3], s1[0], s1[1], s1[2], s1[3], v1[0], v1[1], v1[2], v1[3]);
   check(b[0] == 200 && b[1] == 200 && b[2] == 360 && b[3] == 260 && s1[0] == 208 && s1[3] == 252 && v1[0] == 28 && v1[1] == 78 && v1[2] == 72 && v1[3] == 122, what);
-  snprintf(what, sizeof what, "hbmod: hit test: (220,220) %d (101), (330,220) %d (103), (50,150) %d (203), (150,210) %d (1000, the tag), (10,10) %d (0)", over(220, 220), over(330, 220), over(50, 150), over(150, 210), over(10, 10));
-  check(over(220, 220) == 101 && over(330, 220) == 103 && over(50, 150) == 203 && over(150, 210) == 1000 && over(10, 10) == 0, what);
+  snprintf(what, sizeof what, "hbmod: hit test: (220,220) %d (101), (330,220) %d (103), (50,150) %d (203), (150,210) %d (1000, the tag), (10,10) %d (-2: bar 2's frame, gripped 6 units past its edge, 7 Dec), (600,450) %d (0)", over(220, 220), over(330, 220), over(50, 150), over(150, 210), over(10, 10), over(600, 450));
+  check(over(220, 220) == 101 && over(330, 220) == 103 && over(50, 150) == 203 && over(150, 210) == 1000 && over(10, 10) == -2 && over(600, 450) == 0, what);
   char lab[64], l0[256]; int nl = 0, ic = 0, mp = 0;
   int u = slot(2, 3, lab, l0, &nl, &ic, &mp);
   snprintf(what, sizeof what, "hbmod: XIVhotbar2 war.lua Base 'battle 2 3' ma Cure stpc: \"%s\" -> \"%s\", %d line, MP %d (8, spells.lua), icon %d", lab, l0, nl, mp, ic);
@@ -1140,6 +1540,112 @@ static int hbmod_run(IDirect3DDevice8 *dev) {
     KDN('3'); HB_FRAME(); KREP('3'); KREP('3'); HB_FRAMES4(); KUP('3'); HB_FRAMES4();
     runs = state(&nb, &ns, last, sizeof last);
     snprintf(what, sizeof what, "hbmod: 3 held (one press, two auto-repeats): %d run(s) (1)", runs - r2); check(runs - r2 == 1, what); }
+  { /* (6 Dec) keys taken from the game's actions: Cell_TestFlagKind (0x10123380, cdecl (DIK, kind)) through its entry,
+       with the key table 0x104E1C40 (a byte a key: 0x04 held, 0x02 pressed, 0x01 trigger; docs/INPUT.md 3) set for F9
+       (DIK 0x43: 1.1's key, no Ctrl/Alt/Shift) and F10 (DIK 0x44: no slot's). F9 answers "not pressed" (0) through the
+       mod; F10 the game's own answer (not 0); Shift+F9 the game's answer (1.1 is F9 alone) */
+    typedef uint32_t (__cdecl *KeyFn)(uint32_t, uint32_t);
+    long (*kt)(void) = (long (*)(void))(void *)GetProcAddress(m, "hb_test_keys_taken");
+    uint8_t *tab = (uint8_t *)ga(0x104E1C40u), s43 = tab[0x43], s44 = tab[0x44];
+    /* the key query reads the text input's mode word ([0x10662D40]+0xF108: TextInputFiles_IsModeFourOrFive); the host
+       has no text input object, so a zeroed one stands in for these calls (mode 0: not typing) */
+    static uint8_t tio[0xF110]; uint32_t *tip = (uint32_t *)ga(0x10662D40u), tip0 = *tip; *tip = (uint32_t)(uintptr_t)tio;
+    HB_FRAME(); long k0 = kt ? kt() : -1;
+    tab[0x43] = 0x07; tab[0x44] = 0x07;
+    uint32_t f9 = ((KeyFn)(void *)ga(0x10123380u))(0x43, 1) & 0xFF, f10 = ((KeyFn)(void *)ga(0x10123380u))(0x44, 1) & 0xFF;
+    long k1 = kt ? kt() : -1;
+    /* with Shift held (LShift 0x2A: 0x04 held) F9 is not 1.1's key (1.1 has F9 alone): the game's answer */
+    uint8_t s2a = tab[0x2A]; tab[0x2A] = 0x04;
+    uint32_t f9b = ((KeyFn)(void *)ga(0x10123380u))(0x43, 1) & 0xFF;
+    tab[0x2A] = s2a;
+    tab[0x43] = s43; tab[0x44] = s44; *tip = tip0;
+    snprintf(what, sizeof what, "hbmod: taken keys: F9 (1.1's key) pressed %u (0), F10 (no slot's) %u (not 0), taken %ld (1); Shift+F9 %u (not 0: not a slot's key)",
+             f9, f10, k1 - k0, f9b);
+    check(kt && *(uint8_t *)ga(0x10123380u) == 0xE9 && f9 == 0 && f10 != 0 && k1 - k0 == 1 && f9b != 0, what); }
+  { /* (6 Dec) compact mode, 2 slots a row: bar 1 (3 slots) makes rows 1.1-2 and 1.3, bar 2 (4) rows 2.1-2 and 2.3-4:
+       two pages. Page 1: slot 1.1 at the block's top row, 1.3 below it, 2.1 off the screen (another page); the block at
+       the bottom right; over its upper arrow 1001; a flip: 2.1 on the top row, 1.1 off the screen; then mode back */
+    int (*cm)(int, int, int, int *) = (int (*)(int, int, int, int *))(void *)GetProcAddress(m, "hb_test_compact");
+    float a1[4], a3[4], b1[4], b1n[4], a1n[4]; int pages = 0, pg1 = 0, pg2 = 0, ov = -1;
+    if (cm) {
+      pg1 = cm(1, 2, 0, &pages); HB_FRAME();
+      rect(1, 1, a1); rect(1, 3, a3); rect(2, 1, b1);
+      float ax = a1[0] - 12.0f, ay = a1[1] + 2.0f;   /* the arrows: 12 units left of the slots' padding (4) */ ov = over((int)ax, (int)ay);
+      pg2 = cm(1, 2, 1, NULL); rect(2, 1, b1n); rect(1, 1, a1n);
+      cm(-1, 0, 0, NULL); while (cm(-1, 0, 0, NULL) != 1) cm(-1, 0, 1, NULL);
+    }
+    snprintf(what, sizeof what, "hbmod: compact: page %d of %d (1, 2); 1.1 at %.0f,%.0f, 1.3 at %.0f,%.0f (below it), 2.1 at %.0f (off: -10000); "
+             "left of 1.1 %d (1001, the upper arrow); after a flip page %d (2), 2.1 at %.0f,%.0f, 1.1 at %.0f (off)",
+             pg1, pages, a1[0], a1[1], a3[0], a3[1], b1[0], ov, pg2, b1n[0], b1n[1], a1n[0]);
+    check(cm && pg1 == 1 && pages == 2 && a3[0] == a1[0] && a3[1] > a1[1] && b1[0] < -1000 && ov == 1001 && pg2 == 2 &&
+          b1n[0] == a1[0] && b1n[1] == a1[1] && a1n[0] < -1000 && a1[0] > 640, what); }
+  { /* (6 Dec, the owner's run) compact mode on the number line, 2 slots a row: page 1 is 1.1 1.2 / 1.3, so "1" runs 1.1
+       (/heal) and "3" runs 1.3 (/wave), with no modifier; "]" (the default next-page key) turns to page 2; the Cfg tab's
+       panel is as tall as its rows */
+    int (*cm)(int, int, int, int *) = (int (*)(int, int, int, int *))(void *)GetProcAddress(m, "hb_test_compact");
+    int (*pkh)(int, int *) = (int (*)(int, int *))(void *)GetProcAddress(m, "hb_test_pk_h");
+    int r0 = 0, r1 = 0, r2 = 0, pg = 0, need = 0, h4 = 0, h0 = 0; char l1[64] = "", l2[64] = "";
+    if (cm && pkh) {
+      cm(1, 2, 0, NULL); HB_FRAME(); r0 = state(&nb, &ns, last, sizeof last);
+      KDN('1'); HB_FRAME(); KUP('1'); HB_FRAMES4(); r1 = state(&nb, &ns, l1, sizeof l1);
+      KDN('3'); HB_FRAME(); KUP('3'); HB_FRAMES4(); r2 = state(&nb, &ns, l2, sizeof l2);
+      KDN(VK_OEM_6); HB_FRAME(); KUP(VK_OEM_6); HB_FRAMES4(); pg = cm(1, 2, 0, NULL);
+      cm(-1, 0, 0, NULL); while (cm(-1, 0, 0, NULL) != 1) cm(-1, 0, 1, NULL);
+      h4 = pkh(4, &need); h0 = pkh(0, NULL);
+    }
+    snprintf(what, sizeof what, "hbmod: compact on the number line: \"1\" ran \"%s\" (/heal), \"3\" ran \"%s\" (/wave) (%d runs after %d: 2); \"]\" page %d (2); "
+             "the Cfg panel %d tall for rows needing %d (the grid's %d)", l1, l2, r2 - r0, r0, pg, h4, need, h0);
+    check(cm && pkh && !strcmp(l1, "/heal") && !strcmp(l2, "/wave") && r2 - r0 == 2 && pg == 2 && h4 >= need + 4 && h0 > 0, what); }
+  { /* (6 Dec) the wallpapers found under xiv\images (an own image in backgrounds\, one named as PlayOnline exports them),
+       by path, their " [wp_...]" tag left off; the bars and the panel drawn with them; SCH's gauge with Dark Arts (359),
+       Immanence (470) and Sublimation: Complete (188) in the status words (0x10485A30) and the job SCH 99 (0x10485640):
+       its images made into textures; a bar of 20 slots (24 allowed now) has its 20th slot on the screen */
+    int (*walls)(char *, char *, int) = (int (*)(char *, char *, int))(void *)GetProcAddress(m, "hb_test_walls");
+    char w1[40] = "", w2[40] = ""; int nw = walls ? walls(w1, w2, sizeof w1) : -1;
+    FILE *mf = fopen("xikit_mods.ini", "a"); if (mf) { fputs("hb_bg=13\nhb_panel_bg=10\n", mf); fclose(mf); }
+    uint16_t *stw = (uint16_t *)ga(0x10485A30u), ost[32]; memcpy(ost, stw, sizeof ost); memset(stw, 0, sizeof ost);
+    stw[0] = 359; stw[1] = 470; stw[2] = 188;
+    void (*gj)(int, int) = (void (*)(int, int))(void *)GetProcAddress(m, "hb_test_gauge_job"); if (gj) gj(20, 99);   /* the gauges' job alone */
+    int t0 = texs(); for (int f = 0; f < 60; f++) HB_FRAME(); int t1 = texs();
+    memcpy(stw, ost, sizeof ost); if (gj) gj(0, 0);
+    mf = fopen("xikit_mods.ini", "a"); if (mf) { fputs("hb_bg=0\nhb_panel_bg=0\n", mf); fclose(mf); }
+    for (int f = 0; f < 40; f++) HB_FRAME();                         /* (the kit reads the settings again within 30 frames) */
+    snprintf(what, sizeof what, "hbmod: wallpapers %d (2): \"%s\", \"%s\" (Mine, FINAL FANTASY XI LOGO); %d textures made with SCH and the images on (3 or more: 4 before 8 Dec, when the empty gem's image stopped being drawn)",
+             nw, w1, w2, t1 - t0);
+    check(nw == 2 && !strcmp(w1, "Mine") && !strcmp(w2, "FINAL FANTASY XI LOGO") && t1 - t0 >= 3, what); }
+  { /* (6 Dec) the controller: the game's InputDevices_CallPtr10456550IfEnabled (0x10008EA0, stdcall (user, state), ret 8)
+       through its entry, with its enable flag 0x1045654C set and its pointer 0x10456550 set to a stand-in for the game's
+       XInputGetState_ (cdecl) that gives the left trigger 255 and the d-pad's up: with hb_pad on, slot 1.1 runs ("/heal"),
+       and the state the game reads has no d-pad bit and no trigger left; with hb_pad off the state is as given */
+    void (*pad)(int, int *, long *, long *) = (void (*)(int, int *, long *, long *))(void *)GetProcAddress(m, "hb_test_pad");
+    uint32_t *en = (uint32_t *)ga(0x1045654Cu), *fp = (uint32_t *)ga(0x10456550u), en0 = *en, fp0 = *fp;
+    *en = 1; *fp = (uint32_t)(uintptr_t)fake_xinput;
+    typedef uint32_t (__stdcall *XGet)(uint32_t, void *);
+    uint8_t st[16]; long runs0 = 0, runs1 = 0, tk = 0; int set = -1;
+    if (pad) pad(1, NULL, &runs0, NULL);
+    int r0 = state(&nb, &ns, last, sizeof last);
+    memset(st, 0, sizeof st); uint32_t rv = ((XGet)(void *)ga(0x10008EA0u))(0, st);
+    if (pad) pad(1, &set, &runs1, &tk);
+    uint16_t btn = *(uint16_t *)(st + 4); uint8_t lt = st[6];
+    HB_FRAME(); HB_FRAMES4(); int r1 = state(&nb, &ns, last, sizeof last);
+    if (pad) pad(0, NULL, NULL, NULL);
+    memset(st, 0, sizeof st); ((XGet)(void *)ga(0x10008EA0u))(0, st); uint16_t btn_off = *(uint16_t *)(st + 4); uint8_t lt_off = st[6];
+    if (pad) pad(-1, NULL, NULL, NULL);
+    *en = en0; *fp = fp0;
+    snprintf(what, sizeof what, "hbmod: controller: returned %u (0), set %d (1: left), pad runs %ld (1), slot runs %d (1) \"%s\" (/heal); the game read buttons %04x trigger %u (0, 0); with hb_pad off %04x %u (0001, 255)",
+             rv, set, runs1 - runs0, r1 - r0, last, btn, lt, btn_off, lt_off);
+    check(pad && rv == 0 && set == 1 && runs1 - runs0 == 1 && r1 - r0 == 1 && !strcmp(last, "/heal") && btn == 0 && lt == 0 && btn_off == 1 && lt_off == 255, what); }
+  { /* (6 Dec) the picker's role and scope (Petit Trois's lists and rules): Apururu a Healer, Zeid II a Tank, Someone Other;
+       Curaga (party 4) AoE, Cure (63: self, player, party, ally, enemy) Single, Firaga (enemy 32) AoE, Comet (32) AoE
+       (its list), Stone (32) Single, Provoke (32) Single, Berserk (self 1) Self */
+    void (*rs)(const char *, int, char *, char *) = (void (*)(const char *, int, char *, char *))(void *)GetProcAddress(m, "hb_test_role_scope");
+    char r1[16] = "", r2[16] = "", r3[16] = "", sc[7][8] = { "" }, d[16];
+    const char *nm[7] = { "Curaga", "Cure", "Firaga", "Comet", "Stone", "Provoke", "Berserk" }; int tg[7] = { 4, 63, 32, 32, 32, 32, 1 };
+    if (rs) { rs("Apururu", 0, r1, d); rs("Zeid II", 0, r2, d); rs("Someone", 0, r3, d); for (int q = 0; q < 7; q++) rs(nm[q], tg[q], d, sc[q]); }
+    snprintf(what, sizeof what, "hbmod: picker roles %s, %s, %s (Healer, Tank, Other); scopes %s %s %s %s %s %s %s (AoE Single AoE AoE Single Single Self)",
+             r1, r2, r3, sc[0], sc[1], sc[2], sc[3], sc[4], sc[5], sc[6]);
+    check(rs && !strcmp(r1, "Healer") && !strcmp(r2, "Tank") && !strcmp(r3, "Other") && !strcmp(sc[0], "AoE") && !strcmp(sc[1], "Single") &&
+          !strcmp(sc[2], "AoE") && !strcmp(sc[3], "AoE") && !strcmp(sc[4], "Single") && !strcmp(sc[5], "Single") && !strcmp(sc[6], "Self"), what); }
   { /* the game's macros (hb_mode 1, the default): TextInputFiles_QueueEntry (0x101A1C60, thiscall, entry 0-19) through its
        entry. Entry 1 (palette 1, macro 2) -> bar 2 slot 2, field's "hb env battle": taken, the game's code not run (+0x21C4
        left as it was); entry 10 (palette 2, macro 1) -> bar 3, which hotbar.txt has not: the game's own QueueEntry runs
@@ -1445,8 +1951,101 @@ static int hbmod_run(IDirect3DDevice8 *dev) {
   mng[0xB4] = 1;
   snprintf(what, sizeof what, "hbmod: the interface hidden (menu manager +0xB4 = 1): (220,220) hits %d (0)", over(220, 220)); check(over(220, 220) == 0, what);
   mng[0xB4] = 0;
+  { /* (8 Dec, the owner's requests 1 to 4 and 7) the title screen, the lock button, the grip strips, the gauges together or split,
+       the compact block previewed in layout mode */
+    typedef int (__cdecl *RunFn)(char *, uint32_t); typedef void (__attribute__((thiscall)) *CurFn2)(void *);
+    int (*edit)(void) = (int (*)(void))(void *)GetProcAddress(m, "hb_test_edit");
+    int (*hnd)(int, int, float *) = (int (*)(int, int, float *))(void *)GetProcAddress(m, "hb_test_handle");
+    int (*lockq)(float *, float *) = (int (*)(float *, float *))(void *)GetProcAddress(m, "hb_test_lock");
+    int (*gq)(int, float *, float *) = (int (*)(int, float *, float *))(void *)GetProcAddress(m, "hb_test_gauge_rect");
+    void (*cstrip)(float *) = (void (*)(float *))(void *)GetProcAddress(m, "hb_test_compact_strip");
+    int (*cm)(int, int, int, int *) = (int (*)(int, int, int, int *))(void *)GetProcAddress(m, "hb_test_compact");
+    void (*gj)(int, int) = (void (*)(int, int))(void *)GetProcAddress(m, "hb_test_gauge_job");
+    check(edit && hnd && lockq && gq && cstrip && cm && gj, "hbmod: the 8 Dec test exports");
+    #define RUNL(t) do { char _l[] = t; ((RunFn)(void *)ga(0x10080DC0u))(_l, 0); HB_FRAME(); } while (0)
+    #define AT(x_, y_) do { *(int *)(cursor + 4) = (int)(x_); *(int *)(cursor + 8) = (int)(y_); } while (0)
+    #define PRESS() do { ((CurFn2)(void *)ga(0x10124930u))(cursor); HB_FRAME(); } while (0)
+    #define RELEASE() do { ((CurFn2)(void *)ga(0x101249E0u))(cursor); HB_FRAME(); } while (0)
+    #define ATD(r_, dx_, dy_) AT(((r_)[0] + (r_)[2]) / 2 + (dx_), ((r_)[1] + (r_)[3]) / 2 + (dy_))
+    #define OVM(r_) over((int)(((r_)[0] + (r_)[2]) / 2), (int)(((r_)[1] + (r_)[3]) / 2))
+    /* a press in the middle of r_, moved by (dx_, dy_) and released */
+    #define SETTLE() do { for (int f_ = 0; f_ < 40; f_++) HB_FRAME(); } while (0)     /* (the kit reads a changed setting within 30 frames) */
+    #define DRAG(r_, dx_, dy_) do { ATD(r_, 0, 0); PRESS(); ATD(r_, dx_, dy_); HB_FRAME(); RELEASE(); } while (0)
+    RUNL("/htb reload"); SETTLE();      /* (the earlier layout test removed hotbar_layout.txt: the bars are read again now, before any setting change does it mid-test) */
+    float sl[4], lk[4], lks[4], lk2[4], lks2[4];
+    /* 1: no player, no bars (and no hit, no key) */
+    rect(1, 1, sl); int o_on = OVM(sl);
+    *pidx = 0; HB_FRAME(); int o_off = OVM(sl);
+    int rn0 = state(&nb, &ns, last, sizeof last); KDN(VK_F9); HB_FRAME(); KUP(VK_F9); HB_FRAMES4(); int rn1 = state(&nb, &ns, last, sizeof last);
+    *pidx = 3; HB_FRAME(); int o_back = OVM(sl);
+    snprintf(what, sizeof what, "hbmod: with the player's record index 0 (title screen): slot 1.1 hits %d (0; with a player %d, 101), F9 ran %d slots (0); with the index back %d (101)", o_off, o_on, rn1 - rn0, o_back);
+    check(o_on == 101 && o_off == 0 && rn1 == rn0 && o_back == 101, what);
+    /* 2: the lock button */
+    int has = lockq(lk, lks); float lw = lk[2] - lk[0], lh = lk[3] - lk[1], bar1[4]; rect(1, 0, bar1);
+    snprintf(what, sizeof what, "hbmod: the lock button %.0f,%.0f..%.0f,%.0f (%.0f x %.0f px: 14 units), left of bar 1 (at %.0f), hit %d (1003)", lk[0], lk[1], lk[2], lk[3], lw, lh, bar1[0], OVM(lk));
+    check(has && lw > 20 && lw == lh && lk[2] < bar1[0] && OVM(lk) == 1003, what);
+    ATD(lk, 0, 0); PRESS(); RELEASE(); int e1 = edit();
+    snprintf(what, sizeof what, "hbmod: a click on the lock button: layout mode %d (1)", e1); check(e1 == 1, what);
+    int ostrip = OVM(lks); DRAG(lks, 40, 20); lockq(lk2, lks2);
+    snprintf(what, sizeof what, "hbmod: the lock's grip strip (hit %d, 1004) dragged 40,20 px: the button moved %.0f,%.0f (40,20), layout mode still %d (1)", ostrip, lk2[0] - lk[0], lk2[1] - lk[1], edit());
+    check(ostrip == 1004 && lk2[0] - lk[0] == 40 && lk2[1] - lk[1] == 20 && edit() == 1, what);
+    DRAG(lks2, -40, -20); lockq(lk2, lks2);                                  /* back where it was */
+    check(lk2[0] == lk[0] && lk2[1] == lk[1], "hbmod: the lock button dragged back to its place");
+    ATD(lk, 0, 0); PRESS(); ATD(lk, 1, 1); HB_FRAME(); RELEASE(); lockq(lk2, lks2);
+    snprintf(what, sizeof what, "hbmod: the button pressed and released 1 px off (a click): layout mode %d (0), the button stayed (%.0f, %.0f)", edit(), lk2[0] - lk[0], lk2[1] - lk[1]);
+    check(edit() == 0 && lk2[0] == lk[0] && lk2[1] == lk[1], what);
+    DRAG(lk, -40, -20); int e2 = edit(); lockq(lk2, lks2); if (e2) { RUNL("/htb move"); }     /* outside layout mode a press turns it on, whatever follows */
+    snprintf(what, sizeof what, "hbmod: pressing the lock button outside layout mode turns layout mode on (%d, 1); the button did not move (%.0f, 0)", e2, lk2[0] - lk[0]);
+    check(e2 == 1 && lk2[0] == lk[0] && edit() == 0, what);
+    /* 3: a bar's grip strip drags the bar */
+    RUNL("/htb move"); float hs[4], bb0[4], bb1[4]; hnd(1, 5, hs); rect(1, 0, bb0); int ohs = OVM(hs); DRAG(hs, 30, 20); rect(1, 0, bb1);
+    snprintf(what, sizeof what, "hbmod: bar 1's grip strip %.0f px wide (hit %d, 2005) dragged 30,20: the bar moved %.0f,%.0f (30,20)", hs[2] - hs[0], ohs, bb1[0] - bb0[0], bb1[1] - bb0[1]);
+    check(hs[2] - hs[0] > 20 && ohs == 2005 && bb1[0] - bb0[0] == 30 && bb1[1] - bb0[1] == 20, what);
+    hnd(1, 5, hs); DRAG(hs, -30, -20); rect(1, 0, bb1); check(bb1[0] == bb0[0] && bb1[1] == bb0[1], "hbmod: bar 1 dragged back by its grip strip");
+    RUNL("/htb move");
+    /* 4: the job gauges, split and together (SCH 99 with Dark Arts, Immanence and Sublimation: Complete: parts 2, 3 and 4) */
+    uint16_t *stw = (uint16_t *)(uintptr_t)ga(0x10485A30u), ost[32]; memcpy(ost, stw, sizeof ost); memset(stw, 0, sizeof ost); stw[0] = 359; stw[1] = 470; stw[2] = 188;
+    gj(20, 99); RUNL("/htb gauges split"); SETTLE(); RUNL("/htb move");
+    float g2[4], g2s[4], g3[4], g3s[4], gu[4], gus[4], h2[4], h2s[4], h3[4], h3s[4];
+    int on2 = gq(2, g2, g2s), on3 = gq(3, g3, g3s); int og = OVM(g2s);
+    DRAG(g2s, 40, 10); gq(2, h2, h2s); gq(3, h3, h3s);
+    snprintf(what, sizeof what, "hbmod: split: gem gauge (part 2) and stratagems (3) drawn (%d, %d); its strip hit %d (3002) dragged 40,10: the gems moved %.0f,%.0f (40,10), the stratagems %.0f,%.0f (0,0)",
+             on2, on3, og, h2[0] - g2[0], h2[1] - g2[1], h3[0] - g3[0], h3[1] - g3[1]);
+    check(on2 && on3 && og == 3002 && h2[0] - g2[0] == 40 && h2[1] - g2[1] == 10 && h3[0] == g3[0] && h3[1] == g3[1], what);
+    RUNL("/htb gauges together"); SETTLE(); float k2[4], k2s[4], k3[4], k3s[4]; gq(2, k2, k2s); gq(3, k3, k3s); gq(7, gu, gus);
+    snprintf(what, sizeof what, "hbmod: together: the gems' own offset (40,10) ignored: they are at %.0f,%.0f from where they began (0,0); the set's rectangle %.0f..%.0f holds both parts", k2[0] - g2[0], k2[1] - g2[1], gu[0], gu[2]);
+    check(k2[0] == g2[0] && k2[1] == g2[1] && gu[0] <= k2[0] && gu[0] <= k3[0] && gu[2] >= k2[2] && gu[2] >= k3[2], what);
+    int ogu = OVM(gus), ogp = OVM(g2); DRAG(gus, 26, 6); float m2[4], m2s[4], m3[4], m3s[4]; gq(2, m2, m2s); gq(3, m3, m3s);
+    snprintf(what, sizeof what, "hbmod: together: the set's strip hit %d, a part's hit %d (3007 both), dragged 26,6 px: the gems moved %.0f,%.0f and the stratagems %.0f,%.0f (26,6 both)", ogu, ogp, m2[0] - k2[0], m2[1] - k2[1], m3[0] - k3[0], m3[1] - k3[1]);
+    check(ogu == 3007 && ogp == 3007 && m2[0] - k2[0] == 26 && m2[1] - k2[1] == 6 && m3[0] - k3[0] == 26 && m3[1] - k3[1] == 6, what);
+    { float u2[4], u2s[4]; gq(7, u2, u2s); DRAG(u2s, -26, -6); }                                 /* the set back */
+    RUNL("/htb gauges split"); SETTLE(); gq(2, h2, h2s); DRAG(h2s, -40, -10); gq(2, k2, k2s);              /* and the gems */
+    check(k2[0] == g2[0] && k2[1] == g2[1], "hbmod: the gauges back where they began");
+    RUNL("/htb move"); gj(0, 0); memcpy(stw, ost, sizeof ost);
+    /* 7: the compact block previewed in layout mode, with its arrows, a page flip and a drag by its strip */
+    int pages = 0, pgc = cm(1, 2, 0, &pages); HB_FRAME(); RUNL("/htb move");
+    float c11[4], c11b[4], cs[4], pg2r[4]; rect(1, 1, c11); cstrip(cs);
+    float ax = c11[0] - 12.0f, ay = c11[1] + 2.0f; int oarr = over((int)ax, (int)ay), oslot = OVM(c11), ocs = OVM(cs);
+    AT(ax, ay); PRESS(); RELEASE(); int pgf = cm(1, 2, 0, NULL); rect(2, 1, pg2r);
+    while (cm(1, 2, 0, NULL) != 1) cm(1, 2, 1, NULL);
+    cstrip(cs); DRAG(cs, -30, -20); rect(1, 1, c11b);
+    int lkc = lockq(lk, lks);
+    snprintf(what, sizeof what, "hbmod: compact in layout mode: page %d of %d, 1.1 on the screen at %.0f,%.0f, hit %d (101), over the arrow %d (1001), over its strip %d (-1); a press on the arrow flipped to page %d (2), 2.1 then at %.0f; "
+             "the strip dragged -30,-20: the block moved %.0f,%.0f (-30,-20); the lock button %s at %.0f,%.0f", pgc, pages, c11[0], c11[1], oslot, oarr, ocs, pgf, pg2r[0], c11b[0] - c11[0], c11b[1] - c11[1], lkc ? "there" : "missing", lk[0], lk[1]);
+    check(pgc == 1 && pages == 2 && c11[0] > 0 && c11[0] < 1280 && oslot == 101 && oarr == 1001 && ocs == -1 && pgf == 2 && pg2r[0] == c11[0] && c11b[0] - c11[0] == -30 && c11b[1] - c11[1] == -20 && lkc, what);
+    cstrip(cs); DRAG(cs, 30, 20); rect(1, 1, c11b); check(c11b[0] == c11[0] && c11b[1] == c11[1], "hbmod: the compact block dragged back");
+    RUNL("/htb move"); cm(-1, 0, 0, NULL); while (cm(-1, 0, 0, NULL) != 1) cm(-1, 0, 1, NULL);
+    check(edit() == 0, "hbmod: layout mode off again after the 8 Dec checks");
+    remove("hotbar_layout.txt");
+  }
+  { /* (6 Dec) 24 slots a bar now: "/htb bar 1 20" makes bar 1 twenty slots; its 20th is on the screen (last: it changes the layout) */
+    RunLineFn run = (RunLineFn)(void *)ga(0x10080DC0u); char bl[] = "/htb bar 1 20"; run(bl, 0); HB_FRAME();
+    float s20[4] = { 0 }; rect(1, 20, s20);
+    snprintf(what, sizeof what, "hbmod: bar 1 of 20 slots: slot 20 at %.0f,%.0f (on the screen)", s20[0], s20[1]); check(s20[0] > 0 && s20[0] < 5000, what); }
+  { /* (8 Dec) XK_LONGRUN: the bars drawn for many frames (longrun above) */
+    LrCtx lc = { draw, mng }; LrWin a, b; int nw = longrun(dev, "hbmod", lr_frame, &lc, &a, &b); longrun_check("hbmod", nw, &a, &b); }
   focus(0); if (kw) DestroyWindow(kw);
-  memcpy(mng, saved, sizeof saved); *pcur = oc; *pres = orr; memcpy(sr, osr, 8);
+  memcpy(mng, saved, sizeof saved); *pcur = oc; *pres = orr; memcpy(sr, osr, 8); *pidx = oidx; *ptab = otab;
   return 0;
 }
 
@@ -1611,6 +2210,19 @@ static int prishert_run(IDirect3DDevice8 *dev, HMODULE g) {
   snprintf(what, sizeof what, "prishert: ROM/1/3.DAT reads \"%s\" (the game's: c_off is turned off)", b); check(!strcmp(b, "orig3"), what);
   snprintf(p, sizeof p, "%s\\ROM\\1\\2.DAT", dir); read5(*slot, p, GENERIC_READ | GENERIC_WRITE, b);
   snprintf(what, sizeof what, "prishert: a write open reads \"%s\" (the game's file, never redirected)", b); check(!strcmp(b, "orig2"), what);
+  { /* (28 Nov) the game takes a file's size from _stat, which finds the file through the game's FindFirstFileA import
+       (0x103124F2's call through slot 0x10329128): a pack's file of another size than the game's is found as itself */
+    typedef HANDLE (WINAPI *FFA)(LPCSTR, LPWIN32_FIND_DATAA); FFA *fs = (FFA *)ga(0x10329128u); WIN32_FIND_DATAA fd; HANDLE h;
+    check(*(void **)fs != (void *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "FindFirstFileA"), "prishert: the game's FindFirstFileA import slot goes to prishe.dll");
+    snprintf(p, sizeof p, "%s\\ROM\\1\\2.DAT", dir); h = (*fs)(p, &fd); if (h != INVALID_HANDLE_VALUE) FindClose(h);
+    snprintf(what, sizeof what, "prishert: ROM/1/2.DAT is found at %ld bytes (a_one's file, 12; the game's is 5)", h != INVALID_HANDLE_VALUE ? (long)fd.nFileSizeLow : -1L);
+    check(h != INVALID_HANDLE_VALUE && fd.nFileSizeLow == 12, what);
+    snprintf(p, sizeof p, "%s\\ROM\\1\\3.DAT", dir); h = (*fs)(p, &fd); if (h != INVALID_HANDLE_VALUE) FindClose(h);
+    snprintf(what, sizeof what, "prishert: ROM/1/3.DAT is found at %ld bytes (the game's: c_off is off)", h != INVALID_HANDLE_VALUE ? (long)fd.nFileSizeLow : -1L);
+    check(h != INVALID_HANDLE_VALUE && fd.nFileSizeLow == 5, what);
+    snprintf(p, sizeof p, "%s\\ROM\\1\\2.D?T", dir); h = (*fs)(p, &fd); if (h != INVALID_HANDLE_VALUE) FindClose(h);
+    snprintf(what, sizeof what, "prishert: a search with a wildcard finds %ld bytes (the game's own, never redirected)", h != INVALID_HANDLE_VALUE ? (long)fd.nFileSizeLow : -1L);
+    check(h != INVALID_HANDLE_VALUE && fd.nFileSizeLow == 5, what); }
   FILE *r = fopen("prishe\\report.txt", "r"); static char rep[1 << 16]; size_t n = r ? fread(rep, 1, sizeof rep - 1, r) : 0; rep[n] = 0; if (r) fclose(r);
   check(strstr(rep, "file rom\\1\\2.dat: a_one wins (priority 20 over 10) over b_two") != NULL, "prishert: prishe\\report.txt names the conflict and its winner");
   Sleep(1100);                                                  /* (a later last-write time than the first profile's) */
@@ -1669,6 +2281,26 @@ static int prishert_run(IDirect3DDevice8 *dev, HMODULE g) {
     for (int s2 = 0; s2 < 9; s2++) *(uint16_t *)(rec + 0xFC + 2 * s2) = (uint16_t)(0x1000 * s2 + 0x11);
     void **arr = (void **)(uintptr_t)ga(0x10480AF0u); arr[3] = rec;
     for (int f = 0; f < 4; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+    { /* (2 Dec, Prishe S8; xifx) prishe\effects\redirects.txt has "Alice|3405|4919" (prishert_files): the game's own
+         call of FindOrCreateTask in UseMagic_SchStatus (0x100A94C8, run by use_magic_file_call) for Alice's actor is
+         given file 4919 by Prishe's hook; for another actor, 3405. Files 3405 and 4919: type-1 stand-ins in the list
+         FindOrCreateTask searches (DAT_1047CF84), as in staterun */
+      static uint8_t f1[0x40], f2[0x40], other[0x100]; static void *sf1, *sf2, *ovt[0x40];
+      void **pl = (void **)ga(0x1047CF84u), *kl = *pl; sf1 = f1; sf2 = f2;
+      *(void **)(f1 + 0x14) = &sf1; *(void **)(f1 + 0x28) = &sf1; *(uint32_t *)(f1 + 0x24) = 1; *(int *)(f1 + 0x34) = 3405; *(void **)(f1 + 0x10) = &sf2;
+      *(void **)(f2 + 0x14) = &sf2; *(void **)(f2 + 0x28) = &sf2; *(uint32_t *)(f2 + 0x24) = 1; *(int *)(f2 + 0x34) = 4919;
+      *pl = &sf1; *(void ***)other = ovt;
+      typedef void (__cdecl *Reload)(void); typedef long (__cdecl *Cnt)(void);
+      HMODULE pr = GetModuleHandleA("prishe.dll");
+      Reload rl = (Reload)(void *)GetProcAddress(pr, "prishe_test_effects_reload"); Cnt rc = (Cnt)(void *)GetProcAddress(pr, "prishe_test_effects_redirected");
+      if (!rl || !rc) printf("note: prishert: prishe.dll has no effects redirect (an older Prishe)\n");
+      else {
+        rl(); uintptr_t h1 = use_magic_file_call(act, 3405), h2 = use_magic_file_call(other, 3405);
+        snprintf(what, sizeof what, "prishert: S8: UseMagic_SchStatus's file request for Alice's actor gets file %s, for another actor file %s (4919, 3405); %ld redirected",
+                 h1 == (uintptr_t)&sf2 ? "4919" : h1 == (uintptr_t)&sf1 ? "3405" : "?", h2 == (uintptr_t)&sf2 ? "4919" : h2 == (uintptr_t)&sf1 ? "3405" : "?", rc());
+        check(h1 == (uintptr_t)&sf2 && h2 == (uintptr_t)&sf1 && rc() == 1, what);
+      }
+      *pl = kl; }
     typedef unsigned (__attribute__((thiscall)) *WordFn)(void *, int);
     unsigned w2 = ((WordFn)(uintptr_t)ga(0x10084480u))(act, 2), w1 = ((WordFn)(uintptr_t)ga(0x10084480u))(act, 1);
     long (*lk)(void) = (long (*)(void))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_looks");
@@ -1676,6 +2308,259 @@ static int prishert_run(IDirect3DDevice8 *dev, HMODULE g) {
       if (st) printf("  prishe state: %ld frames, %ld matched, %ld looks, record 3 %p (ours %p)\n", st(0), st(1), st(2), (void *)st(3), (void *)rec); }
     snprintf(what, sizeof what, "prishert: the game's GetModelPartWord on Alice's actor: slot 2 %04x (the look's 2077), slot 1 %04x (the record's 1011); %ld replaced", w2 & 0xFFFF, w1 & 0xFFFF, lk ? lk() : -1);
     check((w2 & 0xFFFF) == 0x2077 && (w1 & 0xFFFF) == 0x1011 && lk && lk() >= 1, what);
+    /* (1 Dec, Prishe C2; the analysis repository's RECORD.md 6a) Alice's record holds an actor (+0xA0) when her look
+       is first matched, so Prishe asks the game to rebuild her: xistate::request_rebuild sets the look's slot's bit (2)
+       in the record's word +0xF4. Then the game's own Acter_ClearPendingState (0x10095DD0, cdecl (record), ret 0:
+       data/purges.json) on that record: with +0xF4 0 it does nothing; with the bit (and +0x120 bit 0x200, the actor
+       built) it releases the actor (its virtual +0x18 with 1), sets +0xA0 to 0, and zeroes +0xF4 and bit 0x200
+       (RECORD.md 6a step 2; Acter_CanClearPendingState allows it: every field it tests is 0 here) */
+    { long (*rb)(void) = (long (*)(void))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_rebuilds");
+      if (!rb) printf("note: prishert: prishe.dll asks no rebuilds (an older Prishe)\n");
+      else {
+        uint16_t bits = *(uint16_t *)(rec + 0xF4);
+        snprintf(what, sizeof what, "prishert: Alice's look matched while her actor is built: Prishe asked a rebuild (%ld) and her record's +0xF4 is %04x (bit 2, the look's slot)", rb(), bits);
+        check(rb() >= 1 && bits == 0x0004, what);
+        typedef void (__cdecl *ClearFn)(void *); ClearFn clear = (ClearFn)(void *)ga(0x10095DD0u);
+        vt[6] = (void *)vt_release; *(uint32_t *)(rec + 0x120) |= 0x200; g_released = -1;
+        *(uint16_t *)(rec + 0xF4) = 0; clear(rec);
+        snprintf(what, sizeof what, "prishert: the game's Acter_ClearPendingState with +0xF4 0: the actor kept (%s), not released (%d)", *(void **)(rec + 0xA0) == act ? "yes" : "no", g_released);
+        check(*(void **)(rec + 0xA0) == act && g_released == -1 && (*(uint32_t *)(rec + 0x120) & 0x200), what);
+        *(uint16_t *)(rec + 0xF4) = bits; clear(rec);
+        snprintf(what, sizeof what, "prishert: the game's Acter_ClearPendingState with Prishe's bit: the actor released (its +0x18 called with %d), +0xA0 %p, +0xF4 %04x, +0x120 %08lx",
+                 g_released, *(void **)(rec + 0xA0), *(uint16_t *)(rec + 0xF4), (unsigned long)*(uint32_t *)(rec + 0x120));
+        check(g_released == 1 && *(void **)(rec + 0xA0) == NULL && *(uint16_t *)(rec + 0xF4) == 0 && !(*(uint32_t *)(rec + 0x120) & 0x201), what);
+        *(void **)(rec + 0xA0) = act; vt[6] = (void *)vt_zero;
+      } }
+    /* (2 Dec, Prishe M2/S2, M7, V6; XIKit xikit_files.hpp, docs/RECORD.md 10) models of one's own for one character.
+       test_xikit.py wrote looks\local.json for Bob (race 2): slot 2's model bob_body.dat (prishe\models\, "cust1"),
+       and file 500 replaced by the game's 600. Here: a stand-in file manager in g_pFileMng ([0x10662DCC]; its [+4] the
+       implementation: +4 mode 1, 8 numbers with byte 1 and word 0x80 + n, so /ROM/1/n.DAT) and the game's CRT heap
+       handle (0x109F8404: the C runtime is not started in this host) for its Allocator_Generic. Prishe asks XIKit's
+       xifiles::add for 64 numbers: the first is 8, and the game's own _getFileName (0x101C3A90) gives it
+       /ROM240/0/0.DAT, which the game's CreateFileA slot opens as bob_body.dat. Then the slot loop's two calls as
+       LoadSkeletonSync makes them: GetModelPartWord returning to 0x100D3C21 on Bob's actor for slot 2, then
+       FindOrCreateTask returning to 0x100D3E1D with the game's number 3000: the game's own lookup finds the stand-in
+       cache entry of number 8 (ours), not that of 3000; for slot 1 it finds 3000's. Then /prishe reload (V6) */
+    { int (*tf)(int) = (int (*)(int))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_files");
+      if (!tf) printf("note: prishert: prishe.dll has no models of one's own (an older Prishe)\n");
+      else {
+        *(HANDLE *)ga(0x109F8404u) = GetProcessHeap(); *(int *)ga(0x109F8408u) = 1;
+        static uint8_t fm[8], impl[0x600], vb[8]; static uint16_t vw[8];
+        for (int k = 0; k < 8; k++) { vb[k] = 1; vw[k] = (uint16_t)(0x80 + k); }
+        *(void **)(fm + 4) = impl; *(int *)(impl + 4) = 1; *(uint8_t **)(impl + 0xBC) = vb; *(int *)(impl + 0xC0) = 8;
+        *(uint16_t **)(impl + 0xC4) = vw; *(int *)(impl + 0xCC) = 16; *(int *)(impl + 0xC8) = 8;
+        *(void **)ga(0x10662DCCu) = fm;
+        static uint8_t brec[0x300]; static void *bact[0x40];
+        bact[0] = vt; *(void **)((uint8_t *)bact + 0x70) = brec; *(void **)(brec + 0xA0) = bact;
+        strcpy((char *)brec + 0x7C, "Bob"); brec[0xEF] = 2;
+        for (int s2 = 0; s2 < 9; s2++) *(uint16_t *)(brec + 0xFC + 2 * s2) = (uint16_t)(0x1000 * s2 + 0x22);
+        void **arr2 = (void **)(uintptr_t)ga(0x10480AF0u); arr2[4] = brec;
+        int first = -1; for (int f = 0; f < 60 && first < 0; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); first = tf(0); }
+        typedef int (__attribute__((thiscall)) *PathFn)(void *, int, char *);   /* (impl, number, out): xikit_files.hpp */ char gp[300] = "";
+        int pr = first >= 0 ? ((PathFn)(uintptr_t)ga(0x101C3A90u))(impl, first, gp) : 0;
+        snprintf(what, sizeof what, "prishert: Bob's model got file number %d (8: right after the game's 8), the count is %d (72), ROM byte %d; the game's _getFileName gives %d \"%s\" (/ROM240/0/0.DAT)",
+                 first, *(int *)(impl + 0xC8), tf(-1), pr, gp);
+        check(first == 8 && *(int *)(impl + 0xC8) == 72 && tf(-1) == 240 && pr == 1 && !strcmp(gp, "/ROM240/0/0.DAT"), what);
+        char gp2[300] = ""; ((PathFn)(uintptr_t)ga(0x101C3A90u))(impl, 3, gp2);
+        check(!strcmp(gp2, "/ROM/1/3.DAT"), "prishert: a game number keeps its path through the extended tables (/ROM/1/3.DAT)");
+        snprintf(p, sizeof p, "%s\\ROM240\\0\\0.DAT", dir); read5(*slot, p, GENERIC_READ, b);
+        snprintf(what, sizeof what, "prishert: the game's CreateFileA slot opens ROM240\\0\\0.DAT (no such folder) as Bob's model: \"%s\" (cust1)", b); check(!strcmp(b, "cust1"), what);
+        /* the cache: two top-level stand-in entries (GetParent gives themselves: +0x28 points to a cell holding the entry),
+           numbers 8 and 3000 at +0x34, handles at +0x14, linked by +0x10 (a cell holding the next) */
+        static uint8_t e8[0x40], e3[0x40]; static void *c8[1], *c3[1], *l8[1], *head[1], *h8[1], *h3[1];
+        memset(e8, 0, sizeof e8); memset(e3, 0, sizeof e3);
+        c8[0] = e8; c3[0] = e3; *(void **)(e8 + 0x28) = c8; *(void **)(e3 + 0x28) = c3;
+        *(int *)(e8 + 0x34) = 8; *(int *)(e3 + 0x34) = 3000; h8[0] = e8; h3[0] = e3; *(void **)(e8 + 0x14) = h8; *(void **)(e3 + 0x14) = h3;   /* (a handle: a cell holding its entry) */
+        l8[0] = e3; *(void **)(e8 + 0x10) = l8; head[0] = e8;
+        void **lh = (void **)ga(0x1047CF84u); void *keep_head = *lh; *lh = head;
+        typedef unsigned (__attribute__((thiscall)) *WordFn3)(void *, int); (void)sizeof(WordFn3);
+        long (*sb)(void) = (long (*)(void))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_substitutions");
+        long s0 = sb ? sb() : -1; void *out = NULL;
+        call_returning_to((uintptr_t)ga(0x10084480u), (uintptr_t)ga(0x100D3C21u), bact, 1, 2);
+        call_returning_to2((uintptr_t)ga(0x100730E0u), (uintptr_t)ga(0x100D3E1Du), NULL, (uint32_t)(uintptr_t)&out, 3000);
+        snprintf(what, sizeof what, "prishert: Bob's slot 2 as LoadSkeletonSync asks it (number 3000): the game's FindOrCreateTask gives %s (number 8's, our model), %ld substituted",
+                 out == (void *)h8 ? "number 8's entry" : out == (void *)h3 ? "number 3000's entry" : "something else", sb ? sb() - s0 : -1);
+        check(out == (void *)h8 && sb && sb() - s0 == 1, what);
+        out = NULL; call_returning_to((uintptr_t)ga(0x10084480u), (uintptr_t)ga(0x100D3C21u), bact, 1, 1);
+        call_returning_to2((uintptr_t)ga(0x100730E0u), (uintptr_t)ga(0x100D3E1Du), NULL, (uint32_t)(uintptr_t)&out, 3000);
+        check(out == (void *)h3, "prishert: Bob's slot 1 (no model) gets the game's 3000 from the game's FindOrCreateTask");
+        out = NULL; call_returning_to((uintptr_t)ga(0x10084480u), (uintptr_t)ga(0x100D3C21u), act, 1, 2);
+        call_returning_to2((uintptr_t)ga(0x100730E0u), (uintptr_t)ga(0x100D3E1Du), NULL, (uint32_t)(uintptr_t)&out, 3000);
+        check(out == (void *)h3, "prishert: Alice's slot 2 (her look has no model) gets the game's 3000: the model is Bob's only");
+        int (*ff)(void *, void *, int) = (int (*)(void *, void *, int))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_file_for");
+        int r1 = ff((void *)ga(0x100D1521u), bact, 500), r2 = ff((void *)ga(0x100D1521u), act, 500), r3 = ff((void *)ga(0x10001000u), bact, 500);
+        snprintf(what, sizeof what, "prishert: (M7) Bob's file 500 asked by RequestModelParts (0x100D1521) gives %d (600); Alice's %d (500); Bob's from a site that is not a character's %d (500)", r1, r2, r3);
+        check(r1 == 600 && r2 == 500 && r3 == 500, what);
+        /* V6: /prishe reload through prishe_reload: 3000 in use (+0x18 = 1), asked again (0x8000), 4000 not cached, 3000
+           unused (0): the game's MoRes_FreeIfUnreferenced is called (the entry marked destroyed already, +0x1A bit 1, so
+           CMoResource_Destroy does nothing on the stand-in and it stays listed); 8 (our model): a new number, 9, whose
+           path opens the same model */
+        void (*rl)(int, char *, int) = (void (*)(int, char *, int))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_reload");
+        char t1[300], t2[300], t3[300], t4[300], t5[300];
+        *(uint16_t *)(e3 + 0x18) = 1; rl(3000, t1, sizeof t1);
+        *(uint16_t *)(e3 + 0x18) = 0x8000; rl(3000, t2, sizeof t2);
+        rl(4000, t3, sizeof t3);
+        *(uint16_t *)(e3 + 0x18) = 0; *(uint16_t *)(e3 + 0x1A) = 2; rl(3000, t4, sizeof t4);
+        rl(8, t5, sizeof t5);
+        printf("  reload: %s | %s | %s | %s | %s\n", t1, t2, t3, t4, t5);
+        check(strstr(t1, "in use") && strstr(t2, "asked for again") && strstr(t3, "not in the cache") && strstr(t4, "still listed") && strstr(t5, "new number"),
+              "prishert: /prishe reload: in use, asked again, not cached and the game's free each said; our model read again under a new number");
+        for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+        snprintf(p, sizeof p, "%s\\ROM240\\0\\1.DAT", dir); read5(*slot, p, GENERIC_READ, b);
+        snprintf(what, sizeof what, "prishert: after the reload Bob's model is number %d (9), its path ROM240\\0\\1.DAT reads \"%s\" (cust1)", tf(1), b);
+        check(tf(1) == 9 && !strcmp(b, "cust1"), what);
+        *lh = keep_head; arr2[4] = NULL;
+      } }
+    /* (1 Dec, Prishe H3, P2) through the host channel, as PrisheHost writes it: a look for Alice from an extension (slot 3
+       0x3099) is shown over looks\mine.json's (slot 2) and her drawn actor is rebuilt for slots 2 and 3; clearing it
+       brings mine.json's back (again 2 and 3); a /word taken for an extension: "/Hello there" through the game's
+       Command_RunLine is taken (0) and comes back as an event of kind 6; an echo line is logged (replies_in_chat=0: not
+       run here). Then the party: a stand-in table in the game DLL's 18 slots (0x10663AD8, 0x7C each; RECORD.md 7) and a
+       zeroed game state block (so the word +0x32 equals the state's +0x3C350, +0x3C400 in 6AE818B4), read by Prishe
+       into the block's party */
+    { char nm[64]; snprintf(nm, sizeof nm, "Local\\PrisheHost_%lu", GetCurrentProcessId());
+      HANDLE hm = OpenFileMappingA(FILE_MAP_ALL_ACCESS, FALSE, nm); uint8_t *blk = hm ? (uint8_t *)MapViewOfFile(hm, FILE_MAP_ALL_ACCESS, 0, 0, 0x1EB10) : NULL;
+      long (*xl)(void) = (long (*)(void))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_ext_lines");
+      if (!blk || *(uint32_t *)(blk + 8) < 3 || !xl) printf("note: prishert: no host channel of version 3 or later (an older Prishe): its services not tested\n");
+      else {
+        typedef unsigned (__attribute__((thiscall)) *WordFn2)(void *, int);
+        *(uint16_t *)(rec + 0xF4) = 0; prishe_cmd(blk, 3, "Alice|-1|3=3099");
+        for (int f = 0; f < 4; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+        unsigned a2 = ((WordFn2)(uintptr_t)ga(0x10084480u))(act, 2), a3 = ((WordFn2)(uintptr_t)ga(0x10084480u))(act, 3); uint16_t bits = *(uint16_t *)(rec + 0xF4);
+        snprintf(what, sizeof what, "prishert: an extension's look for Alice (3 Alice|-1|3=3099): slot 3 %04x (3099), slot 2 %04x (the record's 2011), +0xF4 %04x (000c)", a3 & 0xFFFF, a2 & 0xFFFF, bits);
+        check((a3 & 0xFFFF) == 0x3099 && (a2 & 0xFFFF) == 0x2011 && bits == 0x000C, what);
+        *(uint16_t *)(rec + 0xF4) = 0; prishe_cmd(blk, 4, "Alice");
+        for (int f = 0; f < 4; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+        a2 = ((WordFn2)(uintptr_t)ga(0x10084480u))(act, 2); a3 = ((WordFn2)(uintptr_t)ga(0x10084480u))(act, 3); bits = *(uint16_t *)(rec + 0xF4);
+        snprintf(what, sizeof what, "prishert: cleared (4 Alice): mine.json's look again, slot 2 %04x (2077), slot 3 %04x (3011), +0xF4 %04x (000c)", a2 & 0xFFFF, a3 & 0xFFFF, bits);
+        check((a2 & 0xFFFF) == 0x2077 && (a3 & 0xFFFF) == 0x3011 && bits == 0x000C, what);
+        *(uint16_t *)(rec + 0xF4) = 0;
+        prishe_cmd(blk, 6, "hello"); prishe_cmd(blk, 5, "hi from an extension");
+        for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+        typedef int (__cdecl *RunFn2)(char *, uint32_t); char hl[] = "/Hello there"; long x0 = xl();
+        int rr = ((RunFn2)(void *)ga(0x10080DC0u))(hl, 0);
+        for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+        uint32_t eh = *(volatile uint32_t *)(blk + 0x6030); const uint8_t *ev = eh ? blk + 0x6040 + ((eh - 1) % 256) * 128 : NULL; int got = 0;
+        for (uint32_t k = 0; k < 8 && k < eh && !got; k++) { const uint8_t *e2 = blk + 0x6040 + ((eh - 1 - k) % 256) * 128; if (*(const uint32_t *)(e2 + 4) == 6) { ev = e2; got = 1; } }
+        snprintf(what, sizeof what, "prishert: /hello taken for an extension (6 hello): \"/Hello there\" through Command_RunLine returned %d (0), %ld taken (1), event kind %u \"%s\" (6, hello there)",
+                 rr, xl() - x0, ev ? *(const uint32_t *)(ev + 4) : 0, ev ? (const char *)ev + 12 : "-");
+        check(rr == 0 && xl() - x0 == 1 && got && !strcmp((const char *)ev + 12, "hello there"), what);
+        { FILE *lg = fopen("xikit.log", "r"); char l[600]; int seen = 0; if (lg) { while (fgets(l, sizeof l, lg)) if (strstr(l, "an extension's line for the chat log: hi from an extension")) seen = 1; fclose(lg); }
+          check(seen, "prishert: an echo line (5) reached prishe.dll's chat queue (xikit.log names it)"); }
+        /* (8 Dec) a game line (8): /equip queued and, with extension_lines=0, logged and not run (the game's /equip is not
+           run in this host); any other line refused */
+        prishe_cmd(blk, 8, "/equip main \"Joyeuse\""); prishe_cmd(blk, 8, "/say hi"); prishe_cmd(blk, 8, "/ma \"Cure\" <me>");
+        prishe_cmd(blk, 8, "/macro book 3"); prishe_cmd(blk, 8, "//lua unload gearswap"); prishe_cmd(blk, 8, "//lua load gearswap");   /* (10 Dec) */
+        for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+        { FILE *lg = fopen("xikit.log", "r"); char l[600]; int q = 0, nr = 0, rf = 0, ma = 0, mc = 0, un = 0, ld = 0;
+          if (lg) { while (fgets(l, sizeof l, lg)) { if (strstr(l, "game line queued: /equip main \"Joyeuse\"")) q = 1;
+                                                     if (strstr(l, "game line not run (extension_lines=0): /equip main")) nr = 1;
+                                                     if (strstr(l, "game line queued: /ma \"Cure\" <me>")) ma = 1;
+                                                     if (strstr(l, "game line refused (only /equip") && strstr(l, "): /say hi")) rf = 1;
+                                                     if (strstr(l, "game line queued: /macro book 3")) mc = 1;
+                                                     if (strstr(l, "game line queued: //lua unload gearswap")) un = 1;
+                                                     if (strstr(l, "game line refused (only /equip") && strstr(l, "): //lua load gearswap")) ld = 1; } fclose(lg); }
+          snprintf(what, sizeof what, "prishert: a game line (8): /equip queued %d (1), not run with extension_lines=0 %d (1); /say refused %d (1); /ma queued %d (1); "
+                   "(10 Dec) /macro queued %d (1), //lua unload gearswap queued %d (1), //lua load gearswap refused %d (1)", q, nr, rf, ma, mc, un, ld);
+          check(q && nr && rf && ma && mc && un && ld, what); }
+        /* (9 Dec, GearSwap's variant B) held action lines: with "hold 1" (10) a "/ma" line typed in mode 2 is taken (0) and
+           comes back as event 8 (index its number, the line); a release (11) whose replacement is not an action line is
+           refused; the release runs the line in its own mode 2 (the stand-in at Command_RunLine sees it); without a
+           release a held line runs by itself after 2 s; after "hold 0" a line is not held */
+        { typedef int (__cdecl *RunFn3)(char *, uint32_t); RunFn3 rl = (RunFn3)(void *)ga(0x10080DC0u);
+          prishe_cmd(blk, 10, "1"); for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          char ml[] = "/ma \"Cure\" <me>"; long fc = g_fake_tool_calls; int r1 = rl(ml, 2);
+          for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          uint32_t eh = *(volatile uint32_t *)(blk + 0x6030); int id = 0; char got[120] = "-";
+          for (uint32_t k = 0; k < 8 && k < eh; k++) { const uint8_t *e2 = blk + 0x6040 + ((eh - 1 - k) % 256) * 128; if (*(const uint32_t *)(e2 + 4) == 8) { id = *(const int32_t *)(e2 + 8); lstrcpynA(got, (const char *)e2 + 12, sizeof got); break; } }
+          snprintf(what, sizeof what, "prishert: hold (10 1): \"/ma \"Cure\" <me>\" in mode 2 returned %d (0), reached the game %ld times (0); event 8 #%d \"%s\"", r1, g_fake_tool_calls - fc, id, got);
+          check(r1 == 0 && g_fake_tool_calls == fc && id > 0 && !strcmp(got, "/ma \"Cure\" <me>"), what);
+          char rel[64]; snprintf(rel, sizeof rel, "%d|/say hi", id); prishe_cmd(blk, 11, rel);
+          for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          { FILE *lg = fopen("xikit.log", "r"); char l[600]; int seen = 0; if (lg) { while (fgets(l, sizeof l, lg)) if (strstr(l, "not released: a replacement must start with an action command")) seen = 1; fclose(lg); }
+            check(seen && g_fake_tool_calls == fc, "prishert: release (11 \"n|/say hi\") refused: a replacement must be an action line; nothing run"); }
+          snprintf(rel, sizeof rel, "%d|/ma \"Cure\" <t>", id); prishe_cmd(blk, 11, rel);
+          for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          snprintf(what, sizeof what, "prishert: release (11 \"n|/ma \"Cure\" <t>\"): run once %ld (1), the line \"%s\" (the replacement's place taken by the player's own, extension_lines=0), mode %u (2)", g_fake_tool_calls - fc, g_fake_tool_line, g_fake_tool_mode);
+          check(g_fake_tool_calls - fc == 1 && !strcmp(g_fake_tool_line, "/ma \"Cure\" <me>") && g_fake_tool_mode == 2, what);
+          char ml2[] = "/ja \"Provoke\" <t>"; fc = g_fake_tool_calls; prishe_cmd(blk, 10, "1"); for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          int r2 = rl(ml2, 0); DWORD t0 = GetTickCount(); long before = 0;
+          while (GetTickCount() - t0 < 3500 && g_fake_tool_calls == fc) { if (GetTickCount() - t0 < 1500) before = g_fake_tool_calls - fc; IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          snprintf(what, sizeof what, "prishert: a held line never released: returned %d (0), run by itself after %lu ms (2000..3500), not before 1.5 s (%ld: 0), \"%s\"", r2, GetTickCount() - t0, before, g_fake_tool_line);
+          check(r2 == 0 && before == 0 && g_fake_tool_calls - fc == 1 && GetTickCount() - t0 >= 1900 && !strcmp(g_fake_tool_line, "/ja \"Provoke\" <t>"), what);
+          /* "-n" (GearSwap's cancel_spell) drops a held line: nothing runs, even after 2 s */
+          { char ml4[] = "/ma \"Stone\" <t>"; prishe_cmd(blk, 10, "1"); for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+            fc = g_fake_tool_calls; int r4 = rl(ml4, 0); for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+            uint32_t eh2 = *(volatile uint32_t *)(blk + 0x6030); int id4 = 0;
+            for (uint32_t k = 0; k < 8 && k < eh2; k++) { const uint8_t *e2 = blk + 0x6040 + ((eh2 - 1 - k) % 256) * 128; if (*(const uint32_t *)(e2 + 4) == 8) { id4 = *(const int32_t *)(e2 + 8); break; } }
+            char dr[16]; snprintf(dr, sizeof dr, "-%d", id4); prishe_cmd(blk, 11, dr);
+            DWORD t1 = GetTickCount(); while (GetTickCount() - t1 < 2600) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+            FILE *lg = fopen("xikit.log", "r"); char l[600]; int seen = 0; if (lg) { while (fgets(l, sizeof l, lg)) if (strstr(l, "dropped by the extension") && strstr(l, "Stone")) seen = 1; fclose(lg); }
+            snprintf(what, sizeof what, "prishert: a held line dropped (11 \"-%d\"): returned %d (0), run %ld times in 2.6 s (0), xikit.log names it %d (1)", id4, r4, g_fake_tool_calls - fc, seen);
+            check(r4 == 0 && id4 > 0 && g_fake_tool_calls == fc && seen, what); }
+          prishe_cmd(blk, 10, "0"); for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          char ml3[] = "/ws \"Fast Blade\" <t>"; fc = g_fake_tool_calls; int r3 = rl(ml3, 0);
+          snprintf(what, sizeof what, "prishert: after hold 0 an action line goes on at once: returned %d (7, the stand-in's), reached it %ld (1)", r3, g_fake_tool_calls - fc);
+          check(r3 == 7 && g_fake_tool_calls - fc == 1, what); }
+        /* (9 Dec) the action-message classifier 0x1009E700 (cdecl: actor index, target index, message id), hooked by
+           prishe.dll: a call with record index 0 (no record: the game's code returns at once) becomes event 7 "0|0|6|<class>" */
+        { typedef uint32_t (__cdecl *MsgFn)(uint32_t, uint32_t, uint32_t);
+          ((MsgFn)(void *)ga(0x1009E700u))(0, 0, 6);
+          for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          uint32_t eh2 = *(volatile uint32_t *)(blk + 0x6030); int gotm = 0; char mt[120] = "-";
+          for (uint32_t k = 0; k < 8 && k < eh2 && !gotm; k++) { const uint8_t *e2 = blk + 0x6040 + ((eh2 - 1 - k) % 256) * 128;
+            if (*(const uint32_t *)(e2 + 4) == 7) { gotm = *(const int32_t *)(e2 + 8) == 6 && !strncmp((const char *)e2 + 12, "0|0|6|", 6); snprintf(mt, sizeof mt, "%s", (const char *)e2 + 12); } }
+          snprintf(what, sizeof what, "prishert: the action-message hook: a call of 0x1009E700(0, 0, 6) came back as event 7 index 6 \"%s\" (0|0|6|class)", mt);
+          check(gotm, what); }
+        /* (9 Dec) cancel (9): refused when the buff is not up; with buff 40 put in the 32 status words (0x10485A30), refused
+           next because this host has no language object ([0x10456A28] null): the request 0x100A0590 is never called here */
+        { prishe_cmd(blk, 9, "40");
+          for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          uint16_t *bw = (uint16_t *)ga(0x10485A30u); uint16_t keepw = bw[0]; bw[0] = 40; prishe_cmd(blk, 9, "40");
+          for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          bw[0] = keepw;
+          FILE *lg = fopen("xikit.log", "r"); char l[600]; int c1 = 0, c2 = 0;
+          if (lg) { while (fgets(l, sizeof l, lg)) { if (strstr(l, "buff 40 not cancelled: that buff is not up")) c1 = 1;
+                                                     if (strstr(l, "buff 40 not cancelled: the game's language is not known yet")) c2 = 1; } fclose(lg); }
+          snprintf(what, sizeof what, "prishert: cancel (9): refused while buff 40 is not up %d (1), then for want of the game's language %d (1)", c1, c2);
+          check(c1 && c2, what); }
+        prishe_cmd(blk, 7, "*");
+        uint8_t **gsp = (uint8_t **)ga(0x104DFD98u); uint8_t *keep = *gsp; static uint8_t gst[0x40000]; memset(gst, 0, sizeof gst); *gsp = gst;
+        uint8_t *pt = (uint8_t *)ga(0x10663AD8u); static uint8_t savep[18 * 0x7C + 0x18]; memcpy(savep, pt, sizeof savep);
+        memset(pt, 0, 18 * 0x7C);
+        uint8_t *s0 = pt, *s1 = pt + 0x7C, *s6 = pt + 6 * 0x7C;
+        s0[0x7A] = 1; *(uint32_t *)(s0 + 0x18) = 0x1001; *(uint16_t *)(s0 + 0x1C) = 3; s0[0x38] = 0x0D;           /* Alice: record 3, party 1, leader, alliance leader */
+        s1[0x7A] = 1; *(uint32_t *)(s1 + 0x18) = 0x2002; *(uint16_t *)(s1 + 0x1C) = 0x10; s1[0x38] = 0x01;        /* record 0x10 empty: not present */
+        s6[0x7A] = 1; *(uint32_t *)(s6 + 0x18) = 0x3003; *(uint16_t *)(s6 + 0x1C) = 3; *(uint16_t *)(s6 + 0x34) = 1; s6[0x38] = 0x06;   /* +0x34 not 0: the game gives no record */
+        /* (2 Dec, RECORD.md 7a) the members' own bytes: names at +6, HP/MP/TP at +0x24/+0x28/+0x2C, percents +0x30/+0x31,
+           jobs and levels +0x6D..+0x70, zone +0x32 (Alice's 0: the zeroed state's +0x3C350, so she stays present) */
+        strcpy((char *)s0 + 6, "Alice"); strcpy((char *)s1 + 6, "Bob"); strcpy((char *)s6 + 6, "Carol");
+        *(uint32_t *)(s0 + 0x24) = 1234; *(uint32_t *)(s0 + 0x28) = 567; *(uint32_t *)(s0 + 0x2C) = 1500; s0[0x30] = 88; s0[0x31] = 42;
+        s0[0x6D] = 3; s0[0x6E] = 75; s0[0x6F] = 5; s0[0x70] = 37; *(uint32_t *)(s6 + 0x24) = 900; *(uint16_t *)(s6 + 0x32) = 231;
+        *(uint32_t *)ga(0x10664390u) = 0x1001; ((uint32_t *)ga(0x10664394u))[0] = 0x1001; ((uint32_t *)ga(0x10664394u))[1] = 0x3003;
+        ((uint8_t *)ga(0x106643A0u))[0] = 1; ((uint8_t *)ga(0x106643A0u))[1] = 2; ((uint8_t *)ga(0x106643A0u))[2] = 0xF;
+        ((int8_t *)ga(0x106643A3u))[0] = 2; ((int8_t *)ga(0x106643A3u))[1] = 1; ((int8_t *)ga(0x106643A3u))[2] = 0;
+        for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+        const uint8_t *pb = blk + 0x10050, *m0 = pb + 0x20, *m1 = m0 + 96, *m2 = m1 + 96;
+        snprintf(what, sizeof what, "prishert: the party in the block: %u members; slot %d \"%s\" record %d present %d flags %x; slot %d present %d; slot %d record %d present %d; alliance leader %x, counts %d %d",
+                 *(const uint32_t *)pb, *(const int32_t *)m0, (const char *)m0 + 0x14, *(const int32_t *)(m0 + 12), *(const int32_t *)(m0 + 16), *(const int32_t *)(m0 + 4),
+                 *(const int32_t *)m1, *(const int32_t *)(m1 + 16), *(const int32_t *)m2, *(const int32_t *)(m2 + 12), *(const int32_t *)(m2 + 16), *(const uint32_t *)(pb + 4), (int8_t)pb[0x17], (int8_t)pb[0x18]);
+        check(*(const uint32_t *)pb == 3 && *(const int32_t *)m0 == 0 && !strcmp((const char *)m0 + 0x14, "Alice") && *(const int32_t *)(m0 + 12) == 3 && *(const int32_t *)(m0 + 16) == 1 && *(const int32_t *)(m0 + 4) == 0x0D && *(const uint32_t *)(m0 + 8) == 0x1001 &&
+              *(const int32_t *)m1 == 1 && *(const int32_t *)(m1 + 16) == 0 && *(const int32_t *)(m1 + 12) == 0x10 &&
+              *(const int32_t *)m2 == 6 && *(const int32_t *)(m2 + 12) == 3 && *(const int32_t *)(m2 + 16) == 0 && !strcmp((const char *)m2 + 0x14, "Carol") &&
+              *(const uint32_t *)(pb + 4) == 0x1001 && *(const uint32_t *)(pb + 12) == 0x3003 && pb[0x14] == 1 && pb[0x16] == 0xF && (int8_t)pb[0x17] == 2 && (int8_t)pb[0x18] == 1, what);
+        snprintf(what, sizeof what, "prishert: (2 Dec) the members' own bytes in the block: Alice HP %d MP %d TP %d %d%% %d%% job %d/%d sub %d/%d zone %d; Bob \"%s\"; Carol HP %d zone %d",
+                 *(const int32_t *)(m0 + 52), *(const int32_t *)(m0 + 56), *(const int32_t *)(m0 + 60), m0[64], m0[65], m0[66], m0[67], m0[68], m0[69], *(const uint16_t *)(m0 + 70),
+                 (const char *)m1 + 0x14, *(const int32_t *)(m2 + 52), *(const uint16_t *)(m2 + 70));
+        check(*(const int32_t *)(m0 + 52) == 1234 && *(const int32_t *)(m0 + 56) == 567 && *(const int32_t *)(m0 + 60) == 1500 && m0[64] == 88 && m0[65] == 42 &&
+              m0[66] == 3 && m0[67] == 75 && m0[68] == 5 && m0[69] == 37 && *(const uint16_t *)(m0 + 70) == 0 && !strcmp((const char *)m1 + 0x14, "Bob") &&
+              *(const int32_t *)(m2 + 52) == 900 && *(const uint16_t *)(m2 + 70) == 231, what);
+        snprintf(what, sizeof what, "prishert: the target in the block: %d (-1: no target manager here)", *(const int32_t *)(blk + 0x24));
+        check(*(const int32_t *)(blk + 0x24) == -1, what);
+        memcpy(pt, savep, sizeof savep); *gsp = keep;
+        for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+      }
+      if (blk) UnmapViewOfFile(blk); if (hm) CloseHandle(hm); }
     arr[3] = NULL; for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
     w2 = ((WordFn)(uintptr_t)ga(0x10084480u))(act, 2);
     snprintf(what, sizeof what, "prishert: after Alice's record left the array, slot 2 is the record's own again (%04x)", w2 & 0xFFFF);
@@ -1688,12 +2573,26 @@ static int prishert_run(IDirect3DDevice8 *dev, HMODULE g) {
     arr[3] = NULL; rec[0xEE] = 0; for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); } }
   /* (Prishe H1) host=1: the shared memory "Local\PrisheHost_<pid>" made by prishe.dll, its magic, and frames written */
   { char nm[64]; snprintf(nm, sizeof nm, "Local\\PrisheHost_%lu", GetCurrentProcessId());
-    HANDLE hm = OpenFileMappingA(FILE_MAP_READ, FALSE, nm); const uint8_t *blk = hm ? (const uint8_t *)MapViewOfFile(hm, FILE_MAP_READ, 0, 0, 0x10050) : NULL;
+    HANDLE hm = OpenFileMappingA(FILE_MAP_READ, FALSE, nm); const uint8_t *blk = hm ? (const uint8_t *)MapViewOfFile(hm, FILE_MAP_READ, 0, 0, 0x1EB10) : NULL;
+    /* (9 Dec, version 6) the game's own stores as T28.md reads them, set by hand: 0x061's max HP 1500 (0x10485638), max MP
+       900 (0x1048563C), nation 2 (0x10485684); 0x063 type 9's copy (flag 0x10485824 bit 0x10, id 33 at 0x10485904 slot 0,
+       end time at 0x10485944) agreeing with the status word at 0x10485A30 slot 0, and slot 1's copy disagreeing (not known) */
+    uint8_t *g61 = (uint8_t *)ga(0x10485638u), *gfl = (uint8_t *)ga(0x10485824u), *g63 = (uint8_t *)ga(0x10485904u), *gst = (uint8_t *)ga(0x10485A30u);
+    uint8_t keep61[0x50], keepfl = *gfl, keep63[0xC0], keepst[0x40]; memcpy(keep61, g61, sizeof keep61); memcpy(keep63, g63, sizeof keep63); memcpy(keepst, gst, sizeof keepst);
+    *(uint32_t *)g61 = 1500; *(uint32_t *)(g61 + 4) = 900; g61[0x4C] = 2; *gfl |= 0x10;
+    ((uint16_t *)gst)[0] = 33; ((uint16_t *)g63)[0] = 33; ((uint32_t *)(g63 + 0x40))[0] = 7407360u;
+    ((uint16_t *)gst)[1] = 40; ((uint16_t *)g63)[1] = 41; ((uint32_t *)(g63 + 0x40))[1] = 99u;
     uint32_t f1 = blk ? *(const uint32_t *)(blk + 0x14) : 0;
     for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
     uint32_t f2 = blk ? *(const uint32_t *)(blk + 0x14) : 0;
-    snprintf(what, sizeof what, "prishert: host=1: %s exists, magic %.7s, version %u, size %u, frames %u then %u", nm, blk ? (const char *)blk : "-", blk ? *(const uint32_t *)(blk + 8) : 0, blk ? *(const uint32_t *)(blk + 12) : 0, f1, f2);
-    check(blk && !memcmp(blk, "PRISHE1", 8) && *(const uint32_t *)(blk + 8) == 1 && *(const uint32_t *)(blk + 12) == 0x10050 && f2 >= f1 + 3, what);
+    uint32_t invf = blk ? *(const uint32_t *)(blk + 0x127F4) : 0;   /* (9 Dec, version 4) the inventory's frame (core/host_channel.h: inv at 0x127F0) */
+    snprintf(what, sizeof what, "prishert: host=1: %s exists, magic %.7s, version %u (7), size %u (0x1EB10), frames %u then %u, the inventory written at frame %u", nm, blk ? (const char *)blk : "-", blk ? *(const uint32_t *)(blk + 8) : 0, blk ? *(const uint32_t *)(blk + 12) : 0, f1, f2, invf);
+    check(blk && !memcmp(blk, "PRISHE1", 8) && *(const uint32_t *)(blk + 8) == 7 && *(const uint32_t *)(blk + 12) == 0x1EB10 && f2 >= f1 + 3 && invf > 0, what);
+    { const uint32_t *px = blk ? (const uint32_t *)(blk + 0x1E050) : NULL;   /* PlayerEx: max_hp, max_mp, nation, clock, language, times_ok, end_times[32] */
+      snprintf(what, sizeof what, "prishert: version 6: max HP %u (1500), max MP %u (900), nation %d (2), end times known 0x%x (0x1: slot 1's copy disagrees), slot 0's %u (7407360)",
+               px ? px[0] : 0, px ? px[1] : 0, px ? (int)px[2] : -9, px ? px[5] : 0, px ? px[6] : 0);
+      check(px && px[0] == 1500 && px[1] == 900 && (int)px[2] == 2 && (px[5] & 3) == 1 && px[6] == 7407360u, what); }
+    memcpy(g61, keep61, sizeof keep61); *gfl = keepfl; memcpy(g63, keep63, sizeof keep63); memcpy(gst, keepst, sizeof keepst);   /* (1 Dec) version 2: the party after the commands; (2 Dec) version 3: members of 96 bytes */
     if (blk) UnmapViewOfFile(blk); if (hm) CloseHandle(hm); }
   /* (Prishe M4) dump_textures=1: the game's own prtex01 (8x8, before Prishe's replacement) written once to
      prishe\textures_dump\prtex01_<crc>.dds, when this Prishe has the dump (built with the SDK's texture_replace_core) */
@@ -1719,7 +2618,123 @@ static int prishert_run(IDirect3DDevice8 *dev, HMODULE g) {
       int f0 = panel(1);
       for (int f = 0; f < 5; f++) { IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_BeginScene(dev); draw(mng); IDirect3DDevice8_EndScene(dev); }
       snprintf(what, sizeof what, "prishert: the in-game panel drew 5 frames through Menu_DrawLayers (%d)", panel(1) - f0); check(panel(1) - f0 == 5, what);
+      { /* (8 Dec) XK_LONGRUN: the panel drawn for many frames (longrun above) */
+        LrCtx lc = { draw, mng }; LrWin a, b; int nw = longrun(dev, "prishert", lr_frame, &lc, &a, &b); longrun_check("prishert", nw, &a, &b); }
+      /* (1 Dec, Prishe Studio G1 and T1; XIKit xikit_anim.hpp's hold cap) 20 stand-in skeleton actors (records 100-119,
+         each its own part and one motion of the game's CYyMotionQue vtable, as staterun's), more than the 16 the
+         Freezer held before. S00 is held first by hand. "/studio" through Command_RunLine: the panel shown (hidden
+         first with /prishe panel hide), everyone held and counted, the Studio tab drawn; a frame and a speed written
+         through Prishe's setter as the panel calls it; "/studio off": the 19 it held let go with their speeds back,
+         S00 still held (held before), panel_show back to 0 */
+      { int (*st)(int) = (int (*)(int))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_studio");
+        int (*sset)(int, int, int, float) = (int (*)(int, int, int, float))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_studio_set");
+        void (*scmd)(int, int) = (void (*)(int, int))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_studio_cmd");
+        if (!st || !sset || !scmd) printf("note: prishert: prishe.dll has no /studio (an older Prishe)\n");
+        else {
+          enum { NS = 20 }; static uint8_t srec[NS][0x300], sact[NS][0x800], spart[NS][0x100], sel_[NS][0x40]; static void *svt[0x100]; float sp0[NS];
+          typedef int (__cdecl *RunFn)(char *, uint32_t); RunFn run = (RunFn)(void *)ga(0x10080DC0u);
+          for (int k = 0; k < 0x100; k++) svt[k] = (void *)vt_zero;
+          svt[0] = (void *)runtime_class_skeleton;
+          void **arr = (void **)(uintptr_t)ga(0x10480AF0u);
+          for (int i = 0; i < NS; i++) {
+            memset(srec[i], 0, sizeof srec[i]); memset(sact[i], 0, sizeof sact[i]); memset(spart[i], 0, sizeof spart[i]); memset(sel_[i], 0, sizeof sel_[i]);
+            *(void ***)sact[i] = svt; *(void **)(sact[i] + 0x70) = srec[i]; *(void **)(srec[i] + 0xA0) = sact[i];
+            snprintf((char *)srec[i] + 0x7C, 24, "S%02d", i); srec[i][0xEE] = 1; srec[i][0xEF] = 2;
+            *(void **)(sact[i] + 0x674 + 0x44) = spart[i]; *(void **)(spart[i] + 0x24 + 0x78 + 4) = sel_[i];
+            *(uintptr_t *)sel_[i] = (uintptr_t)ga(0x1032A1C0u); sp0[i] = 1.0f + 0.05f * i;
+            *(float *)(sel_[i] + 0x24) = 10.0f + i; *(float *)(sel_[i] + 0x28) = sp0[i];
+            arr[100 + i] = srec[i];
+          }
+          for (int f = 0; f < 3; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          scmd(100, 1);                                                   /* S00 held before /studio */
+          /* (2 Dec) the tab drawn before /studio, to be shown again after /studio off */
+          void (*ptab)(char *, int) = (void (*)(char *, int))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_panel_tab");
+          char tab0[64] = "", tab1[64] = "", tab2[64] = "";
+          if (ptab) ptab(tab0, sizeof tab0);
+          /* (set_int is read back at the kit's next check, every 30 frames: xikit_mod.h) */
+          { char l1[] = "/prishe panel hide"; run(l1, 0); }
+          for (int f = 0; f < 90 && st(5) != 0; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(10); }
+          check(st(5) == 0, "prishert: /prishe panel hide: panel_show 0");
+          { char l2[] = "/studio"; int rr = run(l2, 0); check(rr == 0, "prishert: \"/studio\" through Command_RunLine returns 0 (taken)"); }
+          for (int f = 0; f < 90 && (f < 3 || st(5) != 1); f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(10); }
+          int f1 = panel(1);
+          for (int f = 0; f < 2; f++) { IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_BeginScene(dev); draw(mng); IDirect3DDevice8_EndScene(dev); }
+          int zero = 0; for (int i = 0; i < NS; i++) zero += *(float *)(sel_[i] + 0x28) == 0.0f;
+          snprintf(what, sizeof what, "prishert: /studio: in the Studio (%d), panel_show %d (1), %d held (20: past the old cap of 16), %d not held, %d newly (19: S00 was held), %d of 20 speeds 0; the Studio tab drew 2 frames (%d)",
+                   st(0), st(5), st(1), st(2), st(3), zero, panel(1) - f1);
+          check(st(0) == 1 && st(5) == 1 && st(1) == NS && st(2) == 0 && st(3) == NS - 1 && zero == NS && panel(1) - f1 == 2, what);
+          /* (Dear ImGui applies a tab selection at the next BeginTabBar, so the Tools bar's own Studio tab shows one frame after Tools does) */
+          if (ptab) { IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_BeginScene(dev); draw(mng); IDirect3DDevice8_EndScene(dev); ptab(tab1, sizeof tab1); }
+          int w1 = sset(101, 0, 0, 42.5f);
+          snprintf(what, sizeof what, "prishert: the panel's frame setter on S01's motion: written %d, frame %.2f (42.50)", w1, *(float *)(sel_[1] + 0x24));
+          check(w1 == 1 && *(float *)(sel_[1] + 0x24) == 42.5f, what);
+          check(sset(101, 1, 0, 1.0f) == 0, "prishert: the setter writes nothing for a motion the actor does not have (index 1 of one)");
+          { char l3[] = "/studio off"; run(l3, 0); }
+          for (int f = 0; f < 90 && (f < 3 || st(5) != 0); f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(10); }
+          int back = 0; for (int i = 1; i < NS; i++) back += *(float *)(sel_[i] + 0x28) == sp0[i];
+          snprintf(what, sizeof what, "prishert: /studio off: out (%d), %d of 19 speeds back, S00 still held (speed %.2f), panel_show %d (0, as before), holds kept %d",
+                   st(0), back, *(float *)(sel_[0] + 0x28), st(5), st(4));
+          check(st(0) == 0 && back == NS - 1 && *(float *)(sel_[0] + 0x28) == 0.0f && st(5) == 0 && st(4) == 0, what);
+          int w2 = sset(101, 0, 1, 0.25f); for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          snprintf(what, sizeof what, "prishert: the panel's speed setter on S01 (not held): written %d, speed %.3f (0.250) two frames later", w2, *(float *)(sel_[1] + 0x28));
+          check(w2 == 1 && *(float *)(sel_[1] + 0x28) == 0.25f, what);
+          scmd(100, 2); for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          check(*(float *)(sel_[0] + 0x28) == sp0[0], "prishert: S00 let go by hand: its speed back");
+          { char l4[] = "/prishe panel show"; run(l4, 0); }
+          for (int i = 0; i < NS; i++) arr[100 + i] = NULL;
+          for (int f = 0; f < 90 && (f < 3 || st(5) != 1); f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+          if (ptab) {
+            for (int f = 0; f < 2; f++) { IDirect3DDevice8_Clear(dev, 0, NULL, D3DCLEAR_TARGET, 0xFF000000u, 1.0f, 0); IDirect3DDevice8_BeginScene(dev); draw(mng); IDirect3DDevice8_EndScene(dev); }
+            ptab(tab2, sizeof tab2);
+            snprintf(what, sizeof what, "prishert: /studio showed \"%s\"; /studio off went back to the tab before it: \"%s\" (\"%s\")", tab1, tab2, tab0);
+            check(strcmp(tab1, "Tools/Phantasia (experimental)") == 0 && tab0[0] && strcmp(tab2, tab0) == 0, what);
+          } else printf("note: prishert: prishe.dll has no prishe_test_panel_tab (an older Prishe)\n");
+        } }
       memcpy(mng, saved, sizeof saved); *pcur = oc; *pres = orr;
+    } }
+  /* (2 Dec, Prishe Studio G7/G8; XIKit xikit_anim.hpp L22/L23) the animation browser and the pose as the panel calls
+     them (prishe_test_studio_pose): record 120's actor (a skeleton actor whose virtual +0x1DC hands back a stand-in
+     resource with the motions "idl0" and "wlk1", as staterun's; one part with a mirrored Os2 piece pairing bones 1 and
+     6 on axis 1): the names listed, "wlk" played (0: started on the game's own walk); bone 1 turned by 90 degrees
+     about x, undone, redone, mirrored onto bone 6, each time the pose's text */
+  { int (*sp)(int, int, int, char *, int) = (int (*)(int, int, int, char *, int))(void *)GetProcAddress(GetModuleHandleA("prishe.dll"), "prishe_test_studio_pose");
+    if (!sp) printf("note: prishert: prishe.dll has no animation browser or poses (an older Prishe)\n");
+    else {
+      char what[600], out[512];
+      uint8_t *big = (uint8_t *)VirtualAlloc(NULL, 0x50000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+      uint8_t *mgr = big, *root = big + 0x40100, *na = big + 0x40200, *nb = big + 0x40300;
+      void **hroot = (void **)(mgr + 0x100), **ha = (void **)(mgr + 0x104), **hb = (void **)(mgr + 0x108);
+      void **gmgr = (void **)(uintptr_t)ga(0x1047D128u); void *mgr0 = *gmgr; *gmgr = mgr;
+      *hroot = root; *ha = na; *hb = nb;
+      *(uint32_t *)(root + 0x24) = 1; *(void **)(root + 0x28) = hroot; *(void **)(root + 0x14) = hroot; *(void **)(root + 8) = ha;
+      memcpy(na + 0x20, "idl0", 4); *(uint32_t *)(na + 0x24) = 0x2B; *(void **)(na + 0x14) = ha; *(void **)(na + 8) = hb; *(void **)(na + 0x28) = hroot;
+      memcpy(nb + 0x20, "wlk1", 4); *(uint32_t *)(nb + 0x24) = 0x2B; *(void **)(nb + 0x14) = hb; *(void **)(nb + 0x28) = hroot;
+      g_motion_handle = hroot;
+      static uint8_t rec[0x300], act[0xA00], part[0x100], piece[0x40], os2[0x80]; static void *vt[0x120], *pvt[0x20], *hos2;
+      static uint16_t blist[4] = { 1, 6, 7, 9 }, cnt[2] = { 1, 0 }, words[2];
+      for (int k = 0; k < 0x120; k++) vt[k] = (void *)vt_zero;
+      vt[0] = (void *)runtime_class_skeleton; vt[0x400 / 4] = (void *)vt_handle_none; vt[0x1DC / 4] = (void *)vt_handle_motion;
+      *(void ***)act = vt; *(void **)(rec + 0xA0) = act; strcpy((char *)rec + 0x7C, "Poser");   /* (its part after Play: with
+         no part SetMotionFromSources starts nothing, the stand-in has no motion queues) */
+      for (int k = 0; k < 0x20; k++) pvt[k] = (void *)vt_zero;
+      pvt[0x28 / 4] = (void *)(uintptr_t)ga(0x100251A0u); *(void ***)piece = pvt; hos2 = os2; *(void **)(piece + 8) = &hos2; *(void **)(part + 0x20) = piece;
+      *(uint32_t *)(os2 + 0x24) = 0x2A; os2[0x31] = 1; os2[0x32] = 0x80; os2[0x34] = 1; words[0] = (uint16_t)(0 | 1 << 7 | 1 << 14);
+      { uint16_t *lp = blist, *cp = cnt, *wp = words; memcpy(os2 + 0x3C, &lp, 4); memcpy(os2 + 0x42, &cp, 4); memcpy(os2 + 0x48, &wp, 4); }
+      void **arr = (void **)(uintptr_t)ga(0x10480AF0u); arr[120] = rec;
+      int n = sp(120, 0, 0, out, sizeof out);
+      snprintf(what, sizeof what, "prishert: the animation browser's list: %d (%s)", n, out); check(n == 2 && !strcmp(out, "idl0 wlk1"), what);
+      strcpy(out, "wlk"); int pr = sp(120, 1, 0, out, sizeof out);
+      snprintf(what, sizeof what, "prishert: Play \"wlk\": %d (0: SetMotionFromSources found it)", pr); check(pr == 0, what);
+      *(void **)(act + 0x674 + 0x44) = part;
+      const char *t1 = "xipose 1\n1 turn 0.707107 0.000000 0.000000 0.707107\n";
+      int r = sp(120, 2, 1, out, sizeof out); snprintf(what, sizeof what, "prishert: bone 1 turned 90 degrees about x: %d [%s]", r, out); check(r == 1 && !strcmp(out, t1), what);
+      r = sp(120, 3, 0, out, sizeof out); snprintf(what, sizeof what, "prishert: undone: %d [%s]", r, out); check(r == 1 && !strcmp(out, "xipose 1\n"), what);
+      r = sp(120, 4, 0, out, sizeof out); snprintf(what, sizeof what, "prishert: redone: %d [%s]", r, out); check(r == 1 && !strcmp(out, t1), what);
+      r = sp(120, 5, 0, out, sizeof out); snprintf(what, sizeof what, "prishert: mirrored (1 pair, 1>6 on x): %d [%s]", r, out);
+      check(r == 1 && !strcmp(out, "xipose 1\n1 turn 0.707107 0.000000 0.000000 0.707107\n6 turn 0.707107 0.000000 0.000000 0.707107\n"), what);
+      arr[120] = NULL; for (int f = 0; f < 2; f++) { IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL); Sleep(20); }
+      r = sp(120, 3, 0, out, sizeof out); check(r == 0, "prishert: the record left: its pose and undo steps forgotten (nothing to undo)");
+      *gmgr = mgr0;
     } }
   /* the chat command (runtime/commands.cpp): "/Prishe off b_two" through the game's Command_RunLine entry is taken
      (returns 0, the game's code not run), b_two turned off in profile.json, and the runtime follows: ROM/1/2.DAT is
@@ -1744,6 +2759,7 @@ static int prishert_run(IDirect3DDevice8 *dev, HMODULE g) {
 int main(int argc, char **argv) {
   int reloadrun = argc > 1 && !strcmp(argv[1], "reload"), chainrun = argc > 1 && !strcmp(argv[1], "chain");
   int faultrun = argc > 1 && !strcmp(argv[1], "modfault");   /* (27 Nov, Prishe P4) a mod that faults stays alone */
+  int saferun = argc > 1 && !strcmp(argv[1], "safemode");    /* (10 Dec, Prishe build plan 0.1) xikit_safe_mode_once.txt: no mods */
   int staterun = argc > 1 && !strcmp(argv[1], "staterun");   /* (27 Nov) xistate's record, player, zone readers and watchers */
   int toolrun = argc > 1 && !strcmp(argv[1], "toolhook");   /* (25 Nov) another tool's jump at Command_RunLine first */
   int modrun = argc > 1 && (!strcmp(argv[1], "mod") || !strcmp(argv[1], "modrel") || reloadrun);
@@ -1754,10 +2770,10 @@ int main(int argc, char **argv) {
   int camrun = argc > 1 && !strcmp(argv[1], "cammod"), ovlrun = argc > 1 && !strcmp(argv[1], "ovlmod");
   int audrun = argc > 1 && !strcmp(argv[1], "audmod"), envrun = argc > 1 && !strcmp(argv[1], "envmod");
   int phorun = argc > 1 && !strcmp(argv[1], "phomod"), cfrun = argc > 1 && !strcmp(argv[1], "cfmod");
-  int pvrun = argc > 1 && !strcmp(argv[1], "ctmod"), hbrun = argc > 1 && !strcmp(argv[1], "hbmod");
+  int pvrun = argc > 1 && !strcmp(argv[1], "ctmod"), hbrun = argc > 1 && !strcmp(argv[1], "hbmod"), vdrun = argc > 1 && !strcmp(argv[1], "vdmod");
   int uirun = argc > 1 && !strcmp(argv[1], "uimod"), fx2run = argc > 1 && !strcmp(argv[1], "fx2mod"), igrun = argc > 1 && !strcmp(argv[1], "igmod"), xtrun = argc > 1 && !strcmp(argv[1], "xtmod");
   int prirun = argc > 1 && !strcmp(argv[1], "prishe"), prtrun = argc > 1 && !strcmp(argv[1], "prishert");
-  int realrun = argc > 1 && (!strcmp(argv[1], "realdev") || texrun || fxrun || camrun || ovlrun || audrun || envrun || phorun || cfrun || uirun || pvrun || hbrun || fx2run || igrun || xtrun || prirun || prtrun);
+  int realrun = argc > 1 && (!strcmp(argv[1], "realdev") || texrun || fxrun || camrun || ovlrun || audrun || envrun || phorun || cfrun || uirun || pvrun || hbrun || vdrun || fx2run || igrun || xtrun || prirun || prtrun);
   int nativerun = argc > 1 && !strcmp(argv[1], "native");
   int blockrun = argc > 1 && !strcmp(argv[1], "traceblock");
   int measrun = argc > 1 && !strcmp(argv[1], "measure");
@@ -1835,6 +2851,7 @@ int main(int argc, char **argv) {
                  : texrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nmods=texture_replace.dll\n"
                  : fx2run ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nmods=effect_comfort.dll\n"
                  : hbrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nmods=hotbar.dll\n"
+                 : vdrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nmods=vanadiel.dll\n"
                  : xtrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nmods=xitest.dll,xitest_b.dll\n"
                  : igrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nmods=imgui_panel.dll\n"
                  : pvrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nmods=click_target.dll\n"
@@ -1851,7 +2868,8 @@ int main(int argc, char **argv) {
                   mf = fopen("effects.txt", "w"); if (mf) { fputs("# path-prefix percent\nspel/fire 0\nfile:4321 0\n", mf); fclose(mf); } fill_iat(g); }
     if (uirun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[ui_layout]\nui_dx=100\nui_list=1\n", mf); fclose(mf); }
                  mf = fopen("ui_layout.txt", "w"); if (mf) { fputs("# window dx dy\nmenuinventor 5 -3\n", mf); fclose(mf); } fill_iat(g); }
-    if (prtrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[prishe]\npanel_show=1\nreplies_in_chat=0\ndump_textures=1\nhost=1\n", mf); fclose(mf); } }   /* (Prishe's in-game panel shown) */
+    if (prtrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[prishe]\npanel_show=1\nreplies_in_chat=0\nextension_lines=0\ndump_textures=1\nhost=1\n", mf); fclose(mf); } }   /* (Prishe's in-game panel shown) */
+    if (vdrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[vanadiel]\nvd_dry=1\nvd_log_quiet=30\nvd_map=1\nvd_compass=1\n", mf); fclose(mf); } remove("vanadiel_weather.csv"); remove("vanadiel_alarms.txt"); }
     if (hbrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[hotbar]\nhb_dry=1\n", mf); fclose(mf); }
                  mf = fopen("hotbar.txt", "w"); if (mf) { fputs("bar 1 3 100 100\nbar 2 4 10 10 v\nxiv xiv\nwindower win\njob war\nset Sword\n"
                    "1.1 f9 Heal = /heal\n1.2 c-1 Check = /check <t>\n1.3 none Wave = /wave\nbattle 2.1 none Seq = /wave; wait 0.2; /bow\n"
@@ -1869,7 +2887,8 @@ int main(int argc, char **argv) {
                    "  [600] = { id = 600, en = \"Geocrush\", element = 3, mp_cost = 0, prefix = \"/pet\", range = 4, recast_id = 173, targets = 32, tp_cost = 0, type = \"BloodPactRage\" },\n"
                    "  [672] = { id = 672, en = \"Foot Kick\", element = 0, mp_cost = 1, prefix = \"/pet\", range = 4, recast_id = 102, targets = 32, tp_cost = 0, type = \"Monster\" },\n}\n", mf); fclose(mf); }
                  mf = fopen("xiv\\priv_res\\weapon_skills.lua", "w"); if (mf) { fputs("return {\n  [32] = { id = 32, en = \"Fast Blade\", element = 0, range = 2, skill = 3, skillchain_a = \"Scission\", skillchain_b = \"\", skillchain_c = \"\", targets = 32 },\n"
-                   "  [33] = { id = 33, en = \"Burning Blade\", element = 0, range = 2, skill = 3, skillchain_a = \"Liquefaction\", skillchain_b = \"\", skillchain_c = \"\", targets = 32 },\n}\n", mf); fclose(mf); }
+                   "  [33] = { id = 33, en = \"Burning Blade\", element = 0, range = 2, skill = 3, skillchain_a = \"Liquefaction\", skillchain_b = \"\", skillchain_c = \"\", targets = 32 },\n"
+                   "  [162] = { id = 162, en = \"Brainshaker\", element = 4, range = 2, skill = 11, skillchain_a = \"Reverberation\", skillchain_b = \"\", skillchain_c = \"\", targets = 32 },\n}\n", mf); fclose(mf); }
                  CreateDirectoryA("xiv\\lib", NULL); CreateDirectoryA("win", NULL); CreateDirectoryA("win\\res", NULL);
                  mf = fopen("xiv\\lib\\bloodpacts.lua", "w"); if (mf) { fputs("return {\n  [600] = { id = 600, en = \"Geocrush\", damage = \"magic\" },\n}\n", mf); fclose(mf); }
                  /* Windower's res\monster_abilities.lua, written as Windower writes it (no spaces) */
@@ -1891,18 +2910,18 @@ int main(int argc, char **argv) {
     if (pvrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[click_target]\nct_show=1\nct_log=1\n", mf); fclose(mf); } fill_iat(g); }
     if (cfrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[color_filter]\ncb_mode=2\ncb_simulate=1\ncb_strength=100\ncb_check=1\n", mf); fclose(mf); } }
     if (phorun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[photo_mode]\nphoto=1\nphoto_yaw=90\nphoto_dist=200\nphoto_shot=1\nphoto_hide_ui=1\n", mf); fclose(mf); } fill_iat(g); }
-    if (envrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[world_light]\nfog_distance=50\nfog_r=200\nambient=150\nlight=200\n", mf); fclose(mf); } fill_iat(g); }
+    if (envrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[world_light]\nfog_distance=50\nfog_r=200\nambient=150\nlight=200\ntime_of_day=600\n", mf); fclose(mf); } fill_iat(g); }
     if (audrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[audio_mix]\nvol_interface=50\nvol_effects=150\nvol_ambient=25\nvol_music=50\n", mf); fclose(mf); } fill_iat(g); }
     if (ovlrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[file_overlay]\noverlay_log=1\n", mf); fclose(mf); } fill_iat(g); }
     if (camrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[camera_view]\nfov_deg=90\nfar_percent=200\ndraw_percent=200\n", mf); fclose(mf); } fill_iat(g); }
     if (fxrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[effect_comfort]\nflash_limit=50\nfx_intensity=50\nfx_all_blended=1\n", mf); fclose(mf); } fill_iat(g); }
     if (texrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[texture_replace]\ntex_dump=1\ntex_log=1\n", mf); fclose(mf); } fill_iat(g); }
-    if (prtrun) fill_iat(g);
+    if (prtrun) { fill_iat(g); fake_tool_hook(); }   /* (9 Dec) a line prishe.dll passes on reaches the stand-in, not the game's handlers */
     if (prirun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[prishe_probe]\nprobe_again=0\n", mf); fclose(mf); } fill_iat(g); prishe_patch(); }
     if (!LoadLibraryA("xikit.dll")) { printf("FAIL: xikit.dll not loaded (%lu)\n", GetLastError()); return 2; }
     for (int t = 0; t < 400 && *(void **)dev == vt0; t++) Sleep(50);
-    if (texrun || fxrun || camrun || ovlrun || audrun || envrun || phorun || cfrun || uirun || pvrun || hbrun || fx2run || igrun || xtrun || prirun || prtrun) {
-      if (prtrun) prishert_run(dev, g); else if (prirun) prishe_run(dev); else if (texrun) texmod_run(dev); else if (fxrun) fxmod_run(dev); else if (camrun) cammod_run(dev); else if (ovlrun) ovlmod_run(dev, g); else if (audrun) audmod_run(dev); else if (envrun) envmod_run(dev); else if (phorun) phomod_run(dev); else if (cfrun) cfmod_run(dev); else if (uirun) uimod_run(dev); else if (pvrun) ctmod_run(dev); else if (hbrun) hbmod_run(dev); else if (igrun) igmod_run(dev); else if (xtrun) xtmod_run(dev); else fx2mod_run(dev);
+    if (texrun || fxrun || camrun || ovlrun || audrun || envrun || phorun || cfrun || uirun || pvrun || hbrun || vdrun || fx2run || igrun || xtrun || prirun || prtrun) {
+      if (prtrun) prishert_run(dev, g); else if (prirun) prishe_run(dev); else if (texrun) texmod_run(dev); else if (fxrun) fxmod_run(dev); else if (camrun) cammod_run(dev); else if (ovlrun) ovlmod_run(dev, g); else if (audrun) audmod_run(dev); else if (envrun) envmod_run(dev); else if (phorun) phomod_run(dev); else if (cfrun) cfmod_run(dev); else if (uirun) uimod_run(dev); else if (pvrun) ctmod_run(dev); else if (hbrun) hbmod_run(dev); else if (vdrun) vdmod_run(dev); else if (igrun) igmod_run(dev); else if (xtrun) xtmod_run(dev); else fx2mod_run(dev);
       printf("%s\n", fails ? "FAILED" : "ALL OK");
       ExitProcess(fails ? 1 : 0);
     }
@@ -1924,12 +2943,14 @@ int main(int argc, char **argv) {
   /* include_untested=1: these checks are about how the kit patches, so they use functions whatever their gate
      coverage; the default (untested functions left out) is checked below */
   uint8_t orig_frame[5]; memcpy(orig_frame, (void *)(uintptr_t)ga(FRAME_RENDER), 5);
+  if (saferun) { FILE *sf = fopen("xikit_safe_mode_once.txt", "w"); if (sf) fclose(sf); }
   if (modrun && !reloadrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[mod_test]\nmt_level=5\n", mf); fclose(mf); } }   /* (settings, below) */
   if (pubrun) { FILE *mf = fopen("xikit_mods.ini", "w"); if (mf) { fputs("[mod_public]\nmp_level=5\n", mf); fclose(mf); } }
   touch_ini(ini, pubrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nmods=mod_public.dll\n"
                  : toolrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nmods=mod_cmd.dll\n"
                  : chainrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nmods=mod_test.dll,mod_chain.dll\nmod_reload=1\n"
-                 : faultrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nmods=mod_test.dll,mod_fault.dll\n"
+                 : faultrun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nmods=mod_test.dll,mod_fault.dll,mod_hookfault.dll\n"
+                 : saferun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nmods=mod_test.dll\n"
                  : staterun ? "[xikit]\nlog_folder=0\nswap=0\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nmods=mod_state.dll\n"
                  : abrun ? "[xikit]\nlog_folder=1\nswap=1\ninclude_untested=1\ncount_calls=1\nreport_every=60\nhotkey=0\nab=1\nab_after=0\nab_phase=1\nab_rounds=2\nab_settle=3\n"
                  : profile ? "[xikit]\nlog_folder=0\nswap=1\ninclude_untested=1\ncount_calls=1\nreport_every=60\nhotkey=0\nlog_each=1\nprofile=1\ncall_time=1\nkernel_calls=2\ntrace=1\ntrace_after=4\ntrace_count=1\nsample=1\ntrace_pictures=1\n"
@@ -2058,8 +3079,8 @@ int main(int argc, char **argv) {
     printf(fails ? "FAILED (%d)\n" : "ALL OK\n", fails);
     ExitProcess(fails ? 1 : 0);
   }
-  if (!caprun && !factrun && !toolrun && !chainrun && !faultrun && !staterun && !g_no_swap && !(set[0] == 0xE9 && gam[0] == 0xE9)) printf("note: entry bytes SetColor %02X, FontGlyphCache_GetDevice %02X\n", set[0], gam[0]);
-  if (!caprun && !factrun && !toolrun && !chainrun && !faultrun && !staterun && !g_no_swap) check(set[0] == 0xE9 && gam[0] == 0xE9, "swap=1: the entries now jump to the reconstruction");
+  if (!caprun && !factrun && !toolrun && !chainrun && !faultrun && !saferun && !staterun && !g_no_swap && !(set[0] == 0xE9 && gam[0] == 0xE9)) printf("note: entry bytes SetColor %02X, FontGlyphCache_GetDevice %02X\n", set[0], gam[0]);
+  if (!caprun && !factrun && !toolrun && !chainrun && !faultrun && !saferun && !staterun && !g_no_swap) check(set[0] == 0xE9 && gam[0] == 0xE9, "swap=1: the entries now jump to the reconstruction");
   if (g_swap_set && (argc < 2 || !strcmp(argv[1], "base"))) {      /* (at its base: the manifest's bytes are the preferred-base ones) */
     check(g_keep32 && !memcmp((uint8_t *)(uintptr_t)ga(g_keep32), g_keep32_bytes, 5), "swap_set build: a function of flag 32 keeps the game's code while the others swap");
     FILE *lf = fopen("xikit.log", "r"); char line[600]; int said = 0;
@@ -2236,6 +3257,65 @@ int main(int argc, char **argv) {
       snprintf(what, sizeof what, "xianim: stepped 5 frames while frozen (%s)", at); check(strstr(at, "[q0 f=15.0 s=0.00] [q0 f=8.0 s=0.00]") != NULL, what);
       *ac = 2; present(1);
       snprintf(what, sizeof what, "xianim: let go: the speeds back (%s)", at); check(strstr(at, "frozen=0 [q0 f=15.0 s=1.00] [q0 f=8.0 s=0.50]") != NULL, what); }
+    { /* (2 Dec, L26: xifx) stand-in effect sequences in a stand-in task manager ([0x1047D140], its list at +0xD50 linked
+         at +0xC): T1 runs resource 'main' of file 3405 for the player's actor (its attachments at +0x34 made by the game's
+         CMoAttachments::Construct and SetCaster, which links them into the actor's +0x68), T2 resource 'subx' of file
+         4919 for no actor. Both have CMoSchedularTask's own vtable (T2 a copy whose slot 6 is fx_task_release) and the
+         game's key 0x4D730000 at +0x1C. Files are type-1 nodes in FindOrCreateTask's list (DAT_1047CF84) */
+      typedef void *(__attribute__((thiscall)) *T1f)(void *); typedef void *(__attribute__((thiscall)) *T2f)(void *, void *);
+      static uint8_t mgr[0xD64], f1[0x40], f2[0x40], s1[0x40], s2[0x40], t1[0x150], t2[0x150]; static void *sf1, *sf2, *ss1, *ss2, *vt2[16];
+      void **pm = (void **)ga(0x1047D140u), *km = *pm; void **pl = (void **)ga(0x1047CF84u), *kl = *pl;
+      sf1 = f1; sf2 = f2; ss1 = s1; ss2 = s2; g_fx_mgr = mgr;
+      *(void **)(f1 + 0x14) = &sf1; *(void **)(f1 + 0x28) = &sf1; *(uint32_t *)(f1 + 0x24) = 1; *(int *)(f1 + 0x34) = 3405; *(void **)(f1 + 0x10) = &sf2;
+      *(void **)(f2 + 0x14) = &sf2; *(void **)(f2 + 0x28) = &sf2; *(uint32_t *)(f2 + 0x24) = 1; *(int *)(f2 + 0x34) = 4919;
+      memcpy(s1 + 0x20, "main", 4); *(uint32_t *)(s1 + 0x24) = 7; *(void **)(s1 + 0x28) = &sf1; *(void **)(s1 + 0x14) = &ss1;
+      memcpy(s2 + 0x20, "subx", 4); *(uint32_t *)(s2 + 0x24) = 7; *(void **)(s2 + 0x28) = &sf2; *(void **)(s2 + 0x14) = &ss2;
+      memcpy(vt2, (void *)ga(0x1032B860u), sizeof vt2); vt2[6] = (void *)fx_task_release;
+      uint8_t *ts[2] = { t1, t2 };
+      for (int i = 0; i < 2; i++) {
+        uint8_t *t = ts[i]; *(uintptr_t *)t = i ? (uintptr_t)vt2 : ga(0x1032B860u);
+        *(uint32_t *)(t + 0x1C) = 0x4D730000u; *(void **)(t + 0x80) = i ? (void *)&ss2 : (void *)&ss1; t[0x20] = (uint8_t)i;
+        ((T1f)(void *)ga(0x1003B540u))(t + 0x34); *(uintptr_t *)(t + 0x34) = ga(0x1032B844u);
+      }
+      ((T2f)(void *)ga(0x1003B7B0u))(t1 + 0x34, bigact);
+      *(void **)(mgr + 0xD50) = t1; *(void **)(t1 + 0xC) = t2; *(void **)(t2 + 8) = t1; *(void **)(mgr + 0xD54) = t2;
+      *pm = mgr; *pl = &sf1;
+      const char *ft = (const char *)GetProcAddress(m, "fx_text");
+      volatile long *fc = (volatile long *)GetProcAddress(m, "fx_cmd"), *fr = (volatile long *)GetProcAddress(m, "fx_result"), *fh = (volatile long *)GetProcAddress(m, "fx_hook");
+      present(1);
+      snprintf(what, sizeof what, "xifx: the sequences in the task list and the player's actor's attachments (%s)", ft);
+      check(strstr(ft, "n=2 attached=1 [file=3405 id=main first=Alice held=0] [file=4919 id=subx first=- held=0]") != NULL, what);
+      *fc = 1; present(1);
+      snprintf(what, sizeof what, "xifx::hold: the game's suspend (0x10074A30) on T1: its +0x22 %d (1), returned %ld (%s)", *(uint16_t *)(t1 + 0x22), *fr, ft);
+      check(*(uint16_t *)(t1 + 0x22) == 1 && *fr == 1 && strstr(ft, "id=main first=Alice held=1") != NULL, what);
+      *fc = 1; present(1);
+      check(*fr == 0 && *(uint16_t *)(t1 + 0x22) == 1, "xifx::hold again: refused (the word is not 0, the game's own test), the count stays 1");
+      *fc = 2; present(1);
+      check(*fr == 1 && *(uint16_t *)(t1 + 0x22) == 0, "xifx::release: the game's resume (0x10074A50): back to 0");
+      *fc = 3; present(1);
+      snprintf(what, sizeof what, "xifx::hold_actor: the game's 0x10085820 on the player's actor suspends T1 through the actor's +0x68 (%d), not T2 (%d)", *(uint16_t *)(t1 + 0x22), *(uint16_t *)(t2 + 0x22));
+      check(*(uint16_t *)(t1 + 0x22) == 1 && *(uint16_t *)(t2 + 0x22) == 0, what);
+      *fc = 4; present(1);
+      check(*(uint16_t *)(t1 + 0x22) == 0, "xifx::release_actor: the game's 0x100858F0 resumes it");
+      f1[0x1A] = 0x10; *fc = 1; present(1);
+      check(*fr == 0 && *(uint16_t *)(t1 + 0x22) == 0, "xifx::hold refused when the file node's +0x1A bit 4 is set (0x10085820's test)");
+      f1[0x1A] = 0;
+      if (fh) { snprintf(what, sizeof what, "xifx S8: the mod hooks CMoResource::FindOrCreateTask (%ld)", *fh); check(*fh == 0, what); }
+      typedef void *(__cdecl *LastA)(void); LastA la = (LastA)(void *)GetProcAddress(m, "fx_last_actor");
+      uintptr_t h = use_magic_file_call(bigact, 3405);
+      snprintf(what, sizeof what, "xifx S8: the game's call in UseMagic_SchStatus (0x100A94C8) for the player's actor: action_file_actor gives it (%s), and the hook's 3405 -> 4919 makes the game's FindOrCreateTask return file 4919's handle (%s)",
+               la && la() == bigact ? "yes" : "no", h == (uintptr_t)&sf2 ? "yes" : h == (uintptr_t)&sf1 ? "no: 3405's" : "neither");
+      check(la && la() == bigact && h == (uintptr_t)&sf2, what);
+      h = use_magic_file_call(bobact, 3405);
+      check(la && la() == bobact && h == (uintptr_t)&sf1, "xifx S8: the same call for another actor: that actor, and file 3405 unchanged");
+      { void **pout = NULL; typedef void **(__stdcall *Find)(void **, int); Find fnd = (Find)(void *)ga(0x100730E0u);
+        void *hh = NULL; pout = fnd(&hh, 3405); (void)pout;
+        check(la && la() == NULL && hh == &sf1, "xifx S8: FindOrCreateTask called from anywhere else: no actor, the number as asked"); }
+      *fc = 5; present(1);
+      snprintf(what, sizeof what, "xifx::end_kind on T2's resource: the game's Scheduler_RemoveTasksFor released it (%d release, returned %ld), T1 stays (%s)", g_fx_released, *fr, ft);
+      check(g_fx_released == 1 && *fr == 1 && strstr(ft, "n=1 ") != NULL && strstr(ft, "id=main") != NULL, what);
+      *(void **)(bigact + 0x68) = NULL; *pm = km; *pl = kl; present(1);
+    }
     *(uint16_t *)(rec[0] + 0xFC + 2 * 4) = 0x4055; present(1);
     snprintf(what, sizeof what, "gear: slot 4 changed to 0x4055: one gear event (%ld), slot %ld, word %lx", *gr, *gs, *ga2);
     check(*gr == 1 && *gs == 4 && *ga2 == 0x4055, what);
@@ -2244,6 +3324,106 @@ int main(int argc, char **argv) {
     { const char *at = (const char *)GetProcAddress(m, "anim_text");
       snprintf(what, sizeof what, "xianim: an actor that is not a CXiSkeletonActor (junk at +0x6B8) has no motions and is not walked (%s)", at);
       check(strncmp(at, "motions=0 frozen=0", 18) == 0, what); }
+    { /* (2 Dec, L22) xianim::motion_chunks and play on a stand-in resource the game's own code walks: a manager at
+         [0x1047D128] whose handle table (+8 .. +0x40004) holds the handles; a root (type 1, its own parent: +0x28
+         its handle, +0x1C 0 = resident for ResourceHandle_IsResident 0x10071060) and two motion chunks (type 0x2B)
+         "idl0" (30 frames, rate 1) and "wlk1" (20, rate 2) linked at +8. The actor's virtual +0x1DC hands back the
+         root's handle; +0x70 0, +0x88 0, no parts (SetMotionFromSources then starts nothing, but marks the queue each
+         chunk's fourth character names in 0x1048A38C: the name and the arguments as the game reads them) */
+      uint32_t keep_mask = *(uint32_t *)(uintptr_t)ga(0x1048A38Cu); int keep_depth = *(int *)(uintptr_t)ga(0x1047D130u);   /* (put back after) */
+      int (*mc)(void *, char *, int) = (int (*)(void *, char *, int))(void *)GetProcAddress(m, "st_motion_chunks");
+      int (*pl)(void *, const char *, int) = (int (*)(void *, const char *, int))(void *)GetProcAddress(m, "st_play");
+      uint8_t *big = (uint8_t *)VirtualAlloc(NULL, 0x50000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+      uint8_t *mgr = big, *root = big + 0x40100, *na = big + 0x40200, *nb = big + 0x40300;
+      void **hroot = (void **)(mgr + 0x100), **ha = (void **)(mgr + 0x104), **hb = (void **)(mgr + 0x108);
+      void **gmgr = (void **)(uintptr_t)ga(0x1047D128u); void *mgr0 = *gmgr; *gmgr = mgr;
+      *hroot = root; *ha = na; *hb = nb;
+      *(uint32_t *)(root + 0x24) = 1; *(void **)(root + 0x28) = hroot; *(void **)(root + 0x14) = hroot; *(void **)(root + 8) = ha;
+      memcpy(na + 0x20, "idl0", 4); *(uint32_t *)(na + 0x24) = 0x2B; *(void **)(na + 0x14) = ha; *(void **)(na + 8) = hb; *(void **)(na + 0x28) = hroot;
+      *(int16_t *)(na + 0x34) = 30; { float r = 1.0f; memcpy(na + 0x36, &r, 4); }
+      memcpy(nb + 0x20, "wlk1", 4); *(uint32_t *)(nb + 0x24) = 0x2B; *(void **)(nb + 0x14) = hb; *(void **)(nb + 0x28) = hroot;
+      *(int16_t *)(nb + 0x34) = 20; { float r = 2.0f; memcpy(nb + 0x36, &r, 4); }
+      g_motion_handle = hroot;
+      static void *mvt[0x120]; static uint8_t mact[0xA00];
+      for (int k = 0; k < 0x120; k++) mvt[k] = (void *)vt_zero;
+      mvt[0] = (void *)runtime_class_skeleton; mvt[0x400 / 4] = (void *)vt_handle_none; mvt[0x1DC / 4] = (void *)vt_handle_motion;
+      *(void ***)mact = mvt;
+      char out[256]; int n = mc ? mc(mact, out, sizeof out) : -9;
+      snprintf(what, sizeof what, "xianim::motion_chunks: the stand-in's two motions through the game's ResourceIter (%s)", mc ? out : "no export");
+      check(n == 2 && strcmp(out, "2 idl0:30:1.00 wlk1:20:2.00") == 0, what);
+      volatile uint32_t *qmask = (volatile uint32_t *)(uintptr_t)ga(0x1048A38Cu);
+      int r1 = pl ? pl(mact, "idl", 1) : -9; uint32_t m1 = *qmask;
+      int r2 = pl ? pl(mact, "wlk", 0) : -9; uint32_t m2 = *qmask;
+      int r3 = pl ? pl(mact, "xyz", 0) : -9; uint32_t m3 = *qmask;
+      snprintf(what, sizeof what, "xianim::play through SetMotionFromSources (0x100CD920, 11 dwords): idl %d, queues %x (0, 1: queue 0); wlk %d, %x (0, 2: queue 1); "
+               "xyz %d, %x (1, 0: none)", r1, m1, r2, m2, r3, m3);
+      check(r1 == 0 && m1 == 1 && r2 == 0 && m2 == 2 && r3 == 1 && m3 == 0, what);
+      *gmgr = mgr0; *(uint32_t *)(uintptr_t)ga(0x1048A38Cu) = keep_mask; *(int *)(uintptr_t)ga(0x1047D130u) = keep_depth; }
+    { /* (2 Dec, L23) the pose hook: a stand-in actor with one part whose skeleton binding (part +8: +4 the skeleton's
+         handle, +8 and +0x14 set) holds 3 bones with identity bind rotations; 0x1045EC24 pointed at it as
+         Skel_BindShared does; the scratch's quaternions written; then the game's Skel_LoadBoneRotTrans (hooked by
+         mod_state through install_pose_hook) run on part +8. Bone 1 set to (0,0,s,s); bone 2, at (0,0,s,s), turned by
+         (s,0,0,s): q x r is (0.5,0.5,0.5,0.5) (r x q would be (0.5,-0.5,0.5,0.5)) */
+      volatile long *ph = (volatile long *)GetProcAddress(m, "pose_hook");
+      int (*bones)(void *, int) = (int (*)(void *, int))(void *)GetProcAddress(m, "st_bones");
+      int (*pset)(void *, int, int, float, float, float, float) = (int (*)(void *, int, int, float, float, float, float))(void *)GetProcAddress(m, "st_pose_set");
+      long (*papp)(void) = (long (*)(void))(void *)GetProcAddress(m, "st_pose_applied");
+      int (*mir)(void *, char *, int, int) = (int (*)(void *, char *, int, int))(void *)GetProcAddress(m, "st_mirror");
+      int (*ptx)(void *, char *, int) = (int (*)(void *, char *, int))(void *)GetProcAddress(m, "st_pose_text");
+      int (*prd)(void *, const char *) = (int (*)(void *, const char *))(void *)GetProcAddress(m, "st_pose_read");
+      snprintf(what, sizeof what, "install_pose_hook: Skel_LoadBoneRotTrans hooked (%ld)", ph ? *ph : -99); check(ph && *ph == 0, what);
+      static uint8_t pact[0xA00], ppart[0x100], skel[0x34 + 3 * 0x1E], piece[0x40], os2[0x80];
+      static void *pvt[0x120], *piecevt[0x20], *hskel, *hos2; static uint16_t blist[4] = { 5, 6, 7, 9 }, cnt[2] = { 1, 1 }, words[4];
+      for (int k = 0; k < 0x120; k++) pvt[k] = (void *)vt_zero;
+      pvt[0] = (void *)runtime_class_skeleton; *(void ***)pact = pvt;
+      *(void **)(pact + 0x674 + 0x44) = ppart; hskel = skel;
+      *(void **)(ppart + 8 + 4) = &hskel; *(uint32_t *)(ppart + 8 + 8) = 1; *(uint32_t *)(ppart + 8 + 0x14) = 1;
+      *(uint16_t *)(skel + 0x32) = 3;
+      for (int b = 0; b < 3; b++) { uint8_t *r = skel + 0x34 + 0x1E * b; r[0] = (uint8_t)(b ? b - 1 : 0); float q[4] = { 0, 0, 0, 1 }; memcpy(r + 2, q, 16); }
+      int nb = bones ? bones(pact, -1) : -9, p2 = bones ? bones(pact, 2) : -9;
+      snprintf(what, sizeof what, "xianim::bone_count %d (3), bone_parent(2) %d (1)", nb, p2); check(nb == 3 && p2 == 1, what);
+      const float s = 0.70710678f;
+      if (pset) { pset(pact, 1, 2, 0, 0, s, s); pset(pact, 2, 1, s, 0, 0, s); }
+      present(1);                                                       /* (the kit writes the hook's patch in Present) */
+      void *keep_skel = *(void **)(uintptr_t)ga(0x1045EC24u); static float keep_sc[13 * 3]; memcpy(keep_sc, (void *)(uintptr_t)ga(0x1045F030u), sizeof keep_sc);
+      *(void **)(uintptr_t)ga(0x1045EC24u) = skel;
+      float *sc = (float *)(uintptr_t)ga(0x1045F030u);
+      for (int b = 0; b < 3; b++) { float *q = sc + 13 * b; q[0] = q[1] = q[3] = 0; q[2] = 0; q[3] = 1; q[4] = q[5] = q[6] = 0; }
+      sc[13 * 2 + 2] = s; sc[13 * 2 + 3] = s;
+      long a0 = papp ? papp() : -1;
+      ((void (__attribute__((thiscall)) *)(void *))(uintptr_t)ga(0x10034620u))(ppart + 8);
+      long a1 = papp ? papp() : -1;
+      float *q1 = sc + 13, *q2 = sc + 26;
+      snprintf(what, sizeof what, "pose hook after the game's Skel_LoadBoneRotTrans: %ld bones written (2); bone 1 %.3f %.3f %.3f %.3f (0 0 .707 .707); "
+               "bone 2 %.3f %.3f %.3f %.3f (.5 .5 .5 .5); bone 0 %.3f %.3f %.3f %.3f (0 0 0 1)", a1 - a0, q1[0], q1[1], q1[2], q1[3], q2[0], q2[1], q2[2], q2[3], sc[0], sc[1], sc[2], sc[3]);
+      #define PNEAR(a, b) ((a) - (b) < 1e-4f && (b) - (a) < 1e-4f)
+      check(a1 - a0 == 2 && PNEAR(q1[2], s) && PNEAR(q1[3], s) && PNEAR(q1[0], 0) && PNEAR(q2[0], 0.5f) && PNEAR(q2[1], 0.5f) && PNEAR(q2[2], 0.5f) && PNEAR(q2[3], 0.5f)
+            && PNEAR(sc[3], 1.0f), what);
+      /* a part of another actor: nothing written */
+      static uint8_t other[0x100]; *(void **)(other + 8 + 4) = &hskel;
+      ((void (__attribute__((thiscall)) *)(void *))(uintptr_t)ga(0x10034620u))(other + 8);
+      check(papp && papp() == a1, "pose hook: a part no posed actor has is left as the game made it");
+      *(void **)(uintptr_t)ga(0x1045EC24u) = keep_skel; memcpy((void *)(uintptr_t)ga(0x1045F030u), keep_sc, sizeof keep_sc);
+      /* (mirror) a mesh piece whose virtual +0x28 is the game's CYyModelDt::MarkReferencedBones (0x100251A0), its Os2
+         (type 0x2A, set up, kind 0 with the bone list, mirrored): a one-bone vertex 0|1<<7|1<<14 and a two-bone one
+         with that word and 2|3<<7|1<<14: through the list (5 6 7 9) the pairs 5>6 axis 1 twice, 7>9 axis 1 once */
+      for (int k = 0; k < 0x20; k++) piecevt[k] = (void *)vt_zero;
+      piecevt[0x28 / 4] = (void *)(uintptr_t)ga(0x100251A0u); *(void ***)piece = piecevt; hos2 = os2;
+      *(void **)(piece + 8) = &hos2; *(void **)(ppart + 0x20) = piece;
+      *(uint32_t *)(os2 + 0x24) = 0x2A; os2[0x31] = 1; os2[0x32] = 0x80; os2[0x34] = 1;
+      words[0] = (uint16_t)(0 | 1 << 7 | 1 << 14); words[2] = words[0]; words[3] = (uint16_t)(2 | 3 << 7 | 1 << 14);
+      { uint16_t *lp = blist, *cp = cnt, *wp = words; memcpy(os2 + 0x3C, &lp, 4); memcpy(os2 + 0x42, &cp, 4); memcpy(os2 + 0x48, &wp, 4); }
+      char out[512]; int n = mir ? mir(pact, out, sizeof out, 0) : -9;
+      snprintf(what, sizeof what, "xianim::mirror_pairs from the stand-in's mirrored Os2 (%s)", mir ? out : "no export"); check(n == 2 && strcmp(out, "2 5>6/1:2 7>9/1:1") == 0, what);
+      pset(pact, 5, 2, 0.1f, 0.2f, 0.3f, 0.9f); mir(pact, out, sizeof out, 1);
+      int tl = ptx ? ptx(pact, out, sizeof out) : -9;
+      snprintf(what, sizeof what, "pose_write after mirror_pose (bone 6 = bone 5 reflected through x: 0.1 -0.2 -0.3 0.9): [%s]", out);
+      check(tl > 0 && strstr(out, "xipose 1\n1 set 0.000000 0.000000 0.707107 0.707107\n2 turn 0.707107 0.000000 0.000000 0.707107\n5 set 0.100000 0.200000 0.300000 0.900000\n6 set 0.100000 -0.200000 -0.300000 0.900000\n") == out, what);
+      static uint8_t qact[0xA00]; *(void ***)qact = pvt;                /* another skeleton actor, no parts */
+      char back[512]; int rn = prd ? prd(qact, out) : -9; int bl = ptx ? ptx(qact, back, sizeof back) : -9;
+      snprintf(what, sizeof what, "pose_read of that text into another actor: %d bones (4), written again the same (%d)", rn, bl > 0 && !strcmp(back, out));
+      check(rn == 4 && bl > 0 && !strcmp(back, out), what);
+      check(prd(qact, "xipose 1\n3 sit 0 0 0 1\n") == -102, "pose_read refuses a line not of the format (line 2)"); }
     arr[7] = NULL; present(1);
     check(*lf == 1 && strstr(txt, "self= ") != NULL && strstr(txt, "rec7=0") != NULL, "a record left: one event; the player's record then none (its slot empty)");
     *(int *)(zone + 0x1B4) = 231; present(1);
@@ -2257,7 +3437,9 @@ int main(int argc, char **argv) {
       typedef int (__cdecl *SpellLearned)(int);
       SpellLearned sl = (SpellLearned)(void *)GetProcAddress(m, "state_spell_learned");
       uint8_t **gsp = (uint8_t **)ga(0x104DFD98u); uint8_t *keep = *gsp;
-      static uint8_t gstate[0x30000]; *gsp = gstate;
+      static uint8_t gstate[0x40000]; *gsp = gstate;   /* (2 Dec) 0x40000: the check 0x10224B70 below reads the flags at
+         +0x3C35C (NetCellFont_GetFlags 0x100FC160); with 0x30000 that read went past this array into whatever static
+         followed it, and the staterun's new statics (L22/L23) made it return 6 */
       check(sl && sl(1) == -1, "learned spells: before message 0xAA, xistate::spell_learned says -1 (the list has not come)");
       static uint8_t msg[0x84]; msg[4 + 0] = 0x06; msg[4 + 7] = 0x02; msg[4 + 127] = 0x80;   /* spells 1, 2, 57, 1023 */
       typedef char (__cdecl *Handler)(void *, void *, void *);
@@ -2308,6 +3490,57 @@ int main(int argc, char **argv) {
       }
       *gsp = keep;
     }
+    { /* (2 Dec) the party members' names, HP, MP, TP and jobs: the game's own message 0x0DD handler (0x100EA390, cdecl:
+         game state, -, message; RECORD.md 7a) writes the player's member (its id is game state +0x3C390: list 0's first
+         member, game state +0x57D8, 0x70 bytes); the game's own copier sub_10202B80 (stdcall (party, member), ret 8:
+         data/purges.json) puts it into party slot 0 (0x10663AD8 + 4); xistate's party_* readers then read the slot. The
+         member's zone word +0x2E (slot +0x32) is not the 0x0DD handler's (0x0C8's and 0x0E2's write it): set before */
+      typedef int (__cdecl *PartyFn)(int, char *, int);
+      PartyFn pf = (PartyFn)(void *)GetProcAddress(m, "state_party");
+      uint8_t **gsp = (uint8_t **)ga(0x104DFD98u); uint8_t *keep = *gsp;
+      static uint8_t gs2[0x41000]; memset(gs2, 0, sizeof gs2); *gsp = gs2;
+      void **clk = (void **)ga(0x10492E10u); void *kclk = *clk; static uint8_t clko[0x20];   /* the handlers' clock 0x100DC060 reads [0x10492E10] +0xC, +0x10 */
+      if (!kclk) *clk = clko;
+      *(uint32_t *)(gs2 + 0x3C390) = 0x00ABCDEF; *(uint16_t *)(gs2 + 0x57D8 + 0x2E) = 231;
+      uint8_t *pt = (uint8_t *)ga(0x10663AD8u); static uint8_t savep[18 * 0x7C + 0x18]; memcpy(savep, pt, sizeof savep);
+      memset(pt, 0, 18 * 0x7C); memset(pt + 18 * 0x7C, 0, 0x14); ((uint8_t *)ga(0x106643A0u))[0] = 0xF; ((uint8_t *)ga(0x106643A0u))[1] = 0xF; ((uint8_t *)ga(0x106643A0u))[2] = 0xF;
+      static uint8_t msg[0x40]; memset(msg, 0, sizeof msg);
+      *(uint16_t *)msg = (uint16_t)(0xDD | (0x10 << 9));                      /* type 0x0DD, 0x10 dwords */
+      *(uint32_t *)(msg + 4) = 0x00ABCDEF; *(uint32_t *)(msg + 8) = 1234; *(uint32_t *)(msg + 0xC) = 567; *(uint32_t *)(msg + 0x10) = 1500;
+      *(uint32_t *)(msg + 0x14) = 0x0D; *(uint16_t *)(msg + 0x18) = 0x55; msg[0x1C] = 5; msg[0x1D] = 88; msg[0x1E] = 42;
+      msg[0x22] = 3; msg[0x23] = 75; msg[0x24] = 5; msg[0x25] = 37; memcpy(msg + 0x28, "Alicepartytest_long", 19);   /* 15 bytes kept */
+      typedef char (__cdecl *Handler)(void *, void *, void *);
+      char r = ((Handler)(void *)ga(0x100EA390u))(gs2, NULL, msg);
+      typedef void (__stdcall *Copy)(int, void *);
+      ((Copy)(void *)ga(0x10202B80u))(0, gs2 + 0x57D8);
+      char pb[200] = "-"; if (pf) pf(0, pb, sizeof pb);
+      const char *want = "in=1 name=Alicepartytest_ hp=1234 mp=567 tp=1500 hpp=88 mpp=42 main=3/75 sub=5/37 zone=231 id=abcdef";
+      snprintf(what, sizeof what, "party: the game's 0x0DD handler returned %d (1), then sub_10202B80 to slot 0; xistate reads: %s", r, pb);
+      check(r == 1 && !strcmp(pb, want), what);
+      char pb1[200] = "-"; if (pf) pf(1, pb1, sizeof pb1);
+      snprintf(what, sizeof what, "party: slot 1 (not in use) reads empty: %s", pb1);
+      check(!strcmp(pb1, "in=0 name= hp=0 mp=0 tp=0 hpp=0 mpp=0 main=0/0 sub=0/0 zone=0 id=0"), what);
+      /* message 0x0DF (0x100E9CC0, cdecl as 0x0DD's): HP, MP, TP, percentages and jobs of a member already listed */
+      static uint8_t m3[0x30]; memset(m3, 0, sizeof m3); *(uint16_t *)m3 = (uint16_t)(0xDF | (0xC << 9));
+      *(uint32_t *)(m3 + 4) = 0x00ABCDEF; *(uint32_t *)(m3 + 8) = 999; *(uint32_t *)(m3 + 0xC) = 12; *(uint32_t *)(m3 + 0x10) = 3000;
+      *(uint16_t *)(m3 + 0x14) = 0x55; m3[0x16] = 50; m3[0x17] = 7; m3[0x18] = 5; m3[0x20] = 4; m3[0x21] = 76; m3[0x22] = 6; m3[0x23] = 38;
+      r = ((Handler)(void *)ga(0x100E9CC0u))(gs2, NULL, m3);
+      memset(pt, 0, 18 * 0x7C); memset(pt + 18 * 0x7C, 0, 0x14); ((uint8_t *)ga(0x106643A0u))[0] = 0xF;
+      ((Copy)(void *)ga(0x10202B80u))(0, gs2 + 0x57D8);
+      if (pf) pf(0, pb, sizeof pb);
+      snprintf(what, sizeof what, "party: after the game's 0x0DF handler (returned %d, 1) and the copy: %s", r, pb);
+      check(r == 1 && !strcmp(pb, "in=1 name=Alicepartytest_ hp=999 mp=12 tp=3000 hpp=50 mpp=7 main=4/76 sub=6/38 zone=231 id=abcdef"), what);
+      memcpy(pt, savep, sizeof savep); *gsp = keep; *clk = kclk;
+    }
+    printf("%s\n", fails ? "FAILED" : "ALL OK");
+    ExitProcess(fails ? 1 : 0);
+  }
+  if (saferun) {
+    check(GetModuleHandleA("mod_test.dll") == NULL, "safe mode (xikit_safe_mode_once.txt): mods= is not loaded");
+    check(GetFileAttributesA("xikit_safe_mode_once.txt") == INVALID_FILE_ATTRIBUTES, "the once file is deleted (the next start loads the mods)");
+    { FILE *lg = fopen("xikit.log", "r"); char l[900]; int said = 0; if (lg) { while (fgets(l, sizeof l, lg)) said |= strstr(l, "SAFE MODE (xikit_safe_mode_once.txt") != NULL; fclose(lg); }
+      check(said, "xikit.log says safe mode and why"); }
+    long before = presents; present(5); check(presents == before + 5, "the frames go on in safe mode");
     printf("%s\n", fails ? "FAILED" : "ALL OK");
     ExitProcess(fails ? 1 : 0);
   }
@@ -2321,6 +3554,16 @@ int main(int argc, char **argv) {
     uint8_t *get = (uint8_t *)(uintptr_t)ga(GETCOLOR);
     ((SetColorFn)(uintptr_t)ga(SETCOLOR))(actor, 0x11223344u);
     check(*(volatile long *)GetProcAddress(fm, "fault_hooked") == 0 && ((GetColorFn)get)(actor) == 0x11223344u + 1001, "before the fault: both hooks run (+ 1 + 1000)");
+    /* (10 Dec, build plan 0.7) mod_hookfault.dll, hooked last (outermost), faults inside its hook when the call below it
+       returns 0xDEADBEEF + 1001: the guard sends the game's call on past it, so the caller still gets that value */
+    HMODULE hfm = GetModuleHandleA("mod_hookfault.dll");
+    check(hfm && *(volatile long *)GetProcAddress(hfm, "hookfault_hooked") == 0, "mod_hookfault.dll loaded and hooked GetColor");
+    ((SetColorFn)(uintptr_t)ga(SETCOLOR))(actor, 0xDEADBEEFu);
+    { volatile unsigned int v = ((GetColorFn)get)(actor);
+      check(v == 0xDEADBEEFu + 1001, "a fault in a mod's hook during the game's call: the call went on past the hook (+ 1 + 1000, no crash)"); }
+    { volatile unsigned int v = ((GetColorFn)get)(actor);
+      check(v == 0xDEADBEEFu + 1001 && hfm && *(volatile long *)GetProcAddress(hfm, "hookfault_calls") == 2, "the faulted mod's hook is bypassed from then on (2 calls: the one before and the faulting one)"); }
+    ((SetColorFn)(uintptr_t)ga(SETCOLOR))(actor, 0x11223344u);
     long before = presents;
     present(20);
     check(presents == before + 20, "the frames went on through the mod's fault (20 presents)");
@@ -2328,6 +3571,29 @@ int main(int argc, char **argv) {
     check(((GetColorFn)get)(actor) == 0x11223344u + 1, "its hook is taken off: only mod_test's + 1 runs");
     { FILE *lg = fopen("xikit.log", "r"); char l[900]; int said = 0; if (lg) { while (fgets(l, sizeof l, lg)) said |= strstr(l, "mod mod_fault.dll turned off: exception 0xC0000005") && strstr(l, "frame callback") && strstr(l, "1 function hooks"); fclose(lg); }
       check(said, "xikit.log: the mod turned off, the exception, the callback and the hook taken off"); }
+    { FILE *lg = fopen("xikit.log", "r"); char l[900]; int said = 0; if (lg) { while (fgets(l, sizeof l, lg)) said |= strstr(l, "mod mod_hookfault.dll turned off: exception 0xC0000005") && strstr(l, "hook of CXiSkeletonActor::GetColor, called by the game") != NULL; fclose(lg); }
+      check(said, "xikit.log: the mod whose hook faulted turned off at the next frame, naming the hook"); }
+    /* (10 Dec, build plan 0.4) the crash report, written as the kit's filter would (xikit_test_crash_report: without
+       going on to the next filter, which in this host is the watchdog's) */
+    { typedef void (__cdecl *CrashFn)(EXCEPTION_POINTERS *); CrashFn cf = (CrashFn)GetProcAddress(GetModuleHandleA("xikit.dll"), "xikit_test_crash_report");
+      check(cf != NULL, "the kit exports xikit_test_crash_report");
+      if (cf) {
+        EXCEPTION_RECORD er; CONTEXT cx; memset(&er, 0, sizeof er); memset(&cx, 0, sizeof cx);
+        cx.ContextFlags = CONTEXT_FULL; RtlCaptureContext(&cx);
+        er.ExceptionCode = EXCEPTION_ACCESS_VIOLATION; er.ExceptionAddress = (void *)(uintptr_t)ga(GETCOLOR); er.NumberParameters = 2; er.ExceptionInformation[0] = 0; er.ExceptionInformation[1] = 0x10;
+        cx.Eip = (DWORD)(uintptr_t)ga(GETCOLOR); cx.Eax = (DWORD)(uintptr_t)actor;
+        EXCEPTION_POINTERS ep = { &er, &cx }; cf(&ep);
+        char rp[MAX_PATH] = ""; FILE *lc = fopen("crash\\last_crash.txt", "r"); if (lc) { if (!fgets(rp, sizeof rp, lc)) rp[0] = 0; fclose(lc); }
+        check(rp[0] != 0, "crash\\last_crash.txt names the report");
+        FILE *rf = rp[0] ? fopen(rp, "r") : NULL; char l[900]; int av = 0, an = 0, mods = 0, dmp = 0, mem = 0;
+        if (rf) { while (fgets(l, sizeof l, rf)) { av |= strstr(l, "(access violation)") != NULL; an |= strstr(l, "(analysed 0x") != NULL; mods |= strstr(l, "mod_test.dll at 0x") != NULL;
+                                                  dmp |= strstr(l, "minidump: ") && !strstr(l, "NOT written"); mem |= strstr(l, "memory at eax 0x") != NULL; } fclose(rf); }
+        check(av && an, "the report names the exception and its place in the game as an analysed address");
+        check(mods && mem, "the report lists the mods and the memory at the registers");
+        check(dmp, "the report says the minidump was written");
+        char dp[MAX_PATH]; snprintf(dp, sizeof dp, "%.*s.dmp", (int)(strlen(rp) > 4 ? strlen(rp) - 4 : 0), rp);
+        WIN32_FILE_ATTRIBUTE_DATA da; check(GetFileAttributesExA(dp, GetFileExInfoStandard, &da) && da.nFileSizeLow > 1000, "the minidump file is there");
+      } }
     volatile long *mf = (volatile long *)GetProcAddress(m, "mod_frames"); long f0 = mf ? *mf : -1; present(5);
     check(mf && *mf == f0 + 5, "the other mod's frame callback still runs");
     printf("%s\n", fails ? "FAILED" : "ALL OK");
@@ -2345,7 +3611,10 @@ int main(int argc, char **argv) {
           "the second mod's hook of the same function returned XIKIT_OK (kit API 5)");
     uint8_t *get = (uint8_t *)(uintptr_t)ga(GETCOLOR); int32_t d; memcpy(&d, get + 1, 4); uintptr_t to = (uintptr_t)get + 5 + d;
     IMAGE_NT_HEADERS *cn = (IMAGE_NT_HEADERS *)((char *)c + ((IMAGE_DOS_HEADER *)c)->e_lfanew);
-    check(get[0] == 0xE9 && to >= (uintptr_t)c && to < (uintptr_t)c + cn->OptionalHeader.SizeOfImage, "GetColor's entry jumps into the mod that hooked it last");
+    /* (10 Dec, build plan 0.7) with guard_hooks=1 (the default) the entry goes to the kit's guard stub of that hook
+       (push 0; pushad: 6A 00 60), which goes on to the mod; the values below show which mod runs first */
+    { typedef void *(__cdecl *HtFn)(void *); HtFn ht = (HtFn)GetProcAddress(GetModuleHandleA("xikit.dll"), "xikit_hook_target"); if (ht) to = (uintptr_t)ht((void *)to); }
+    check(get[0] == 0xE9 && to >= (uintptr_t)c && to < (uintptr_t)c + cn->OptionalHeader.SizeOfImage, "GetColor's entry jumps into the mod that hooked it last (through its hook guard)");
     ((SetColorFn)(uintptr_t)ga(SETCOLOR))(actor, 0x11223344u);
     check(((GetColorFn)get)(actor) == 0x11223344u + 101, "both hooks ran: the game's value + 1 + 100");
     void *cp = *(void **)GetProcAddress(c, "chain_prev"), *mp = *(void **)GetProcAddress(m, "mod_prev");
@@ -2363,6 +3632,7 @@ int main(int argc, char **argv) {
     check(((GetColorFn)get)(actor) == 0x11223344u + 102, "after the reload: the game's value + 100 + 2, both hooks still run");
     check(((GetColorFn)cp)(actor) == 0x11223344u, "the other mod's previous, unchanged, now runs the game's own code (its link re-aimed)");
     memcpy(&d, get + 1, 4); to = (uintptr_t)get + 5 + d;
+    { typedef void *(__cdecl *HtFn)(void *); HtFn ht = (HtFn)GetProcAddress(GetModuleHandleA("xikit.dll"), "xikit_hook_target"); if (ht) to = (uintptr_t)ht((void *)to); }   /* (10 Dec, 0.7: past the guard) */
     IMAGE_NT_HEADERS *n1 = m1 ? (IMAGE_NT_HEADERS *)((char *)m1 + ((IMAGE_DOS_HEADER *)m1)->e_lfanew) : NULL;
     check(n1 && get[0] == 0xE9 && to >= (uintptr_t)m1 && to < (uintptr_t)m1 + n1->OptionalHeader.SizeOfImage, "the entry now jumps into the reloaded mod (outermost)");
     FILE *t = fopen("xikit_reload_now.txt", "w"); if (t) fclose(t);

@@ -33,5 +33,5 @@ if __name__=='__main__':
     d=open(sys.argv[1],'rb').read(); R=load(d)
     print(type(R), len(R) if isinstance(R,list) else R)
     if isinstance(R,list):
-        for i in range(int(sys.argv[2]) if len(sys.argv)>2 else 10):
+        for i in range(min(len(R), int(sys.argv[2]) if len(sys.argv)>2 else 10)):
             c=cell(R[i],0); print(i, c.decode('cp932','replace') if c is not None else None)
