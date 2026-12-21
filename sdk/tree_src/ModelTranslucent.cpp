@@ -11,6 +11,7 @@ XI_API void * __thiscall ModelTranslucent_ReturnSelf(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1001D0A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a viewport-sized render-target texture for translucent model drawing, plus a second one when g_pEnv+24 (stereo) is set. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API uint32_t * __cdecl Model_CreateTranslucentTargets(void)
 {
   unsigned short ViewportWidth;
@@ -69,6 +70,7 @@ XI_API void __thiscall ModelTranslucent_Construct(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1001D240
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If model alpha is below opaque, pushes the offscreen model render target (and the stereo one) with the matching depth surface and clears it, marking the pass active. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall Model_BeginTranslucentPass(int self_)
 {
   int i1;
@@ -109,6 +111,7 @@ XI_API char __thiscall Model_BeginTranslucentPass(int self_)
 
 // FUNCTION: FFXIMAIN 0x1001D350
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: When the translucent model pass applies, unbinds texture stage 0 and returns 1. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall Model_TranslucentUnbindTexture(uint32_t *self_)
 {
   if ( *(self_ + 2) == 0 || g_translucentForce == 0 && (g_translucentColor & 0xFF000000) == 0x80000000 )
@@ -128,6 +131,7 @@ XI_API void __stdcall ModelTranslucent_SetColorForce(bits32 arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1001D3B0
 // GATE: PASS -- 100 trials, 100 returned normally, 1232 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Ends the translucent model pass: draws the offscreen texture as a full-target quad tinted by the model alpha colour with alpha blending, including a stereo copy, then restores Z/alpha states. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Model_CompositeTranslucentPass(void *self_)
 {
   int result;

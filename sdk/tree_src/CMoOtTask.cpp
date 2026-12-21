@@ -26,6 +26,7 @@ char ** __cdecl CMoOtTask::GetRuntimeClass_variant1()
 
 // FUNCTION: FFXIMAIN 0x10055570
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the CMoOt task and links it into its list. (naming round 073_unit_10055570, medium confidence)
 uint64_t __thiscall CMoOtTask::Constructor(void * self)
 {
   uint64_t u1;

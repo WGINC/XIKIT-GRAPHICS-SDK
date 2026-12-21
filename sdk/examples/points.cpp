@@ -14,6 +14,10 @@
 // "Not known yet" is shown while the game's own getter says there is no data (the message that carries it has not come).
 // The values arrive with the server's messages; whether they change between those messages (so whether a gain shows at
 // once or at the next one) is not read. The rates are this mod's: gains seen over the window, per hour, shown labelled.
+// (15 Dec, RECORD.md 14) The game has no level or flag that decides when limit points are shown: its limit/merit window
+// needs only the block (the getter non-null). Bit 14 of the merit word only changes the colour of the game's EXP
+// numbers (0x802060A0); pw_mode 3 follows it and pw_highlight draws the first line in that colour, named as the
+// game's highlight, its meaning in play not known.
 // What is a choice and not a game fact: the level at which the bar shows limit points instead of experience
 // (pw_lp_level, 99) and capacity points (pw_cp_level, 99); the rate's minimum span (30 s); the outline.
 // Hidden on the title and login (no player record: xistate::self_record()), with the interface hidden
@@ -81,8 +85,9 @@ static void __thiscall my_DrawLayers(void *menus) {
   if (xiui::interface_hidden() || (S("pw_hide_event", 1) && xistate::in_event())) return;
 
   char l1[128] = "", l2[128] = "";
-  int mode = S("pw_mode", 0);                                             // 0 by level, 1 experience, 2 limit points
-  bool lpmode = mode == 2 || (mode == 0 && level >= S("pw_lp_level", 99));
+  int mode = S("pw_mode", 0);                                // 0 by level, 1 experience, 2 limit points, 3 by the game's highlight
+  bool hl = xistate::merit_highlight();                      // (15 Dec) bit 14 of the merit word: the game's EXP numbers in another colour
+  bool lpmode = mode == 2 || (mode == 0 && level >= S("pw_lp_level", 99)) || (mode == 3 && hl);
   if (S("pw_show_exp", 1)) {
     if (lpmode) { if (k_lp) pw_line_lp(l1, sizeof l1, lp, mh, mm); else pw_line_unknown(l1, sizeof l1, "LP"); if (k_lp) with_rate(l1, sizeof l1, g_lp, now); }
     else { if (k_exp) pw_line_exp(l1, sizeof l1, en, ed); else pw_line_unknown(l1, sizeof l1, "EXP"); if (k_exp) with_rate(l1, sizeof l1, g_exp, now); }
@@ -101,7 +106,9 @@ static void __thiscall my_DrawLayers(void *menus) {
   const char *ls[2] = { l1, l2 };
   for (const char *s : ls) {
     if (!s[0]) continue;
-    otext(cx - xiui::text_width(s) * sc / 2, y, s, 0x80808080u, sc);
+    // (15 Dec) the first line in the game's own highlight colour while the game uses it (pw_highlight, RECORD.md 14)
+    uint32_t col = (s == l1 && hl && S("pw_highlight", 1)) ? xistate::kMeritHighlightColour : 0x80808080u;
+    otext(cx - xiui::text_width(s) * sc / 2, y, s, col, sc);
     y += row;
   }
 }
@@ -114,7 +121,8 @@ extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   host->declare_int("pw_show_cp", 1, 0, 1, "1: the capacity and job points line (main job at pw_cp_level or more)");
   host->declare_int("pw_rate", 1, 0, 1, "1: a per-hour rate, measured by this mod from the values changing");
   host->declare_int("pw_window", 10, 1, 60, "the rate's rolling window, minutes");
-  host->declare_int("pw_mode", 0, 0, 2, "0: limit points at pw_lp_level or more, else experience; 1: always experience; 2: always limit points");
+  host->declare_int("pw_mode", 0, 0, 3, "0: limit points at pw_lp_level or more, else experience; 1: always experience; 2: always limit points; 3: limit points while the game highlights its EXP numbers (merit word bit 14; its meaning in play not known)");
+  host->declare_int("pw_highlight", 1, 0, 1, "1: the first line in the game's own highlight colour (0x802060A0) while the game uses it for its EXP numbers");
   host->declare_int("pw_lp_level", 99, 1, 99, "a choice: the main level from which the bar shows limit points (mode 0)");
   host->declare_int("pw_cp_level", 99, 1, 99, "a choice: the main level from which the capacity and job points line shows");
   host->declare_int("pw_x", 0, -320, 320, "across: offset from the centre, in 640-wide interface units");

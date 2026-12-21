@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102924F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a sqmoPlaybackChannel object. (naming round 233_sqmoPlaybackChannel, medium confidence)
 XI_API bits32 * __cdecl SqmoPlaybackChannel_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqmoPlaybackChannel_Create(void)
 
 // FUNCTION: FFXIMAIN 0x10292520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqmoPlaybackChannel object. (naming round 233_sqmoPlaybackChannel, medium confidence)
 XI_API void __cdecl SqmoPlaybackChannel_Init(bits32 * arg1)
 {
   *arg1 = 0x50003;

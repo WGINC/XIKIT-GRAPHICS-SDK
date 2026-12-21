@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10298B30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and initialises a texture render record. (naming round 239_sqrdTexture, medium confidence)
 XI_API bits32 * __cdecl SqrdTexture_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqrdTexture_Create(void)
 
 // FUNCTION: FFXIMAIN 0x10298B90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a texture render record and its function table. (naming round 239_sqrdTexture, medium confidence)
 XI_API void __cdecl SqrdTexture_Init(bits32 * arg1)
 {
   arg1[5] = 0xffffffff;

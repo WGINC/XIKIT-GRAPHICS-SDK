@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10071E00
 // GATE: PASS -- 100 trials, 63 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 63
+// SUMMARY: Copies the block the argument heads (its size in 16-byte units from its second dword) into the resource at +0x20 and returns the byte count. (naming round r7_061_ResourceDtor, medium confidence)
 XI_API bits32 __thiscall CMoResource_CopyBodyTo20(void * self_, bits32 * arg2)
 {
   uint32_t u1;

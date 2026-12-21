@@ -119,9 +119,28 @@ def run(c, **k):
     return r
 
 
+def analysed_dll(what):
+    """(15 Dec) the gate compares the tree with the game's function at its analysed address in the analysed build
+    (6A995428): diffemu_gfx.py does not translate. $FFXI_DLL when it is that build, else $FFXI_DLL_6A995428; on another
+    build with neither, refuse (a function that moved there, as SetColor did in 6B113B4B, would be compared with other
+    code and FAIL for no fault of the fork)"""
+    import struct
+    def stamp(p):
+        with open(p, 'rb') as fh:
+            b = fh.read(4096)
+        pe = struct.unpack_from('<I', b, 0x3C)[0]
+        return struct.unpack_from('<I', b, pe + 8)[0]
+    dll = os.environ.get('FFXI_DLL') or sys.exit('fork.py %s: set FFXI_DLL to your copy of FFXiMain.dll' % what)
+    if stamp(dll) == 0x6A995428: return dll
+    an = os.environ.get('FFXI_DLL_6A995428')
+    if an and stamp(an) == 0x6A995428: return an
+    sys.exit('fork.py %s: $FFXI_DLL is build %08X; the gate runs against the analysed build 6A995428: set FFXI_DLL_6A995428 '
+             'to that DLL' % (what, stamp(dll)))
+
+
 def cmd_gate(o):
     sym, addr, src, t = read_fork(o.file)
-    dll = os.environ.get('FFXI_DLL') or sys.exit('fork.py gate: set FFXI_DLL to your copy of FFXiMain.dll')
+    dll = analysed_dll('gate')
     cases = [c for c in json.load(open(os.path.join(ROOT, 'verification', 'cases_clean_final.json'))) if int(c['original'], 16) == addr]
     if not cases: sys.exit('fork.py gate: no gate case for 0x%08X' % addr)
     ff = flags(); cxx = os.environ.get('CXX', 'i686-w64-mingw32-g++')
@@ -196,7 +215,7 @@ def cmd_gate_hook(o):
     """a mod's own replacement of a function (XI_HOOK), gated against the game's function: the mod's sources compiled
     as build_mod.sh compiles them, plus a gate host (xikit_gate_setup runs xikit_mod_init once, before the trials)
     and an entry under the gate case's symbol that jumps to the replacement the mod hooked"""
-    dll = os.environ.get('FFXI_DLL') or sys.exit('fork.py gate-hook: set FFXI_DLL to your copy of FFXiMain.dll')
+    dll = analysed_dll('gate-hook')
     addr, sym, _ = find(o.function)
     cases = [c for c in json.load(open(os.path.join(ROOT, 'verification', 'cases_clean_final.json'))) if int(c['original'], 16) == addr]
     if not cases: sys.exit('fork.py gate-hook: no gate case for 0x%08X' % addr)

@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x100474D0
 // GATE: PASS -- 100 trials, 59 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 59
+// SUMMARY: Resets the lightmap's frame values and sets them from the render target's size. (naming round r6_unit_prefix, medium confidence)
 XI_API unsigned char * __cdecl ElemFields_InitFromRenderTarget(void)
 {
   unsigned char *result;

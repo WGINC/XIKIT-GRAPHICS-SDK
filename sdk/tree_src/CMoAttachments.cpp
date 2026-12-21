@@ -12,6 +12,7 @@ char ** __cdecl CMoAttachments::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x1003B540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the attachments object's handles and resets it. (naming round 056_CMoAttachments, medium confidence)
 void * __thiscall CMoAttachments::Construct(void * self)
 {
   orig::ActorHandle_Constructor_v1((void *)((int)self + 0x14));
@@ -54,6 +55,7 @@ uint32_t * CMoAttachments::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x1003B640
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the caster/target pointers and auxiliary fields and resets both handle members to their default values. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __thiscall CMoAttachments::Reset(void * self)
 {
   uint32_t u1;
@@ -70,6 +72,7 @@ bits32 __thiscall CMoAttachments::Reset(void * self)
 
 // FUNCTION: FFXIMAIN 0x1003B690
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the caster and target of an attachment object and resets it. (naming round 095_unit_1003B5C0, medium confidence)
 bits32 __thiscall CMoAttachments::ResetAll(void * self)
 {
   uint32_t u1;
@@ -89,6 +92,7 @@ bits32 __thiscall CMoAttachments::ResetAll(void * self)
 
 // FUNCTION: FFXIMAIN 0x1003B6D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the attachment's caster while its handle is still valid. (naming round r3_013_CMoAttachments, medium confidence)
 bits32 __thiscall CMoAttachments::GetCaster(void * self)
 {
   int i1;
@@ -108,6 +112,7 @@ bits32 __thiscall CMoAttachments::GetCaster(void * self)
 
 // FUNCTION: FFXIMAIN 0x1003B700
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the attachment's target while its handle is still valid. (naming round r3_013_CMoAttachments, medium confidence)
 bits32 __thiscall CMoAttachments::GetTarget(void * self)
 {
   int i1;
@@ -127,6 +132,7 @@ bits32 __thiscall CMoAttachments::GetTarget(void * self)
 
 // FUNCTION: FFXIMAIN 0x1003B750
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Optionally unlinks from the current caster, then nulls the caster pointer (this+3) and resets its handle. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoAttachments::ClearCaster(void * self, bits32 arg2)
 {
   if ((char)arg2 != '\0') {
@@ -139,6 +145,7 @@ void __thiscall CMoAttachments::ClearCaster(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1003B780
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Optionally unlinks from the current target, then nulls the target pointer (this+4) and resets its handle. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoAttachments::ClearTarget(void * self, bits32 arg2)
 {
   if ((char)arg2 != '\0') {
@@ -151,6 +158,7 @@ void __thiscall CMoAttachments::ClearTarget(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1003B7B0
 // GATE: PASS -- 100 trials, 100 returned normally, 65 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If the caster changes, notifies the old caster (vtable+1000 detach), stores the new caster at this+3, captures its handle and registers this attachment with it. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoAttachments::SetCaster(void * self, int arg2)
 {
   uint32_t u1;
@@ -180,6 +188,7 @@ void __thiscall CMoAttachments::SetCaster(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1003B830
 // GATE: PASS -- 100 trials, 100 returned normally, 65 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If the target changes, notifies the old target (vtable+1004 detach), stores the new target at this+4, captures its handle and registers this attachment with it. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 bits32 __thiscall CMoAttachments::SetTarget(void * self, int arg2)
 {
   int i1;
@@ -271,6 +280,7 @@ int __thiscall CMoAttachments::FindKindFromRoot(void * self)
 
 // FUNCTION: FFXIMAIN 0x1003B980
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a matrix at 'from' rotated to point at 'to' and returns the distance between them. (naming round r7_022_CMoAttachments, medium confidence)
 XI_API long double __cdecl CMoAttachments_MatrixPointingFromTo(int arg1, float * arg2, float * arg3)
 {
   long double f1;
@@ -532,14 +542,14 @@ L11:
         goto L8;
       orig::game_1003BA20(frame.f4, ((u1 >> 4) & 0x3F) + (((u1 & 0x40000) != 0) << 6), p3, (int *)p3, arg3);
       orig::game_1003BA20(frame.f5, (unsigned char)(*((uint8_t *)&(*(uint16_t *)(self_ + 4)) + sizeof(*(uint16_t *)(self_ + 4)) - 1)) >> 2, p3, (int *)p3, arg4);
-      frame.f3 = orig::CMoAttachments_MatrixPointingFromTo_as_v0((float *)arg2, frame.f4, frame.f5);
+      frame.f3 = orig::CMoAttachments_MatrixPointingFromTo((float *)arg2, frame.f4, frame.f5);
       break;
     case 0x11u:
       if ( p4 != nullptr )
       {
         orig::game_1003BA20(frame.f4, ((u1 >> 4) & 0x3F) + (((u1 & 0x40000) != 0) << 6), (float *)p4, p4, arg3);
         orig::game_1003BA20(frame.f5, (unsigned char)(*((uint8_t *)&(*(uint16_t *)(self_ + 4)) + sizeof(*(uint16_t *)(self_ + 4)) - 1)) >> 2, (float *)p4, p4, arg4);
-        frame.f3 = orig::CMoAttachments_MatrixPointingFromTo_as_v0((float *)arg2, frame.f4, frame.f5);
+        frame.f3 = orig::CMoAttachments_MatrixPointingFromTo((float *)arg2, frame.f4, frame.f5);
       }
       else
       {
@@ -628,7 +638,7 @@ L7:
         p4,
         arg3);
 L13:
-      frame.f3 = orig::CMoAttachments_MatrixPointingFromTo_as_v0((float *)arg2, frame.f4, frame.f5);
+      frame.f3 = orig::CMoAttachments_MatrixPointingFromTo((float *)arg2, frame.f4, frame.f5);
       break;
     case 0x1Au:
       p4 = (int *)i2;
@@ -637,7 +647,7 @@ L10:
         goto L1;
       orig::game_1003BA20(frame.f5, ((u1 >> 4) & 0x3F) + (((u1 & 0x40000) != 0) << 6), p3, p4, arg3);
       orig::game_1003BA20(frame.f4, (unsigned char)(*((uint8_t *)&(*(uint16_t *)(self_ + 4)) + sizeof(*(uint16_t *)(self_ + 4)) - 1)) >> 2, (float *)p4, (int *)p3, arg4);
-      orig::CMoAttachments_MatrixPointingFromTo_as_v0((float *)arg2, frame.f5, frame.f4);
+      orig::CMoAttachments_MatrixPointingFromTo((float *)arg2, frame.f5, frame.f4);
       break;
     case 0x1Bu:
       p4 = (int *)i2;
@@ -646,7 +656,7 @@ L12:
         goto L1;
       orig::game_1003BA20(frame.f5, ((u1 >> 4) & 0x3F) + (((u1 & 0x40000) != 0) << 6), p3, p4, arg3);
       orig::game_1003BA20(frame.f4, (unsigned char)(*((uint8_t *)&(*(uint16_t *)(self_ + 4)) + sizeof(*(uint16_t *)(self_ + 4)) - 1)) >> 2, (float *)p4, (int *)p3, arg4);
-      orig::CMoAttachments_MatrixPointingFromTo_as_v0((float *)arg2, frame.f4, frame.f5);
+      orig::CMoAttachments_MatrixPointingFromTo((float *)arg2, frame.f4, frame.f5);
       break;
     default:
 L1:
@@ -694,6 +704,7 @@ void __thiscall CMoAttachments::NotifyTarget(void * self)
 
 // FUNCTION: FFXIMAIN 0x10085D50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Links an object onto the caster list of an attachments object. (naming round 299_unit_10085D50, medium confidence)
 void __thiscall CMoAttachments::PushCasterLink(void * self, int arg2)
 {
   *(uint32_t *)(arg2 + 0x2c) = *(uint32_t *)((int)self + 0x68);
@@ -703,6 +714,7 @@ void __thiscall CMoAttachments::PushCasterLink(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10085D60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Links an object onto the target list of an attachments object. (naming round 299_unit_10085D50, medium confidence)
 bits32 __thiscall CMoAttachments::PushTargetLink(void * self, int arg2)
 {
   *(uint32_t *)(arg2 + 0x30) = *(uint32_t *)((int)self + 0x6c);

@@ -26,17 +26,17 @@ public:
 
     void **vftable;  // +0x0
     uint8_t _pad_4[0x10];
-    uint32_t field_14;  // +0x14
+    uint32_t selfHandle;  // +0x14 the resource's own handle-pool node; a clone made from this generator gets it as its parent handle
     uint8_t _pad_18[0x8];
     uint32_t typeTag;  // +0x20 compared with 0x31343870 (the four characters 'p841') in FixupClonedPointers: a four-chara
     uint32_t typeSizeFlags;  // +0x24 Packed dword: a 7-bit type, a 19-bit size in 16-byte units, and flag bits.
     uint32_t pParentNode;  // +0x28 Pointer to the node whose first dword is the parent object, used to walk up the object chain.
-    uint32_t field_2C;  // +0x2C
+    uint32_t nextRegisteredHandle;  // +0x2C handle of the previously registered resource: link of the global all-resources list headed at 0x1047D124
     uint8_t _pad_30[0x4];
     uint32_t field_34;  // +0x34
     uint32_t field_38;  // +0x38
-    uint32_t field_3C;  // +0x3C
-    uint32_t field_40;  // +0x40
+    uint32_t attachFirstActor;  // +0x3C the attachments' first actor pointer (CMoAttachments+0xC; the IDB calls it the caster)
+    uint32_t attachSecondActor;  // +0x40 the attachments' second actor pointer (CMoAttachments+0x10; the IDB calls it the target)
     uint8_t _pad_44[0x2C];
     uint32_t field_70;  // +0x70
     uint32_t field_74;  // +0x74
@@ -50,7 +50,7 @@ public:
     uint32_t field_98;  // +0x98
     uint32_t field_9C;  // +0x9C
     uint8_t _pad_A0[0x4];
-    uint32_t field_A4;  // +0xA4
+    uint32_t pMatrix;  // +0xA4 lazily allocated 64-byte (4x4 float) matrix, initialised to identity on first request
     uint8_t _pad_A8[0x8];
     uint32_t elemListHead;  // +0xB0 Head of a doubly linked element list (links at +0x14C/+0x150 of each element).
     uint8_t _pad_B4[0x24];
@@ -66,15 +66,15 @@ public:
 };
 #pragma pack(pop)
 static_assert(sizeof(CMoGeneratorClone) == 0xFC, "CMoGeneratorClone: sizeof");
-static_assert(XI_OFFSETOF(CMoGeneratorClone, field_14) == 0x14, "CMoGeneratorClone: layout");
+static_assert(XI_OFFSETOF(CMoGeneratorClone, selfHandle) == 0x14, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, typeTag) == 0x20, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, typeSizeFlags) == 0x24, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, pParentNode) == 0x28, "CMoGeneratorClone: layout");
-static_assert(XI_OFFSETOF(CMoGeneratorClone, field_2C) == 0x2C, "CMoGeneratorClone: layout");
+static_assert(XI_OFFSETOF(CMoGeneratorClone, nextRegisteredHandle) == 0x2C, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_34) == 0x34, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_38) == 0x38, "CMoGeneratorClone: layout");
-static_assert(XI_OFFSETOF(CMoGeneratorClone, field_3C) == 0x3C, "CMoGeneratorClone: layout");
-static_assert(XI_OFFSETOF(CMoGeneratorClone, field_40) == 0x40, "CMoGeneratorClone: layout");
+static_assert(XI_OFFSETOF(CMoGeneratorClone, attachFirstActor) == 0x3C, "CMoGeneratorClone: layout");
+static_assert(XI_OFFSETOF(CMoGeneratorClone, attachSecondActor) == 0x40, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_70) == 0x70, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_74) == 0x74, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_78) == 0x78, "CMoGeneratorClone: layout");
@@ -85,7 +85,7 @@ static_assert(XI_OFFSETOF(CMoGeneratorClone, field_88) == 0x88, "CMoGeneratorClo
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_8C) == 0x8C, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_98) == 0x98, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_9C) == 0x9C, "CMoGeneratorClone: layout");
-static_assert(XI_OFFSETOF(CMoGeneratorClone, field_A4) == 0xA4, "CMoGeneratorClone: layout");
+static_assert(XI_OFFSETOF(CMoGeneratorClone, pMatrix) == 0xA4, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, elemListHead) == 0xB0, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, flags) == 0xD8, "CMoGeneratorClone: layout");
 static_assert(XI_OFFSETOF(CMoGeneratorClone, field_DC) == 0xDC, "CMoGeneratorClone: layout");

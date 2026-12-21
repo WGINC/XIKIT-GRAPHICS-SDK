@@ -11,6 +11,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) PlantMenu_GetWord58(bits32 xi
 
 // FUNCTION: FFXIMAIN 0x101CD9A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the +0xA0 object of the acter whose index is at +0x58, or 0. (naming round r7_058_PlantMenu, medium confidence)
 XI_API bits32 __thiscall PlantMenu_GetValueAt58(void * self_)
 {
   if ((*(uint16_t *)((int)self_ + 0x58) != 0) && ((&ActerBuffPtr_as_v0)[*(uint16_t *)((int)self_ + 0x58)] != 0))
@@ -55,6 +56,7 @@ XI_API bits32 __thiscall PlantMenu_GetValueAt5A(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101CDF50
 // GATE: PASS -- 100 trials, 97 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: Turns the item to one of four quarter turns, with its acters, attached object and child items. (naming round r7_058_PlantMenu, medium confidence)
 XI_API void __thiscall PlantMenu_SetQuarterTurn(void * self_, int arg2)
 {
   float *p1;
@@ -261,6 +263,7 @@ XI_API bits32 __thiscall PlantMenu_SetWord28Recursive(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101CEA30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds an item to this item's list of children, at most 32 and without repeats. (naming round r7_058_PlantMenu, medium confidence)
 XI_API void __thiscall PlantMenu_AddChild(void * self_, int arg2)
 {
   int i1;
@@ -381,6 +384,7 @@ XI_API bits32 __thiscall PlantMenu_GetGridCellByte(void * self_, int arg2, int a
 
 // FUNCTION: FFXIMAIN 0x101CEEF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes an item from the room grid: every cell it occupied is cleared and marked free. (naming round r7_058_PlantMenu, medium confidence)
 XI_API void __thiscall PlantMenu_ClearItemFromGrid(void * self_, void * arg2)
 {
   uint32_t u1;

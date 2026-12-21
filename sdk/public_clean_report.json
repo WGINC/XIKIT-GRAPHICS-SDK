@@ -4,7 +4,7 @@
   "files_differing": {}
  },
  "names": {
-  "renamed": 4793
+  "renamed": 4723
  },
  "decls": {
   "files_failing_to_compile": {},
@@ -21,7 +21,7 @@
   "kept_old": {}
  },
  "evidence": {
-  "functions_changed": 118,
+  "functions_changed": 120,
   "functions_kept_old": 0,
   "kept_old": {},
   "names": {
@@ -54,6 +54,13 @@
      "name": "pIdentifier",
      "kind": "api",
      "detail": "argument 3 of IDirect3D8::GetAdapterIdentifier (xi_d3d8.hpp: pIdentifier)"
+    }
+   },
+   "0x1000A6E0": {
+    "arg4": {
+     "name": "Usage",
+     "kind": "api",
+     "detail": "argument 4 of IDirect3DDevice8::CreateTexture (xi_d3d8.hpp: Usage)"
     }
    },
    "0x1000BF30": {
@@ -285,6 +292,23 @@
      "name": "indexBuffer",
      "kind": "field",
      "detail": "every assignment is from the field indexBuffer"
+    },
+    "u5": {
+     "name": "mirrorSrcAlloc",
+     "kind": "field",
+     "detail": "every assignment is from the field mirrorSrcAlloc"
+    }
+   },
+   "0x1002D880": {
+    "u2": {
+     "name": "vertexCounts",
+     "kind": "field",
+     "detail": "every assignment is from the field vertexCounts"
+    },
+    "u4": {
+     "name": "srcVertices",
+     "kind": "field",
+     "detail": "every assignment is from the field srcVertices"
     }
    },
    "0x1002DC10": {
@@ -1646,8 +1670,15 @@
  },
  "compat_kept": {
   "xi_decomp.hpp": [],
-  "xi_ghidra.hpp": [],
-  "xi_ghidra_shared.hpp": []
+  "xi_ghidra.hpp": [
+   "word",
+   "code",
+   "undefined4"
+  ],
+  "xi_ghidra_shared.hpp": [
+   "undefined8",
+   "undefined4"
+  ]
  },
  "final": {
   "files": 409,

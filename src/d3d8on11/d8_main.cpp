@@ -163,6 +163,7 @@ static const PubKey kPub[] = {
   {"mipmaps", "d3d8on11.ini", "d3d8on11", "mipmaps"},
   {"anisotropy", "d3d8on11.ini", "d3d8on11", "anisotropy"},
   {"renderer", "d3d8on11.ini", "d3d8on11", "backend"},
+  {"dxvk", "d3d8on11.ini", "d3d8on11", "chain"},             // (15 Dec) auto, 1, 0: the chain mode (Direct3DCreate8 below)
   {"update_notice", "d3d8on11.ini", "d3d8on11", "update_notice"},
 };
 static std::string g_pub_note;                              // what was applied, logged once the log is open
@@ -192,11 +193,80 @@ void d8_apply_public(const char *dir) {
     pub_put(dir, "xikit.ini", "xikit", "log_hooks", dbg ? "1" : "0"); }
   if (g_pub_note.empty()) g_pub_note = " (all as they were)";
 }
+// ---- the chain mode (15 Dec, docs/LINUX_DXVK.md 3.1-3.2, TODO 5g) ------------------------------------------------------
+// chain= in d3d8on11.ini (dxvk= in gobbiefix.ini; D8ON11_CHAIN overrides): with the chain, Direct3DCreate8 loads the kit
+// as always and then hands the game the Direct3D 8 of d3d8_before_kit.dll (the d3d8.dll the installer set aside:
+// DXVK's on Linux, dgVoodoo's on Windows) instead of drawing itself. auto (the default) chains only when both hold:
+// - this process runs under Wine: ntdll exports wine_get_version (as kit/xikit/measure.c tells Wine apart);
+// - the set-aside DLL is DXVK's: its version resource says CompanyName "DXVK" (read from DXVK 2.4, 2.7.1, 3.0 and
+//   3.2.1's x32 d3d8.dll, 15 Dec: all four say CompanyName and ProductName "DXVK", FileDescription "Direct3D 8 Runtime").
+// 1 chains whenever d3d8_before_kit.dll is there (dgVoodoo on Windows, any DXVK); 0 never. DXVK's d3d8.dll imports
+// d3d9.dll by name and works only with DXVK's ("Failed to get D3D9 Bridge. d3d9.dll might not be DXVK!", its strings),
+// so it is loaded with LOAD_WITH_ALTERED_SEARCH_PATH: a d3d9.dll beside it is found before the system's. If it cannot
+// be loaded or has no Direct3DCreate8, d3d8on11 draws, logged. While chained, D8ON11_Mode answers 1 and the exports
+// that would act on a d3d8on11 device do nothing (no device of this DLL exists): mods ask D8ON11_Mode first.
+int g_d8_chain;                                              // 1 while another DLL's Direct3D 8 is the device
+static HMODULE g_chain_dll;
+extern "C" int __stdcall D8ON11_Mode(void) { return g_d8_chain; }
+static bool file_is_dxvk(const char *path) {
+  DWORD h = 0, n = GetFileVersionInfoSizeA(path, &h); if (!n) return false;
+  std::string buf(n, 0); if (!GetFileVersionInfoA(path, 0, n, &buf[0])) return false;
+  struct { WORD lang, cp; } *tr = NULL; UINT tl = 0;
+  if (!VerQueryValueA(&buf[0], "\\VarFileInfo\\Translation", (void **)&tr, &tl) || tl < 4) return false;
+  for (UINT i = 0; i < tl / 4; i++) {
+    char q[64]; snprintf(q, sizeof q, "\\StringFileInfo\\%04x%04x\\CompanyName", tr[i].lang, tr[i].cp);
+    char *v = NULL; UINT vl = 0;
+    if (VerQueryValueA(&buf[0], q, (void **)&v, &vl) && v && !strcmp(v, "DXVK")) return true;
+  }
+  return false;
+}
+static void chain_decide(const char *dir) {
+  char ini[MAX_PATH + 32], dll[MAX_PATH + 32], v[16] = "auto", env[16];
+  snprintf(ini, sizeof ini, "%s\\d3d8on11.ini", dir); snprintf(dll, sizeof dll, "%s\\d3d8_before_kit.dll", dir);
+  GetPrivateProfileStringA("d3d8on11", "chain", "auto", v, sizeof v, ini);
+  DWORD ne = GetEnvironmentVariableA("D8ON11_CHAIN", env, sizeof env); if (ne > 0 && ne < sizeof env) strcpy(v, env);
+  bool there = GetFileAttributesA(dll) != INVALID_FILE_ATTRIBUTES;
+  HMODULE nt = GetModuleHandleA("ntdll.dll"); bool wine = nt && GetProcAddress(nt, "wine_get_version");
+  bool dxvk = there && file_is_dxvk(dll);
+  bool want = !_stricmp(v, "1") ? there : !_stricmp(v, "0") ? false : (wine && dxvk);
+  d8_log("chain=%s: Wine %s, d3d8_before_kit.dll %s%s: %s", v, wine ? "yes" : "no", there ? "there" : "not there",
+         there ? (dxvk ? " (DXVK's: its version resource)" : " (not DXVK's)") : "", want ? "chained to it" : "d3d8on11 draws");
+  if (!want) return;
+  g_chain_dll = LoadLibraryExA(dll, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+  if (!g_chain_dll || !GetProcAddress(g_chain_dll, "Direct3DCreate8")) {
+    d8_log("chain: d3d8_before_kit.dll %s (error %lu): d3d8on11 draws", g_chain_dll ? "has no Direct3DCreate8" : "could not be loaded", (unsigned long)GetLastError());
+    if (g_chain_dll) FreeLibrary(g_chain_dll); g_chain_dll = NULL; return;
+  }
+  // DXVK's d3d8 with a d3d9 that is not DXVK's faults (15 Dec, under Wine 9.0 with no d3d9 override: Wine's own d3d9 was
+  // loaded although DXVK's lay beside it, and DXVK 2.7.1's d3d8 read address 0 at its +0xED02 in Direct3DCreate8)
+  if (dxvk) {
+    HMODULE d9 = GetModuleHandleA("d3d9.dll"); char p9[MAX_PATH] = "";
+    if (d9) GetModuleFileNameA(d9, p9, sizeof p9);
+    if (!d9 || !file_is_dxvk(p9)) {
+      d8_log("chain: DXVK's d3d8 needs DXVK's d3d9, but the d3d9.dll loaded is %s: d3d8on11 draws. Install DXVK into the "
+             "Wine prefix (its setup sets the d3d9 override) or set WINEDLLOVERRIDES=d3d9=n", d9 ? p9 : "none");
+      FreeLibrary(g_chain_dll); g_chain_dll = NULL; return;
+    }
+    d8_log("chain: d3d9.dll is DXVK's (%s)", p9);
+  }
+  g_d8_chain = 1;
+}
 extern "C" __declspec(dllexport) IDirect3D8 *WINAPI Direct3DCreate8(UINT sdk) {
-  { static bool pub; if (!pub) { pub = true; char dir[MAX_PATH]; kit_dir(dir, sizeof dir); d8_apply_public(dir); } }
+  static bool first = true; char dir[MAX_PATH];
+  if (first) { kit_dir(dir, sizeof dir); d8_apply_public(dir); }
   d8_log("d3d8on11: Direct3DCreate8(%u)", sdk);
   if (!g_pub_note.empty()) { d8_log("gobbiefix.ini applied:%s", g_pub_note.c_str()); g_pub_note.clear(); }
+  if (first) { first = false; chain_decide(dir); }
+  // chained: the other DLL's object is made before the kit loads, so that a NULL from it (its Direct3D 8 could not
+  // start) turns the chain off before the kit's mods ask D8ON11_Mode
+  IDirect3D8 *o = NULL;
+  if (g_d8_chain) {
+    typedef IDirect3D8 *(WINAPI *C8)(UINT);
+    o = ((C8)(void *)GetProcAddress(g_chain_dll, "Direct3DCreate8"))(sdk);
+    d8_log("chain: d3d8_before_kit.dll's Direct3DCreate8(%u): %p%s", sdk, (void *)o, o ? "" : ": it could not start; d3d8on11 draws");
+    if (!o) g_d8_chain = 0;
+  }
   d8_crash_install();
   kit_load();
-  return new D8();
+  return o ? o : new D8();
 }

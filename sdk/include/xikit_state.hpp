@@ -116,6 +116,22 @@ inline Vec3 record_position(void *rec) { Vec3 v = { 0, 0, 0 }; if (rec) memcpy(&
 // player's record over an hour of standing, walking and zoning) it took 54 values in -pi..pi while the other two
 // stayed 0.000. The position's middle value is the height (Acter_SnapHeightToZoneMap's +0x08, above).
 inline Vec3 record_angles(void *rec) { Vec3 v = { 0, 0, 0 }; if (rec) memcpy(&v, static_cast<char *>(rec) + 0x14, 12); return v; }
+// (14 Dec, the owner: Phantasia's hold kept animations still but not places) the place as Acter_CopyPosAndAnglesToActorA0
+// (0x10092C20, thiscall (record); tree/src/Acter.cpp) gives it to the actor: the four floats at +0x04 (x, height, z and
+// the vector's fourth) and the three angles at +0x14. Copied out and back as they are, 7 floats; a hook of that function
+// that puts a held place back first makes the game copy the held place (Prishe's studio.cpp).
+inline void record_place_get(void *rec, float out[7]) { if (rec) { memcpy(out, static_cast<char *>(rec) + 4, 16); memcpy(out + 4, static_cast<char *>(rec) + 0x14, 12); } }
+inline void record_place_set(void *rec, const float in[7]) { if (rec) { memcpy(static_cast<char *>(rec) + 4, in, 16); memcpy(static_cast<char *>(rec) + 0x14, in + 4, 12); } }
+// (18 Dec) where the record is going (the analysis repository's docs/RECORD.md 1 and 15): the position +0x24..+0x2C and
+// angles +0x34..+0x3C that Acter_UpdateOnePart1008CD90 (0x1008CD90) eases the shown place toward, with +0xF0 (a short)
+// the frames left of that ease (0: the shown place is set to the target at once, 0x1008D3E3..0x1008D403 in 6A995428).
+// record_hold_place puts one place in both and ends any ease: the update then has nothing to move.
+inline void record_target_set(void *rec, const float in[7]) { if (rec) { memcpy(static_cast<char *>(rec) + 0x24, in, 12); memcpy(static_cast<char *>(rec) + 0x34, in + 4, 12); } }
+inline void record_hold_place(void *rec, const float in[7]) {
+  if (!rec) return;
+  record_place_set(rec, in); record_target_set(rec, in);
+  *reinterpret_cast<int16_t *>(static_cast<char *>(rec) + 0xF0) = 0;
+}
 
 // ---- (1 Dec) rebuilding a character's actor: the game's own signal (the analysis repository's docs/RECORD.md 6a)
 // The record's word at +0xF4 holds a bit per slot whose model word changed: the slot setter sub_10084910 sets bit
@@ -244,6 +260,16 @@ inline uint8_t *game_state() { return *xikit::game<uint8_t *>(0x104DFD98u); }
 // cleared by 0x100AE3F0 and 0x10093720. The game's menu code closes some of its windows when it changes (0x1015EF60);
 // it does not hide the interface (xiui::interface_hidden stays as it was).
 inline bool in_event() { return *xikit::game<uint8_t>(0x10487E48u) != 0; }
+// (14 Dec, Prishe build plan 6.16) the game's virtual pad (docs/INPUT.md 3b: the object at [0x104E1D44]; +0x220 the
+// buttons held, +0x228 pressed this frame, 64-bit masks; which bit a physical button sets is the player's own
+// assignment, the table 0x10455C48, INPUT.md 3c). False while the object is not there.
+inline bool pad_buttons(uint64_t *held, uint64_t *pressed) {
+  const uint8_t *pad = *xikit::game<const uint8_t *>(0x104E1D44u);
+  if (!pad) return false;
+  if (held) memcpy(held, pad + 0x220, 8);
+  if (pressed) memcpy(pressed, pad + 0x228, 8);
+  return true;
+}
 
 // ---- the wind (6 Dec; docs/WORLD_WIND.md). The zone object (g_pXiZone, above) holds the wind its own jiggle solver
 // (0x10023700, the Verlet step of hair and cape parts, called from the skinning code at 0x100234AB) reads: a direction
@@ -595,6 +621,15 @@ inline int party_u8(int i, int off) { return party_in_use(i) ? party_slot(i)[off
 inline int party_hp(int i) { return (int)party_u32(i, 0x24); }
 inline int party_mp(int i) { return (int)party_u32(i, 0x28); }
 inline int party_tp(int i) { return (int)party_u32(i, 0x2C); }
+// (14 Dec, XIKit TODO 6.16) the player's own TP: the slot of party 0 whose id is the player's record id (build_research/B5.md 1:
+// the own member's TP, what the game's <tp> prints; the slot's +0x2C, RECORD.md 7a); -1 when the player is in no slot.
+// B5.md: whether a solo player's slot is filled before a party message arrives is not known.
+inline int own_tp() {
+  void *me = self_record(); if (!me) return -1;
+  uint32_t id = record_id(me); if (!id) return -1;
+  for (int i = 0; i < 6; i++) if (party_in_use(i) && party_id(i) == id) return party_tp(i);
+  return -1;
+}
 inline int party_hp_percent(int i) { return party_u8(i, 0x30); }
 inline int party_mp_percent(int i) { return party_u8(i, 0x31); }
 inline int party_main_job(int i) { return party_u8(i, 0x6D); }
@@ -657,6 +692,10 @@ namespace xistate {
 // Which kinds of pet the server puts there (avatar, wyvern, automaton, BST pet, luopan) is not in the client's code.
 inline int pet_index(void *rec) { return rec ? *reinterpret_cast<const uint16_t *>(static_cast<const char *>(rec) + 0x1FA) : 0; }
 inline void *pet_record() { int i = pet_index(self_record()); return i ? record(i) : nullptr; }
+// (14 Dec, XIKit TODO 6.16) the pet's TP as the game's own getter gives it (0x10087610, cdecl, no arguments: the dword of the
+// 0x067/0x068 sub-type 4 block, 0 unless that block's pet index is the player's pet; build_research/B5.md 2, the reader the
+// game's <pettp> and the party window's pet row use). The number as the game prints it.
+inline int pet_tp() { return (int)reinterpret_cast<uint32_t (__cdecl *)()>(XI_GAME(0x10087610u))(); }
 // The pet's name: record_name of that record (the same choice of +0x214 / +0x7C as Entity_BuildDisplayName). "" and
 // false when there is no pet. Not yet run in the game.
 inline bool pet_name(char *out, size_t n) {
@@ -731,6 +770,17 @@ inline bool limit_points(int *lp, int *merits, int *merit_max) {
   if (merit_max) *merit_max = m[4];
   return true;
 }
+// (15 Dec, RECORD.md 14) Bit 14 of the merit word m+2 (the byte 0x10485829, bit 0x40). Its only readers in the game's
+// code pick a colour: 0x802060A0 when set, else 0x80808080, at 0x101476CE (the EXP window 0x101476B0, its numbers) and
+// 0x101448C5 / 0x10147146 (two message lines, table 0xA id 0x59); none branches around a draw. What it means in play
+// is not known (a lead: limit points earned instead of EXP). So this is "the game highlights its EXP numbers", only.
+// False also when the block has not come (as limit_points).
+inline bool merit_highlight(bool *known = nullptr) {
+  bool k = (*xikit::game<uint8_t>(0x10485824u) & 2) != 0;
+  if (known) *known = k;
+  return k && (*xikit::game<uint8_t>(0x10485829u) & 0x40) != 0;
+}
+constexpr uint32_t kMeritHighlightColour = 0x802060A0u;      // the game's colour for it (push at 0x101476CE's branch)
 // Capacity points and job points, one entry a job. The getter 0x100991F0 (Acter_GetTable10485830IfBit2, the same in
 // 6AE818B4) gives t = 0x10485830 (6AE818B4 0x104869E0), NULL until bit 2 of 0x10485824 is set (message 0x063 type 5
 // copies 0x25 dwords there). The window code 0x1014A040 (6AE818B4 0x1014B4B0) with the job number j (the menu's selected

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x101D09C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends one byte to the writer's buffer when it has room. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall JpegScreenshot_PutByte(void * self_, bits32 arg2)
 {
   if (*(int *)((int)self_ + 0xc) < *(int *)((int)self_ + 0x10)) {
@@ -15,6 +16,7 @@ XI_API void __thiscall JpegScreenshot_PutByte(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101D0A20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a 16-bit value to the buffer, high byte first. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall JpegScreenshot_PutWordBE(void * self_, uint32_t arg2)
 {
   orig::JpegScreenshot_PutByte(self_,(int)arg2 >> 8);
@@ -107,6 +109,7 @@ XI_API int * __cdecl CopyrightText_Draw(void)
 
 // FUNCTION: FFXIMAIN 0x101D0C40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats the copyright line into a shared buffer and returns it. (naming round 312_unit_101D0910, medium confidence)
 XI_API uint8_t * __cdecl CopyrightText_Format(void)
 {
   orig::YkCommon_GetOffset();
@@ -116,6 +119,7 @@ XI_API uint8_t * __cdecl CopyrightText_Format(void)
 
 // FUNCTION: FFXIMAIN 0x101D0EA0
 // GATE: PASS -- 100 trials, 46 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 46
+// SUMMARY: Takes a screenshot to a dated JPEG file. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl JpegScreenshot_TakeScreenshot(int arg1)
 {
   uint32_t u1;
@@ -166,6 +170,7 @@ XI_API bits32 __cdecl JpegScreenshot_TakeScreenshot(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101D1000
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Saves a 512x382 JPEG of the screen. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl JpegScreenshot_SaveJpeg512x382(bits32 arg1)
 {
   void *p1;
@@ -212,6 +217,7 @@ XI_API bits32 __cdecl JpegScreenshot_WriteWithFileMngA(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101D1100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Saves a JPEG of the screen at the camera's size. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl JpegScreenshot_SaveJpegScreenSize(bits32 arg1)
 {
   uint32_t u1;

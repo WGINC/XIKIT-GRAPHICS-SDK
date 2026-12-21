@@ -245,7 +245,7 @@ Why the file has this name (data/unit_names.json): the network (604 of its 2,763
 | `NetCellFont_PlaceCursorObject` | 0x10118530 | 133 | yes | - | Creates the window's 0x2C-byte helper object once and places it by the window's position and an entry. | low |
 | `NetCellFont_GetFocusedValueA` | 0x101185E0 | 81 | yes | - | Returns a value of the focused menu's first entry. | low |
 | `NetCellFont_GetFocusedValueB` | 0x10118640 | 81 | yes | - | Returns another value of the focused menu's first entry. | low |
-| `NetCellFont_MenuUpdateFocusedHelp` | 0x101186A0 | 244 | no | - | Updates the help and title windows for the focused menu's current entry. | medium |
+| `NetCellFont_MenuUpdateFocusedHelp_GameOnly` | 0x101186A0 | 244 | yes | - | Updates the help and title windows for the focused menu's current entry. (reviewed as game_101186A0) | medium |
 | `NetCellFont_MenuStartFade` | 0x101187F0 | 54 | yes | - | Starts the menu's fade (state 0xE). | low |
 | `NetCellFont_SelectFirstVisible` | 0x10118870 | 75 | yes | - | Selects the menu's starting entry. | low |
 | `NetCellFont_SetStateByIndex` | 0x10118B60 | 83 | yes | - | Sets the state of the layout entry with a given index. | medium |
@@ -275,7 +275,7 @@ Why the file has this name (data/unit_names.json): the network (604 of its 2,763
 | `NetCellFont_SetState` | 0x10119970 | 158 | yes | - | Sets a layout's state and its timer by a state code. | medium |
 | `NetCellFont_SetNames` | 0x10119A50 | 128 | yes | - | Sets a layout's source and its two text strings. | medium |
 | `NetCellFont_ComputeOffsets` | 0x10119AD0 | 235 | yes | - | Computes a layout's offsets and extents from its source. | low |
-| `NetCellFont_ContainsPoint` | 0x10119BC0 | 63 | no | - | Tests whether the point the argument points to lies inside the rectangle (x, y, width, height words at +0x2A..+0x30). | medium |
+| `NetCellFont_ContainsPoint_GameOnly` | 0x10119BC0 | 63 | yes | - | Tests whether the point the argument points to lies inside the rectangle (x, y, width, height words at +0x2A..+0x30). (reviewed as game_10119BC0) | medium |
 | `NetCellFont_UpdateState` | 0x10119C00 | 370 | yes | - | Advances a layout's timer and refreshes its shape from its source. | low |
 | `NetCellFont_InitDefaults` | 0x10119DA0 | 83 | yes | - | Initialises a layout object's fields to their defaults. | medium |
 | `NetCellFont_SetShape` | 0x10119E20 | 15 | yes | - | Sets a layout's shape reference and resolves it. | low |
@@ -743,21 +743,21 @@ Read from the game's code (call/jmp rel32 to a function start).
 - `NetCellFont_PlaceCursorObject` calls `Allocator_Generic`, `MenuPanels_InitDrawRect`
 - `NetCellFont_GetFocusedValueA` calls `Menu_GetFocusedItem`, `NetCellFont_GetHead`, `game_10126520`
 - `NetCellFont_GetFocusedValueB` calls `Menu_GetFocusedItem`, `NetCellFont_GetHead`, `game_10126520`
-- `NetCellFont_MenuUpdateFocusedHelp` calls `Menu_GetFocusedItem`, `game_101181D0`, `NetCellFont_GetFocusedValueA`, `TargetMenu_ForwardToPanel`, `TargetMenu_SetTextFwd`, `NetCellFont_GetFocusedValueB`
+- `NetCellFont_MenuUpdateFocusedHelp_GameOnly` calls `Menu_GetFocusedItem`, `game_101181D0`, `NetCellFont_GetFocusedValueA`, `TargetMenu_ForwardToPanel`, `TargetMenu_SetTextFwd`, `NetCellFont_GetFocusedValueB`
 - `NetCellFont_MenuStartFade` calls nothing directly
 - `NetCellFont_SelectFirstVisible` calls `NetCellFont_GetOffsets`, `NetCellFont_SelectEntry`
 - `NetCellFont_SetStateByIndex` calls `NetCellFont_GetHead`, `game_10126520`, `NetCellFont_SetState`
 - `NetCellFont_FindEntryValueById` calls `NetCellFont_GetHead`, `game_10126520`
 - `NetCellFont_HitTest` calls nothing directly
 - `NetCellFont_PickEntry` calls `NetCellFont_GetHead`, `game_10126520`
-- `NetCellFont_SelectEntryMoveCursor` calls `game_101181D0`, `NetCellFont_SetState`, `NetCellFont_AttachSelection`, `NetCellFont_MenuMoveSelection`, `NetCellFont_GetCenter`, `Cursor_SetPosition`, `NetCellFont_MenuUpdateFocusedHelp`
-- `NetCellFont_SelectEntry` calls `game_101181D0`, `NetCellFont_SetState`, `NetCellFont_AttachSelection`, `NetCellFont_MenuUpdateFocusedHelp`
+- `NetCellFont_SelectEntryMoveCursor` calls `game_101181D0`, `NetCellFont_SetState`, `NetCellFont_AttachSelection`, `NetCellFont_MenuMoveSelection`, `NetCellFont_GetCenter`, `Cursor_SetPosition`, `NetCellFont_MenuUpdateFocusedHelp_GameOnly`
+- `NetCellFont_SelectEntry` calls `game_101181D0`, `NetCellFont_SetState`, `NetCellFont_AttachSelection`, `NetCellFont_MenuUpdateFocusedHelp_GameOnly`
 - `NetCellFont_SetChildOwner` calls nothing directly
 - `NetCellFont_CallMember0CSlot2` calls nothing directly
 - `NetCellFont_FreeChild` calls nothing directly
 - `NetCellFont_GetRect` calls `Menu_GetNormalizedPos`, `game_10311C2C`
 - `NetCellFont_SetState10ForIndex58` calls `NetCellFont_SetStateByIndex`
-- `NetCellFont_SetActive` calls `NetCellFont_GetHead`, `game_10126520`, `NetCellFont_ClearField34`, `NetCellFont_ApplyHelpAndTitle`, `NetCellFont_MenuUpdateFocusedHelp`, `game_1011A560`
+- `NetCellFont_SetActive` calls `NetCellFont_GetHead`, `game_10126520`, `NetCellFont_ClearField34`, `NetCellFont_ApplyHelpAndTitle`, `NetCellFont_MenuUpdateFocusedHelp_GameOnly`, `game_1011A560`
 - `NetCellFont_ClearEntryFlags` calls `game_101181D0`
 - `NetCellFont_MarkDirty` calls `game_101181D0`
 - `NetCellFont_InitScaled` calls `NetCellFont_ClearWords`
@@ -773,8 +773,8 @@ Read from the game's code (call/jmp rel32 to a function start).
 - `NetCellFont_SetState` calls nothing directly
 - `NetCellFont_SetNames` calls nothing directly
 - `NetCellFont_ComputeOffsets` calls `Menu_GetNormalizedPos`, `game_10311C2C`
-- `NetCellFont_ContainsPoint` calls nothing directly
-- `NetCellFont_UpdateState` calls `NetCellFont_SetState`, `NetCellFont_ContainsPoint`, `NetCellFont_MapKind119870`, `ShapeMng_FindShape`, `Menu_GetNormalizedPos`
+- `NetCellFont_ContainsPoint_GameOnly` calls nothing directly
+- `NetCellFont_UpdateState` calls `NetCellFont_SetState`, `NetCellFont_ContainsPoint_GameOnly`, `NetCellFont_MapKind119870`, `ShapeMng_FindShape`, `Menu_GetNormalizedPos`
 - `NetCellFont_InitDefaults` calls `NetCellFont_ClearWords`
 - `NetCellFont_SetShape` calls `NetCellFont_ResolveShape`
 - `NetCellFont_AttachTo` calls nothing directly
@@ -788,8 +788,8 @@ Read from the game's code (call/jmp rel32 to a function start).
 - `NetCellFont_SetViewport` calls `CDx::GetRenderTargetTop`, `CDx::SetViewport`
 - `Gfx_ApplyViewport1B70` calls `CDx::SetViewport`
 - `NetCellFont_GetCenter` calls `NetCellFont_GetHead`, `game_10126520`
-- `NetCellFont_SetEntryValue4C` calls `game_101181D0`, `NetCellFont_MenuUpdateFocusedHelp`
-- `NetCellFont_AddEntry` calls `NetCellFont_FindFreeEntry`, `NetCellFont_MenuUpdateFocusedHelp`
+- `NetCellFont_SetEntryValue4C` calls `game_101181D0`, `NetCellFont_MenuUpdateFocusedHelp_GameOnly`
+- `NetCellFont_AddEntry` calls `NetCellFont_FindFreeEntry`, `NetCellFont_MenuUpdateFocusedHelp_GameOnly`
 - `NetCellFont_GetFieldByIndex` calls nothing directly
 - `NetCellFont_GetEntryValueById` calls nothing directly
 - `NetCellFont_GetEntry` calls nothing directly

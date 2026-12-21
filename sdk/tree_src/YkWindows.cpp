@@ -431,6 +431,7 @@ XI_API void * __thiscall YkWindows_CtorVt10338F68(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101DF210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the window list with its line objects and layout. (naming round 117_unit_101D7020, medium confidence)
 XI_API void * __thiscall YkWndList_Init(void * self_)
 {
   bits32 *p1;
@@ -676,6 +677,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) YkWindows_LoadDatListOrRun101
 
 // FUNCTION: FFXIMAIN 0x101E15C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether fewer than 23 seconds have passed since the time stored at +0x74. (naming round r7_077_YkWindows, medium confidence)
 XI_API bits32 __thiscall YkWindows_IsWithin23Seconds(void * self_)
 {
   int i1;
@@ -749,6 +751,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) YkWindows_LoadDatListSync(bit
 
 // FUNCTION: FFXIMAIN 0x101E24F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the .dat file chosen by param_1 into this object synchronously through a temporary dat entry. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall YkWindows_LoadDatSync(void * self_, bits32 arg2)
 {
   uint32_t u1;
@@ -1022,6 +1025,7 @@ XI_API void * __thiscall YkWindows_CtorVt103397B8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101E6FB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the Yk object: base window, its vtable, its message tables and 13 helper objects. (naming round r4_019_unit_101D7020, medium confidence)
 XI_API void * __thiscall Yk_CtorVt10339BC0(void * self_)
 {
   short i1;
@@ -2271,6 +2275,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) YkWindows_SetField18AndRemain
 
 // FUNCTION: FFXIMAIN 0x101F6720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Shows the help text of the list's selected item. (naming round r7_077_YkWindows, medium confidence)
 XI_API bits32 __thiscall YkWindows_ShowSelectedHelp(void * self_, bits32 arg2)
 {
   uint32_t u1;
@@ -2304,6 +2309,7 @@ XI_API bits32 __thiscall YkWindows_ShowSelectedHelp(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101F67C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the base fields shared by the Yk objects. (naming round 117_unit_101D7020, medium confidence)
 XI_API void * __thiscall Yk_InitBase(void * self_, bits32 arg2)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -2434,6 +2440,7 @@ code_101F70ED:
 
 // FUNCTION: FFXIMAIN 0x101F7100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the index of the list item under the cursor, or -1. (naming round r7_077_YkWindows, medium confidence)
 XI_API int __thiscall YkWindows_GetSelectedIndex(void * self_)
 {
   if (*(int *)((int)self_ + 8) != 0) {
@@ -2548,6 +2555,7 @@ XI_API int __cdecl YkWindows_GetEntryCode(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101F74E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns bit n of the acter flag table (through two forwarders). (naming round r7_077_YkWindows, medium confidence)
 XI_API bits32 __cdecl YkWindows_TestFlagBitFwd(int arg1)
 {
   return orig::YkCommon_Forward10097E80(arg1);
@@ -2593,6 +2601,7 @@ XI_API long double __cdecl YkWindows_GetEntryRate(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101F7600
 // GATE: PASS -- 100 trials, 100 returned normally, 168 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a static string with the map grid square of the current target, such as (H-8), or (?-?) when it cannot be placed. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __cdecl YkWindows_FormatTargetMapGrid(bits32 arg1)
 {
   float xi_s6;
@@ -2832,6 +2841,7 @@ XI_API bits32 __thiscall YkWindows_TerminateMarkerNames(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101F8020
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the map window's 20 marker records and their header "KMIX". (naming round r7_077_YkWindows, medium confidence)
 XI_API void __thiscall YkWindows_InitMapMarkers(void * self_)
 {
   uint16_t *p1;
@@ -2869,6 +2879,7 @@ XI_API void __thiscall YkWindows_InitMapMarkers(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101F80B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the map marker file for a map number, or starts empty markers when there is none. (naming round r7_077_YkWindows, high confidence)
 XI_API void __thiscall YkWindows_LoadMapMarkerFile(void * self_, bits32 xi_s1, bits32 xi_s2)
 {
   uint32_t xi_s3;
@@ -2962,6 +2973,7 @@ code_101F81C7:
 
 // FUNCTION: FFXIMAIN 0x101F82B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Checksums the 0x1C0-byte marker block and submits it to the file manager under the name M%03d%02d.MRK made from its two arguments. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall YkWindows_SubmitMarkerFile(void * self_, bits32 xi_s1, bits32 xi_s2)
 {
   uint32_t u1;
@@ -3476,6 +3488,7 @@ XI_API void __thiscall YkWindows_ResetMapBuffers(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101F9370
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the two buffers held by the object and resets its indices. (naming round 054_unit_101D7020, medium confidence)
 XI_API void __thiscall Yk_FreeBuffers(void * self_)
 {
   *(uint16_t *)((int)self_ + 0x6c0) = 0xffff;
@@ -3508,6 +3521,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) YkWindows_IsMarkerAllowed(int
 
 // FUNCTION: FFXIMAIN 0x101FA420
 // GATE: PASS -- 100 trials, 80 returned normally, 62 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 80
+// SUMMARY: Frees its buffers, saves its marker file if changed, stores a setting 0x8A and closes the map0/mapv2/mapv3/scanlist/mapscan menus. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall YkWindows_CloseMapMenus(void * self_, bits32 arg2)
 {
   uint32_t u1;
@@ -4180,6 +4194,7 @@ XI_API bits32 __thiscall YkWindows_DrawCountersAndGauge(void * self_, int arg2, 
 
 // FUNCTION: FFXIMAIN 0x102015D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Lays out the object's window according to its current mode. (naming round 054_unit_101D7020, medium confidence)
 XI_API void __thiscall Yk_UpdateLayout(void * self_)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -4530,6 +4545,7 @@ XI_API void __cdecl YkWindows_SetModeFwd(bits32 arg1, bits32 arg2, bits32 arg3, 
 
 // FUNCTION: FFXIMAIN 0x10202D80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Switches between the menu and target modes, showing or hiding the menu window and updating the target manager. (naming round 054_unit_101D7020, medium confidence)
 XI_API void __cdecl Yk_SetMode(int arg1, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7)
 {
   uint32_t *p1;
@@ -4676,6 +4692,7 @@ code_10203249:
 
 // FUNCTION: FFXIMAIN 0x102033C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the acter for a table index when that entry is valid for the current scene. (naming round 054_unit_101D7020, medium confidence)
 XI_API bits32 __stdcall Yk_GetActerIfValid(int arg1)
 {
   int i1;
@@ -4771,6 +4788,7 @@ XI_API bits32 __stdcall Yk_GetEntryOrZero(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10203520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the current entry index from an object's id. (naming round 054_unit_101D7020, medium confidence)
 XI_API void __stdcall Yk_SetCurrentIndex(int arg1)
 {
   int i1;
@@ -4786,6 +4804,7 @@ XI_API void __stdcall Yk_SetCurrentIndex(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10203540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the index of the active entry with the given id, or -1. (naming round 054_unit_101D7020, medium confidence)
 XI_API int __stdcall Yk_FindIndexById(int arg1)
 {
   int i1;
@@ -4872,6 +4891,7 @@ XI_API void __stdcall Yk_SetStateFromFlag(bits32 arg1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x10203BE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads (arg set) or loads from file the 700-byte "gst" dat entry held at 0x104DFD98+0x9534. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall YkWindows_ReadOrLoadGstEntry(bits32 arg1)
 {
   uint32_t u1;
@@ -5371,6 +5391,7 @@ XI_API bits32 __thiscall YkWindows_RecordInit(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1020BE90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills the object's tables from the indexed records of the loaded data. (naming round 054_unit_101D7020, medium confidence)
 XI_API void __thiscall Yk_LoadIndexedTables(void * self_)
 {
   short i1;
@@ -5576,6 +5597,7 @@ XI_API void __thiscall YkWindows_ResetState(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10210DA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a menu dialog with its four-value layout and flag. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall YkWindows_Init(void * self_, bits32 * arg2, bits32 arg3)
 {
   uint32_t u1;
@@ -5601,6 +5623,7 @@ XI_API void * __thiscall YkWindows_Init(void * self_, bits32 * arg2, bits32 arg3
 
 // FUNCTION: FFXIMAIN 0x10210E30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Opens the menu dialog with its callback and flags. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall YkWindows_Open(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, int arg6, bits32 arg7, int arg8)
 {
   uint32_t u1;
@@ -5648,6 +5671,7 @@ XI_API bits32 __thiscall YkWindows_Open(void * self_, bits32 arg2, bits32 arg3, 
 
 // FUNCTION: FFXIMAIN 0x10210FC0
 // GATE: PASS -- 100 trials, 22 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 22
+// SUMMARY: Closes the menu dialog, running its callback and destroying its menu. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall YkWindows_Close(void * self_, bits32 arg2)
 {
   if (*(untyped_fn **)((int)self_ + 0x14) != (untyped_fn *)0x0) {

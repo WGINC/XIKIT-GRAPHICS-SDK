@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10026E00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a 3-component vector to zero. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API void __cdecl Vec3_SetZero(bits32 * arg1)
 {
   arg1[2] = 0;
@@ -14,6 +15,7 @@ XI_API void __cdecl Vec3_SetZero(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10026E10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a 4-float vector to (0,0,0,1), i.e. an identity quaternion. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Quat_SetIdentity(bits32 * arg1)
 {
   arg1[2] = 0;
@@ -25,6 +27,7 @@ XI_API void __cdecl Quat_SetIdentity(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10026E30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a 4-float vector from four arguments. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Vec4_Set(float * arg1, float arg2, float arg3, float arg4, float arg5)
 {
   arg1[1] = arg3;
@@ -36,6 +39,7 @@ XI_API void __cdecl Vec4_Set(float * arg1, float arg2, float arg3, float arg4, f
 
 // FUNCTION: FFXIMAIN 0x10026E50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a 3-component vector from three floats and returns it. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API bits32 __cdecl Vec3_Set(float * arg1, float arg2, float arg3, float arg4)
 {
   *arg1 = (float)arg2;
@@ -46,6 +50,7 @@ XI_API bits32 __cdecl Vec3_Set(float * arg1, float arg2, float arg3, float arg4)
 
 // FUNCTION: FFXIMAIN 0x10026E90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies 4 dwords from a2 to a1. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API uint64_t __cdecl Vec4_Copy(bits32 * arg1, bits32 * arg2)
 {
   uint32_t u1;
@@ -95,6 +100,7 @@ XI_API void __cdecl Vec3_Add_10026FA0(float * arg1, float * arg2, float * arg3)
 
 // FUNCTION: FFXIMAIN 0x10026FD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: a1 = a2 + a3 componentwise for 2 floats. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Vec2_Add(float * arg1, float * arg2, float * arg3)
 {
   *arg1 = (float)(*arg2 + *arg3);
@@ -104,6 +110,7 @@ XI_API void __cdecl Vec2_Add(float * arg1, float * arg2, float * arg3)
 
 // FUNCTION: FFXIMAIN 0x100270A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Subtracts one 3-component vector from another in place. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API bits32 __cdecl Vec3_SubInPlace(float * arg1, float * arg2)
 {
   *arg1 = (float)(*arg1 - *arg2);
@@ -114,6 +121,7 @@ XI_API bits32 __cdecl Vec3_SubInPlace(float * arg1, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027120
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: a1 = a2 - a3 componentwise for 3 floats. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __cdecl Vec3_Sub(float * arg1, float * arg2, float * arg3)
 {
   *arg1 = (float)(*arg2 - *arg3);
@@ -124,6 +132,7 @@ XI_API bits32 __cdecl Vec3_Sub(float * arg1, float * arg2, float * arg3)
 
 // FUNCTION: FFXIMAIN 0x100272B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies a 3-component vector by a scalar in place. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API void __cdecl Vec3_ScaleInPlace(float * arg1, float arg2)
 {
   *arg1 = (float)(arg2 * *arg1);
@@ -134,6 +143,7 @@ XI_API void __cdecl Vec3_ScaleInPlace(float * arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x100272E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: a1 = a2 * s for a 3-float vector. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __cdecl Vec3_Scale(float * arg1, float * arg2, float arg3)
 {
   *arg1 = (float)(arg3 * *arg2);
@@ -144,6 +154,7 @@ XI_API bits32 __cdecl Vec3_Scale(float * arg1, float * arg2, float arg3)
 
 // FUNCTION: FFXIMAIN 0x10027310
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Componentwise multiply of a1 by a2 in place (3 floats). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Vec3_MulInPlace(float * arg1, float * arg2)
 {
   *arg1 = (float)(*arg1 * *arg2);
@@ -154,6 +165,7 @@ XI_API void __cdecl Vec3_MulInPlace(float * arg1, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027340
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes the component-wise product of two 3-component vectors. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API bits32 __cdecl Vec3_MulComponents(float * arg1, float * arg2, float * arg3)
 {
   *arg1 = (float)(*arg2 * *arg3);
@@ -175,6 +187,7 @@ XI_API void __cdecl Vec3_CopyThen100274B0(float * arg1, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes the cross product of two 3-component vectors. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API bits32 __cdecl Vec3_Cross(bits32 * arg1, float * arg2, float * arg3)
 {
   uint32_t u1;
@@ -197,6 +210,7 @@ XI_API bits32 __cdecl Vec3_Cross(bits32 * arg1, float * arg2, float * arg3)
 
 // FUNCTION: FFXIMAIN 0x100275D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the distance between two three-float points. (naming round r7_004_MathVector, high confidence)
 XI_API long double __cdecl MathVector_Distance3(float * arg1, float * arg2)
 {
   long double f1;
@@ -212,6 +226,7 @@ XI_API long double __cdecl MathVector_Distance3(float * arg1, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027600
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the length of a three-float vector. (naming round r7_004_MathVector, high confidence)
 XI_API long double __cdecl MathVector_Length3(float * arg1)
 {
   long double f1;
@@ -232,6 +247,7 @@ XI_API long double __cdecl Vec3_Call100275D0(float * arg1, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x100276F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a point by the current World*View*Projection matrices with homogeneous divide. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Gfx_ProjectWorldToClip(float *arg1, uint32_t *arg2)
 {
   union __attribute__((aligned(16))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -258,6 +274,7 @@ XI_API void __cdecl Gfx_ProjectWorldToClip(float *arg1, uint32_t *arg2)
 
 // FUNCTION: FFXIMAIN 0x100277E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a 4D point by the current World*View matrix. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Gfx_TransformWorldToView(float *arg1, uint32_t *arg2)
 {
   union __attribute__((aligned(16))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -279,6 +296,7 @@ XI_API void __cdecl Gfx_TransformWorldToView(float *arg1, uint32_t *arg2)
 
 // FUNCTION: FFXIMAIN 0x10027870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a view-space point by the current projection matrix with homogeneous divide. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Gfx_ProjectViewToClip(float *arg1, uint32_t *arg2)
 {
   float buf1[16];
@@ -291,6 +309,7 @@ XI_API void __cdecl Gfx_ProjectViewToClip(float *arg1, uint32_t *arg2)
 
 // FUNCTION: FFXIMAIN 0x100278E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Converts normalised device X/Y (-1..1) to pixel coordinates of the current render target in place. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API float * __cdecl Gfx_NdcToScreen(float *arg1)
 {
   unsigned char *RenderTargetTop;
@@ -306,6 +325,7 @@ XI_API float * __cdecl Gfx_NdcToScreen(float *arg1)
 
 // FUNCTION: FFXIMAIN 0x10027930
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Scales a pixel-space 2D vector into NDC units using the current viewport size (y flipped). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API float * __cdecl Gfx_ScreenDeltaToNdc(float *arg1, float *arg2)
 {
   float *result;
@@ -337,6 +357,7 @@ XI_API void __cdecl MathVector_Nop(void)
 
 // FUNCTION: FFXIMAIN 0x100279B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a 4x4 float matrix to identity. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall Mat4_SetIdentity(void * self_)
 {
   *(uint32_t *)((int)self_ + 4) = 0;
@@ -386,6 +407,7 @@ XI_API bits32 __thiscall Mat4_Copy(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027A60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies the matrix (in ECX) on the right by a diagonal scale matrix built from a 4-vector. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Mat4_PostScale(void * self_, bits32 * arg2)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -430,6 +452,7 @@ XI_API void __thiscall Mat4_BuildScale(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027B30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the matrix to a scale matrix with diagonal (s.x, s.y, s.z, 1). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Mat4_SetScale(void * self_, bits32 * arg2)
 {
   *(uint32_t *)((int)self_ + 4) = 0;
@@ -453,6 +476,7 @@ XI_API void __thiscall Mat4_SetScale(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027B80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies the matrix on the right by a rotation about X by the given angle. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Mat4_PostRotateX(void * self_, float arg2)
 {
   long double f1;
@@ -479,6 +503,7 @@ XI_API void __thiscall Mat4_PostRotateX(void * self_, float arg2)
 
 // FUNCTION: FFXIMAIN 0x10027BD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies the matrix on the right by a rotation about Y by the given angle. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Mat4_PostRotateY(void * self_, float arg2)
 {
   long double f1;
@@ -504,6 +529,7 @@ XI_API void __thiscall Mat4_PostRotateY(void * self_, float arg2)
 
 // FUNCTION: FFXIMAIN 0x10027C20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies the matrix on the right by a rotation about Z by the given angle. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Mat4_PostRotateZ(void * self_, float arg2)
 {
   long double f1;
@@ -529,6 +555,7 @@ XI_API void __thiscall Mat4_PostRotateZ(void * self_, float arg2)
 
 // FUNCTION: FFXIMAIN 0x10027CD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a 4-vector into the fourth row (translation row incl. w) of the matrix. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Mat4_SetRow3(void * self_, bits32 * arg2)
 {
   *(uint32_t *)((int)self_ + 0x30) = *arg2;
@@ -540,6 +567,7 @@ XI_API void __thiscall Mat4_SetRow3(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027CF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a 3-vector into the translation row of the matrix. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall Mat4_SetTranslation(void * self_, bits32 * arg2)
 {
   uint32_t u1;
@@ -553,6 +581,7 @@ XI_API bits32 __thiscall Mat4_SetTranslation(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10027D10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: this = this * a2 for 4x4 row-major matrices. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Mat4_PostMultiply(void * self_, int arg2)
 {
   float *p1;
@@ -599,6 +628,7 @@ XI_API void __thiscall Mat4_PostMultiply(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10027E90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: this = a2 * this for 4x4 row-major matrices. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Mat4_PreMultiply(void * self_, float * arg2)
 {
   float *p1;
@@ -643,6 +673,7 @@ XI_API void __thiscall Mat4_PreMultiply(void * self_, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10028140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a 4-vector by the matrix in place (via a temp copy). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall Mat4_TransformVec4InPlace(void * self_, bits32 * arg2)
 {
   uint32_t u1;
@@ -658,6 +689,7 @@ XI_API bits32 __thiscall Mat4_TransformVec4InPlace(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10028170
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies a 4-component row vector by the 4x4 matrix at this. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API bits32 __thiscall Mat4_TransformVec4(void * self_, float * arg2, float * arg3)
 {
   *arg2 = (float)(*arg3 * *(float *)self_ +
@@ -681,6 +713,7 @@ XI_API bits32 __thiscall Mat4_TransformVec4(void * self_, float * arg2, float * 
 
 // FUNCTION: FFXIMAIN 0x10028200
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a 3D point by the matrix in place (via a temp copy). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall Mat4_TransformPointInPlace(void * self_, float * arg2)
 {
   uint64_t u1;
@@ -696,6 +729,7 @@ XI_API bits32 __thiscall Mat4_TransformPointInPlace(void * self_, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10028230
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a 3-component point by the 4x4 matrix at this, translation included. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API uint64_t __thiscall Mat4_TransformPoint(void * self_, float * arg2, float * arg3)
 {
   *arg2 = (float)(*arg3 * *(float *)self_ +
@@ -715,6 +749,7 @@ XI_API uint64_t __thiscall Mat4_TransformPoint(void * self_, float * arg2, float
 
 // FUNCTION: FFXIMAIN 0x10028290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a 3D direction by the matrix's 3x3 part in place (via a temp copy). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall Mat4_TransformNormalInPlace(void * self_, bits32 * arg2)
 {
   uint32_t u1;
@@ -730,6 +765,7 @@ XI_API bits32 __thiscall Mat4_TransformNormalInPlace(void * self_, bits32 * arg2
 
 // FUNCTION: FFXIMAIN 0x100282C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: out = in * M3x3: transforms a direction vector by the upper 3x3 of the matrix (no translation). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall Mat4_TransformNormal(void * self_, float * arg2, float * arg3)
 {
   *arg2 = (float)(*arg3 * *(float *)self_ +
@@ -746,6 +782,7 @@ XI_API bits32 __thiscall Mat4_TransformNormal(void * self_, float * arg2, float 
 
 // FUNCTION: FFXIMAIN 0x10028320
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a 4-vector by the matrix and divides x,y,z by w (0 if w==0). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall Mat4_TransformCoordInPlace(void * self_, float * arg2)
 {
   long double f1;
@@ -774,6 +811,7 @@ XI_API bits32 __thiscall Mat4_TransformCoordInPlace(void * self_, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x100283C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inverts a rigid (rotation+translation) matrix in place by transposing the 3x3 and setting translation to -R^T*t. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall Mat4_InvertOrthonormal(void * self_)
 {
   uint32_t *p1;
@@ -826,6 +864,7 @@ XI_API bits32 __thiscall Mat4_InvertOrthonormal(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10028640
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates size+4 bytes from the given memory area, writes a CYyObject vtable tag in the first dword and returns the pointer after it. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 * __cdecl Mem_AllocObject(int arg1, bits32 arg2)
 {
   bits32 *p1;
@@ -845,6 +884,7 @@ XI_API bits32 * __cdecl Mem_AllocObject(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x100286B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates from the given memory area; for the elem/work areas (2,3) falls back to the upper area 0, exiting with code 2002 if that also fails. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 * __cdecl Mem_AllocWithFallback(int arg1, int arg2)
 {
   bits32 *p1;
@@ -860,6 +900,7 @@ XI_API bits32 * __cdecl Mem_AllocWithFallback(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10028700
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees a block allocated by Mem_AllocObject by passing the pointer minus the 4-byte tag to the pool free. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Mem_FreeObject(bits32 xi_s1)
 {
   orig::Mem_FreeBlockMergeNeighbours(xi_s1 + -4);
@@ -891,6 +932,7 @@ XI_API int __cdecl Mem_GetPtrMinus0x20(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10028850
 // GATE: PASS -- 100 trials, 74 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 74
+// SUMMARY: Allocates from the first free block that fits, walking forward. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API uint64_t __cdecl MemBlock_AllocFromFront(int arg1, int arg2, int arg3)
 {
   int i1;
@@ -949,6 +991,7 @@ XI_API uint64_t __cdecl MemBlock_AllocFromFront(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10028930
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates from the end of a free block that fits, walking backward. (naming round 002_unit_10026C70_Vec3, medium confidence)
 XI_API uint64_t __cdecl MemBlock_AllocFromBack(int arg1, bits32 arg2, void * arg3)
 {
   uint32_t u1;
@@ -997,6 +1040,7 @@ XI_API uint64_t __cdecl MemBlock_AllocFromBack(int arg1, bits32 arg2, void * arg
 
 // FUNCTION: FFXIMAIN 0x100289F0
 // NOT VERIFIED -- INCONCLUSIVE
+// SUMMARY: Returns the size of the largest block with a clear in-use word in a block list range. (naming round r5_002_frame, medium confidence)
 XI_API int __cdecl MemBlock_FindLargestFreeSize(int arg1, int arg2)
 {
   int i1;

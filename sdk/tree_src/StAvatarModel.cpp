@@ -40,6 +40,7 @@ XI_API bits32 __cdecl StAvatar_InitGlobals1099AEB8(void)
 
 // FUNCTION: FFXIMAIN 0x1026E460
 // GATE: PASS -- 100 trials, 47 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 47
+// SUMMARY: Allocates the avatar's model and channel arrays. (naming round 325_unit_1026E3D0, medium confidence)
 XI_API void __cdecl StAvatar_AllocArrays(int arg1, int arg2)
 {
   int i1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100569D0
 // GATE: PASS -- 100 trials, 19 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 19
+// SUMMARY: Copies a resource block's header and body into the object and resets its attachment list at +0x30. (naming round r7_062_Scheduler, medium confidence)
 XI_API bits32 __thiscall CMoResource_CopyHeaderAndBodyThenReset(void * self_, bits32 * arg2)
 {
   bits32 u1;
@@ -38,6 +39,7 @@ XI_API bits32 __thiscall CMoResource_CopyHeaderAndBodyThenReset(void * self_, bi
 
 // FUNCTION: FFXIMAIN 0x10056AA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a task to the scheduler's list. (naming round 074_unit_100569D0_Scheduler, medium confidence)
 XI_API void __thiscall Scheduler_AddTask(void * self_)
 {
   orig::CMoTaskMng_RemoveByKey(g_1047D140_as_v1,(int)self_,0x4d730000);
@@ -47,6 +49,7 @@ XI_API void __thiscall Scheduler_AddTask(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10056CE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and initialises a scheduler task for an owner. (naming round 074_unit_100569D0_Scheduler, medium confidence)
 XI_API int __thiscall Scheduler_CreateTask(void * self_, int arg2, int arg3, bits32 arg4, bits32 arg5)
 {
   bits32 u1;
@@ -85,6 +88,7 @@ XI_API int __thiscall Scheduler_CreateTask(void * self_, int arg2, int arg3, bit
 
 // FUNCTION: FFXIMAIN 0x10056EB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes every scheduler task that belongs to the given object. (naming round 074_unit_100569D0_Scheduler, medium confidence)
 XI_API void __thiscall Scheduler_RemoveTasksFor(void * self_)
 {
   void *p1;

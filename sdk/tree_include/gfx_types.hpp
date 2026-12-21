@@ -943,7 +943,7 @@ struct Vt_1033BE90_vtbl
   void *vf29_game_1025ED20;
   int (__thiscall *vf30_game_1025ED30)(int *self);
   int (__thiscall *vf31_game_1025F590)(char *self);
-  int (__thiscall *vf32_FitFont_EndTimerPeriodIfActive_as_v0)(char *self);
+  int (__thiscall *vf32_FitFont_EndTimerPeriodIfActive_GameOnly)(char *self);
   int (__thiscall *vf33_game_1025EC80)(uint32_t *self);
   int (__thiscall *vf34_game_1025ECC0)(int *self);
   int (__thiscall *vf35_game_1025ED60)(uint32_t *self);
@@ -973,11 +973,11 @@ struct Vt_1033BE90
   unsigned int field_E0;
   unsigned int field_E4;
   unsigned char gap_E8[120];
-  unsigned int field_160;
-  unsigned int field_164;
-  unsigned int field_168;
-  unsigned int field_16C;
-  unsigned int field_170;
+  unsigned int videoWidth;
+  unsigned int videoHeight;
+  unsigned int rowPitch;
+  unsigned int textureFormat;
+  unsigned int frameTextureIndex;
 };
 
 /* 545 */
@@ -1009,14 +1009,14 @@ struct Vt_1033C8F0
   unsigned char gap_4[4];
   unsigned int field_8;
   unsigned char gap_C[12];
-  unsigned int field_18;
-  unsigned int field_1C;
-  unsigned int field_20;
-  unsigned int field_24;
-  unsigned int field_28;
-  unsigned int field_2C;
-  unsigned int field_30;
-  unsigned int field_34;
+  unsigned int step;
+  unsigned int requestedIndex;
+  unsigned int loadedIndex;
+  unsigned int fadeLevel;
+  unsigned int animFrame;
+  unsigned int mode;
+  unsigned int pendingResHandle;
+  unsigned int resHandle;
 };
 
 /* 586 */

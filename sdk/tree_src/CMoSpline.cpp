@@ -12,6 +12,7 @@ char ** __cdecl CMoSpline::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10063460
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a spline and clears its fields. (naming round 179_CMoSpline, medium confidence)
 XI_API bits32 __thiscall CMoSpline_Construct(void * self_)
 {
   *(uint8_t ***)self_ = &ptr_to_CMoSpline_GetRuntimeClass_1032C088;
@@ -35,6 +36,7 @@ int * CMoSpline::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x100634A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destructor of CMoSpline: restores vtable and frees spline data. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoSpline::Destructor(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CMoSpline_GetRuntimeClass_1032C088;
@@ -44,6 +46,7 @@ void __thiscall CMoSpline::Destructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x100634B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a spline with its channel and sample buffers. (naming round 101_unit_100634B0, medium confidence)
 void __thiscall CMoSpline::Init(void * self, int arg2, uint32_t arg3, bits32 arg4, bits32 arg5)
 {
   bits32 *p1;
@@ -77,6 +80,7 @@ void __thiscall CMoSpline::Init(void * self, int arg2, uint32_t arg3, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10063550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees a spline's channel and sample buffers. (naming round 101_unit_100634B0, medium confidence)
 void __thiscall CMoSpline::FreeBuffers(void * self)
 {
   int i1;
@@ -105,6 +109,7 @@ void __thiscall CMoSpline::FreeBuffers(void * self)
 
 // FUNCTION: FFXIMAIN 0x100635B0
 // GATE: PASS -- 100 trials, 38 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 38
+// SUMMARY: Builds the spline's per-segment lengths (normalized by the total) and per-segment 4x4 basis matrices. (naming round r4_013_unit_100634B0, medium confidence)
 void __thiscall CMoSpline::BuildSegmentTables(void * self)
 {
   float *p1;
@@ -312,6 +317,7 @@ int __thiscall CMoSpline::GetData(void * self)
 
 // FUNCTION: FFXIMAIN 0x10063B80
 // GATE: PASS -- 100 trials, 89 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 89
+// SUMMARY: Builds the spline's sample table on first use and returns it. (naming round 101_unit_100634B0, medium confidence)
 bits32 __thiscall CMoSpline::EnsureSamples(void * self)
 {
   int i1;

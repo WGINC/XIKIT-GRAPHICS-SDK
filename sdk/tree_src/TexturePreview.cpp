@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x1001DC70
 // GATE: PASS -- 100 trials, 100 returned normally, 68 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up a texture by its 16-char name in g_pTextureMng, binds it to stage 0 and draws it as a 256x256 screen quad at (x, y+16). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Tex_DrawNamedTexturePreview(void *self_, int arg2, int arg3)
 {
   int result;
@@ -30,6 +31,7 @@ XI_API int __thiscall Tex_DrawNamedTexturePreview(void *self_, int arg2, int arg
 
 // FUNCTION: FFXIMAIN 0x1001DD00
 // GATE: PASS -- 100 trials, 100 returned normally, 1500 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a 256x256 pre-transformed textured quad at (x,y) with Z and alpha test disabled, then restores them. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __stdcall Gfx_DrawScreenQuad256(int arg1, int arg2)
 {
   union __attribute__((aligned(16))) {   // the locals whose addresses the code takes, at their offsets in the original's frame

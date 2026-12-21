@@ -61,6 +61,7 @@ int __thiscall CMoDistModelElem::GetDataEnd(void * self)
 
 // FUNCTION: FFXIMAIN 0x10040220
 // GATE: PASS -- 100 trials, 59 returned normally, 104 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 59
+// SUMMARY: Draws a distance-model element's vertex batches with its texture factor colour, texture-stage states and per-batch textures. (naming round r5_002_frame, medium confidence)
 bits32 __thiscall CMoDistModelElem::DrawBatches(void * self, uint32_t * arg2, int arg3)
 {
   int i1;
@@ -214,6 +215,7 @@ bits32 __thiscall CMoDistModelElem::DrawBatches(void * self, uint32_t * arg2, in
 
 // FUNCTION: FFXIMAIN 0x10040670
 // GATE: PASS -- 100 trials, 85 returned normally, 160 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 85
+// SUMMARY: Sets alpha test/texture factor and the element's shader constants and transforms, then draws the distorted model mesh as triangle lists, handling the type-5..7 offset case, and restores states. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int CMoDistModelElem::DrawMesh(int arg1, int arg2, int arg3, int arg4)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -343,7 +345,7 @@ int CMoDistModelElem::DrawMesh(int arg1, int arg2, int arg3, int arg4)
     while ( (int)(i5) < (int)(this->batchCount) );
     i1 = arg3;
   }
-  if ( this->field_35 != 0 )
+  if ( this->hasTrailingBatch != 0 )
   {
     c1 = arg4;
     if ( (uint8_t)arg4 != 0 )
@@ -414,6 +416,7 @@ char ** __cdecl CMoDistModelElem::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x100431B0
 // GATE: PASS -- 100 trials, 100 returned normally, 388 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the distant model element through the processor, applying its transform and render state. (naming round 154_CMoDistModelElem, medium confidence)
 int CMoDistModelElem::Draw()
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -450,12 +453,13 @@ int CMoDistModelElem::Draw()
   orig::StateBlock_ApplyTSS(&Fn100431B0_stateBlock, (int)&Fn100431B0_textureStageStates);
   (*(IDirect3DDevice8 **)(g_pResourceMng + 0xEBC))->SetRenderState(D3DRS_TEXTUREFACTOR, g_scratchValue);
   orig::RegisterWithProcessor((int)self);
-  orig::XiZone_DrawModelAtMatrix((float *)g_pZoneMap, (float *)self + 40, this->field_104);
+  orig::XiZone_DrawModelAtMatrix((float *)g_pZoneMap, (float *)self + 40, this->pModel);
   return (*(IDirect3DDevice8 **)(g_pResourceMng + 0xEBC))->SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
 }
 
 // FUNCTION: FFXIMAIN 0x10052F20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the base element and sets the CMoDistModelElem vtable and its field at 0x176. (naming round 154_CMoDistModelElem, medium confidence)
 uint64_t __thiscall CMoDistModelElem::Init(void * self)
 {
   uint64_t u1;
@@ -468,6 +472,7 @@ uint64_t __thiscall CMoDistModelElem::Init(void * self)
 
 // FUNCTION: FFXIMAIN 0x10052F40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 4, the kind this element class answers to. (naming round r7_027_CMoDistModelElem, medium confidence)
 BOOL CMoDistModelElem::IsKind4(int arg1)
 {
   return arg1 == 4;

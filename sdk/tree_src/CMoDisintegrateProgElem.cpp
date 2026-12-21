@@ -19,6 +19,7 @@ void CMoDisintegrateProgElem::Slot18DoNothing()
 
 // FUNCTION: FFXIMAIN 0x100530F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the disintegration program element and sets its vtable and defaults. (naming round 152_CMoDisintegrateProgElem, medium confidence)
 uint64_t __thiscall CMoDisintegrateProgElem::Construct(void * self, bits32 arg2)
 {
   uint64_t u1;
@@ -35,6 +36,7 @@ uint64_t __thiscall CMoDisintegrateProgElem::Construct(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10053130
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 13, the kind this element class answers to. (naming round r7_025_CMoDisintegrateProgElem, medium confidence)
 BOOL CMoDisintegrateProgElem::IsKind13(int arg1)
 {
   return arg1 == 13;
@@ -42,6 +44,7 @@ BOOL CMoDisintegrateProgElem::IsKind13(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10053140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 8: calls the object's slot 10. (naming round r8_008_CMoDisintegrateProgElem, high confidence)
 int CMoDisintegrateProgElem::Slot8CallSlot10()
 {
   return ((int (__thiscall *)(CMoDisintegrateProgElem *))(*(CMoTask_vtbl * *)&this->vftable)[1].vf10_CMoTask_vf010)(this);

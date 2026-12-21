@@ -21,7 +21,10 @@ struct Link {
   // the snapshot table (d8_proto.h, SnapSlot; SNAP_SLOTS entries), shared with the executor; null: none
   SnapSlot *snaps = nullptr;
   // writes a record of a struct and data in one call
+  // up_merge (6.4, d8_ff.cpp): called before every record put here, so ...UP draws held by the device go out first
+  void (*pre)(void *) = nullptr; void *pre_ctx = nullptr;
   void put(uint16_t op, const void *a, uint32_t na, const void *b = nullptr, uint32_t nb = 0) {
+    if (pre) pre(pre_ctx);
     uint8_t *p = begin(op, na + nb); memcpy(p, a, na); if (nb) memcpy(p + na, b, nb); end();
   }
   int32_t call(uint16_t op, const void *a, uint32_t na, std::vector<uint8_t> *reply = nullptr) { put(op, a, na); return answer(reply); }

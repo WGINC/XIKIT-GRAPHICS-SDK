@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10298C50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Binds the texture and palette stored in an object, or clears both when it is null. (naming round 354_unit_10298C50, medium confidence)
 XI_API void __cdecl Texture_BindFromObject(int arg1)
 {
   if (arg1 != 0) {

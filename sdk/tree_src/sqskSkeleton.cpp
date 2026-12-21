@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1027B580
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and initialises a skeleton record. (naming round 251_sqskSkeleton, medium confidence)
 XI_API bits32 * __cdecl SqskSkeleton_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqskSkeleton_Create(void)
 
 // FUNCTION: FFXIMAIN 0x1027B5A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a skeleton record and its function table. (naming round 251_sqskSkeleton, medium confidence)
 XI_API void __cdecl SqskSkeleton_Init(bits32 * arg1)
 {
   *arg1 = 0xb0001;
@@ -33,6 +35,7 @@ XI_API void __cdecl SqskSkeleton_Init(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1027C4C0
 // GATE: PASS -- 100 trials, 26 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 26
+// SUMMARY: Resizes a skeleton's node arrays to a new count. (naming round 251_sqskSkeleton, medium confidence)
 XI_API void __cdecl SqskSkeleton_SetNodeCount(int arg1, int arg2)
 {
   bits32 *p1;
@@ -82,6 +85,7 @@ XI_API void __cdecl SqskSkeleton_SetNodeCount(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1027C900
 // GATE: PASS -- 100 trials, 77 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 77
+// SUMMARY: Returns a bone's index in its skeleton. (naming round r3_040_sqskSkeleton, high confidence)
 XI_API int __cdecl SqskSkeleton_FindBoneIndex(int arg1, int arg2)
 {
   int i1;
@@ -108,6 +112,7 @@ XI_API int __cdecl SqskSkeleton_FindBoneIndex(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1027C980
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the skeleton node at an index, or 0 when the index is out of range. (naming round 251_sqskSkeleton, medium confidence)
 XI_API int __cdecl SqskSkeleton_GetNode(int arg1, int arg2)
 {
   if ((-1 < arg2) && (arg2 < *(int *)(arg1 + 0x28))) {

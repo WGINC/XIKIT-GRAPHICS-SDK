@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10299FE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a Squirrel skin object and initialises it. (naming round 224_sqinSkin, medium confidence)
 XI_API bits32 * __cdecl SqinSkin_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqinSkin_Create(void)
 
 // FUNCTION: FFXIMAIN 0x1029A000
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the skin object's type code, callbacks and defaults. (naming round 224_sqinSkin, medium confidence)
 XI_API void __cdecl SqinSkin_Init(bits32 * arg1)
 {
   int i1;
@@ -109,6 +111,7 @@ XI_API void __cdecl SqinSkin_PropagateValue38(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1029A330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reallocates the skin's item pointer array to a new count. (naming round 224_sqinSkin, medium confidence)
 XI_API bits32 __cdecl SqinSkin_ResizeItemArray(int arg1, int arg2)
 {
   uint32_t xi_entry_eax = 0;
@@ -228,6 +231,7 @@ XI_API void __cdecl SqinSkin_BuildPartShapes(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1029A6F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the skin when it holds data. (naming round 224_sqinSkin, medium confidence)
 XI_API void __cdecl SqinSkin_ReleaseIfHasData(int arg1)
 {
   if ((arg1 != 0) && (*(int *)(arg1 + 0x3c) != 0)) {

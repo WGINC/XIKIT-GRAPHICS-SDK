@@ -677,8 +677,9 @@ static void command(const char *args) {
   else if (!strcmp(w, "map")) g_host->set_int("vd_map", !S("vd_map", 0));
   else if (!strcmp(w, "zoom")) { int z = vd_atoi(rest); if (!strcmp(rest, "in")) z = S("vd_zoom", 3) + 1; else if (!strcmp(rest, "out")) z = S("vd_zoom", 3) - 1;   // (7 Dec, V2)
     z = z < 1 ? 1 : z > 5 ? 5 : z; g_host->set_int("vd_zoom", z); SAY("Map zoom %d of 5.", z); }
-  else if (!strcmp(w, "north")) { g_host->set_int("vd_north", !S("vd_north", 0)); say(S("vd_north", 0) ? "The map turns with you." : "The map is north up."); }
-  else if (!strcmp(w, "style")) { g_host->set_int("vd_style", S("vd_style", 2) == 2 ? 1 : 2); say(S("vd_style", 2) == 2 ? "Separate clock, map and compass." : "One round widget."); }
+  // (15 Dec) the message from the value written: setting_int reads it back only at the kit's next check (xikit_mod.h set_int)
+  else if (!strcmp(w, "north")) { int v = !S("vd_north", 0); g_host->set_int("vd_north", v); say(v ? "The map is north up." : "The map turns with you."); }
+  else if (!strcmp(w, "style")) { int v = S("vd_style", 2) == 2 ? 1 : 2; g_host->set_int("vd_style", v); say(v == 1 ? "Separate clock, map and compass." : "One round widget."); }
   else if (!strcmp(w, "compass")) g_host->set_int("vd_compass", !S("vd_compass", 0));
   else if (!strcmp(w, "side")) g_host->set_int("vd_clock_side", !S("vd_clock_side", 0));   // (8 Dec) the clock bar left or right
   else if (!strcmp(w, "clocks")) g_host->set_int("vd_clocks", !S("vd_clocks", 1));

@@ -12,6 +12,7 @@ char ** __cdecl CMoPathDriveActorTask::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x1005E9C0
 // GATE: PASS -- 100 trials, 89 returned normally, 41 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 89
+// SUMMARY: Advances the path drive one frame and moves its actor along the path. (naming round r7_008_CMoPathDriveActorTask, medium confidence)
 bits32 __thiscall CMoPathDriveActorTask::Update(void * self)
 {
   float *p1;
@@ -360,6 +361,7 @@ int CMoPathDriveActorTask::Slot11CallGetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x100630B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Moves this back 0x34 bytes and calls the scalar deleting destructor with the flags argument. (naming round r7_008_CMoPathDriveActorTask, medium confidence)
 int CMoPathDriveActorTask::Slot12ThunkDeletingDtor(int arg1)
 {
   Vt_1032B9D0 * self = reinterpret_cast<Vt_1032B9D0 *>(this);  // byte-exact view for the rest

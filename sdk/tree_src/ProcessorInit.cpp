@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100700E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a processor's four matrix slots from the identity default. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall ProcessorInit_InitMatrices(void * self_)
 {
   int i1;

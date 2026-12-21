@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10001520
 // GATE: PASS -- 100 trials, 75 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 75
+// SUMMARY: CApp main loop: initialises CDx and input, creates the app/camera object, runs App_InitScene until done, then pumps PeekMessage and renders frames until WM_QUIT, finally running shutdown. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 char CApp::RunMainLoop()
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -85,6 +86,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10001CC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a string to the Windows clipboard as CF_TEXT using the app's HWND. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CApp::CopyTextToClipboard(void * self, LPCSTR arg2)
 {
   char c1;

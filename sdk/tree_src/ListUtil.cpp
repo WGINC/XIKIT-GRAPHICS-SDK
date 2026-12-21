@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1002C7C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Follows the next pointer at node+4 until null and returns the last node (null-safe). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void * __thiscall List_GetTail(void * self_)
 {
   void *p1;

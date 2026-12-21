@@ -54,6 +54,7 @@ void CMoDamValueProgElem::Slot18DrawTextAtTarget()
 
 // FUNCTION: FFXIMAIN 0x10041F40
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Constructor: the damage value's text and colour from its source. (naming round r10_001_elem_methods, high confidence)
 XI_API uint64_t __thiscall CMoDamValueProgElem_Construct(void * self_, int arg2)
 {
   uint8_t *p1;

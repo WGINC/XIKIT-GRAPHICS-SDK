@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100AD660
 // GATE: PASS -- 100 trials, 30 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 30
+// SUMMARY: When the event list is not empty, makes a new 0x1304-byte event record from its arguments and adds it to the list. (naming round r7_074_XiEvent, medium confidence)
 XI_API void __cdecl XiEvent_CreateAndAddIfListNotEmpty(bits32 arg1, bits32 * arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, char * arg7)
 {
   uint8_t *p1;
@@ -128,6 +129,7 @@ XI_API void __cdecl XiEvent_ResetPending(void)
 
 // FUNCTION: FFXIMAIN 0x100AE3F0
 // GATE: PASS -- 100 trials, 100 returned normally, 15 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Ends the event state: restores every acter's position and flags, re-aims the camera, frees the event buffers, clears the event globals and resets the related menus. (naming round r5_003_frame, medium confidence)
 XI_API bits32 __cdecl XiEvent_ResetActersAndGlobals(void)
 {
   char c1;
@@ -590,6 +592,7 @@ XI_API bits32 __thiscall XiEvent_Clear(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100C3260
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends an event record to the end of the list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall XiEvent_Append(void * self_, int arg2)
 {
   *(uint32_t *)(arg2 + 0x5c) = 0;
@@ -650,6 +653,7 @@ XI_API void __thiscall XiEvent_AddEvent(void * self_, bits32 * arg2, void * arg3
 
 // FUNCTION: FFXIMAIN 0x100C3480
 // GATE: PASS -- 100 trials, 85 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 85
+// SUMMARY: Counts down a timed event by the frame step, then shows its message. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall XiEvent_StepTimedMessage(void * self_)
 {
   short i1;

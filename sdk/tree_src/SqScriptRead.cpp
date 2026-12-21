@@ -24,6 +24,7 @@ XI_API bits32 __cdecl SqScriptRead_ReturnZero(void)
 
 // FUNCTION: FFXIMAIN 0x1028A0F0
 // GATE: PASS -- 100 trials, 44 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 44
+// SUMMARY: Reads a block from a stream into a buffer and returns the position after it. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 * __cdecl SqScriptRead_ReadBlock(bits32 * arg1, int arg2, int arg3, bits32 * arg4, int arg5)
 {
   uint32_t u1;

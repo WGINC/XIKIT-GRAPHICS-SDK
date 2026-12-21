@@ -109,6 +109,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) Acter_GetGlobalByte(bits32 xi_e
 
 // FUNCTION: FFXIMAIN 0x100872C0
 // GATE: PASS -- 100 trials, 66 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 66
+// SUMMARY: Syncs the help object at g_pTkHelp with the session flag bits. (naming round r2_004_unit_10086E90, medium confidence)
 XI_API bits32 __cdecl Help_UpdateFromFlags(void)
 {
   uint8_t u1;
@@ -220,6 +221,7 @@ code_100873F7:
 
 // FUNCTION: FFXIMAIN 0x100875C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Target_ClearAndSetFlag53 on the global target manager. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl Acter_TargetClearAndSetFlag53(void)
 {
   orig::Target_ClearAndSetFlag53(g_pTargetMng);
@@ -330,6 +332,7 @@ XI_API uint32_t __attribute__((cdecl, regparm(1))) Acter_GetTable10480828IfFlag(
 
 // FUNCTION: FFXIMAIN 0x10087830
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the byte at 0x10480825 when the global is non-zero, else 0. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl Acter_GetByte10480825IfSet(void)
 {
   uint32_t u1;
@@ -357,6 +360,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) Acter_IsByte10483158Set(bits32 
 
 // FUNCTION: FFXIMAIN 0x10087D40
 // GATE: PASS -- 100 trials, 100 returned normally, 24 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Passes the actor's two values at +0x1EC/+0x1F4 to its model object (+0xA0) through vtable slot 0x29C. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall Acter_ApplyPair1EC1F4(void * self_)
 {
   if (((*(int *)((int)self_ + 0x1ec) != 0) && (*(int *)((int)self_ + 500) != 0)) &&
@@ -1084,6 +1088,7 @@ code_10089637:
 
 // FUNCTION: FFXIMAIN 0x1008A0D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_1008A0E0(2). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Call1008A0E0With2(void)
 {
   orig::Camera_SetField30(2);
@@ -1092,6 +1097,7 @@ XI_API void __cdecl Call1008A0E0With2(void)
 
 // FUNCTION: FFXIMAIN 0x1008A0E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a value in the camera object at +0x30 and in a cached global, when it changes. (naming round r2_004_unit_10086E90, medium confidence)
 XI_API bits32 __cdecl Camera_SetField30(int arg1)
 {
   uint64_t u1;
@@ -1111,6 +1117,7 @@ XI_API bits32 __cdecl Camera_SetField30(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1008A160
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the default motion tag strings in the actor. (naming round 003_unit_10086E90, medium confidence)
 XI_API void __thiscall Actor_SetDefaultMotionTags(void * self_)
 {
   *(uint32_t *)((int)self_ + 400) = 0x206c6469;
@@ -1144,6 +1151,7 @@ XI_API int __cdecl ActerBuff_FindByMaskedId(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x1008A930
 // GATE: PASS -- 100 trials, 59 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 59
+// SUMMARY: Finds the ActerBuff entry whose id equals the argument, or returns 0. (naming round r2_004_unit_10086E90, medium confidence)
 XI_API int __cdecl ActerBuff_FindById(int arg1)
 {
   int i1;
@@ -1165,6 +1173,7 @@ XI_API int __cdecl ActerBuff_FindById(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1008B100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: When the zone map returns an entry for the actor's position, starts auto-running with it once and sets scene state 0x70. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall Acter_StartAutoRunFromZoneMap(void * self_)
 {
   if ((((*(uint32_t *)((int)self_ + 0x120) & 0x200) != 0) && (g_10487E48 == '\0')) &&
@@ -1183,6 +1192,7 @@ XI_API void __thiscall Acter_StartAutoRunFromZoneMap(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1008B270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry at +0x74 of an actor whose name at +0x7c matches the given name, or 0. (naming round r2_004_unit_10086E90, medium confidence)
 XI_API int __thiscall Actor_FindByNameEntry(void * self_, uint8_t * arg2, bits32 arg3)
 {
   uint32_t u1;
@@ -1198,6 +1208,7 @@ XI_API int __thiscall Actor_FindByNameEntry(void * self_, uint8_t * arg2, bits32
 
 // FUNCTION: FFXIMAIN 0x1008B2B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Compares two actor names, optionally after converting them to legal PC names, and returns 1 when they are equal. (naming round r2_004_unit_10086E90, medium confidence)
 XI_API uint32_t __cdecl Actor_CompareNames(uint8_t * arg1, uint8_t * arg2, bits32 arg3)
 {
   uint8_t u1;
@@ -1727,6 +1738,7 @@ code_1008D77D:
 
 // FUNCTION: FFXIMAIN 0x1008DB40
 // GATE: PASS -- 100 trials, 90 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 90
+// SUMMARY: Sets the model's value at +0x78 from the table at 0x104E1B98 by the actor's index at +0x1D8, or by its state otherwise. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall Acter_SetModelField78FromTable(void * self_)
 {
   char c1;
@@ -2106,6 +2118,7 @@ code_1008E573:
 
 // FUNCTION: FFXIMAIN 0x1008E740
 // GATE: PASS -- 100 trials, 91 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 91
+// SUMMARY: Starts the motion with four-character code 'chor' on the actor's two model objects. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall Acter_PlayChorMotion(void * self_)
 {
   uint32_t u1;
@@ -2365,6 +2378,7 @@ XI_API bits32 __thiscall Acter_UpdateOne(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1008EE30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Selects the actor's motion tags, then restores and frees its event record at +0xD4 and clears its state bits. (naming round r2_002_unit_10086E90, medium confidence)
 XI_API void __thiscall Acter_ReleaseEventRecord(void * self_)
 {
   int i1;
@@ -2468,6 +2482,7 @@ XI_API void __thiscall Acter_ReleaseSlotCC(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10092760
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases slots 0 through 9 by calling the per-slot release for each index. (naming round 004_unit_10086E90, medium confidence)
 XI_API void __thiscall Acter_ReleaseTenSlots(void * self_)
 {
   int i1;
@@ -2482,6 +2497,7 @@ XI_API void __thiscall Acter_ReleaseTenSlots(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10092780
 // GATE: PASS -- 100 trials, 100 returned normally, 9 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the indexed object and its table entry when the matching flag bit is set. (naming round 004_unit_10086E90, medium confidence)
 XI_API void __thiscall Acter_ReleaseSlotByIndex(void * self_, int arg2)
 {
   int *obj1;
@@ -2561,6 +2577,7 @@ code_100928A5:
 
 // FUNCTION: FFXIMAIN 0x10092900
 // GATE: PASS -- 100 trials, 100 returned normally, 19 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs every slot release in order and then clears the state flags. (naming round 004_unit_10086E90, medium confidence)
 XI_API void __thiscall Acter_ReleaseAllSlots(void * self_)
 {
   int *obj1;
@@ -2605,6 +2622,7 @@ XI_API void __thiscall Acter_CopyPosToCached(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100929D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Snaps the actor's height to the zone map and copies the position into its sub-object. (naming round 004_unit_10086E90, medium confidence)
 XI_API void __thiscall Acter_SnapHeightToZoneMap(void * self_)
 {
   uint32_t *p1;
@@ -3112,6 +3130,7 @@ XI_API bits32 __cdecl Acter_ClearTable10488B08(void)
 
 // FUNCTION: FFXIMAIN 0x10093B70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tears down the module's global objects and actor slots. (naming round 004_unit_10086E90, medium confidence)
 XI_API bits32 __cdecl Acter_ShutdownGlobals(void)
 {
   void *p1;
@@ -3231,6 +3250,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) CallMotd(bits32 xi_eax)
 
 // FUNCTION: FFXIMAIN 0x10095680
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the actor's state is 5. (naming round 004_unit_10086E90, medium confidence)
 XI_API bits32 __thiscall Acter_IsState5(void * self_, int arg2)
 {
   if (arg2 == 0xff) {
@@ -3241,6 +3261,7 @@ XI_API bits32 __thiscall Acter_IsState5(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x100956A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the actor's state is 0x55. (naming round 004_unit_10086E90, medium confidence)
 XI_API bits32 __thiscall Acter_IsState55(void * self_, int arg2)
 {
   if (arg2 == 0xff) {
@@ -3251,6 +3272,7 @@ XI_API bits32 __thiscall Acter_IsState55(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x100956C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the actor's state is in the group of fn_100956F0 or of fn_10095750. (naming round 004_unit_10086E90, medium confidence)
 XI_API bits32 __thiscall Acter_IsStateGroup06Or38(void * self_, bits32 xi_s1)
 {
   uint32_t u1;
@@ -3265,6 +3287,7 @@ XI_API bits32 __thiscall Acter_IsStateGroup06Or38(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x100956F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the actor's state is in its state group of 11 values. (naming round 004_unit_10086E90, medium confidence)
 XI_API bits32 __thiscall Acter_IsStateGroup06(void * self_, int arg2)
 {
   uint32_t u1;
@@ -3284,6 +3307,7 @@ XI_API bits32 __thiscall Acter_IsStateGroup06(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10095750
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the actor's state is in the range 0x38 to 0x3E. (naming round 004_unit_10086E90, medium confidence)
 XI_API bits32 __thiscall Acter_IsStateGroup38(void * self_, int arg2)
 {
   uint32_t u1;
@@ -3301,6 +3325,7 @@ XI_API bits32 __thiscall Acter_IsStateGroup38(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10095790
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the actor's state is in the range 0x3F to 0x53. (naming round 004_unit_10086E90, medium confidence)
 XI_API int __thiscall Acter_IsStateGroup3F(void * self_, int arg2)
 {
   uint32_t u1;
@@ -3636,6 +3661,7 @@ XI_API void __cdecl Acter_UpdateActionState(void * arg1)
 
 // FUNCTION: FFXIMAIN 0x10096220
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry at the index of a table of offsets, or 0 when the index is out of range. (naming round r7_014_Acter, medium confidence)
 XI_API int __cdecl Acter_OffsetTableEntry(int arg1, bits32 arg2)
 {
   uint32_t u1;
@@ -3651,6 +3677,7 @@ XI_API int __cdecl Acter_OffsetTableEntry(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10096250
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the last valid index of a table of offsets, or -1 for none. (naming round r7_014_Acter, medium confidence)
 XI_API uint32_t __cdecl Acter_OffsetTableLastIndex(int arg1)
 {
   if (arg1 == 0) {
@@ -3661,6 +3688,7 @@ XI_API uint32_t __cdecl Acter_OffsetTableLastIndex(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10096270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true when none of the ids 0, 2, 7, 10, 0x1C is in the table at 0x10485A30. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl Acter_NoneOfIdsInTable(void)
 {
   uint32_t u1;
@@ -3686,6 +3714,7 @@ XI_API bits32 __cdecl Acter_NoneOfIdsInTable(void)
 
 // FUNCTION: FFXIMAIN 0x100962C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10489908 for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10489908(bits32 arg1)
 {
   orig::Acter_OffsetTableEntry(g_10489908_as_s32,arg1);
@@ -3694,6 +3723,7 @@ XI_API void __cdecl Acter_LookupTable10489908(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100962F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10487E58 for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10487E58(bits32 arg1)
 {
   orig::Acter_OffsetTableEntry(g_10487E58_as_s32,arg1);
@@ -3702,6 +3732,7 @@ XI_API void __cdecl Acter_LookupTable10487E58(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10096350
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10487E64 for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10487E64(bits32 arg1)
 {
   orig::Acter_OffsetTableEntry(g_10487E64_as_s32,arg1);
@@ -3710,6 +3741,7 @@ XI_API void __cdecl Acter_LookupTable10487E64(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10096380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10487E68 for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10487E68(bits32 arg1)
 {
   orig::Acter_OffsetTableEntry(g_10487E68_as_s32,arg1);
@@ -3718,6 +3750,7 @@ XI_API void __cdecl Acter_LookupTable10487E68(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100963B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10487E70 for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10487E70(bits32 arg1)
 {
   orig::Acter_OffsetTableEntry(g_10487E70_as_s32,arg1);
@@ -3726,6 +3759,7 @@ XI_API void __cdecl Acter_LookupTable10487E70(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100963E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10487E7C for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10487E7C(bits32 arg1)
 {
   if (0x10ff < (short)arg1) {
@@ -3737,6 +3771,7 @@ XI_API void __cdecl Acter_LookupTable10487E7C(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10096410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10487E84 for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10487E84(bits32 arg1)
 {
   orig::Acter_OffsetTableEntry(g_10487E84_as_s32,arg1);
@@ -3745,6 +3780,7 @@ XI_API void __cdecl Acter_LookupTable10487E84(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10096470
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry of the offset table at 0x10487E80 for the index. (naming round r7_014_Acter, medium confidence)
 XI_API void __cdecl Acter_LookupTable10487E80(bits32 arg1)
 {
   orig::Acter_OffsetTableEntry(g_10487E80_as_s32,arg1);
@@ -4094,6 +4130,7 @@ code_10097834:
 
 // FUNCTION: FFXIMAIN 0x10097840
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the display name in the static buffer byte_104855B0: up to 2 prefix icon chars plus status chars, a space, and then the name from +532 (or +124 when the u16 +528 is 0) via strncat(…,128). It also sets the name colour at (+160)->+124 (0x80808080, or +468 when the prefix is 0x92). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API uint8_t * __thiscall Entity_BuildDisplayName(void * self_)
 {
   uint8_t u1;
@@ -4194,6 +4231,7 @@ XI_API uint8_t * __thiscall Entity_BuildDisplayName(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10097A40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns dword_10480AF0[u16 at +0x2A2], or 0 when the index is 0. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall Entity_GetIndexedPtr(void * self_)
 {
   if (*(uint16_t *)((int)self_ + 0x2a2) == 0) {
@@ -4250,6 +4288,7 @@ XI_API int __cdecl Acter_FindEntryForWord40D7C(void)
 
 // FUNCTION: FFXIMAIN 0x10097BC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the byte at DAT_104DFD98+0x40DB4 or a constant chosen by the value at +0x40D80. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl Acter_GetByte40DB4ByKind(void)
 {
   uint16_t u1;
@@ -4349,6 +4388,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10097D50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the short at DAT_104DFD98+0x40DB6 is set or the byte at 0x10485640 is 0x17. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl Acter_IsFlag40DB6OrState17(void)
 {
   uint32_t u1;
@@ -4375,6 +4415,7 @@ XI_API bits32 __cdecl Acter_TestFlagTable(int arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10097E80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether bit n of the flag table at 0x1047FEB8 is set. (naming round r7_014_Acter, medium confidence)
 XI_API bits32 __cdecl Acter_TestFlagBit(int arg1)
 {
   uint32_t u1;
@@ -4509,6 +4550,7 @@ XI_API uint32_t __attribute__((cdecl, regparm(1))) Acter_GetTable10485830IfBit2(
 
 // FUNCTION: FFXIMAIN 0x10099730
 // GATE: PASS -- 100 trials, 53 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 53
+// SUMMARY: Fills in the missing name strings of the 20 entries at DAT_104DFD98+0x57D8 by looking up their ids. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl Acter_ResolveEntryNames(void)
 {
   int i1;
@@ -4746,6 +4788,7 @@ XI_API bits32 __cdecl Acter_FindFirstMatchingKinds(void)
 
 // FUNCTION: FFXIMAIN 0x100A1770
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the display string for an acter id, searching the acter list first and then the acter buffers. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __cdecl Acter_FindStringById(int arg1)
 {
   int i1;
@@ -4875,6 +4918,7 @@ L2:
 
 // FUNCTION: FFXIMAIN 0x100A1D50
 // GATE: PASS -- 100 trials, 40 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 40
+// SUMMARY: Returns the display string for an acter id from the acter buffers, falling back to a lookup. (naming round 030_unit_10086E90, medium confidence)
 XI_API uint8_t * __cdecl ActerBuff_GetStringByIdLookup(int arg1)
 {
   uint8_t *p1;
@@ -4901,6 +4945,7 @@ XI_API uint8_t * __cdecl ActerBuff_GetStringByIdLookup(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100A2790
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the task with vtable 0x1032D6D4 for a record and makes it the current one at 0x10487F08 if there is none. (naming round r7_014_Acter, medium confidence)
 XI_API void * __thiscall Acter_ConstructTask1032D6D4(void * self_, bits32 arg2)
 {
   orig::CMoTask_Constructor_v2(self_);

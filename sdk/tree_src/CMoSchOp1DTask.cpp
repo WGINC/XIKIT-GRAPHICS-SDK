@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10063130
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns CMoPathDriveActorTask's class descriptor. (naming round r9_028_CMoSchOp1DTask, high confidence)
 int CMoSchOp1DTask::Slot11GetPathDriveActorRuntimeClass()
 {
   return (int)orig::CMoPathDriveActorTask_GetRuntimeClass();
@@ -11,6 +12,7 @@ int CMoSchOp1DTask::Slot11GetPathDriveActorRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10063140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the CMoPathDriveActorTask this is a member of. (naming round r9_028_CMoSchOp1DTask, high confidence)
 int CMoSchOp1DTask::Slot12DeletePathDriveActorTask(int arg1)
 {
   return (int)orig::CMoPathDriveActorTask_ScalarDeletingDtor((uint32_t *)this - 13, arg1);

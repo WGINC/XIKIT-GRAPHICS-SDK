@@ -121,6 +121,15 @@ static D3D11_PRIMITIVE_TOPOLOGY topo(D3DPRIMITIVETYPE t) {
   default: return D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST; }   // lists, and fans converted to lists
 }
 
+// up_merge (6.4): the held ...UP draws out as one list draw (before any other record: Link::pre)
+void Dev::up_flush() {
+  if (!um_have) return;
+  um_have = false; um_out++;
+  uint8_t *w = link->begin(X_DRAW, (uint32_t)(sizeof um_p + um_v.size()));
+  memcpy(w, &um_p, sizeof um_p); memcpy(w + sizeof um_p, um_v.data(), um_v.size());
+  link->end();
+}
+static_assert(sizeof(VSConst) == 113 * 16, "a program's 112 constants and the pixel offset fill VSConst (6.2)");
 HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVertex, UINT minIndex, UINT numVerts, UINT startIndex,
                      const void *upv, UINT upStride, const void *upi, D3DFORMAT upiFmt) {
   if (!prims) return D3D_OK;
@@ -165,8 +174,9 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
   if (st.vs & 1) {
     size_t i = st.vs >> 1;
     if (i >= vshaders.size() || !vshaders[i].used) return D3DERR_INVALIDCALL;
-    if (!vshaders[i].code.empty()) { d8_once("vsprog", "a vertex shader with code: not translated (draw skipped); the game was never seen creating one"); return D3D_OK; }
+    if (!vshaders[i].code.empty() && !vshaders[i].prog) return D3D_OK;      // a program not translated (logged at its creation)
     if (!layout_decl(vshaders[i].decl, vk)) return D3D_OK;
+    vk.prog_lo = (uint8_t)vshaders[i].prog; vk.prog_hi = (uint8_t)(vshaders[i].prog >> 8);
   } else if (!layout_fvf(st.vs, vk, fvfStride)) {
     d8_once(("fvf" + std::to_string(st.vs)).c_str(), "FVF 0x%lX: not implemented (draw skipped)", (unsigned long)st.vs);
     return D3D_OK;
@@ -201,16 +211,20 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
       for (int e = ne2; e + 1 < vk.nel; e++) vk.el[e] = vk.el[e + 1];
       vk.nel--; memset(&vk.el[vk.nel], 0, sizeof vk.el[0]); virt = 1;
     } }
+  const bool prog = vk_prog(vk) != 0;
+  if (prog && virt) { d8_once("vsprogskin", "a vertex shader program reading a skinned mesh's stand-in buffers (gpu_skin): not drawn"); return D3D_OK; }
   if (st.rs[D3DRS_CLIPPLANEENABLE]) d8_once("clipplanes", "D3DRS_CLIPPLANEENABLE 0x%lX: user clip planes are not applied", (unsigned long)st.rs[D3DRS_CLIPPLANEENABLE]);
-  if (st.ps) { d8_once("psprog", "a pixel shader (the game's own program): not translated yet (draw skipped)"); return D3D_OK; }
+  // (6.2) a pixel shader program: not translated (logged at its creation) -> skipped; else stages 0..3 are bound for it
+  uint32_t psprog = 0;
+  if (st.ps) { if (st.ps > pshaders.size() || !pshaders[st.ps - 1].prog) return D3D_OK; psprog = pshaders[st.ps - 1].prog; }
   const DWORD *r = st.rs;
   // ---- vertex key
   bool hasN = false, hasD = false, hasS = false;
   for (int i = 0; i < vk.nel; i++) { hasN |= vk.el[i].sem == SE_NORMAL; hasD |= vk.el[i].sem == SE_COLOR && vk.el[i].idx == 0; hasS |= vk.el[i].sem == SE_COLOR && vk.el[i].idx == 1; }
-  vk.lighting = !vk.rhw && r[D3DRS_LIGHTING];
+  vk.lighting = !vk.rhw && !prog && r[D3DRS_LIGHTING];      // (a program does its own lighting)
   // tweening: D3DRS_VERTEXBLEND = D3DVBF_TWEENING (255) with a second position or normal in the declaration
   { bool p2 = false; for (int e = 0; e < vk.nel; e++) p2 |= (vk.el[e].sem == SE_POS || vk.el[e].sem == SE_NORMAL) && vk.el[e].idx == 1;
-    vk.tween = !vk.rhw && r[D3DRS_VERTEXBLEND] == 255 && p2;
+    vk.tween = !vk.rhw && !prog && r[D3DRS_VERTEXBLEND] == 255 && p2;
     if (r[D3DRS_VERTEXBLEND] && r[D3DRS_VERTEXBLEND] != 255 && !vk.rhw)
       d8_once("vblend", "D3DRS_VERTEXBLEND %lu (vertex blending by weights): not implemented, drawn unblended", (unsigned long)r[D3DRS_VERTEXBLEND]); }
   int lidx[8], nl = 0;
@@ -226,7 +240,8 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
   vk.specular = vk.lighting && r[D3DRS_SPECULARENABLE]; vk.localviewer = r[D3DRS_LOCALVIEWER] != 0; vk.normalize = r[D3DRS_NORMALIZENORMALS] != 0;
   bool fog = r[D3DRS_FOGENABLE] != 0;
   DWORD tmode = r[D3DRS_FOGTABLEMODE], vmode = r[D3DRS_FOGVERTEXMODE];
-  bool coordfog = tmode == D3DFOG_NONE && (vk.rhw || vmode == D3DFOG_NONE);
+  // (6.2) with a program the vertex fog factor is the program's oFog (FOGVERTEXMODE is the fixed-function pipeline's)
+  bool coordfog = tmode == D3DFOG_NONE && (vk.rhw || prog || vmode == D3DFOG_NONE);
   const D3DMATRIX &P = st.xf[D3DTS_PROJECTION];
   if (!fog) vk.fogsrc = FOG_OFF;
   else if (coordfog) vk.fogsrc = FOG_SPECA;
@@ -248,12 +263,13 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
   (void)hasN;
   // ---- the stages: textures, coordinates, combiners
   int ns = 0;
-  for (; ns < 8 && st.tss[ns][D3DTSS_COLOROP] != D3DTOP_DISABLE; ns++) {
+  // (6.2) with a pixel shader program the stages' ops do not apply; its textures t0..t3 are stages 0..3's
+  for (; psprog ? ns < 4 : ns < 8 && st.tss[ns][D3DTSS_COLOROP] != D3DTOP_DISABLE; ns++) {
     // "When a texture stage has D3DTSS_COLORARG1 equal to D3DTA_TEXTURE and the texture pointer for the stage is NULL,
     // this stage and all stages after it are not processed" (DirectX 8.1, Texture Blending). Measured on the reference
     // device (t8 random, 14 Oct): whatever the op (SELECTARG2 too), alpha included, stage 0 so skipped draws the diffuse
     // colour and alpha (as DISABLE does); D3DTA_TEXTURE with a modifier (COMPLEMENT, ALPHAREPLICATE) is not "equal"
-    if (!st.tex[ns] && st.tss[ns][D3DTSS_COLORARG1] == D3DTA_TEXTURE) break;
+    if (!psprog && !st.tex[ns] && st.tss[ns][D3DTSS_COLORARG1] == D3DTA_TEXTURE) break;
     const DWORD *t = st.tss[ns]; auto &s = pk.s[ns];
     s.cop = (uint8_t)t[D3DTSS_COLOROP]; s.ca1 = (uint8_t)t[D3DTSS_COLORARG1]; s.ca2 = (uint8_t)t[D3DTSS_COLORARG2]; s.ca0 = (uint8_t)t[D3DTSS_COLORARG0];
     s.aop = (uint8_t)t[D3DTSS_ALPHAOP]; s.aa1 = (uint8_t)t[D3DTSS_ALPHAARG1]; s.aa2 = (uint8_t)t[D3DTSS_ALPHAARG2]; s.aa0 = (uint8_t)t[D3DTSS_ALPHAARG0];
@@ -265,17 +281,22 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
     c.src = (uint8_t)(tci >> 16 & 3); c.idx = (uint8_t)(tci & 7); c.count = (uint8_t)(tf & 7); c.proj = (tf & D3DTTFF_PROJECTED) ? 1 : 0;
     // no texture transform with COUNT1 or on pre-transformed vertices (Wine 9.0 utils.c compute_texture_matrix)
     if (c.count <= 1 || vk.rhw) c.count = 0;
+    // (6.2) a program's stage reads its output oTn with n = TEXCOORDINDEX; no generated coordinates and no texture
+    // transform (whether Direct3D 8 applies D3DTSS_TEXTURETRANSFORMFLAGS after a program is not settled here: logged)
+    if (prog) { if (c.count || c.proj || c.src) d8_once("vsprogttf", "a vertex shader program with texture transform flags or generated coordinates on a stage: not applied");
+                c.src = 0; c.count = 0; c.proj = 0; }
     // projected: the coordinates divided by the last one the count gives (the DirectX 8 reference, D3DTTFF_PROJECTED);
     // the game's traces never set it (data/d3d8_scope.json)
     s.tcn = c.proj && c.count ? c.count : 0;
     if (c.proj) d8_once("ttffproj", "D3DTTFF_PROJECTED: executed as the reference describes; not compared with Wine (the game was not seen using it)");
+    if (psprog) { uint8_t tx = s.tex, tn = s.tcn; memset(&s, 0, sizeof s); s.tex = tx; s.tcn = tn; continue; }   // (the ops: none)
     if (s.cop == D3DTOP_BUMPENVMAP || s.cop == D3DTOP_BUMPENVMAPLUMINANCE || s.cop == D3DTOP_PREMODULATE) {
       d8_once("tssop", "texture stage op %u: not implemented (treated as SELECTARG1)", s.cop); s.cop = D3DTOP_SELECTARG1;
     }
   }
   pk.nstages = (uint8_t)ns; vk.ntc = (uint8_t)ns;
   if (ns == 0) { pk.nstages = 0; }
-  pk.specadd = r[D3DRS_SPECULARENABLE] != 0;
+  pk.specadd = !psprog && r[D3DRS_SPECULARENABLE] != 0;     // (a pixel shader program adds what it adds)
   pk.flat = vk.flat = r[D3DRS_SHADEMODE] == D3DSHADE_FLAT;
   pk.alphatest = r[D3DRS_ALPHATESTENABLE] ? (uint8_t)r[D3DRS_ALPHAFUNC] : 0;
   if (pk.alphatest == D3DCMP_ALWAYS) pk.alphatest = 0;
@@ -309,6 +330,9 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
     }
     float fs, fe, fdn; memcpy(&fs, &r[D3DRS_FOGSTART], 4); memcpy(&fe, &r[D3DRS_FOGEND], 4); memcpy(&fdn, &r[D3DRS_FOGDENSITY], 4);
     c.fog[0] = fs; c.fog[1] = fe; c.fog[2] = fdn; c.fog[3] = fe != fs ? 1 / (fe - fs) : 0;
+    // (6.2) a program: its constants c0..c111 are the block's head, the pixel offset after them (d8_exec.cpp gen_vs_prog);
+    // after every other field is written (fog, the last, lies where the offset goes)
+    if (prog) { float fx[4]; memcpy(fx, c.fix, 16); memcpy(&c, st.vsc, 112 * 16); memcpy((uint8_t *)&c + 112 * 16, fx, 16); }
     PSConst &p = D.pc;
     argb4(r[D3DRS_TEXTUREFACTOR], p.tfactor); argb4(r[D3DRS_FOGCOLOR], p.fogcolor);
     // start, end, density, scale = 1 / (end - start), as Wine's get_fog_start_end and shader_glsl_load_fog_uniform:
@@ -318,6 +342,7 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
       if (coordfog || vk.vfog) { s0 = 255; e0 = 0; }
       p.fog[0] = s0; p.fog[1] = e0; p.fog[2] = fdn; p.fog[3] = 1.0f / (e0 - s0); }
     p.aref[0] = (r[D3DRS_ALPHAREF] & 255) / 255.0f;
+    if (psprog) { memcpy(p.c, st.psc, sizeof p.c); pk.prog_lo = (uint8_t)psprog; pk.prog_hi = (uint8_t)(psprog >> 8); }
   }
   // ---- fixed state: descriptions (the executor keeps the D3D11 objects, cached by them)
   {
@@ -426,6 +451,35 @@ HRESULT Dev::ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVert
     }
     if (fan) { idata = fanIdx.data(); D.ibytes = (UINT)fanIdx.size() * 4; }
     fast_ok = false;
+    // up_merge (6.4): a list or strip (as a list: a strip's odd triangles are wound (i, i+2, i+1), as D3D8 flips them;
+    // each triangle keeps vertex i first, the vertex flat shading takes, as in the strip) joins the held draw when the
+    // packets are equal in all but count, vertex bytes and site
+    if (up_merge && kind == 2 && !fan && (type == D3DPT_TRIANGLELIST || type == D3DPT_TRIANGLESTRIP) && D.raster.FillMode == D3D11_FILL_SOLID) {
+      UINT vb = prims * 3 * upStride;
+      uint32_t cap = link->max_payload() - (uint32_t)sizeof D; if (cap > (64u << 10)) cap = 64u << 10;
+      if (vb <= cap) {
+        D.topology = topo(D3DPT_TRIANGLELIST); D.count = prims * 3; D.up_vbytes = vb;
+        bool join = false;
+        if (um_have && um_v.size() + vb <= cap) {
+          XDraw a = um_p, b = D; a.count = b.count = 0; a.up_vbytes = b.up_vbytes = 0; a.site = b.site = 0;
+          join = !memcmp(&a, &b, sizeof a);
+        }
+        if (!join) { up_flush(); um_p = D; um_v.clear(); um_have = true; }
+        else { um_p.count += D.count; um_p.up_vbytes += vb; }
+        size_t at = um_v.size(); um_v.resize(at + vb);
+        const uint8_t *src = (const uint8_t *)upv; uint8_t *dst = um_v.data() + at;
+        if (type == D3DPT_TRIANGLELIST) memcpy(dst, src, vb);
+        else for (UINT i = 0; i < prims; i++) {
+          UINT a = i, b = (i & 1) ? i + 2 : i + 1, c = (i & 1) ? i + 1 : i + 2;
+          memcpy(dst, src + a * upStride, upStride); memcpy(dst + upStride, src + b * upStride, upStride); memcpy(dst + 2 * upStride, src + c * upStride, upStride);
+          dst += 3 * upStride;
+        }
+        um_in++;
+        if (st.stream[0]) { st.stream[0]->Release(); st.stream[0] = nullptr; } st.stride[0] = 0;   // D3D8: unset after a ...UP draw
+        return D3D_OK;
+      }
+    }
+    up_flush();
     uint8_t *w = link->begin(X_DRAW, sizeof D + D.up_vbytes + D.ibytes);
     memcpy(w, &D, sizeof D); memcpy(w + sizeof D, upv, D.up_vbytes); if (D.ibytes) memcpy(w + sizeof D + D.up_vbytes, idata, D.ibytes);
     link->end();

@@ -22,10 +22,10 @@ public:
     uint8_t alphaTestFlags;  // +0x32 bit 0 enables the alpha test (ref 96) in DrawMesh
     uint8_t _pad_33[0x1];
     uint8_t batchCount;  // +0x34 number of per-batch uint16 triangle counts that are drawn one batch at a time
-    uint8_t field_35;  // +0x35
+    uint8_t hasTrailingBatch;  // +0x35 nonzero: draw the triangles left after the counted batches as one final batch
     uint16_t triangleCount;  // +0x36 total triangle count of the mesh drawn as a triangle list
     uint8_t _pad_38[0xCC];
-    uint32_t field_104;  // +0x104
+    uint32_t pModel;  // +0x104 model object drawn by the zone map at this element's matrix
     uint8_t _pad_108[0x18];
     float textureOffsetU;  // +0x120 U translation put into the texture transform
     float textureOffsetV;  // +0x124 V translation put into the texture transform
@@ -37,9 +37,9 @@ public:
 static_assert(sizeof(CMoDistModelElem) == 0x198, "CMoDistModelElem: sizeof");
 static_assert(XI_OFFSETOF(CMoDistModelElem, alphaTestFlags) == 0x32, "CMoDistModelElem: layout");
 static_assert(XI_OFFSETOF(CMoDistModelElem, batchCount) == 0x34, "CMoDistModelElem: layout");
-static_assert(XI_OFFSETOF(CMoDistModelElem, field_35) == 0x35, "CMoDistModelElem: layout");
+static_assert(XI_OFFSETOF(CMoDistModelElem, hasTrailingBatch) == 0x35, "CMoDistModelElem: layout");
 static_assert(XI_OFFSETOF(CMoDistModelElem, triangleCount) == 0x36, "CMoDistModelElem: layout");
-static_assert(XI_OFFSETOF(CMoDistModelElem, field_104) == 0x104, "CMoDistModelElem: layout");
+static_assert(XI_OFFSETOF(CMoDistModelElem, pModel) == 0x104, "CMoDistModelElem: layout");
 static_assert(XI_OFFSETOF(CMoDistModelElem, textureOffsetU) == 0x120, "CMoDistModelElem: layout");
 static_assert(XI_OFFSETOF(CMoDistModelElem, textureOffsetV) == 0x124, "CMoDistModelElem: layout");
 static_assert(XI_OFFSETOF(CMoDistModelElem, textureTransformFlags) == 0x17B, "CMoDistModelElem: layout");

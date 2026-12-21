@@ -39,10 +39,15 @@ enum : uint16_t {
                      // uploads them (mip_exec, 22 Nov)
   X_PASS_SHADER,     // sync: XPassShader, then a pixel shader's HLSL source (entry ps) -> hr (a mod's shader pass:
                      // D8ON11_PassShader, docs/DEVKIT.md D3b)
-  X_PASS             // XPass, then nconst float4 constants: one full-screen draw of that shader into dst, src at t0
+  X_PASS,            // XPass, then nconst float4 constants: one full-screen draw of that shader into dst, src at t0
+  X_VSPROG,          // XVsProg, then a vertex shader program's HLSL statements (d8_vsh.cpp): kept by its number, which
+                     // VSKey.prog_lo/prog_hi name (6.2, 14 Dec; numbers are never used twice)
+  X_PSPROG           // XVsProg (the same layout), then a pixel shader program's statements (d8_vsh.cpp psh_translate),
+                     // by the number PSKey.prog names (6.2, 15 Dec)
 };
+struct XVsProg { uint32_t prog, bytes; };
 struct XMips { uint32_t id, fmt, w, h, levels; };
-enum : uint32_t { XDRAW_HEAD = 3024, XDRAW_TAIL = 176 };   // offsetof(XDraw, stream), and the rest (asserted below)
+enum : uint32_t { XDRAW_HEAD = 3156, XDRAW_TAIL = 176 };   // offsetof(XDraw, stream), and the rest (asserted below)
 #define X_BACKBUFFER 1u
 
 struct XHdr { uint16_t op, pad; uint32_t bytes; };              // bytes: the payload's, before padding
@@ -100,14 +105,18 @@ struct XSkin { uint32_t pos, nrm, src, nbones; };
 enum VFmt : uint8_t { V_F1, V_F2, V_F3, V_F4, V_COLOR, V_UBYTE4, V_SHORT2, V_SHORT4 };
 struct VElem { uint8_t sem, idx, stream, fmt; uint16_t off; };
 struct VSKey {
-  uint8_t nel; VElem el[16];
+  // prog_lo (here) and prog_hi (at the end), in what were padding bytes: the vertex shader program's number (X_VSPROG),
+  // 0 for the fixed-function pipeline (6.2)
+  uint8_t nel, prog_lo; VElem el[16];
   uint8_t rhw, lighting, nlights, ltype[8];
   uint8_t matsrc[4];                      // diffuse, specular, ambient, emissive: 0 material, 1 vertex diffuse, 2 vertex specular
   uint8_t specular, localviewer, normalize;
   uint8_t fogsrc, flat, tween;            // the fog coordinate (FOG_* below); flat shading; D3DVBF_TWEENING
   uint8_t vfog;                           // vertex fog: 0 none, else the factor made per vertex (1 linear, 2 exp, 3 exp2)
   uint8_t ntc; struct { uint8_t src, idx, count, proj; } tc[8];   // per stage: 0 passthru, 1 cs normal, 2 cs position, 3 cs reflection
+  uint8_t prog_hi;
 };
+inline uint32_t vk_prog(const VSKey &k) { return (uint32_t)k.prog_lo | (uint32_t)k.prog_hi << 8; }
 // The fog model (Wine 9.0 wined3d: utils.c wined3d_ffp_get_vs_settings / wined3d_ffp_get_fs_settings /
 // get_fog_start_end, glsl_shader.c shader_glsl_generate_fog_code): the vertex shader gives one coordinate, the pixel
 // shader turns it into the factor with the table mode if set, else the vertex mode, linearly from FOGSTART/FOGEND or by
@@ -125,6 +134,7 @@ struct PSKey {
   // a test only (D8ON11_TEST_TIES; zero otherwise): bit i set when stage i's MINFILTER / MAGFILTER is POINT, its
   // MIPFILTER LINEAR
   uint8_t tie_minpt, tie_magpt, tie_miplin;
+  uint8_t prog_lo, prog_hi, pad_[2];    // a pixel shader program's number (X_PSPROG), 0 for the fixed-function stages (6.2)
 };
 // the constants (one buffer per stage; float4 rows)
 struct VSConst {
@@ -136,7 +146,7 @@ struct VSConst {
   float ldiff[8][4], lspec[8][4], lamb[8][4], lpos[8][4], ldir[8][4], latt[8][4], lspot[8][4];
   float fog[4];                               // start, end, density, 1/(end-start)
 };
-struct PSConst { float tfactor[4], fogcolor[4], fog[4], aref[4]; };
+struct PSConst { float tfactor[4], fogcolor[4], fog[4], aref[4]; float c[8][4]; };   // c: a pixel shader program's c0..c7 (6.2)
 
 enum : uint32_t { XD_DRAW = 0, XD_INDEXED = 1, XD_UP = 2, XD_UP_INDEXED = 3, XD_INLINE_INDEXED = 4 };
 struct XDraw {
@@ -158,9 +168,11 @@ struct XDraw {
 static_assert(sizeof(XHdr) == 8 && sizeof(XInit) == 32 && sizeof(XTex) == 32 && sizeof(XUpTex) == 32 && sizeof(XOption) == 12 &&
               sizeof(XSnap) == 20 && sizeof(SnapSlot) == 16 + SNAP_BYTES, "the stream's layout");
 static_assert(sizeof(XSkinVtx) == 64 && sizeof(XSkin) == 16, "gpu skinning's layout");
-static_assert(sizeof(XPassShader) == 8 && sizeof(XPass) == 36, "the shader pass's layout");
-static_assert(sizeof(VElem) == 6 && sizeof(VSKey) == 154 && sizeof(PSKey) == 96, "the keys' layout");
+static_assert(sizeof(XPassShader) == 8 && sizeof(XPass) == 36 && sizeof(XVsProg) == 8, "the shader pass's and program's layout");
+static_assert(sizeof(VElem) == 6 && sizeof(VSKey) == 154 && sizeof(PSKey) == 100, "the keys' layout");
 // the draw packet, as both builds lay it out (checked with i686 MinGW-w64 g++ and zig 0.16.0 clang for aarch64-windows)
 static_assert(XDRAW_HEAD == offsetof(XDraw, stream) && XDRAW_HEAD + XDRAW_TAIL == sizeof(XDraw), "the draw packet's head and tail");
-static_assert(sizeof(XDraw) == 3200 && offsetof(XDraw, vc) == 252 && offsetof(XDraw, blend) == 2124 &&
-              offsetof(XDraw, stage) == 2512 && offsetof(XDraw, stream) == 3024, "the draw packet's layout");
+// (15 Dec, 6.2: 3332 bytes, from 3200: PSKey's program number and PSConst's c0..c7; measured with a probe built from
+// these headers, then pinned here)
+static_assert(sizeof(XDraw) == 3332 && offsetof(XDraw, vc) == 256 && offsetof(XDraw, pc) == 2064 && offsetof(XDraw, blend) == 2256 &&
+              offsetof(XDraw, stage) == 2644 && offsetof(XDraw, stream) == 3156, "the draw packet's layout");

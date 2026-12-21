@@ -4,6 +4,7 @@
 // copies and read-backs, and keeps every state the game sets and reads back, state blocks included. Milestone 2
 // executes draws through generated shaders (d8_ff.cpp).
 #include "d8.h"
+#include "d8_vsh.h"
 #include "d8_mip.h"
 #include "d8_skin.h"
 static Dev *g_skin_dev;
@@ -151,13 +152,23 @@ HRESULT Dev::init(D8 *o, HWND focus, DWORD beh, D3DPRESENT_PARAMETERS *p) { sgen
                     d8_log("draw_merge=1: consecutive indexed list draws equal in all but their buffers and range are drawn as one"); }
     if (ab.on && ab.key == OPT_MERGE && !ab.merge) { ab.on = 0; d8_log("exec_ab_lever=merge: needs draw_merge=1 at the start: the A/B is off"); }
     // draw_delta (11 Nov): a buffer draw made while no state has changed since the last one sends only the packet's
-    // tail (176 bytes) instead of building and sending all 3,200 (the owner's run of 16 Nov: 2.3 us of the game's
+    // tail (176 bytes) instead of building and sending all 3,332 (the owner's run of 16 Nov: 2.3 us of the game's
     // thread a draw). 0 (the default until it is measured in the game): off. D8ON11_DRAW_DELTA overrides.
     { int dd = (int)GetPrivateProfileIntA("d3d8on11", "draw_delta", 0, ini);
       ne = GetEnvironmentVariableA("D8ON11_DRAW_DELTA", env, sizeof env);
       if (ne > 0 && ne < sizeof env) dd = atoi(env);
       draw_delta = dd != 0;
       if (draw_delta) d8_log("draw_delta=1: a buffer draw with no state changed since the last sends only its buffers and range"); }
+    // up_merge (6.4, 14 Dec; d8_ff.cpp): consecutive DrawPrimitiveUP triangle lists and strips (solid fill) whose packets
+    // are equal in all but their vertices go to the executor as one list draw: the game draws text a glyph at a time and
+    // UI quads one by one this way (ROADMAP P2.2: 582 of Font_DrawGlyphQuad's 598 calls a frame repeat the state). 0 (the
+    // default until it is measured in the game): off. D8ON11_UP_MERGE overrides.
+    { int um = (int)GetPrivateProfileIntA("d3d8on11", "up_merge", 0, ini);
+      ne = GetEnvironmentVariableA("D8ON11_UP_MERGE", env, sizeof env);
+      if (ne > 0 && ne < sizeof env) um = atoi(env);
+      up_merge = um != 0;
+      if (up_merge) { link->pre = [](void *d) { ((Dev *)d)->up_flush(); }; link->pre_ctx = this;
+                      d8_log("up_merge=1: consecutive DrawPrimitiveUP list and strip draws equal in all but their vertices are sent as one"); } }
     // gpu_skin (11 Nov; d8_skin.h): D8ON11_Skin takes skinning jobs from a mod; the vertex shader then makes each
     // vertex from a static source and a bone palette, and the game's thread neither skins nor uploads. 0 (the default
     // until it is measured in the game): every job is refused. D8ON11_GPU_SKIN overrides.
@@ -215,6 +226,13 @@ HRESULT Dev::init(D8 *o, HWND focus, DWORD beh, D3DPRESENT_PARAMETERS *p) { sgen
     ne = GetEnvironmentVariableA("D8ON11_PRESENT_INTERVAL", env, sizeof env);
     if (ne > 0 && ne < sizeof env) strcpy(pv, env);
     present_force = pv[0] >= '0' && pv[0] <= '4' && !pv[1] ? pv[0] - '0' : -1; }
+  // fullscreen: what a full-screen request (Windowed FALSE) becomes. borderless (the default, 15 Dec, build plan 6.3):
+  // the device's window covers its monitor and the back buffer is stretched to it (Dev::fs_cover); window: the window is
+  // left as the game made it (as before 15 Dec). D8ON11_FULLSCREEN overrides it
+  { char fv[16] = "borderless"; GetPrivateProfileStringA("d3d8on11", "fullscreen", "borderless", fv, sizeof fv, ini);
+    ne = GetEnvironmentVariableA("D8ON11_FULLSCREEN", env, sizeof env);
+    if (ne > 0 && ne < sizeof env) strcpy(fv, env);
+    fs_borderless = _stricmp(fv, "window") != 0; fs_mode = !_stricmp(fv, "mode"); }
   sync = present_interval(*p, "CreateDevice");
   HRESULT hr = make_swap(false);
   if (FAILED(hr) && strcmp(link->name(), "thread") && strcmp(link->name(), "direct")) {
@@ -264,8 +282,83 @@ uint32_t Dev::present_interval(const D3DPRESENT_PARAMETERS &p, const char *at) {
   if (present_force >= 0) d8_log("%s: the game's parameters map to SyncInterval %u (%s); present_interval=%d is used instead", at, g, why, present_force);
   return v;
 }
+// ---- full screen as a borderless window (15 Dec, build plan 6.3) ------------------------------------------------------
+// Direct3D 8's full screen changes the display mode to the back buffer's size; d3d8on11 renders windowed (DXGI, Windowed
+// TRUE), so the game's window stays the size it was made. FFXiMain (6A995428) in window mode 0, the one it passes to
+// Direct3D as full screen (NAMES.md, App_WinMain): App_CreateMainWindow 0x100165B0 makes a WS_POPUP|WS_VISIBLE window,
+// exstyle WS_EX_TOPMOST (its default style globals 0x103505A8 = 0x92000000, 0x103505A4 = 8, which mode 0 leaves as
+// they are), at CW_USEDEFAULT (0x80000000, 0,0 for a pop-up), the size of registry values 0001/0002 (0x10456A58,
+// 0x10456C08). In mode 0 it never moves or sizes the window again: its one MoveWindow (0x10016C36) and its
+// WM_WINDOWPOSCHANGING branch (0x1001691C) are skipped in mode 0. With fullscreen=borderless the window is made to
+// cover its monitor (styles that draw a frame are taken off; the game's own window has none) and DXGI stretches the
+// back buffer to it. The mouse: in mode 0 the game reads DirectInput's relative mouse unless its hardware-mouse option
+// is on (INPUT.md 2); with that option its window procedure (0x100016C0, the branch at 0x10001907) takes WM_MOUSE*
+// client pixels as they are, as in a display mode of the back buffer's size. So the window's mouse messages are
+// scaled from the client size to the back buffer's (fs_proc) when the two differ. Not checked on Windows (15 Dec).
+//
+// fullscreen=mode (15 Dec, the owner asked for exclusive as well): the display mode of the window's monitor is changed
+// to the back buffer's size (ChangeDisplaySettingsExA, CDS_FULLSCREEN: Windows puts the mode back when the process
+// ends), FullScreen_RefreshRateInHz as the frequency when it is not 0, and the window covers the monitor in that mode,
+// so nothing is stretched. Done on the game's thread, not through DXGI's SetFullscreenState: that one sends messages to
+// the window from the executor's thread while the game's thread can be waiting on the executor. When the game loses the
+// foreground (WM_ACTIVATEAPP 0) the desktop's mode is put back; when it has it again the mode is changed again. A mode
+// the display refuses is logged, and the window is then borderless and stretched as with fullscreen=borderless. The
+// device is never lost: its resources do not depend on the display mode.
+static char g_fs_mon[CCHDEVICENAME]; static DEVMODEA g_fs_dm; static bool g_fs_want, g_fs_changed;
+static bool fs_mode_set(bool on) {
+  if (on == g_fs_changed) return true;
+  LONG r = ChangeDisplaySettingsExA(g_fs_mon, on ? &g_fs_dm : NULL, NULL, on ? CDS_FULLSCREEN : 0, NULL);
+  if (r == DISP_CHANGE_SUCCESSFUL) g_fs_changed = on;
+  d8_log("full screen (fullscreen=mode): %s %s: %s (%ld)", on ? "display mode changed to" : "the desktop's display mode put back on", g_fs_mon,
+         r == DISP_CHANGE_SUCCESSFUL ? "done" : "refused", (long)r);
+  if (on) d8_log("  asked %lux%lu%s", (unsigned long)g_fs_dm.dmPelsWidth, (unsigned long)g_fs_dm.dmPelsHeight, (g_fs_dm.dmFields & DM_DISPLAYFREQUENCY) ? " at the refresh rate the game asked" : "");
+  return r == DISP_CHANGE_SUCCESSFUL;
+}
+static void fs_fit(HWND h) {
+  HMONITOR mon = MonitorFromWindow(h, MONITOR_DEFAULTTOPRIMARY); MONITORINFO mi; memset(&mi, 0, sizeof mi); mi.cbSize = sizeof mi;
+  if (mon && GetMonitorInfoA(mon, &mi)) SetWindowPos(h, NULL, mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+static HWND g_fs_wnd; static WNDPROC g_fs_prev; static volatile LONG g_fs_bw, g_fs_bh;
+static LRESULT CALLBACK fs_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
+  if (h == g_fs_wnd && m == WM_ACTIVATEAPP && g_fs_want) { if (fs_mode_set(w != 0)) fs_fit(h); }
+  // WM_MOUSEMOVE .. WM_MBUTTONDBLCLK and the X buttons carry client pixels; the wheels (0x20A, 0x20E) carry screen ones
+  if (h == g_fs_wnd && ((m >= 0x200 && m <= 0x209) || (m >= 0x20B && m <= 0x20D))) {
+    RECT c; LONG bw = g_fs_bw, bh = g_fs_bh;
+    if (bw > 0 && bh > 0 && GetClientRect(h, &c) && c.right > 0 && c.bottom > 0 && (c.right != bw || c.bottom != bh)) {
+      int x = (short)LOWORD(l), y = (short)HIWORD(l);
+      l = MAKELPARAM((WORD)(short)MulDiv(x, bw, c.right), (WORD)(short)MulDiv(y, bh, c.bottom));
+    }
+  }
+  return CallWindowProcA(g_fs_prev, h, m, w, l);
+}
+void Dev::fs_cover() {
+  HMONITOR mon = MonitorFromWindow(wnd, MONITOR_DEFAULTTOPRIMARY); MONITORINFOEXA mx; memset(&mx, 0, sizeof mx); mx.cbSize = sizeof mx;
+  if (fs_mode && mon && GetMonitorInfoA(mon, (MONITORINFO *)&mx)) {
+    memcpy(g_fs_mon, mx.szDevice, sizeof g_fs_mon);
+    memset(&g_fs_dm, 0, sizeof g_fs_dm); g_fs_dm.dmSize = sizeof g_fs_dm;
+    g_fs_dm.dmPelsWidth = pp.BackBufferWidth; g_fs_dm.dmPelsHeight = pp.BackBufferHeight; g_fs_dm.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT;
+    if (pp.FullScreen_RefreshRateInHz) { g_fs_dm.dmDisplayFrequency = pp.FullScreen_RefreshRateInHz; g_fs_dm.dmFields |= DM_DISPLAYFREQUENCY; }
+    g_fs_changed = false; g_fs_want = fs_mode_set(true);     // a Reset to another size changes the mode again
+    if (!g_fs_want) d8_log("full screen (fullscreen=mode): the mode was refused: a borderless window, stretched, instead");
+  }
+  MONITORINFO mi; memset(&mi, 0, sizeof mi); mi.cbSize = sizeof mi;
+  if (!mon || !GetMonitorInfoA(mon, &mi)) { d8_log("full screen: the window's monitor could not be read (error %lu): rendered windowed", (unsigned long)GetLastError()); return; }
+  const RECT &r = mi.rcMonitor;
+  LONG st = GetWindowLongA(wnd, GWL_STYLE), ns = (st & ~(LONG)(WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX)) | (LONG)WS_POPUP;
+  if (ns != st) SetWindowLongA(wnd, GWL_STYLE, ns);
+  g_fs_bw = (LONG)pp.BackBufferWidth; g_fs_bh = (LONG)pp.BackBufferHeight;
+  BOOL ok = SetWindowPos(wnd, NULL, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+  if (!g_fs_prev) { g_fs_wnd = wnd; g_fs_prev = (WNDPROC)(void *)SetWindowLongPtrA(wnd, GWLP_WNDPROC, (LONG_PTR)(void *)fs_proc); }
+  d8_log("full screen was asked (fullscreen=%s): the window covers its monitor, %ldx%ld at %ld,%ld (SetWindowPos %s%s); "
+         "the %ux%u back buffer %s; mouse messages are scaled to the back buffer when the sizes differ%s",
+         g_fs_want ? "mode" : "borderless", (long)(r.right - r.left), (long)(r.bottom - r.top), (long)r.left, (long)r.top, ok ? "ok" : "failed",
+         ns != st ? ", frame styles taken off" : "", pp.BackBufferWidth, pp.BackBufferHeight, g_fs_want ? "fills it (the display mode was changed)" : "is stretched to it",
+         !g_fs_prev ? " (not: the window procedure could not be replaced)" : g_fs_wnd != wnd ? " (not: only the first window's are, and this is another)" : "");
+}
 HRESULT Dev::make_swap(bool resize) { sgen++;
-  if (!pp.Windowed) d8_once("fullscreen", "full screen was asked: rendered windowed");
+  if (!pp.Windowed && !fs_borderless) d8_once("fullscreen", "full screen was asked: rendered windowed (fullscreen=window)");
+  if (!pp.Windowed && fs_borderless && pp.BackBufferWidth && pp.BackBufferHeight) fs_cover();
+  else if (!pp.Windowed && fs_borderless) d8_once("fullscreen0", "full screen was asked with a back buffer size of 0: rendered windowed");
   RECT cr; GetClientRect(wnd, &cr);
   if (!pp.BackBufferWidth) pp.BackBufferWidth = cr.right > 0 ? cr.right : 1;     // D3D8: 0 in windowed mode is the client area
   if (!pp.BackBufferHeight) pp.BackBufferHeight = cr.bottom > 0 ? cr.bottom : 1;
@@ -358,6 +451,7 @@ ULONG Dev::AddRef() { return InterlockedIncrement(&ref); }
 ULONG Dev::Release() {
   LONG n = InterlockedDecrement(&ref);
   if (n) return n;
+  if (g_fs_want) { g_fs_want = false; fs_mode_set(false); }  // fullscreen=mode: the desktop's mode back with the device
   d8_log("device released: %llu draws, %llu of them not executed", (unsigned long long)draws, (unsigned long long)drawsNotExecuted);
   { extern void mip_worker_stop(Dev *); mip_worker_stop(this); }
   if (gpu_skin) d8_log("gpu skin totals: %llu jobs, %llu palettes sent, %llu sources made, %llu refused, %llu draws not made", (unsigned long long)skin_jobs,
@@ -367,6 +461,8 @@ ULONG Dev::Release() {
                         snap_next, (unsigned)SNAP_SLOTS, snap_hits, snap_misses, snap_notyet);
   if (mipmaps) d8_log("mipmaps totals: levels built whole %llu times, in part %llu times, %.1f ms in all, the longest %.2f ms; %llu textures with made levels, %llu dropped",
                       (unsigned long long)mip_built_t, (unsigned long long)mip_parts_t, mip_ms_t, mip_ms_max_t, (unsigned long long)mip_textures, (unsigned long long)mip_dropped);
+  if (up_merge) { up_flush(); link->pre = nullptr;
+    d8_log("up merge totals: %llu DrawPrimitiveUP draws taken, sent as %llu", (unsigned long long)um_in, (unsigned long long)um_out); }
   if (draw_delta) d8_log("draw delta totals: %llu draws sent as deltas, %llu in full", (unsigned long long)delta_tot, (unsigned long long)full_tot);
   for (Block *b : blocks) delete b;
   st.vs = 0; defaults();
@@ -592,6 +688,13 @@ HRESULT Dev::CopyRects(IDirect3DSurface8 *src, const RECT *rects, UINT n, IDirec
     RECT r = rects && n ? rects[i] : whole; POINT p = pts ? pts[i] : POINT{r.left, r.top};
     if (!rects || !n) p = zero;
     bool sg = s->kind != SK_IMAGE && s->id, dg = d->kind != SK_IMAGE && d->id;
+    TexCore *stc = s->kind == SK_TEXLEVEL ? core_of(s) : nullptr, *dtc = d->kind == SK_TEXLEVEL ? core_of(d) : nullptr;
+    // (6.3) a decoded block texture (d8.h, TexCore::decoded) is A8R8G8B8 on the GPU: a GPU copy or read back of its
+    // blocks cannot be made there
+    if (((sg && stc && stc->decoded) || (sg && dg && dtc && dtc->decoded))) {
+      d8_once("bccopy", "CopyRects to or from the GPU copy of a block texture not in whole 4x4 blocks (decoded): refused (first case logged)");
+      return D3DERR_INVALIDCALL;
+    }
     if (sg && dg) {                                           // GPU to GPU
       XCopy c = {s->xref(), d->xref(), r.left, r.top, r.right, r.bottom, p.x, p.y}; link->put(X_COPY, &c, sizeof c);
       d->wseq++;
@@ -633,13 +736,14 @@ HRESULT Dev::CopyRects(IDirect3DSurface8 *src, const RECT *rects, UINT n, IDirec
         for (UINT y = 0; y < rows; y++) memcpy(&rowsdata[(size_t)y * rowb], src + (size_t)y * sp, rowb);
         XUpTex u = {d->id, d->kind == SK_TEXLEVEL ? D3D11CalcSubresource(d->level, d->face, levels) : 0u, (uint32_t)p.x, (uint32_t)p.y,
                     (uint32_t)(r.right - r.left), (uint32_t)(r.bottom - r.top), rowb, rows};
-        link->upload_tex(u, rowsdata.data(), d->w, d->h, bw);
+        if (!(dtc && dtc->decoded)) link->upload_tex(u, rowsdata.data(), d->w, d->h, bw);
         // a texture level's CPU copy is what LockRect reads and UnlockRect sends whole: it gets the rows too
         if (TexCore *tc = d->kind == SK_TEXLEVEL ? core_of(d) : nullptr) {
           std::vector<uint8_t> &lv = tc->cpu[d->face * tc->levels + d->level];
           UINT dp = d8_pitch(d->fmt, d->w);
           if (lv.size() < (size_t)dp * d8_rows(d->fmt, d->h)) lv.resize((size_t)dp * d8_rows(d->fmt, d->h), 0);
           for (UINT y = 0; y < rows; y++) memcpy(&lv[(size_t)(p.y / bw + y) * dp + d8_pitch(d->fmt, (UINT)p.x)], &rowsdata[(size_t)y * rowb], rowb);
+          if (tc->decoded) tc->send(d->face, d->level);        // (6.3) the level decoded whole from its CPU copy
           if (tc->mipped && d->level == 0 && d->face == 0) {     // mipmaps: level 0 changed, its levels with it (the part copied)
             RECT dr = {p.x, p.y, p.x + (r.right - r.left), p.y + (r.bottom - r.top)}; tc->dirty(&dr); tc->build_mips(); }
         }
@@ -805,6 +909,8 @@ static void copy_block(State &to, const State &from, Block &b) {
   if (b.mat) to.mat = from.mat;
   for (int i = 0; i < 6; i++) if (b.clip[i]) memcpy(to.clip[i], from.clip[i], 16);
   if (b.palette) to.palette = from.palette;
+  for (int i = 0; i < 256; i++) if (b.vsc[i]) memcpy(to.vsc[i], from.vsc[i], 16);
+  for (int i = 0; i < 8; i++) if (b.psc[i]) memcpy(to.psc[i], from.psc[i], 16);
   for (int n = 0; n < 16; n++) if (b.stream[n]) { rebind(to.stream[n], from.stream[n]); to.stride[n] = from.stride[n]; }
   if (b.ib) { rebind(to.ib, from.ib); to.baseVertex = from.baseVertex; }
   if (b.vs) to.vs = from.vs;
@@ -859,7 +965,7 @@ HRESULT Dev::DeleteStateBlock(DWORD t) { sgen++;
 // texture stage state 1..28 but 12 (not defined), and the index buffer (not in the documentation's list). The pixel and
 // vertex blocks: the lists below, the pixel shader (pixel) or the lights, their enables and the vertex shader (vertex);
 // neither takes a texture, transform, clip plane, material, viewport, stream, index buffer or palette. Shader constants
-// are in all three, but ours keeps none (SetVertexShaderConstant is not implemented: the game sets none)
+// are in all three: the vertex and pixel shader constants (6.2) go into every type here
 static const uint8_t SB_RS_ALL[] = {7, 8, 9, 10, 14, 15, 16, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 34, 35, 36, 37, 38, 40,
   47, 48, 52, 53, 54, 55, 56, 57, 58, 59, 60, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 139, 140, 141, 142, 143,
   145, 146, 147, 148, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 166, 167, 168, 170, 171, 172, 173};
@@ -881,6 +987,7 @@ HRESULT Dev::CreateStateBlock(D3DSTATEBLOCKTYPE type, DWORD *tok) { sgen++;
     memset(b->clip, 1, sizeof b->clip); b->vp = b->mat = b->palette = b->ib = true;
   }
   b->vs = !px; b->ps = !vx;
+  memset(b->vsc, 1, sizeof b->vsc); memset(b->psc, 1, sizeof b->psc);   // "Shader constants are in all three" (above)
   if (!px) for (size_t i = 0; i < st.light.size(); i++) b->lights.push_back((int)i);
   copy_block(b->s, st, *b);
   blocks.push_back(b); *tok = (DWORD)blocks.size();
@@ -904,28 +1011,102 @@ HRESULT Dev::CreateVertexShader(const DWORD *decl, const DWORD *code, DWORD *h, 
   if (!decl || !h) return D3DERR_INVALIDCALL;
   VShader v; v.used = true; v.fvf = 0;
   v.decl.assign(decl, decl + decl_len(decl));
-  if (code) v.code.assign(code, code + code_len(code));
+  if (code) {
+    v.code.assign(code, code + code_len(code));
+    // (6.2) a program: its statements go to the executor once, under a number never used again (d8_vsh.cpp)
+    std::string body;
+    if (!vsh_translate(v.code.data(), v.code.size(), body, v.why)) {
+      d8_once(("vsprog" + v.why).c_str(), "CreateVertexShader: a program not translated (%s): its draws are skipped", v.why.c_str());
+    } else if (vsprog_next > 0xFFFF) {
+      v.why = "more than 65535 programs made"; d8_once("vsprogmax", "CreateVertexShader: %s: its draws are skipped", v.why.c_str());
+    } else {
+      v.prog = vsprog_next++;
+      XVsProg x = {v.prog, (uint32_t)body.size()}; link->put(X_VSPROG, &x, sizeof x, body.data(), (uint32_t)body.size());
+      d8_once("vsprogok", "CreateVertexShader: a vs.1.x program translated (first case logged; %u statements' bytes)", (unsigned)body.size());
+    }
+  }
   vshaders.push_back(v);
   *h = (DWORD)((vshaders.size() - 1) << 1) | 1;              // D3D8 handles have bit 0 set; FVF codes never do
   return D3D_OK;
 }
 HRESULT Dev::SetVertexShader(DWORD h) { sgen++;
-  if (h & 1) { size_t i = h >> 1; if (i >= vshaders.size() || !vshaders[i].used) return D3DERR_INVALIDCALL; }
+  if (h & 1) { size_t i = h >> 1; if (i >= vshaders.size() || !vshaders[i].used) return D3DERR_INVALIDCALL;
+    // (6.2) constants in the declaration (D3DVSD_CONST): not loaded (when Direct3D 8 loads them is not settled here,
+    // and the game's declarations carry none: docs/FORMATS.md 9); logged
+    const std::vector<DWORD> &d = vshaders[i].decl;
+    for (size_t k = 0; k < d.size(); k++) {
+      DWORD t = d[k], ty = (t & D3DVSD_TOKENTYPEMASK) >> D3DVSD_TOKENTYPESHIFT;
+      if (t == D3DVSD_END()) break;
+      if (ty == D3DVSD_TOKEN_CONSTMEM) { d8_once("declconst", "a vertex shader declaration with constants (D3DVSD_CONST): not loaded"); break; }
+      if (ty == D3DVSD_TOKEN_EXT) k += (t & D3DVSD_EXTCOUNTMASK) >> D3DVSD_EXTCOUNTSHIFT;
+    }
+  }
   TARGET.vs = h; if (rec) rec->vs = true;
   return D3D_OK;
 }
-HRESULT Dev::GetVertexShader(DWORD *h) { if (!h) return D3DERR_INVALIDCALL; *h = st.vs; return D3D_OK; }
-// Pixel shaders: the device makes none (CreatePixelShader is not implemented), so the only handle there is 0, the
-// fixed-function pipeline, which is what draws always use. SetPixelShader(0) succeeds and GetPixelShader answers 0, as
-// Direct3D 8 does on Windows (Wine 9.0's conformance tests, dlls/d3d8/tests: visual.c SetPixelShader(device, 0) ==
-// D3D_OK; device.c GetPixelShader on a new device D3D_OK with handle 0). Any other handle is not one of ours: refused.
-// 17 Nov: FFXIDB.dll (Windower) called SetPixelShader and was refused (owner's log)
-HRESULT Dev::SetPixelShader(DWORD h) {
-  if (!h) return D3D_OK;
-  d8_once("psnonzero", "SetPixelShader(0x%lX): not a handle of this device (no pixel shader is ever made): refused", (unsigned long)h);
-  return D3DERR_INVALIDCALL;
+// (6.2) c0..c255: the caps this device answers with say MaxVertexShaderConst 256 (data/dgvoodoo_caps8.json); a range
+// past them fails. A program reads at most c0..c111 (d8_vsh.cpp: what a draw packet carries)
+HRESULT Dev::SetVertexShaderConstant(DWORD reg, const void *data, DWORD count) { sgen++;
+  if (!data || reg >= 256 || count > 256 - reg) return D3DERR_INVALIDCALL;
+  memcpy(TARGET.vsc[reg], data, 16u * count);
+  if (rec) for (DWORD i = 0; i < count; i++) rec->vsc[reg + i] = true;
+  return D3D_OK;
 }
-HRESULT Dev::GetPixelShader(DWORD *h) { if (!h) return D3DERR_INVALIDCALL; *h = 0; return D3D_OK; }
+HRESULT Dev::GetVertexShaderConstant(DWORD reg, void *data, DWORD count) {
+  if (!data || reg >= 256 || count > 256 - reg) return D3DERR_INVALIDCALL;
+  memcpy(data, st.vsc[reg], 16u * count);
+  return D3D_OK;
+}
+HRESULT Dev::GetVertexShader(DWORD *h) { if (!h) return D3DERR_INVALIDCALL; *h = st.vs; return D3D_OK; }
+// Pixel shaders (6.2, 15 Dec): ps.1.0 / ps.1.1 programs (d8_vsh.cpp psh_translate); handle 0 is the fixed-function
+// stages. SetPixelShader(0) succeeds and GetPixelShader on a new device answers 0, as Direct3D 8 does on Windows (Wine
+// 9.0's conformance tests, dlls/d3d8/tests: visual.c SetPixelShader(device, 0) == D3D_OK; device.c GetPixelShader on a
+// new device D3D_OK with handle 0). A handle that is not one of ours is refused (17 Nov: FFXIDB.dll, Windower, called
+// SetPixelShader with one; owner's log). A program not translated is made (the handle works) and its draws are skipped.
+HRESULT Dev::CreatePixelShader(const DWORD *code, DWORD *h) { sgen++;
+  if (!code || !h) return D3DERR_INVALIDCALL;
+  PShader p; p.used = true; p.prog = 0; p.tex = 0;
+  std::string body; size_t n = code_len(code);
+  if (!psh_translate(code, n, body, p.why, &p.tex)) {
+    d8_once(("psprog" + p.why).c_str(), "CreatePixelShader: a program not translated (%s): its draws are skipped", p.why.c_str());
+  } else if (psprog_next > 0xFFFF) {
+    p.why = "more than 65535 programs made"; d8_once("psprogmax", "CreatePixelShader: %s: its draws are skipped", p.why.c_str());
+  } else {
+    p.prog = psprog_next++;
+    XVsProg x = {p.prog, (uint32_t)body.size()}; link->put(X_PSPROG, &x, sizeof x, body.data(), (uint32_t)body.size());
+    d8_once("psprogok", "CreatePixelShader: a ps.1.x program translated (first case logged; %u statements' bytes)", (unsigned)body.size());
+  }
+  pshaders.push_back(p);
+  *h = (DWORD)pshaders.size();
+  return D3D_OK;
+}
+HRESULT Dev::SetPixelShader(DWORD h) { sgen++;
+  if (h && (h > pshaders.size() || !pshaders[h - 1].used)) {
+    d8_once("psnonzero", "SetPixelShader(0x%lX): not a handle of this device: refused", (unsigned long)h);
+    return D3DERR_INVALIDCALL;
+  }
+  TARGET.ps = h; if (rec) rec->ps = true;
+  return D3D_OK;
+}
+HRESULT Dev::GetPixelShader(DWORD *h) { if (!h) return D3DERR_INVALIDCALL; *h = st.ps; return D3D_OK; }
+HRESULT Dev::DeletePixelShader(DWORD h) { sgen++;
+  if (!h || h > pshaders.size() || !pshaders[h - 1].used) return D3DERR_INVALIDCALL;
+  pshaders[h - 1].used = false; pshaders[h - 1].why.clear();
+  if (st.ps == h) st.ps = 0;
+  return D3D_OK;
+}
+// c0..c7: the pixel shader constants ps.1.x has (the DirectX 8.1 reference's register list for ps.1.1-1.4: c0..c7)
+HRESULT Dev::SetPixelShaderConstant(DWORD reg, const void *data, DWORD count) { sgen++;
+  if (!data || reg >= 8 || count > 8 - reg) return D3DERR_INVALIDCALL;
+  memcpy(TARGET.psc[reg], data, 16u * count);
+  if (rec) for (DWORD i = 0; i < count; i++) rec->psc[reg + i] = true;
+  return D3D_OK;
+}
+HRESULT Dev::GetPixelShaderConstant(DWORD reg, void *data, DWORD count) {
+  if (!data || reg >= 8 || count > 8 - reg) return D3DERR_INVALIDCALL;
+  memcpy(data, st.psc[reg], 16u * count);
+  return D3D_OK;
+}
 HRESULT Dev::DeleteVertexShader(DWORD h) { sgen++;
   size_t i = h >> 1;
   if (!(h & 1) || i >= vshaders.size() || !vshaders[i].used) return D3DERR_INVALIDCALL;
@@ -955,7 +1136,8 @@ static void *volatile g_ext_site;
 extern "C" void __stdcall D8ON11_DrawSite(void *ra) { g_ext_site = ra; }
 // the lock flag a mod may pass to IDirect3DSurface8::LockRect of a lockable render target on this device (d8_res.cpp,
 // Surf::LockRect): the export's presence tells the mod this d3d8.dll knows the flag
-extern "C" unsigned __stdcall D8ON11_LockDoNotWait(void) { return D8ON11_LOCK_DONOTWAIT; }
+extern int g_d8_chain;                                   // d8_main.cpp: another DLL's Direct3D 8 is the device (chain mode)
+extern "C" unsigned __stdcall D8ON11_LockDoNotWait(void) { return g_d8_chain ? 0u : D8ON11_LOCK_DONOTWAIT; }  // chained: no flag
 
 // ---- gpu skinning (d8_skin.h) ----------------------------------------------------------------------------------------
 // One job: two of this device's vertex buffers become stand-ins for a skinned mesh. The static source (64 bytes a

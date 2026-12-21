@@ -21,9 +21,10 @@ HRESULT TexCore::init(Dev *d, UINT w_, UINT h_, UINT lv, UINT faces_, DWORD u, D
   }
   UINT full = 1; for (UINT m = w > h ? w : h; m > 1; m >>= 1) full++;
   levels = lv == 0 || lv > full ? full : lv;
-  if (fi.block && ((w & 3) || (h & 3)))
-    d8_once("bcsize", "texture %ux%u in a block format: D3D11 wants the top level in whole 4x4 blocks; created as is, "
-            "behaviour to be checked (first case logged)", w, h);
+  bool odd = fi.block && ((w & 3) || (h & 3));
+  if (odd && !mip_format_ok(f))
+    d8_once("bcsize", "texture %ux%u in block format %lu: D3D11 wants the top level in whole 4x4 blocks and this format is "
+            "not decoded here; created as is (first case logged)", w, h, (unsigned long)f);
   if (pool == D3DPOOL_SYSTEMMEM || pool == D3DPOOL_SCRATCH) {
     d8_once("syspool", "a texture in pool %d: kept on the CPU only (no GPU copy)", (int)pool);
   } else {
@@ -32,11 +33,14 @@ HRESULT TexCore::init(Dev *d, UINT w_, UINT h_, UINT lv, UINT faces_, DWORD u, D
     if (d->mipmaps && pool == D3DPOOL_MANAGED && levels == 1 && faces == 1 && !(usage & (D3DUSAGE_RENDERTARGET | D3DUSAGE_DYNAMIC | D3DUSAGE_DEPTHSTENCIL)) &&
         mip_format_ok(f) && w >= 4 && h >= 4 && !(fi.block && ((w & 3) || (h & 3))))
       { xlevels = full; mipped = true; }
-    XTex t = {id, XT_TEXTURE, w, h, xlevels, faces, (uint32_t)f, usage};
+    // (6.3) a DXT1/3/5 texture not in whole blocks is held by the executor as A8R8G8B8, decoded here (TexCore::send)
+    if (odd && mip_format_ok(f)) { decoded = true; mipped = false; xlevels = levels;
+      d8_once("bcdecode", "texture %ux%u in a block format not in whole 4x4 blocks: decoded to A8R8G8B8 for the GPU (first case logged)", w, h); }
+    XTex t = {id, XT_TEXTURE, w, h, xlevels, faces, (uint32_t)(decoded ? D3DFMT_A8R8G8B8 : f), usage};
     d->link->put(X_TEX, &t, sizeof t);
   }
   cpu.resize(faces * levels); surfs.assign(faces * levels, nullptr);
-  live_b = id ? d8_tex_bytes(f, w, h, xlevels, faces) : 0;
+  live_b = id ? d8_tex_bytes(decoded ? D3DFMT_A8R8G8B8 : f, w, h, xlevels, faces) : 0;
   d8_live_add((usage & (D3DUSAGE_RENDERTARGET | D3DUSAGE_DEPTHSTENCIL)) ? D8L_TARGET : D8L_TEX, live_b);
   return D3D_OK;
 }
@@ -84,15 +88,24 @@ HRESULT TexCore::unlock(UINT face, UINT l) {
   // D3DLOCK_READONLY: "The application will not write" (DirectX 8.1, LockRect): nothing to send
   { UINT sub = face * levels + l; if (sub < readonly.size() && readonly[sub]) { readonly[sub] = 0; return D3D_OK; } }
   if (l >= levels || face >= faces) return D3DERR_INVALIDCALL;
-  if (id) {                                                  // the whole level, as the CPU copy holds it
-    std::vector<uint8_t> &b = cpu[face * levels + l];
-    UINT pitch = d8_pitch(fmt, lw(l)), rows = d8_rows(fmt, lh(l));
-    if (b.size() < (size_t)pitch * rows) b.resize((size_t)pitch * rows, 0);
-    XUpTex u = {id, D3D11CalcSubresource(l, face, xlevels ? xlevels : levels), 0, 0, 0, 0, pitch, rows};
-    dev->link->upload_tex(u, b.data(), lw(l), lh(l), d8_fmt(fmt).block ? 4 : 1);
-    if (mipped && l == 0) build_mips();
-  }
+  if (id) { send(face, l); if (mipped && l == 0) build_mips(); }
   return D3D_OK;
+}
+// a level sent whole to the executor, as the CPU copy holds it (decoded: as A8R8G8B8, mip_decode of its blocks)
+void TexCore::send(UINT face, UINT l) {
+  if (!id || l >= levels || face >= faces) return;
+  std::vector<uint8_t> &b = cpu[face * levels + l];
+  UINT pitch = d8_pitch(fmt, lw(l)), rows = d8_rows(fmt, lh(l));
+  if (b.size() < (size_t)pitch * rows) b.resize((size_t)pitch * rows, 0);
+  UINT sub = D3D11CalcSubresource(l, face, xlevels ? xlevels : levels);
+  if (decoded) {
+    std::vector<uint8_t> px; mip_decode(fmt, lw(l), lh(l), b.data(), px);
+    XUpTex u = {id, sub, 0, 0, 0, 0, lw(l) * 4, lh(l)};
+    dev->link->upload_tex(u, px.data(), lw(l), lh(l), 1);
+    return;
+  }
+  XUpTex u = {id, sub, 0, 0, 0, 0, pitch, rows};
+  dev->link->upload_tex(u, b.data(), lw(l), lh(l), d8_fmt(fmt).block ? 4 : 1);
 }
 // mipmaps (d8_mip.cpp): levels 1 .. xlevels-1 from level 0's CPU copy, sent as the executor's subresources 1 ..
 // A write to part of level 0 (LockRect with a rectangle, CopyRects) makes again only the part of each level it reaches

@@ -12,6 +12,7 @@ XI_API void __thiscall j_OcclusionMng_CreateTarget(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1006C260
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Zeroes an occlusion query member (surface pointer +4, word +2). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall OcclusionQuery_Init(void * self_)
 {
   *(uint32_t *)((int)self_ + 4) = 0;
@@ -99,7 +100,7 @@ XI_API int __thiscall Occlusion_QueryScreenRectImpl(short *self_, float *arg0, i
   *(float *)&frame.i9 = (float)(16 * i6 / (frame.i13 - frame.i11));
   *(float *)&frame.i8 = (float)(16 * i5 / (frame.i12 - frame.i10));
   orig::DrawScreenProbe((int)&frame.i10, arg3, frame.i8, frame.i9, arg4, arg5, arg6, arg7, 0);
-  i7 = orig::Occlusion_ReadbackCount_as_v0(self_, 0);
+  i7 = orig::Occlusion_ReadbackCount(self_, 0);
   (*(IDirect3DDevice8 **)(g_pResourceMng + 0xEBC))->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
   (*(IDirect3DDevice8 **)(g_pResourceMng + 0xEBC))->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
   return i7;
@@ -270,6 +271,7 @@ XI_API int __thiscall Occlusion_ReadbackCount(short *self_, char arg2)
 
 // FUNCTION: FFXIMAIN 0x1006C9B0
 // GATE: PASS -- 100 trials, 94 returned normally, 94 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 94
+// SUMMARY: Creates the 16x16 occlusion target on first use, reads the scene target surface desc, and caches an AddRef'd pointer to the target in the query. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall OcclusionMng_Prepare(uint32_t *self_)
 {
   int result;

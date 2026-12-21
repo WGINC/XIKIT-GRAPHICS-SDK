@@ -18,6 +18,7 @@ XI_API long double __thiscall ElemCurve_EvaluateWithFlag34(void * self_, bits32 
 
 // FUNCTION: FFXIMAIN 0x10054500
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Evaluates the key curve at a time between 0 and 1 by linear interpolation. (naming round r6_unit_prefix, medium confidence)
 XI_API long double __thiscall ElemCurve_Evaluate(void * self_, float arg2)
 {
   float *p1;

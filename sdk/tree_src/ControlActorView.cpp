@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100A5E10
 // GATE: PASS -- 100 trials, 100 returned normally, 63 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the camera for the control actor, first-person or following. (naming round 037_unit_100A57F0, medium confidence)
 XI_API bits32 __cdecl XiControlActor_UpdateCamera(int * arg1)
 {
   void *p1;

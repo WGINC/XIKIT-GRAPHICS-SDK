@@ -11,6 +11,7 @@ XI_API long double __cdecl SqBounds_SumAxis(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1028D9A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets a bounding box to empty (inverted extremes). (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqBounds_Reset(bits32 * arg1)
 {
   *arg1 = 0x7f7fffff;
@@ -24,6 +25,7 @@ XI_API void __cdecl SqBounds_Reset(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1028D9C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a bounding box. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqBounds_Copy(bits32 * arg1, bits32 * arg2)
 {
   *arg1 = *arg2;
@@ -110,6 +112,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) SqBounds_ComputeBounds(float * 
 
 // FUNCTION: FFXIMAIN 0x1028DBB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the centre of a bounding box. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqBounds_GetCenter(float * arg1, float * arg2)
 {
   if (arg1 == (float *)0x0) {

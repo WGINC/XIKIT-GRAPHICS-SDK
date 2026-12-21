@@ -131,6 +131,7 @@ XI_API void __attribute__((stdcall, regparm(3))) EffectOffscreen_FreeSplineSet(b
 
 // FUNCTION: FFXIMAIN 0x10055240
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Zeroes the prev/next/owner fields (+4, +0x10, +0x14) of an intrusive list node. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall LinkNode_Init(void * self_)
 {
   *(uint32_t *)((int)self_ + 0x14) = 0;

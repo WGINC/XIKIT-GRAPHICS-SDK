@@ -86,6 +86,7 @@ void __cdecl CYySoundElem::UpdateQueue()
 
 // FUNCTION: FFXIMAIN 0x10036360
 // GATE: PASS -- 100 trials, 53 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 53
+// SUMMARY: Adds a sound element to the queue unless it is already there. (naming round 014_unit_10035B00, medium confidence)
 bits32 __cdecl CYySoundElem::QueueIfAbsent(int * arg1)
 {
   uint32_t xi_entry_eax = 0;
@@ -300,6 +301,7 @@ bits32 __thiscall CYySoundElem::IsTimerPositive(void * self)
 
 // FUNCTION: FFXIMAIN 0x10036830
 // GATE: PASS -- 100 trials, 84 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 84
+// SUMMARY: Finds the element's value in the sound queue. (naming round 014_unit_10035B00, medium confidence)
 uint32_t __cdecl CYySoundElem::FindInQueue(bits32 * arg1)
 {
   int *p1;
@@ -326,6 +328,7 @@ uint32_t __cdecl CYySoundElem::FindInQueue(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10036870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends the element's value to the sound queue. (naming round 014_unit_10035B00, medium confidence)
 bits32 __cdecl CYySoundElem::AppendToQueue(int * arg1)
 {
   int i1;
@@ -341,6 +344,7 @@ bits32 __cdecl CYySoundElem::AppendToQueue(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x100368B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the sound element's position from the camera. (naming round 014_unit_10035B00, medium confidence)
 bits32 __thiscall CYySoundElem::UpdateFromCamera(void * self)
 {
   float f1;
@@ -389,6 +393,7 @@ bits32 __thiscall CYySoundElem::UpdateFromCamera(void * self)
 
 // FUNCTION: FFXIMAIN 0x10036980
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds the sound element to the head of the active list. (naming round 014_unit_10035B00, medium confidence)
 void __thiscall CYySoundElem::PushActive(void * self)
 {
   *(void **)((int)self + 0x194) = g_104638F8;
@@ -398,6 +403,7 @@ void __thiscall CYySoundElem::PushActive(void * self)
 
 // FUNCTION: FFXIMAIN 0x100369F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a CYySoundElem and sets its default state. (naming round 197_CYySoundElem, medium confidence)
 bits32 __thiscall CYySoundElem::Constructor(void * self)
 {
   orig::CMoElem_Constructor(self);

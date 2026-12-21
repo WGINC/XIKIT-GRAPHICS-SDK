@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x1001A660
 // GATE: PASS -- 100 trials, 100 returned normally, 42 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets motion slot a9 (0-6, 5 dwords each) of a motion queue for an actor, skipping it when the actor rejects motion, and notifies the actor for slot 0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CYyMotionQue::SetSlotMotion(void * self, int * arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7, bits32 arg8, int arg9, bits32 arg10, bits32 arg11)
 {
   uint32_t u1;
@@ -47,7 +48,7 @@ void __thiscall CYyMotionQue::StartMotion(void * self, int arg2, bits32 arg3, bi
     if ((char)u1 != '\0') {
       u1 = *(bits32 *)((int)self + 0x24);
       obj1 = (void *)orig::ResourceHandle_Deref_v1(*(bits32 **)((int)self + 0x34));
-      orig::MotionQueue_ApplyPolicy_as_v0(obj1,arg2,u1,u2,arg4,obj1);
+      orig::MotionQueue_ApplyPolicy(obj1,arg2,u1,u2,arg4,obj1);
     }
   }
   return;
@@ -111,6 +112,7 @@ bits32 __thiscall CYyMotionQue::SampleInto(void * self, int arg2, bits32 arg3)
 
 // FUNCTION: FFXIMAIN 0x1001B2E0
 // GATE: PASS -- 100 trials, 96 returned normally, 157 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 96
+// SUMMARY: Advances the motion queue, finishing or removing entries whose motion has completed. (naming round 085_CYyMotionQue, medium confidence)
 void __thiscall CYyMotionQue::Update(void * self, int * arg2, int arg3)
 {
   int *p1;

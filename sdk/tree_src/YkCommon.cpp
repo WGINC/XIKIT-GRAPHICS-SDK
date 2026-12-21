@@ -23,6 +23,7 @@ XI_API bits32 __thiscall YkCommon_InitFourSlots(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101C7F80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the object's vtable pointer and zeroes its four fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall YkCommon_Construct(void * self_)
 {
   *(uint8_t ***)self_ = &g_10337D44;
@@ -35,6 +36,7 @@ XI_API void __thiscall YkCommon_Construct(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101C8070
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the object's source and data fields and empties its entry array. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall YkCommon_Clear(void * self_)
 {
   orig::DmsgText_Clear(self_);
@@ -47,6 +49,7 @@ XI_API void * __thiscall YkCommon_Clear(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101C80A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the buffer at +0x54 and resets its size and status fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall YkCommon_FreeBuffer(void * self_)
 {
   *(uint32_t *)((int)self_ + 0x50) = 0xffffffff;
@@ -86,6 +89,7 @@ XI_API bits32 __thiscall YkCommon_Load(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101C8260
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets up the object's entry arrays and clears its table source. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall YkCommon_Init(void * self_)
 {
   orig::TextInputFiles_EntriesCtor((void *)((int)self_ + 0xc),0x10);
@@ -151,6 +155,7 @@ XI_API void __thiscall YkCommon_ResizeEntries(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101C8380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads a table's header and row data from a file entry and binds them to the table at +0x58. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall YkCommon_LoadTable(void * self_, int arg2)
 {
   void *obj1;
@@ -318,6 +323,7 @@ XI_API bits32 __cdecl YkCommon_GetIndexed(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101C8C50
 // GATE: PASS -- 100 trials, 62 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 62
+// SUMMARY: Computes a table-driven 32-bit checksum over a byte range. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl YkCommon_Checksum(uint8_t * arg1, int arg2)
 {
   uint32_t u1;
@@ -335,6 +341,7 @@ XI_API uint32_t __cdecl YkCommon_Checksum(uint8_t * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101C8D10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Converts a time value with sub_10314D91, stepping times past 0x7FE8177F back by 28-year cycles and adding the years back to the result. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl YkCommon_TimeToTmWrap28Years(uint32_t arg1)
 {
   int *p1;
@@ -372,6 +379,7 @@ XI_API int __cdecl YkCommon_GetOffset(void)
 
 // FUNCTION: FFXIMAIN 0x101C8DA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Projects the world-space point a1 to integer screen coordinates (rounded) in *a2 and *a3, saving and restoring the VIEW and WORLD transforms. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Gfx_ProjectWorldToScreen(uint32_t *arg1, uint16_t *arg2, uint16_t *arg3)
 {
   char *ViewMatrixPtr;
@@ -409,6 +417,7 @@ XI_API void __cdecl Gfx_ProjectWorldToScreen(uint32_t *arg1, uint16_t *arg2, uin
 
 // FUNCTION: FFXIMAIN 0x101C8FD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats a time value as date and/or time text (by flags in arg2) into a static buffer and returns it. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __cdecl YkCommon_FormatDateTime(uint32_t arg1, bits32 arg2)
 {
   int i1;
@@ -745,6 +754,7 @@ code_101C9A01:
 
 // FUNCTION: FFXIMAIN 0x101C9D50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a string glyph by glyph and returns the end position. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __cdecl YkCommon_DrawString(bits32 arg1, int arg2, bits32 arg3, char * arg4, int arg5)
 {
   uint8_t u1;
@@ -869,6 +879,7 @@ code_101C9F52:
 
 // FUNCTION: FFXIMAIN 0x101CA180
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a string unscaled, truncated to 7 characters with a trailing shape when it is longer than 8 bytes. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl YkCommon_DrawTruncated(bits32 arg1, bits32 arg2, char * arg3, bits32 arg4)
 {
   char c1;
@@ -911,6 +922,7 @@ XI_API int __cdecl YkCommon_DrawTruncated(bits32 arg1, bits32 arg2, char * arg3,
 
 // FUNCTION: FFXIMAIN 0x101CAD00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a bar gauge filled to the first fraction, with a band from the first fraction to the second and an optional marker. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl YkCommon_DrawFractionRange(bits32 arg1, bits32 arg2, void * arg3, void * arg4, float arg5, float arg6, float arg7, float arg8, float arg9, float arg10)
 {
   int i1;
@@ -1034,6 +1046,7 @@ XI_API uint64_t __cdecl YkCommon_DrawSmoothedDefault(bits32 arg1, bits32 arg2, v
 
 // FUNCTION: FFXIMAIN 0x101CB040
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: DrawFractionDefault with the +0x184/+0x98 resources of item 1, the value in the first or second slot. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl YkCommon_DrawFractionItem1A(bits32 arg1, bits32 arg2, float arg3, bits32 arg4)
 {
   int *p1;
@@ -1055,6 +1068,7 @@ XI_API void __cdecl YkCommon_DrawFractionItem1A(bits32 arg1, bits32 arg2, float 
 
 // FUNCTION: FFXIMAIN 0x101CB090
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: DrawSmoothedDefault with the +0x184/+0x98 resources of item 1. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __cdecl YkCommon_DrawSmoothedItem1A(bits32 arg1, bits32 arg2, bits32 arg3, uint8_t * arg4)
 {
   int *p1;
@@ -1068,6 +1082,7 @@ XI_API uint64_t __cdecl YkCommon_DrawSmoothedItem1A(bits32 arg1, bits32 arg2, bi
 
 // FUNCTION: FFXIMAIN 0x101CB1B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: DrawSmoothedDefault with the +0x188/+0x9C resources of item 1. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl YkCommon_DrawSmoothedItem1B(bits32 arg1, bits32 arg2, bits32 arg3, uint8_t * arg4)
 {
   int *p1;
@@ -1080,6 +1095,7 @@ XI_API void __cdecl YkCommon_DrawSmoothedItem1B(bits32 arg1, bits32 arg2, bits32
 
 // FUNCTION: FFXIMAIN 0x101CB230
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: DrawSmoothed with the +0x188/+0x9C resources of item 1. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl YkCommon_DrawSmoothedExItem1B(bits32 arg1, bits32 arg2, bits32 arg3, uint8_t * arg4, float arg5, float arg6, float arg7, float arg8)
 {
   int *p1;
@@ -1093,6 +1109,7 @@ XI_API bits32 __cdecl YkCommon_DrawSmoothedExItem1B(bits32 arg1, bits32 arg2, bi
 
 // FUNCTION: FFXIMAIN 0x101CB430
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a 0..100 value as a fraction and eases the stored displayed value toward the target by 15% per call. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl YkCommon_DrawEasedPercent(bits32 arg1, bits32 arg2, void * arg3, void * arg4, bits32 arg5, bits32 arg6, bits32 arg7, uint8_t * arg8, float arg9, float arg10, float arg11, float arg12)
 {
   uint8_t u1;
@@ -1123,6 +1140,7 @@ XI_API void __cdecl YkCommon_DrawEasedPercent(bits32 arg1, bits32 arg2, void * a
 
 // FUNCTION: FFXIMAIN 0x101CB500
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Unit101C72E0_DrawEasedPercent with all four scales 1.0. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl YkCommon_DrawEasedPercentUnitScale(bits32 arg1, bits32 arg2, void * arg3, void * arg4, bits32 arg5, bits32 arg6, bits32 arg7, uint8_t * arg8)
 {
   orig::YkCommon_DrawEasedPercent(arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,1.0f,1.0f,1.0f,1.0f);
@@ -1131,6 +1149,7 @@ XI_API void __cdecl YkCommon_DrawEasedPercentUnitScale(bits32 arg1, bits32 arg2,
 
 // FUNCTION: FFXIMAIN 0x101CB550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: DrawEasedPercentUnitScale with the +0x184/+0x98 resources of item 1 and colours 0x80001080/0x80801000. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl YkCommon_DrawEasedPercentItem1A(bits32 arg1, bits32 arg2, bits32 arg3, uint8_t * arg4)
 {
   int *p1;
@@ -1143,6 +1162,7 @@ XI_API void __cdecl YkCommon_DrawEasedPercentItem1A(bits32 arg1, bits32 arg2, bi
 
 // FUNCTION: FFXIMAIN 0x101CB770
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a capture on g_pXiCapture for the given rectangle and returns true. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl YkCommon_BeginCapture(bits32 arg1, bits32 arg2, bits32 arg3)
 {
   uint32_t u1;
@@ -1203,6 +1223,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) YkCommon_IsActorField170Is6(bit
 
 // FUNCTION: FFXIMAIN 0x101CC070
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests Unit100D7420 flag 0x100, or (when asked) bit 0x40 at +0x40DAC of the object DAT_104DFD98. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl YkCommon_TestFlags100Or40DAC(bits32 arg1)
 {
   uint32_t u1;
@@ -1352,6 +1373,7 @@ code_101CC395:
 
 // FUNCTION: FFXIMAIN 0x101CC4F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the acter in the table slot whose index is held at 0x10485F7A, or 0. (naming round r5_002_frame, medium confidence)
 XI_API int __cdecl Acter_GetActerAt10485F7A(void)
 {
   int i1;
@@ -1364,6 +1386,7 @@ XI_API int __cdecl Acter_GetActerAt10485F7A(void)
 
 // FUNCTION: FFXIMAIN 0x101CC510
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Acter_GetByIndexAt1FA of the actor from sub_101CC4F0. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl YkCommon_GetCC4F0ActorByIndexAt1FA(void)
 {
   uint32_t u1;
@@ -1376,6 +1399,7 @@ XI_API bits32 __cdecl YkCommon_GetCC4F0ActorByIndexAt1FA(void)
 
 // FUNCTION: FFXIMAIN 0x101CC520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the actor-table entry indexed by the 16-bit field at +0x1FA of the given actor, or 0. (naming round r2_009_unit_101C72E0, medium confidence)
 XI_API bits32 __cdecl Acter_GetByIndexAt1FA(int arg1)
 {
   if ((arg1 != 0) && (*(uint16_t *)(arg1 + 0x1fa) != 0)) {
@@ -1386,6 +1410,7 @@ XI_API bits32 __cdecl Acter_GetByIndexAt1FA(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101CC550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Unit101C72E0_GetActorAt2A0 of the actor from sub_101CC4F0. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl YkCommon_GetCC4F0ActorAt2A0(void)
 {
   uint32_t u1;
@@ -1398,6 +1423,7 @@ XI_API bits32 __cdecl YkCommon_GetCC4F0ActorAt2A0(void)
 
 // FUNCTION: FFXIMAIN 0x101CC560
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the actor whose index the object holds at +0x2A0. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl YkCommon_GetActorAt2A0(int arg1)
 {
   if ((arg1 != 0) && (*(uint16_t *)(arg1 + 0x2a0) != 0)) {

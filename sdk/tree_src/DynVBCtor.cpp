@@ -22,6 +22,7 @@ XI_API bits32 __cdecl DynVBCtor_ReturnZero(void)
 
 // FUNCTION: FFXIMAIN 0x10043DF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a 0x48-byte double-buffered dynamic vertex buffer object (vtable off_1032AFD4) with two 32-byte slots zeroed. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API uint64_t __thiscall DynVB_Constructor(void * self_)
 {
   uint32_t *p1;

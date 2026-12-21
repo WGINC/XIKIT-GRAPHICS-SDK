@@ -59,7 +59,7 @@ XI_API int * __cdecl sqsdGlow_BakeOntoShape(int arg1, int * arg2)
     }
     orig::SqgxDlist_CreateContextList();
     orig::sqDrawableDraw_v1((int)arg2);
-    p1 = orig::sqgxDlistEnd_as_v0();
+    p1 = orig::sqgxDlistEnd();
     p2 =(int*)(orig::SqshDispList_Create());
     p2[0x11] = (int)p1;
     orig::SqBounds_Copy(p2 + 5,arg2 + 5);

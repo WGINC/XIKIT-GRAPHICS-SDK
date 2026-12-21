@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10072ED0
 // GATE: PASS -- 100 trials, 1 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 1
+// SUMMARY: Loads the root resource set into the mesh resource manager and caches well-known system resources (type 27 block with 'vmad','vsim','vcur' entries, and id 52743). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall MeshResourceMng_LoadSystemResources(void * self_, bits32 * arg2)
 {
   bits32 *xi_eax;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1001ABF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a motion queue list with an empty list and a rate of 1.0. (naming round 194_CYyMotionQueList, medium confidence)
 XI_API void __thiscall CYyMotionQueList_Init(void * self_)
 {
   *(uint8_t ***)self_ = &ptr_to_CYyMotionQueList_GetRuntimeClass_1032A210;

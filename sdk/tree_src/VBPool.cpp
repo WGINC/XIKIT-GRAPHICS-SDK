@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006B0C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the global 1192-byte CYyObject-derived pool that DynVB_Create searches for reusable vertex buffers. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void * __thiscall VBPool_Constructor(void * self_)
 {
   int i1;

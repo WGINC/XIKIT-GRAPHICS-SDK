@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1029B100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a Squirrel sort object and initialises it. (naming round 228_sqmdSort, medium confidence)
 XI_API bits32 * __cdecl SqmdSort_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqmdSort_Create(void)
 
 // FUNCTION: FFXIMAIN 0x1029B120
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the sort object's type code, callbacks and defaults. (naming round 228_sqmdSort, medium confidence)
 XI_API void __cdecl SqmdSort_Init(bits32 * arg1)
 {
   *arg1 = 0x1c0003;
@@ -36,6 +38,7 @@ XI_API void __cdecl SqmdSort_Init(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1029B310
 // GATE: PASS -- 100 trials, 28 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 28
+// SUMMARY: Allocates the sort lists a model's data describes. (naming round r2_126_sqmdSort, medium confidence)
 XI_API void __cdecl SqmdSort_AllocLists(int * arg1, int * arg2, int arg3)
 {
   int i1;
@@ -67,6 +70,7 @@ XI_API void __cdecl SqmdSort_AllocLists(int * arg1, int * arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1029B3A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a triangle-strip sort updater for a shape. (naming round r3_035_sqmdSort, medium confidence)
 XI_API int __cdecl SqmdSort_CreateForStrips(int * arg1, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   bits32 *p1;

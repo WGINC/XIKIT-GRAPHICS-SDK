@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102967E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the determinant of a 3 by 3 float matrix. (naming round 213_sqMatrix3, medium confidence)
 XI_API long double __cdecl SqMatrix3_Determinant(float * arg1)
 {
   return (((arg1[8] * *arg1 * arg1[4] +

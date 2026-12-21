@@ -24,6 +24,7 @@ XI_API void __cdecl Chn_ReleaseRefs(uint32_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x1027DCC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Registers a channel item and fills its record. (naming round 211_chn, medium confidence)
 XI_API uint32_t * __cdecl Chn_RegisterItem(uint32_t * arg1, uint32_t arg2)
 {
   int i1;

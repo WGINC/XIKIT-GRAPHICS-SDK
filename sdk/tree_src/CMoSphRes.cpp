@@ -11,6 +11,7 @@ char ** __cdecl CMoSphRes::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x100562B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs CMoSphRes_FixupOffsets on the resource's data at +0x30. (naming round r7_036_CMoSphRes, medium confidence)
 char * CMoSphRes::FixupOffsetsAt30()
 {
   return orig::CMoSphRes_FixupOffsets(((unsigned char *)((char *)this + 0x30)));

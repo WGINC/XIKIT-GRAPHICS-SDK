@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10043E50
 // GATE: PASS -- 100 trials, 56 returned normally, 26 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 56
+// SUMMARY: Releases old buffers and creates N dynamic vertex buffers (or takes cached ones) of given vertex count and FVF. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall DynVB_Create(uint32_t *self_, int arg2, unsigned int FVF, int arg4)
 {
   uint32_t *p1;
@@ -98,6 +99,7 @@ XI_API int __thiscall CMoVuElem_Draw(int *self_, int arg2, int PrimitiveCount, i
 
 // FUNCTION: FFXIMAIN 0x10044010
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reserves N vertices in the current slot's buffer, computing lock offset/size and choosing DISCARD when the ring wraps. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall DynVB_Reserve(void * self_, int arg2)
 {
   int i1;
@@ -119,6 +121,7 @@ XI_API void __thiscall DynVB_Reserve(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10044130
 // GATE: PASS -- 100 trials, 100 returned normally, 81 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Locks the reserved range of the current dynamic VB slot and returns the data pointer. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API uint8_t * __thiscall DynVB_Lock(void * self_)
 {
   int *p1;
@@ -152,6 +155,7 @@ XI_API uint8_t * __thiscall DynVB_Lock(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100441A0
 // GATE: PASS -- 100 trials, 100 returned normally, 81 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Unlocks the current dynamic VB slot. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall DynVB_Unlock(void * self_)
 {
   int *p1;
@@ -186,6 +190,7 @@ XI_API int __thiscall CameraCache_CacheViewProjection(uint32_t *self_)
 
 // FUNCTION: FFXIMAIN 0x10044210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the D3D view transform from the matrix at this+0x10. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Gfx_SetViewMatrixFromField10(int self_)
 {
   return orig::CDx_SetTransform(*(uint32_t ***)(g_pResourceMng + 3528), 2, (const void *)(self_ + 16));
@@ -193,6 +198,7 @@ XI_API int __thiscall Gfx_SetViewMatrixFromField10(int self_)
 
 // FUNCTION: FFXIMAIN 0x10044230
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the D3D view transform from the matrix at this+0x90. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Gfx_SetViewMatrixFromField90(int self_)
 {
   return orig::CDx_SetTransform(*(uint32_t ***)(g_pResourceMng + 3528), 2, (const void *)(self_ + 144));
@@ -200,6 +206,7 @@ XI_API int __thiscall Gfx_SetViewMatrixFromField90(int self_)
 
 // FUNCTION: FFXIMAIN 0x10044270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: One-time init of shared effect render resources: seeds the RNG, creates a 256x256 'cubemap spec' texture/target pair and five dynamic VBs with different FVFs, plus a CYyObject. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API uint32_t * __cdecl Mo_InitSharedRenderResources(void)
 {
   int *p1;
@@ -277,6 +284,7 @@ XI_API uint32_t * __cdecl Mo_InitSharedRenderResources(void)
 
 // FUNCTION: FFXIMAIN 0x10044540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Toggles the +0x45 byte of each dynamic vertex buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall DynVB_ToggleDynVBs(void)
 {
   if (g_pDynVB_FVF42_as_v0 != (void *)0x0) {

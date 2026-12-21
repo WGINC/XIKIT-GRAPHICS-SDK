@@ -22,7 +22,10 @@ struct HbAct {
 };
 // cols: slots in a row (29 Nov; FFXIV's hotbar shapes: 12x1, 6x2, 4x3, 3x4, 2x6, 1x12); vertical is cols == 1 (the old "v").
 // shared: the bar's slots are kept for every job (hotbar_slots.txt), not the job's (FFXIV's "shared" hotbars)
-struct HbBar { int used, slots, x, y, vertical, cols, shared; HbKey key[HB_SLOTS]; };
+// cross (15 Dec, build plan 6.16 / HOTBAR_PLAN C3): an 8-slot bar drawn as FFXIV's cross hotbar, two diamonds (slots
+// 1-4 the d-pad's up, right, down, left; 5-8 Y, B, A, X: the order hb_pad runs them). Drawing only: the slots, their
+// keys, the pad, compact mode and every command work as for any bar; with another slot count it draws by cols.
+struct HbBar { int used, slots, x, y, vertical, cols, shared; HbKey key[HB_SLOTS]; int cross; };
 struct HbConfig {
   int nbars; HbBar bar[HB_BARS];
   char job[16], sub[16];

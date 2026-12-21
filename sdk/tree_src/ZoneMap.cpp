@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x101787C0
 // GATE: PASS -- 100 trials, 98 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Steps a zone-map area load through its states, binding the mesh resource once it is resident. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_UpdateLoadState(void * self_)
 {
   int *p1;
@@ -73,6 +74,7 @@ XI_API void __thiscall ZoneMap_UpdateLoadState(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10178A20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Requests a zone-map area by id, or clears the current one when the id is zero. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API bits32 __thiscall ZoneMap_SetArea(void * self_, int arg2, int arg3)
 {
   uint32_t u1;
@@ -115,6 +117,7 @@ XI_API bits32 __thiscall ZoneMap_SetArea(void * self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10178AC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases one zone-map slot and clears the loaded-area marker. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_ReleaseSlot(void * self_, int arg2)
 {
   if (*(int *)((int)self_ + arg2 * 0x78 + 0x6c) != 0) {
@@ -127,6 +130,7 @@ XI_API void __thiscall ZoneMap_ReleaseSlot(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10178F70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tears down the zone map's current step and returns its state to 1. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_Reset(void * self_)
 {
   uint32_t xi_eax;
@@ -139,6 +143,7 @@ XI_API void __thiscall ZoneMap_Reset(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101791F0
 // GATE: PASS -- 100 trials, 100 returned normally, 600 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws an indexed box mesh (24 vertices, 12 triangles) from two vertex streams with no texture and clockwise culling. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall ZoneMap_DrawBox(void *self_)
 {
   (g_pCDx->pDevice)->lpVtbl->SetTexture((g_pCDx->pDevice), 0, nullptr);
@@ -152,6 +157,7 @@ XI_API int __thiscall ZoneMap_DrawBox(void *self_)
 
 // FUNCTION: FFXIMAIN 0x101792A0
 // GATE: PASS -- 100 trials, 100 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the zone map's two fixed-function vertex shaders from static declarations. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall ZoneMap_CreateVertexShaders(char *self_)
 {
   (g_pCDx->pDevice)->lpVtbl->CreateVertexShader((g_pCDx->pDevice), &g_zoneVSDeclA, nullptr, self_ + 234580, 0);
@@ -160,6 +166,7 @@ XI_API int __thiscall ZoneMap_CreateVertexShaders(char *self_)
 
 // FUNCTION: FFXIMAIN 0x10179410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the dword at this+0x342C8 into this+0x39450. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall ZoneMap_CopyField342C8ToField39450(void * self_)
 {
   *(uint32_t *)((int)self_ + 0x39450) = *(uint32_t *)((int)self_ + 0x342c8);
@@ -206,6 +213,7 @@ XI_API void __thiscall ZoneMap_SetByteOfId999Entries(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1017ADE0
 // GATE: PASS -- 100 trials, 58 returned normally, 359 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Sets the fog mode (table fog, vertex fog or range fog, chosen from CDx capability flags), then draws every mesh id listed in each group of the given zone block. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall ZoneMap_DrawMeshGroupsWithFog(CTsZoneMap *self_, uint32_t *arg2)
 {
   IDirect3DDevice8 *pDevice;
@@ -267,6 +275,7 @@ L2:
 
 // FUNCTION: FFXIMAIN 0x1017B110
 // GATE: PASS -- 100 trials, 30 returned normally, 48 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 30
+// SUMMARY: Frees the resources held by one zone-map slot and clears the slot. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API bits32 __thiscall ZoneMap_FreeSlot(void * self_, int arg2)
 {
   int *obj1;
@@ -481,6 +490,7 @@ XI_API bits32 __thiscall ZoneMap_QueryExpandedBox(void * self_, float arg2, floa
 
 // FUNCTION: FFXIMAIN 0x101813F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the ground height at (x, z) by casting a vertical segment against the collision map at this+376; on a miss it retries in the other direction, and on a hit it writes the hit Y to *a6. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall ZoneMap_FindGroundHeight(void * self_, bits32 arg2, float arg3, bits32 arg4, float arg5, float * arg6)
 {
   uint32_t u1;
@@ -712,6 +722,7 @@ XI_API bits32 __thiscall ZoneMap_Query16E7E0(void * self_, float * arg2, bits32 
 
 // FUNCTION: FFXIMAIN 0x10181F60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transforms a point by a 4x4 matrix, writing the xyz result and returning w. (naming round r6_unit_prefix, medium confidence)
 XI_API long double __cdecl ZoneMap_MulPointXyz(float * arg1, float * arg2, float * arg3)
 {
   *arg1 = (float)(*arg2 * *arg3 +
@@ -730,6 +741,7 @@ XI_API long double __cdecl ZoneMap_MulPointXyz(float * arg1, float * arg2, float
 
 // FUNCTION: FFXIMAIN 0x10182490
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a 4x4 perspective projection from the width, height, near and far values. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall ZoneMap_BuildPerspective(float * arg1, float arg2, float arg3, float arg4, float arg5, float arg6)
 {
   float f1;
@@ -856,6 +868,7 @@ XI_API void __stdcall ZoneMap_BuildPerspective(float * arg1, float arg2, float a
 
 // FUNCTION: FFXIMAIN 0x10182F10
 // GATE: PASS -- 100 trials, 100 returned normally, 400 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws an axis-aligned bounding box as a wireframe: two closed rectangles (bottom and top faces) plus four vertical edges, unlit, colour 0x8000FFC0. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __stdcall Gfx_DrawWireBox(int arg1)
 {
   double f1;
@@ -979,6 +992,7 @@ XI_API int __stdcall Gfx_DrawWireBox(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10183420
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the zone-map slot whose name matches the given string. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API int __thiscall ZoneMap_FindSlotByName(void * self_, int arg2)
 {
   int *p1;
@@ -1188,7 +1202,7 @@ XI_API uint32_t * __thiscall ZoneMap_DrawMeshById(int self_, int arg2, int arg3)
                         (g_pCDx->pDevice),
                         D3DRS_AMBIENT,
                         *(uint32_t *)(self_ + 234512));
-                      orig::Env_ComputeFog_as_v1(
+                      orig::Env_ComputeFog_v1(
                         *(uint32_t *)(self_ + 80),
                         (uint32_t *)(self_ + 234516),
                         (float *)(self_ + 234520),
@@ -1229,7 +1243,7 @@ XI_API uint32_t * __thiscall ZoneMap_DrawMeshById(int self_, int arg2, int arg3)
                             (g_pCDx->pDevice),
                             D3DRS_AMBIENT,
                             *(uint32_t *)(self_ + 234288));
-                          orig::Env_ComputeFog_as_v1(
+                          orig::Env_ComputeFog_v1(
                             *(uint32_t *)(self_ + 233784),
                             (uint32_t *)(self_ + 234292),
                             (float *)(self_ + 234296),
@@ -1588,6 +1602,7 @@ code_101846E1:
 
 // FUNCTION: FFXIMAIN 0x10186DB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears both zone-map slots. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_ClearSlots(void * self_)
 {
   int i1;
@@ -1605,6 +1620,7 @@ XI_API void __thiscall ZoneMap_ClearSlots(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10186DD0
 // GATE: PASS -- 100 trials, 77 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 77
+// SUMMARY: Frees the sub-area objects held by one zone-map slot, other than the zone itself. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 XI_API void __stdcall ZoneMap_FreeSubAreas(int * arg1)
 {
   void *self_;
@@ -1683,6 +1699,7 @@ XI_API int __thiscall ZoneMap_GetAddr074(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10186F20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns this+0x84, the secondary RGB colour block that Env_ComputeAmbient uses when its mode is 1. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Env_GetColorPtr84(void * self_)
 {
   return (int)self_ + 0x84;
@@ -1732,6 +1749,7 @@ XI_API int __thiscall ZoneMap_GetAddr114(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10186FA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns this+0x104, the ambient RGB float triple of the environment. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Env_GetAmbientColorPtr(void * self_)
 {
   return (int)self_ + 0x104;
@@ -1788,10 +1806,11 @@ XI_API long double __thiscall ZoneMap_GetFloatRef1CPlus0C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10187030
 // GATE: PASS -- 100 trials, 58 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Releases a zone map and the chain of zone maps linked at +4. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_ReleaseChain(void * self_)
 {
   if (*(void **)((int)self_ + 4) != (void *)0x0) {
-    orig::ZoneMap_ReleaseChain_as_v0(*(void **)((int)self_ + 4));
+    orig::ZoneMap_ReleaseChain_v1(*(void **)((int)self_ + 4));
   }
   orig::XiZone_DestroyChildList(self_);
   *(uint8_t *)((int)self_ + 0x148) = 0;
@@ -1892,18 +1911,19 @@ XI_API void __thiscall Env_ApplyRecord(void * self_)
 XI_API void * __thiscall ZoneMap_SetVtableApplyRecord(void * self_)
 {
   *(uint8_t ***)self_ = &ptr_to_CYyObject_GetRuntimeClass_variant18_103367B8;
-  orig::Env_ApplyRecord_as_v0(self_);
+  orig::Env_ApplyRecord(self_);
   return self_;
 }
 
 // FUNCTION: FFXIMAIN 0x101874A0
 // GATE: PASS -- 100 trials, 58 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Updates a zone map and its chained maps, and applies the current record. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API uint32_t __thiscall ZoneMap_Update(void * self_)
 {
   uint32_t u1;
   
   if (*(void **)((int)self_ + 4) != (void *)0x0) {
-    orig::ZoneMap_Update_as_v0(*(void **)((int)self_ + 4));
+    orig::ZoneMap_Update_v1(*(void **)((int)self_ + 4));
   }
   orig::ZoneMap_SaveState(self_);
   if (*(void **)((int)self_ + 0x10) != (void *)0x0) {
@@ -1913,7 +1933,7 @@ XI_API uint32_t __thiscall ZoneMap_Update(void * self_)
     orig::ZoneMap_SetRecord(self_,*(uint32_t **)(*(int *)((int)self_ + 0x10) + 0x20));
     *(uint32_t *)((int)self_ + 0x20) = *(uint32_t *)(*(int *)((int)self_ + 0x10) + 0x2c);
   }
-  u1 = orig::Env_RampWindStrength_as_v0(self_);
+  u1 = orig::Env_RampWindStrength(self_);
   return u1 & 0xffffff00;
 }
 
@@ -1945,6 +1965,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) ZoneMap_ForEachFindKind5A(bit
 
 // FUNCTION: FFXIMAIN 0x10187600
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Saves the zone map's current state into its previous-state block. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_SaveState(void * self_)
 {
   if ((*(int *)((int)self_ + 0x10) == 0) && ((**(uint8_t **)((int)self_ + 0x18) & 1) == 0)) {
@@ -2315,6 +2336,7 @@ XI_API void __thiscall ZoneMap_UpdateOrbit(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101880C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the zone map's current record and applies its colours. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_SetRecord(void * self_, bits32 * arg2)
 {
   bits32 u1;
@@ -2347,6 +2369,7 @@ XI_API void __thiscall ZoneMap_SetRecord(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10188190
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Converts a zone record's colour bytes into the zone map and the environment colours. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_ApplyColors(void * self_, uint8_t * arg2)
 {
   uint8_t u1;
@@ -2514,6 +2537,7 @@ XI_API void __thiscall ZoneMap_ApplyColors(void * self_, uint8_t * arg2)
 
 // FUNCTION: FFXIMAIN 0x10188900
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the active zone map, if one exists. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API int __cdecl ZoneMap_GetCurrent(void)
 {
   int i1;
@@ -2527,6 +2551,7 @@ XI_API int __cdecl ZoneMap_GetCurrent(void)
 
 // FUNCTION: FFXIMAIN 0x10188910
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a zone map to the end of the active zone's list. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API void __thiscall ZoneMap_AppendToList(void * self_)
 {
   void *p1;
@@ -2545,6 +2570,7 @@ XI_API void __thiscall ZoneMap_AppendToList(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10188970
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the zone map before this one in the active list. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API void * __thiscall ZoneMap_FindPrevious(void * self_)
 {
   void *p1;
@@ -2565,6 +2591,7 @@ XI_API void * __thiscall ZoneMap_FindPrevious(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101889A0
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Returns the last zone map in the active list. (naming round 025_unit_10178790_ZoneMap, medium confidence)
 XI_API int __cdecl ZoneMap_GetTail(void)
 {
   int i1;

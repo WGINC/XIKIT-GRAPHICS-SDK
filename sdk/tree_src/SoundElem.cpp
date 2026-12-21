@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10035E80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the first of the two factors the sound and music volumes are scaled by, and applies them again. (naming round r7_064_SoundElem, medium confidence)
 XI_API void __cdecl SoundElem_SetFactor103516F8(bits32 arg1)
 {
   uint32_t xi_eax;
@@ -18,6 +19,7 @@ XI_API void __cdecl SoundElem_SetFactor103516F8(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10035EC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the second of the two factors the sound and music volumes are scaled by, and applies them again. (naming round r7_064_SoundElem, medium confidence)
 XI_API void __cdecl SoundElem_SetFactor103516FC(bits32 arg1)
 {
   uint32_t xi_eax;
@@ -218,6 +220,7 @@ XI_API void __cdecl SoundElem_SetCurrent10463914(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100361D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Zeroes the five globals 0x10463910 to 0x10463920 that hold the current object and its companion state. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SoundElem_ResetGlobals(void)
 {
   g_10463914_as_v0 = 0;

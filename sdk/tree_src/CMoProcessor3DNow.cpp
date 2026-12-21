@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006CC40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 8: forwards to slot 9. (naming round r9_001_CMoProcessor3DNow, high confidence)
 int CMoProcessor3DNow::Slot8CallSlot9(void * arg1, void * arg2, void * arg3)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -12,6 +13,7 @@ int CMoProcessor3DNow::Slot8CallSlot9(void * arg1, void * arg2, void * arg3)
 
 // FUNCTION: FFXIMAIN 0x1006CC50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 10: forwards to slot 11. (naming round r9_001_CMoProcessor3DNow, high confidence)
 int CMoProcessor3DNow::Slot10CallSlot11(void * arg1, void * arg2, void * arg3)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -20,6 +22,7 @@ int CMoProcessor3DNow::Slot10CallSlot11(void * arg1, void * arg2, void * arg3)
 
 // FUNCTION: FFXIMAIN 0x1006CC60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 40: forwards to slot 41. (naming round r9_001_CMoProcessor3DNow, high confidence)
 int CMoProcessor3DNow::Slot40CallSlot41(float * arg1)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -28,6 +31,7 @@ int CMoProcessor3DNow::Slot40CallSlot41(float * arg1)
 
 // FUNCTION: FFXIMAIN 0x1006CC70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 38: forwards to slot 39. (naming round r9_001_CMoProcessor3DNow, high confidence)
 int CMoProcessor3DNow::Slot38CallSlot39(float * arg1, float * arg2)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -36,6 +40,7 @@ int CMoProcessor3DNow::Slot38CallSlot39(float * arg1, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x1006CC80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 46: forwards to slot 48. (naming round r9_001_CMoProcessor3DNow, high confidence)
 int CMoProcessor3DNow::Slot46CallSlot48(void * arg1)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -44,6 +49,7 @@ int CMoProcessor3DNow::Slot46CallSlot48(void * arg1)
 
 // FUNCTION: FFXIMAIN 0x1006CC90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 45: forwards to slot 47. (naming round r9_001_CMoProcessor3DNow, high confidence)
 int CMoProcessor3DNow::Slot45CallSlot47(void * arg1, void * arg2)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -59,6 +65,7 @@ char ** __cdecl CMoProcessor3DNow::CMoProcessor_GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10070780
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_AddScaled3. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 float * CMoProcessor3DNow::Vec3AddScaled(float *arg1, float *arg2, float arg3)
 {
   return orig::CMoProcessor_AddScaled3(arg1, arg2, arg3);
@@ -66,6 +73,7 @@ float * CMoProcessor3DNow::Vec3AddScaled(float *arg1, float *arg2, float arg3)
 
 // FUNCTION: FFXIMAIN 0x10070790
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); float result equal at its declared precision (the original returns ST0 unrounded); gates: fuzz PASS 100
+// SUMMARY: Dot product of two 3-vectors. (naming round r9_001_CMoProcessor3DNow, high confidence)
 double CMoProcessor3DNow::Vec3Dot(float *arg1, float *arg2)
 {
   return arg1[2] * arg2[2] + arg1[1] * arg2[1] + *arg1 * *arg2;
@@ -73,6 +81,7 @@ double CMoProcessor3DNow::Vec3Dot(float *arg1, float *arg2)
 
 // FUNCTION: FFXIMAIN 0x10070AA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_Vec4TransformB. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 float * CMoProcessor3DNow::Vec4TransformB(float *arg1, float *arg2, float *arg3)
 {
   return orig::CMoProcessor_Vec4TransformB(arg1, arg2, arg3);
@@ -80,6 +89,7 @@ float * CMoProcessor3DNow::Vec4TransformB(float *arg1, float *arg2, float *arg3)
 
 // FUNCTION: FFXIMAIN 0x10070AB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_Vec4Transform. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 float * CMoProcessor3DNow::Vec4Transform(float *arg1, float *arg2, float *arg3)
 {
   return orig::CMoProcessor_Vec4Transform(arg1, arg2, arg3);
@@ -87,6 +97,7 @@ float * CMoProcessor3DNow::Vec4Transform(float *arg1, float *arg2, float *arg3)
 
 // FUNCTION: FFXIMAIN 0x10070AC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_Vec3Transform. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 float * CMoProcessor3DNow::Vec3Transform(float *arg1, float *arg2, float *arg3)
 {
   return orig::CMoProcessor_Vec3Transform(arg1, arg2, arg3);
@@ -94,6 +105,7 @@ float * CMoProcessor3DNow::Vec3Transform(float *arg1, float *arg2, float *arg3)
 
 // FUNCTION: FFXIMAIN 0x10070AD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_Lerp3. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 float * CMoProcessor3DNow::Vec3Lerp(float *arg1, float *arg2, float *arg3, float arg4)
 {
   return orig::CMoProcessor_Lerp3(arg1, arg2, arg3, arg4);
@@ -101,6 +113,7 @@ float * CMoProcessor3DNow::Vec3Lerp(float *arg1, float *arg2, float *arg3, float
 
 // FUNCTION: FFXIMAIN 0x10070E20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_ProjectVertsAndBounds. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 float * CMoProcessor3DNow::ProjectVertsAndBounds(float *arg1, float *arg2, int arg3, float *arg4, float *arg5, float arg6, float arg7)
 {
   return orig::CMoProcessor_ProjectVertsAndBounds(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
@@ -108,6 +121,7 @@ float * CMoProcessor3DNow::ProjectVertsAndBounds(float *arg1, float *arg2, int a
 
 // FUNCTION: FFXIMAIN 0x10070E40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_CalcScreenBoundsAndVisible. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 CMoProcessor * CMoProcessor3DNow::CalcScreenBoundsAndVisible(float *arg1, float *arg2, int arg3, int arg4, int arg5, float arg6, float arg7)
 {
   return orig::CMoProcessor_CalcScreenBoundsAndVisible((float *)this, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
@@ -115,6 +129,7 @@ CMoProcessor * CMoProcessor3DNow::CalcScreenBoundsAndVisible(float *arg1, float 
 
 // FUNCTION: FFXIMAIN 0x10070E60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_CalcScreenBounds. (naming round r9_001_CMoProcessor3DNow, medium confidence)
 CMoProcessor * CMoProcessor3DNow::CalcScreenBounds(float *arg1, float *arg2, int arg3, int arg4, const void *arg5)
 {
   return orig::CMoProcessor_CalcScreenBounds(arg1, arg2, arg3, arg4, arg5);

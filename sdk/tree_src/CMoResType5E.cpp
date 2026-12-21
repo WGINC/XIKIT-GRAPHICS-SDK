@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10038920
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Setup that does nothing. (naming round r9_022_CMoResType5E, high confidence)
 void CMoResType5E::SetupNop()
 {
   ;
@@ -11,6 +12,7 @@ void CMoResType5E::SetupNop()
 
 // FUNCTION: FFXIMAIN 0x10071A10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r9_022_CMoResType5E, high confidence)
 void CMoResType5E::Slot9Nop()
 {
   ;

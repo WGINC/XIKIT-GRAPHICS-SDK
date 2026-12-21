@@ -1,2 +1,2 @@
-xikit SDK, source 18fa6fd3ed72, built 2026-12-11 04:12 UTC
-with the kit: xikit kit, source 480265f54824, built 2026-12-11 04:08 UTC; tree gate 4868 PASS of 4881
+xikit SDK, source 667b07780050, built 2026-12-20 06:33 UTC
+with the kit: xikit kit, source 9fc104b14392, built 2026-12-20 06:32 UTC; tree gate 4868 PASS of 4881

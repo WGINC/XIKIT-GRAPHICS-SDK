@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10037A10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sends command 6 to the lobby thread when it is running. (naming round r2_152_unit_10037A00, medium confidence)
 XI_API void __cdecl LobbyThread_SendCmd6IfRunning(void)
 {
   if (g_1046393C != 0) {

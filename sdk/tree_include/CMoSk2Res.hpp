@@ -12,9 +12,9 @@ public:
 
     void **vftable;  // +0x0
     uint8_t _pad_4[0x10];
-    uint32_t * field_14;  // +0x14
+    uint32_t * selfHandle;  // +0x14 the resource's own node in the g_pMeshResourceMng handle pool (CMoResource base field)
     uint8_t _pad_18[0x18];
 };
 #pragma pack(pop)
 static_assert(sizeof(CMoSk2Res) == 0x30, "CMoSk2Res: sizeof");
-static_assert(XI_OFFSETOF(CMoSk2Res, field_14) == 0x14, "CMoSk2Res: layout");
+static_assert(XI_OFFSETOF(CMoSk2Res, selfHandle) == 0x14, "CMoSk2Res: layout");

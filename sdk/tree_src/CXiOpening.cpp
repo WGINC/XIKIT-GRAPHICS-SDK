@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100186C0
 // GATE: PASS -- 100 trials, 36 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 36
+// SUMMARY: Constructs CXiOpening: saves the current gamma and forces it to 1.0 when supported, copies the name, and creates the subtitle (region-dependent) and helper sub-objects. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void * CXiOpening::Constructor(char *Source)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -16,8 +17,8 @@ void * CXiOpening::Constructor(char *Source)
   this->openingSubtitle = 0;
   this->field_124 = 0;
   g_10456D20 = 0;
-  this->field_108 = 0;
-  this->field_110 = 0;
+  this->state = 0;
+  this->endCountdown = 0;
   if ( (*(unsigned char *)((char *)g_pCDx + 0x915)) != 0 )
   {
     orig::GammaRamp_GetRGB(((unsigned char *)((char *)g_pCDx + 0x1F4)), (uint32_t *)self + 69, (uint32_t *)self + 70, (uint32_t *)self + 71);

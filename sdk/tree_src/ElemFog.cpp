@@ -58,6 +58,7 @@ XI_API bits32 __thiscall ElemFog_IsActive(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10044D40
 // GATE: PASS -- 100 trials, 40 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 40
+// SUMMARY: Updates the element's transform on the processor for this frame. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall ElemFog_UpdateTransform(void * self_)
 {
   float *obj1;
@@ -467,6 +468,7 @@ XI_API void __thiscall RegisterWithProcessor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10046070
 // GATE: PASS -- 100 trials, 99 returned normally, 142 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Draws an element between device setup and restore, with additive blending and, when its flags ask, its own perspective projection. (naming round r5_002_frame, medium confidence)
 XI_API bits32 __thiscall YmElem_DrawWithOwnProjection(void * self_)
 {
   float *p1;
@@ -642,6 +644,7 @@ XI_API void __cdecl Zone_UpdateFogAmbient(void)
 
 // FUNCTION: FFXIMAIN 0x100464D0
 // GATE: PASS -- 100 trials, 99 returned normally, 297 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Sets the Direct3D fog colour, start and end render states. (naming round 029_unit_10044C40, high confidence)
 XI_API int __cdecl Fog_SetRenderStates(void)
 {
   (*(IDirect3DDevice8 **)(g_pResourceMng + 0xEBC))->SetRenderState(D3DRS_FOGCOLOR, g_zoneFogOut1);

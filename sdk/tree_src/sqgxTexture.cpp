@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10281830
 // GATE: PASS -- 100 trials, 79 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 79
+// SUMMARY: Finds or creates a texture slot (w, h, depth) in the sqgxTexture table and returns its index (maximum 512). With image data it uploads it; without data it creates a render-target texture. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl sqgxTextureAdd(int arg1, int arg2, IDirect3DTexture8 *arg3, uint8_t *arg4)
 {
   IDirect3DTexture8 *p1;
@@ -128,6 +129,7 @@ XI_API int __cdecl sqgxTextureClutAdd(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10281A70
 // GATE: PASS -- 100 trials, 96 returned normally, 87 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 96
+// SUMMARY: Releases a texture slot's Direct3D objects and marks it free. (naming round r2_120_sqgxTexture, medium confidence)
 XI_API void __cdecl SqgxTexture_FreeSlot(int arg1)
 {
   int *p1;

@@ -174,6 +174,36 @@ cursor object `[0x104E1D4C]` +0x58 held, +0x5C trigger, +0x60 pressed, +0x64 rel
 procedure sets those bits on WM_LBUTTONDOWN, WM_RBUTTONDOWN and WM_MBUTTONDOWN (message - 0x200 = 1, 4, 7) through
 `Cursor_EnterMode1/2/4`, and clears the held bit on the button's up message).
 
+### 3e. The right button and the wheel: where the game takes them (read 18 Dec, disassembly of 6A995428; Prishe TODO 4.43)
+
+Two paths, chosen by `g_mouseAcquired` (the byte at 0x1034F92C, section 2), meet in three functions.
+- **No DirectInput mouse** (a window, or the hardware-mouse option): the window procedure 0x100016C0 takes messages
+  0x200..0x20A only while the byte is 0 (0x1000185B..0x10001862). It dispatches through the jump table at 0x10001B20,
+  read from the file:
+  - WM_RBUTTONDOWN goes to 0x10001ABB, which calls `Cursor_EnterMode2` (0x10124A00; ECX = the cursor
+    `[0x104E1D4C]`).
+  - WM_RBUTTONUP goes to 0x10001ACE, which calls `Cursor_ToggleFlag2` (0x10124AB0). The middle button goes to
+    0x10001AE1/0x10001AF4, and double clicks to 0x10001AFF.
+  - WM_MOUSEWHEEL goes to 0x1000187E. When 0x1025E050 returns true (`[0x1066276C]` set and its +0x44 == 2), the high
+    word of wParam goes to 0x10001D90. Otherwise the message takes the WM_MOUSEMOVE case (0x1000189B, not read further).
+  - 0x10001D90 asks 0x1015EDB0 (thiscall on 0x10621838). When that is true, the delta ÷ 120 (multiply by 0x88888889,
+    shift right 6) goes to `CTkMouse_OnMouseMove` (0x10124640, pops 8) as its wheel. Otherwise it goes to 0x1025E210.
+- **DirectInput mouse** (the byte is not 0): the window procedure leaves those messages alone.
+  - The poll (0x10005A40) gives the change of lZ (state +0xA3C), ÷ 60 (shift right 5), to 0x101245D0 (thiscall on
+    the cursor, pops 12). That passes it to 0x1025E210 at 0x10124608.
+  - `Input_DispatchButtons` (0x100088F0) calls the same `Cursor_EnterMode2` (at 0x10008959) and `Cursor_ToggleFlag2`
+    (at 0x100089A9).
+- **The wheel's accumulator `[0x1067A298]`:**
+  - 0x1025E210 (cdecl, pops 0: purges.json) adds twice its argument. Its only direct callers are 0x10001DEC and
+    0x10124608, so the kit's name for it, `FontGlyphCache_AddToCounter`, does not fit what it does.
+  - 0x1025E200 reads it, for the camera at 0x1001F8C3 and 0x1001F90B. 0x1025E230 clears it. 0x1025E240 has no caller
+    (LAGBGONE.md).
+- **For a mod that keeps them from the game** (over its own windows): with no DirectInput mouse, not passing
+  WM_RBUTTON*/WM_MOUSEWHEEL to the game's window procedure is enough. With the DirectInput mouse, the messages do not
+  matter. The points both paths share are `Cursor_EnterMode2`/`Cursor_ToggleFlag2` (pop 0; hook slots in
+  xikit_game.hpp) and 0x1025E210 (pop 0). What else reads the right button's bits (section 3c, actions 140) is the
+  cursor's +0x58..+0x64, set through those functions.
+
 ### 3d. The XInput call (read 6 Dec, disassembly of 6A995428 and 6AE818B4)
 
 - **The wrapper.** `InputDevices_CallPtr10456550IfEnabled` (0x10008EA0, the same address in both builds; in the kit's
@@ -309,7 +339,7 @@ Messages it handles (disassembly):
 |---|---|
 | WM_ACTIVATE (6) | `Input_SetActive(6, ...)`: acquire or unacquire the keyboard and the pad |
 | WM_KEYDOWN (0x100) | IME bookkeeping (VK_PROCESSKEY 0xE5); then, except Enter, Esc and VK_SEPARATOR, `TextInputFiles_HandleKeyDownWithIme(vk, lparam)`: the chat line's editing keys (cursor, delete, history) |
-| WM_CHAR (0x102) | `Input_HandleChar`: a character into the chat line (+0x14 text, +0x114 caret, in the object `[0x10578490]`, only while it is open: `[0x1062193C]` != 0); **Enter: `Command_RunLine(text, 0)`**; Esc: the line cleared; Backspace with double-byte handling |
+| WM_CHAR (0x102) | `Input_HandleChar`: a character into the chat line (+0x14 text, +0x114 caret, in the object `[0x10578490]`, only while both `[0x10578490]` and `[0x1062193C]` (a chat log window object, T12.md R20) are not 0 (0x1000787C..0x10007890); not a test of typing, which is section 4's mode word (18 Dec); **Enter: `Command_RunLine(text, 0)`**; Esc: the line cleared; Backspace with double-byte handling |
 | WM_SYSKEYDOWN (0x105) | F10 to the text input (when 0x100164B0 says so) |
 | 0x10D, 0x10F, 0x281-0x286 | IME composition and notifications to the text input |
 | 0x200-0x20A (mouse) | only while `g_mouseAcquired` is 0 (a window, or the hardware mouse): client pixels to the interface's units, to `Cursor_HandleMouseMove`, and the buttons to the cursor's modes (docs/HOTBAR_CURSOR.md) |
@@ -375,6 +405,35 @@ Ashita: not run with the kit yet beyond prishe_probe (P1); how it hooks input is
 
 ## 10. Changes made from this document
 
+- 19 Dec, keys taken from the game by the kit (kit/xikit/xikit.c `host_take_keys`, kit API 8; Prishe TODO 4.42): 8 (b)
+  done once for every mod. Each mod's xiui::take_keys had given the device at [0x10455C20]+0x88 a method table of its
+  own: with two mods taking keys, the later wrap's previous was the earlier one's wrapper, and when the earlier mod
+  wrapped again its previous became the later one's wrapper (each calling the other without end). Now the kit wraps the
+  device once (GetDeviceState +0x24, GetDeviceData +0x28 as before), keeps a mask per mod (the mod told apart by the
+  module the call comes from, as host->log does) and takes the union; a mod's keys go back when it is reloaded or turned
+  off; with no key taken the device's own table is put back; a table whose GetDeviceState is inside a loaded mod (an
+  older SDK's own wrap) is not wrapped over (logged once). xiui::take_keys goes to the kit after xiui::keys_init(host)
+  on a kit with API 8, and combines up to 4 users inside one mod (photo_mode's free camera, user 0, and xiimgui's text
+  fields, user 3, are both in photo_mode.dll). On an older kit it wraps the device itself as before.
+- 19 Dec, keys kept from the game while an ImGui text field has the keyboard (sdk/xiimgui/xiimgui_game.cpp, Prishe TODO
+  4.41): ImGui's WantTextInput as of the frame's windows takes every key (take_keys, user 3); given back when the field
+  lets go, when the windows are not drawn (hidden, the interface hidden) and at unload. Window messages alone (what
+  xiimgui swallowed until now) do not keep a key from the game, which reads DirectInput (8 above).
+  Tested offline (kit/xikit/test: chain, two mods' union, a reload giving keys back, a mod's own wrap not wrapped over;
+  igmod, a text field taking every key and giving them back, on a stand-in device). Not run in the game.
+- 18 Dec, xiui::chat_line_open (sdk/include/xikit_ui.hpp): now the game's own typing test, section 4's
+  `TextInputFiles_IsModeFourOrFive` (0x101B5C90; thiscall, `ret 0` in data/purges.json; its callers load
+  `ecx = [0x10662D40]` and test it for null first, e.g. 0x10123387): the mode word `+0xF108` is 4 or 5. The 14 Dec form,
+  `[0x1062193C] != 0`, read section 6's condition of `Input_HandleChar` as "the line is open", but `[0x1062193C]` is
+  one of the two chat log window objects (gearswap_research/T12.md R20, a5; created by 0x10165070, cleared by
+  0x10166810, its methods called from about 30 functions), set while that window exists. So it was true all game long
+  and photo_mode's free camera never took WASD (the owner, 18 Dec: "the camera freecam doesn't move with wasd").
+  Section 6's "only while it is open" is corrected to "only while the two objects exist". Built; not run in the game.
+- 14 Dec, xiui::take_keys (sdk/include/xikit_ui.hpp): 8 (b) built: the keyboard device at [0x10455C20]+0x88 gets its own
+  copy of its method table with GetDeviceState (+0x24) and GetDeviceData (+0x28) wrapped, a taken key reading as up and
+  its buffered events dropped; xiui::untake_keys puts the game's table back. photo_mode takes WASD, E/Q, Space, C and the
+  arrows while its free camera flies (the owner: the keys reached the character, not the camera). xiui::chat_line_open
+  is section 6's `[0x1062193C]` != 0. Not run in the game.
 - 25 Nov, the hotbar (sdk/examples/hotbar.cpp): in hotbar mode the game's macro palettes are never shown. The only
   code that opens them is `TextInputFiles_UpdateMenuState` (5), through `MenuMng_OpenByName` (0x1015E350) with the
   requested names `menu    mcr1pall` and `menu    mcr2pall` (every reference to the two strings in the code: that

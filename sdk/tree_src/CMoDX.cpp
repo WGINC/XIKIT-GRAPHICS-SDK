@@ -22,6 +22,7 @@ uint8_t * CMoDX::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x1006A150
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a WxH single-level texture through the CDx renderer. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 bits32 __thiscall CMoDX::CreateTexture(void * self, bits32 width, bits32 height, bits32 * arg4)
 {
   uint64_t u1;
@@ -32,6 +33,7 @@ bits32 __thiscall CMoDX::CreateTexture(void * self, bits32 width, bits32 height,
 
 // FUNCTION: FFXIMAIN 0x1006A480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the D3D world transform. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoDX::SetWorldMatrix(void * self, bits32 * arg2)
 {
   orig::CDx_SetTransform_v1(*(void **)((int)self + 0xdc8),0x100,arg2);
@@ -40,6 +42,7 @@ void __thiscall CMoDX::SetWorldMatrix(void * self, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1006A4C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Saves the current view matrix onto an 8-deep stack in CMoDX. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CMoDX::PushViewMatrix(void * self)
 {
   if (*(int *)((int)self + 0xea4) != 8) {
@@ -51,6 +54,7 @@ void __thiscall CMoDX::PushViewMatrix(void * self)
 
 // FUNCTION: FFXIMAIN 0x1006A4F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Pops the view-matrix stack and restores the saved matrix as D3D view transform. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoDX::PopViewMatrix(void * self)
 {
   int i1;
@@ -65,6 +69,7 @@ void __thiscall CMoDX::PopViewMatrix(void * self)
 
 // FUNCTION: FFXIMAIN 0x1006A520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the D3D view transform. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoDX::SetViewMatrix(void * self, bits32 * arg2)
 {
   orig::CDx_SetTransform_v1(*(void **)((int)self + 0xdc8),2,arg2);
@@ -73,6 +78,7 @@ void __thiscall CMoDX::SetViewMatrix(void * self, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1006B2B0
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Creates the CMoDX singleton (g_pResourceMng) and initializes the effect/model subsystem: VB pool, mesh resource root, shared render resources, status manager and occlusion manager. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 uint32_t * CMoDX::CreateAndInitSystem()
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest

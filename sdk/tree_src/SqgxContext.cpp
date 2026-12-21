@@ -137,6 +137,7 @@ XI_API void __cdecl SqgxContext_Nop(void)
 
 // FUNCTION: FFXIMAIN 0x10282640
 // GATE: PASS -- 100 trials, 100 returned normally, 248 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the texture stage to select its argument. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl SqgxContext_SetSelectArg1(void)
 {
   int result;
@@ -155,6 +156,7 @@ XI_API int __cdecl SqgxContext_SetSelectArg1(void)
 
 // FUNCTION: FFXIMAIN 0x102826C0
 // GATE: PASS -- 100 trials, 100 returned normally, 524 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Additive blend mode: framebuffer ADD ONE,ONE, or stage ADD(CURRENT,TEXTURE). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxBlendAdd(void)
 {
   unsigned int Stage;
@@ -179,6 +181,7 @@ XI_API int __cdecl sqgxBlendAdd(void)
 
 // FUNCTION: FFXIMAIN 0x102827D0
 // GATE: PASS -- 100 trials, 100 returned normally, 586 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the texture stage to multiply-add, or additive blending without a stage. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl SqgxContext_SetMultiplyAdd(void)
 {
   unsigned int Stage;
@@ -204,6 +207,7 @@ XI_API int __cdecl SqgxContext_SetMultiplyAdd(void)
 
 // FUNCTION: FFXIMAIN 0x10282910
 // GATE: PASS -- 100 trials, 100 returned normally, 524 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Subtractive blend: dest - src via BLENDOP REVSUBTRACT ONE,ONE, or stage SUBTRACT(TEXTURE,CURRENT). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxBlendSub(void)
 {
   unsigned int Stage;
@@ -284,6 +288,7 @@ XI_API int __cdecl sqgxBlendTrsp(void)
 
 // FUNCTION: FFXIMAIN 0x10282CB0
 // GATE: PASS -- 100 trials, 100 returned normally, 524 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inverse-alpha translucent blend: src*(1-srcA) + dst*srcA, or stage BLENDTEXTUREALPHA. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxBlendTrspInv(void)
 {
   unsigned int Stage;
@@ -308,6 +313,7 @@ XI_API int __cdecl sqgxBlendTrspInv(void)
 
 // FUNCTION: FFXIMAIN 0x10282DC0
 // GATE: PASS -- 100 trials, 100 returned normally, 524 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Additive blend weighted by alpha: framebuffer src*destA + dst, or stage MODULATEALPHA_ADDCOLOR. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxBlendAddDestAlpha(void)
 {
   unsigned int Stage;
@@ -332,6 +338,7 @@ XI_API int __cdecl sqgxBlendAddDestAlpha(void)
 
 // FUNCTION: FFXIMAIN 0x10282ED0
 // GATE: PASS -- 100 trials, 100 returned normally, 586 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the texture stage to modulate-alpha and add-colour, or alpha blending without a stage. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl SqgxContext_SetModulateAlphaAdd(void)
 {
   unsigned int Stage;
@@ -382,6 +389,7 @@ XI_API int __cdecl sqgxBlendMultAlpha(void)
 
 // FUNCTION: FFXIMAIN 0x10283110
 // GATE: PASS -- 100 trials, 100 returned normally, 524 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplicative blend: dst*src via ZERO,SRCCOLOR, or stage MODULATE(TEXTURE,CURRENT). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxBlendMul(void)
 {
   unsigned int Stage;
@@ -672,6 +680,7 @@ XI_API int * __cdecl sqgxViewport(float arg1, float arg2, float arg3, float arg4
 
 // FUNCTION: FFXIMAIN 0x10283C10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the rendering context's field of view (degrees) and near/far planes and derives its perspective terms. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl SqgxContext_SetPerspective(float arg1, float arg2, float arg3)
 {
   int i1;

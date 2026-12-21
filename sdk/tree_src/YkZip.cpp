@@ -12,6 +12,7 @@ XI_API void __cdecl YkZip_DoNothing(void)
 
 // FUNCTION: FFXIMAIN 0x10244DF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the zip object and sets its vtable and defaults. (naming round 208_YkZip, medium confidence)
 void * __thiscall YkZip::Construct(void * self)
 {
   orig::NetCellFont_ClearWords((void *)((int)self + 4));

@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x10284950
 // GATE: PASS -- 100 trials, 99 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Builds a D3D8 vertex declaration from the current vertex-format flags (one stream per attribute) and creates and sets the vertex shader. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxVertexShaderCreate(uint32_t *shader)
 {
   int i1;
@@ -77,6 +78,7 @@ XI_API int __cdecl sqgxVertexShaderCreate(uint32_t *shader)
 
 // FUNCTION: FFXIMAIN 0x10284A80
 // GATE: PASS -- 100 trials, 100 returned normally, 2 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up a cached vertex shader for the OR of current stage format flags; creates one via sqgxVertexShaderCreate on a miss, else sets the cached handle. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxVertexShaderSelect(void)
 {
   int i1;

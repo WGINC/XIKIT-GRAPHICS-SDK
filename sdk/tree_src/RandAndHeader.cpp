@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006BD90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Seeds the Mersenne Twister (MT19937) state table. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Rand_SeedMT19937(uint32_t arg1)
 {
   uint32_t u1;
@@ -25,6 +26,7 @@ XI_API void __cdecl Rand_SeedMT19937(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x1006BE20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the next 32-bit value from the Mersenne Twister. (naming round r6_unit_prefix, high confidence)
 XI_API uint32_t __cdecl RandAndHeader_Next(void)
 {
   uint32_t u1;
@@ -67,6 +69,7 @@ XI_API uint32_t __cdecl RandAndHeader_Next(void)
 
 // FUNCTION: FFXIMAIN 0x1006BF40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a random value in the range 0 to n minus 1. (naming round 075_unit_1006B3B0, medium confidence)
 XI_API int __cdecl Rand_NextMod(int arg1)
 {
   uint32_t u1;
@@ -80,6 +83,7 @@ XI_API int __cdecl Rand_NextMod(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1006BF60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns an unsigned random value in the range 0 to n minus 1. (naming round 075_unit_1006B3B0, medium confidence)
 XI_API uint32_t __cdecl Rand_NextModUnsigned(uint32_t arg1)
 {
   uint32_t u1;
@@ -123,6 +127,7 @@ XI_API long double __attribute__((cdecl, regparm(1))) Rand_SignedUniformTimes(bi
 
 // FUNCTION: FFXIMAIN 0x1006C0F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a block with a 12-byte header and returns the pointer past the header. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Mem_AllocWithHeader12(int arg1, bits32 arg2)
 {
   bits32 *p1;

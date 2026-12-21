@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10289B40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the track's first word to -1 and clears its other three fields. (naming round 236_sqopTrack, medium confidence)
 XI_API void __cdecl SqopTrack_Reset(bits32 * arg1)
 {
   *arg1 = 0xffffffff;
@@ -15,6 +16,7 @@ XI_API void __cdecl SqopTrack_Reset(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10289BA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the track's buffer and resets the track. (naming round 236_sqopTrack, medium confidence)
 XI_API void __cdecl SqopTrack_Free(int arg1)
 {
   if (*(int *)(arg1 + 0xc) != 0) {

@@ -221,6 +221,7 @@ L2:
 
 // FUNCTION: FFXIMAIN 0x10009620
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the default back-buffer and depth-stencil surfaces in CDx (+0x90/+0x94) and returns 1. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 char CDx::SetDefaultRenderTargets(int arg1, int arg2, int arg3)
 {
   *(uint32_t *)&at<uint8_t>(this, 0x90) = arg2;
@@ -230,6 +231,7 @@ char CDx::SetDefaultRenderTargets(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10009640
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores Clear() parameters (flags, color, Z, stencil) in CDx fields +0x164..+0x170. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 int CDx::SetClearParams(int arg1, int arg2, int arg3, int arg4)
 {
   *(uint32_t *)&this->clearFlags = arg1;
@@ -241,6 +243,7 @@ int CDx::SetClearParams(int arg1, int arg2, int arg3, int arg4)
 
 // FUNCTION: FFXIMAIN 0x10009670
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets only the stored clear colour (CDx +0x168). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 int CDx::SetClearColor(int arg1)
 {
   *(uint32_t *)&this->clearColor = arg1;
@@ -272,7 +275,7 @@ int CDx::EndClearBegin(int arg1, int arg2, int arg3, int arg4, int arg5, int arg
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 bool CDx::TestCooperativeLevel()
 {
-  return (*(int (__stdcall **)(uint32_t))(*at<uint32_t *>(this, 0xC) + 12))(at<uint32_t *>(this, 0xC)) == 0;
+  return ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->TestCooperativeLevel() == 0;
 }
 
 // FUNCTION: FFXIMAIN 0x10009720
@@ -301,18 +304,19 @@ int __cdecl CDx::Present()
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 int CDx::BeginScene()
 {
-  return (*(int (__stdcall **)(uint32_t))(*at<uint32_t *>(this, 0xC) + 136))(at<uint32_t *>(this, 0xC));
+  return ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->BeginScene();
 }
 
 // FUNCTION: FFXIMAIN 0x10009740
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 int CDx::EndScene()
 {
-  return (*(int (__stdcall **)(uint32_t))(*at<uint32_t *>(this, 0xC) + 140))(at<uint32_t *>(this, 0xC));
+  return ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->EndScene();
 }
 
 // FUNCTION: FFXIMAIN 0x10009750
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the cursor through the Win32 SetCursor call when hardware mouse is enabled. (naming round 012_CDx, high confidence)
 void __stdcall CDx::SetHardwareCursor(HCURSOR arg1)
 {
   if (g_cfgHardwareMouse != 0) {
@@ -338,6 +342,7 @@ XI_API BOOL __stdcall SetCursorPos(int X, int Y)
 
 // FUNCTION: FFXIMAIN 0x10009780
 // GATE: PASS -- 100 trials, 100 returned normally, 95 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Shows or hides the mouse cursor: uses IDirect3DDevice8::ShowCursor when a hardware cursor is active, otherwise SetCursor(NULL), depending on window mode. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 bits32 __thiscall CDx::ShowCursor(void * self, bits32 arg2)
 {
   uint32_t u1;
@@ -375,6 +380,7 @@ bits32 __thiscall CDx::ShowCursor(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x100097F0
 // GATE: PASS -- 100 trials, 77 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 77
+// SUMMARY: When the hardware cursor is enabled, maps a cursor state (0-6) to one of the cached HCURSOR slots at CDx+0xA04, loading IDC_ARROW on first use, and calls SetCursor. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 HCURSOR CDx::SetCursorShape(int arg1, int arg2)
 {
   HCURSOR result;
@@ -586,7 +592,7 @@ void __thiscall CDx::Call1000A0A0Zeroed(void * self, int * arg2, bits32 arg3, bi
 int CDx::SetTexture(int arg1, int arg2)
 {
   uint32_t ** self = reinterpret_cast<uint32_t **>(this);  // byte-exact view for the rest
-  (*(void (__stdcall **)(uint32_t, uint32_t, uint32_t))(*at<uint32_t *>(this, 0xC) + 244))(at<uint32_t *>(this, 0xC), 0, 0);
+  ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->SetTexture(0, (IDirect3DBaseTexture8 *)(0));
   return orig::CDx_PopRenderTarget((int)self, arg1, arg2, 1, 1);
 }
 
@@ -610,6 +616,7 @@ void __thiscall CDx::PopRenderTargetB(void * self, bits32 xi_s1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x1000A290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CDx_PopRenderTarget (0x1000A2B0) with the extra two arguments set to 1. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CDx::PopRenderTargetDefault(void * self, bits32 xi_s1, bits32 xi_s2)
 {
   orig::CDx_PopRenderTarget_v1(self,xi_s1,xi_s2,1,1);
@@ -689,13 +696,14 @@ int CDx::DrawScreenQuadAtDepth(int arg1, int arg2)
   frame.i16 = 1065353216;
   frame.i18 = 1065353216;
   frame.i19 = 1065353216;
-  (*(void (__stdcall **)(int, uint32_t, int))(*(uint32_t *)i1 + 244))(i1, 0, arg1);
+  ((IDirect3DDevice8 *)i1)->SetTexture(0, (IDirect3DBaseTexture8 *)(arg1));
   ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->SetVertexShader(324);
   return orig::CDx_DrawPrimitiveUP(self, 5, 2, (int)frame.i2, 28);
 }
 
 // FUNCTION: FFXIMAIN 0x1000A4F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a texture (for example the scene render target) as a screen quad covering the current viewport, with full UVs and the given diffuse colour. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CDx::DrawTextureToViewport(void * self, bits32 arg2, bits32 arg3, bits32 xi_s3)
 {
   uint32_t u1;
@@ -718,6 +726,7 @@ void __thiscall CDx::DrawTextureToViewport(void * self, bits32 arg2, bits32 arg3
 
 // FUNCTION: FFXIMAIN 0x1000A550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a textured screen quad using the unit rectangle. (naming round 012_CDx, medium confidence)
 void __thiscall CDx::DrawTexturedScreenQuadUnit(void * self, bits32 arg2, bits32 xi_s2, bits32 xi_s3, bits32 xi_s4)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -738,6 +747,7 @@ void __thiscall CDx::DrawTexturedScreenQuadUnit(void * self, bits32 arg2, bits32
 
 // FUNCTION: FFXIMAIN 0x1000A5A0
 // GATE: PASS -- 100 trials, 100 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a pre-transformed textured quad: builds 4 XYZRHW\|DIFFUSE\|TEX1 vertices from a pixel rect (with -0.5 offset), UV rect and colour, binds the texture to stage 0 and draws a triangle strip. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 int CDx::DrawTexturedScreenQuad(int arg1, int arg2, int arg3, int arg4, int arg5)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -819,14 +829,14 @@ int CDx::DrawTexturedScreenQuad(int arg1, int arg2, int arg3, int arg4, int arg5
   frame.f10 = frame.f5;
   frame.f9 = f4 - 0.5;
   frame.f11 = frame.f9;
-  (*(void (__stdcall **)(int, uint32_t, int))(*(uint32_t *)i4 + 244))(i4, 0, arg1);
+  ((IDirect3DDevice8 *)i4)->SetTexture(0, (IDirect3DBaseTexture8 *)(arg1));
   ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->SetVertexShader(324);
   return orig::CDx_DrawPrimitiveUP(self, 5, 2, (int)&frame.i5, 28);
 }
 
 // FUNCTION: FFXIMAIN 0x1000A6E0
 // GATE: PASS -- 100 trials, 100 returned normally, 229 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
-uint32_t * CDx::CreateTexture(unsigned short width, unsigned short height, uint32_t * arg3, int arg4, int arg5)
+uint32_t * CDx::CreateTexture(unsigned short width, unsigned short height, uint32_t * arg3, int Usage, int arg5)
 {
   int i1;
   uint32_t buf1[8];
@@ -834,51 +844,11 @@ uint32_t * CDx::CreateTexture(unsigned short width, unsigned short height, uint3
     *arg3 = 0;
   (*(void (__stdcall **)(uint32_t, uint32_t *))(*this->defaultBackBuffer + 32))(this->defaultBackBuffer, buf1);
   i1 = arg5;
-  if ( (*(int (__stdcall **)(uint32_t, uint32_t, uint32_t, int, int, int, int, uint32_t **))(*at<uint32_t *>(this, 0xC) + 80))(
-         at<uint32_t *>(this, 0xC),
-         width,
-         height,
-         1,
-         arg4,
-         21,
-         arg5,
-         &arg3) < 0
-    && (*(int (__stdcall **)(uint32_t, uint32_t, uint32_t, int, int, int, int, uint32_t **))(*at<uint32_t *>(this, 0xC) + 80))(
-         at<uint32_t *>(this, 0xC),
-         width,
-         height,
-         1,
-         arg4,
-         25,
-         i1,
-         &arg3) < 0
-    && (*(int (__stdcall **)(uint32_t, uint32_t, uint32_t, int, int, int, int, uint32_t **))(*at<uint32_t *>(this, 0xC) + 80))(
-         at<uint32_t *>(this, 0xC),
-         width,
-         height,
-         1,
-         arg4,
-         22,
-         i1,
-         &arg3) < 0
-    && (*(int (__stdcall **)(uint32_t, uint32_t, uint32_t, int, int, int, int, uint32_t **))(*at<uint32_t *>(this, 0xC) + 80))(
-         at<uint32_t *>(this, 0xC),
-         width,
-         height,
-         1,
-         arg4,
-         24,
-         i1,
-         &arg3) < 0
-    && (*(int (__stdcall **)(uint32_t, uint32_t, uint32_t, int, int, uint32_t, int, uint32_t **))(*at<uint32_t *>(this, 0xC) + 80))(
-         at<uint32_t *>(this, 0xC),
-         width,
-         height,
-         1,
-         arg4,
-         buf1[0],
-         i1,
-         &arg3) < 0 )
+  if ( ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->CreateTexture(width, height, 1, Usage, D3DFMT_A8R8G8B8, (D3DPOOL)(arg5), (IDirect3DTexture8 **)(&arg3)) < 0
+    && ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->CreateTexture(width, height, 1, Usage, D3DFMT_A1R5G5B5, (D3DPOOL)(i1), (IDirect3DTexture8 **)(&arg3)) < 0
+    && ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->CreateTexture(width, height, 1, Usage, D3DFMT_X8R8G8B8, (D3DPOOL)(i1), (IDirect3DTexture8 **)(&arg3)) < 0
+    && ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->CreateTexture(width, height, 1, Usage, D3DFMT_X1R5G5B5, (D3DPOOL)(i1), (IDirect3DTexture8 **)(&arg3)) < 0
+    && ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->CreateTexture(width, height, 1, Usage, (D3DFORMAT)(buf1[0]), (D3DPOOL)(i1), (IDirect3DTexture8 **)(&arg3)) < 0 )
   {
     return nullptr;
   }
@@ -890,6 +860,7 @@ uint32_t * CDx::CreateTexture(unsigned short width, unsigned short height, uint3
 
 // FUNCTION: FFXIMAIN 0x1000A800
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CDx_PushRenderTarget with the same arguments and returns 1. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 char CDx::PushRenderTargetRet1(int arg1, int arg2, int arg3)
 {
   orig::CDx_PushRenderTarget(this, arg1, arg2, arg3);
@@ -978,6 +949,7 @@ int CDx::Post_DepthBlurComposite(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1000AE40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fade counter at CDx+0x174: mode 0 resets it to 128.0; mode 1 subtracts a2*a3 (minimum 0.01) and returns 1 once it reaches 0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 uint32_t __thiscall CDx::StepFadeCounter(void * self, float arg2, float arg3, int arg4)
 {
   long double f1;
@@ -1115,7 +1087,7 @@ L1:
     default:
       break;
   }
-  return (*(int (__stdcall **)(uint32_t, int, const void *))(*at<uint32_t *>(this, 0xC) + 148))(at<uint32_t *>(this, 0xC), arg1, arg2);
+  return ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->SetTransform((D3DTRANSFORMSTATETYPE)(arg1), (void *)(arg2));
 }
 
 // FUNCTION: FFXIMAIN 0x1000BDB0
@@ -1365,7 +1337,7 @@ int CDx::CompositeSceneToBackBuffer(int arg1, int arg2, int arg3, int arg4)
     frame.f11 = frame.f9;
     i3 = at<uint32_t>(this, 0xC);
     frame.i29 = 1065353216;
-    (*(void (__stdcall **)(int, int))(*(uint32_t *)i3 + 304))(i3, 324);
+    ((IDirect3DDevice8 *)i3)->SetVertexShader(324);
     frame.i8 = *(uint32_t *)(arg1 + 4);
     *(float *)frame.i14 = (float)*(int *)arg4;
     frame.i5 = at<uint32_t>(this, 0xC);
@@ -1770,5 +1742,5 @@ void CDx::ApplyStereoEyeProjection()
 int CDx::RestoreProjection()
 {
   uint32_t ** self = reinterpret_cast<uint32_t **>(this);  // byte-exact view for the rest
-  return (*(int (__stdcall **)(uint32_t, int, uint32_t **))(*at<uint32_t *>(this, 0xC) + 148))(at<uint32_t *>(this, 0xC), 3, self + 623);
+  return ((IDirect3DDevice8 *)at<uint32_t>(this, 0xC))->SetTransform(D3DTS_PROJECTION, (void *)(self + 623));
 }

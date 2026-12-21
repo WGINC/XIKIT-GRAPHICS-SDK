@@ -215,6 +215,7 @@ XI_API void __thiscall StAvatar_SetStateTeardown(void * self_, int arg2, uint32_
 
 // FUNCTION: FFXIMAIN 0x10251720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the avatar's mode, passing it to the avatar when it is active. (naming round 318_unit_10251320, medium confidence)
 XI_API void __thiscall StAvatar_SetMode(void * self_, int arg2)
 {
   if (((-1 < arg2) && (arg2 < 3)) &&
@@ -352,6 +353,7 @@ XI_API char __thiscall Dancer_InitDevice(int *self_)
 
 // FUNCTION: FFXIMAIN 0x10251CE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the avatar's memory blocks and clears their globals. (naming round 318_unit_10251320, medium confidence)
 XI_API bits32 __cdecl StAvatar_ReleaseMemory(void)
 {
   uint32_t u1;

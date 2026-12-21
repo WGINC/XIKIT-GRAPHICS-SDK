@@ -39,9 +39,14 @@ typedef int (__stdcall *xikit_pass_depth_fn)(unsigned shader, struct IDirect3DTe
                                              struct IDirect3DSurface8 *dst, const float *c, unsigned n);
 typedef struct { xikit_pass_shader_fn PassShader; xikit_pass_fn Pass; xikit_pass_depth_fn PassDepth; } XikitRender;
 
-/* 1 when the d3d8.dll in the process is d3d8on11 with shader passes (PassDepth may still be NULL on an older one) */
+/* 1 when the d3d8.dll in the process is d3d8on11 with shader passes (PassDepth may still be NULL on an older one) and it
+   is drawing: in its chain mode (D8ON11_Mode answers 1: another DLL's Direct3D 8, DXVK's or dgVoodoo's, is the device;
+   docs/LINUX_DXVK.md) there are no shader passes, and this answers 0 */
+typedef int (__stdcall *xikit_d8_mode_fn)(void);
 static inline int xikit_render_load(XikitRender *r) {
   auto m = GetModuleHandleA("d3d8.dll");
+  xikit_d8_mode_fn mode = m ? (xikit_d8_mode_fn)(void *)GetProcAddress(m, "D8ON11_Mode") : 0;
+  if (mode && mode()) m = 0;
   r->PassShader = m ? (xikit_pass_shader_fn)(void *)GetProcAddress(m, "D8ON11_PassShader") : 0;
   r->Pass = m ? (xikit_pass_fn)(void *)GetProcAddress(m, "D8ON11_Pass") : 0;
   r->PassDepth = m ? (xikit_pass_depth_fn)(void *)GetProcAddress(m, "D8ON11_PassDepth") : 0;

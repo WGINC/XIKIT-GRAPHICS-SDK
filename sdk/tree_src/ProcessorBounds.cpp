@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006EF70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the processor's four matrices to identity. (naming round r2_169_unit_1006E710, medium confidence)
 XI_API void __thiscall Processor_InitIdentityMatrices(void * self_)
 {
   int i1;

@@ -12,6 +12,7 @@ char ** __cdecl CMoNullProgElem::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10053180
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the null program element and sets its vtable. (naming round 160_CMoNullProgElem, medium confidence)
 uint64_t __thiscall CMoNullProgElem::Construct(void * self)
 {
   uint64_t u1;

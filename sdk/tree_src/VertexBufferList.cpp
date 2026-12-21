@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1003B4D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Links a vertex buffer into the global list head. (naming round 279_unit_1003B4D0, medium confidence)
 XI_API void __thiscall VertexBufferList_Register(void * self_)
 {
   uint32_t u1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10054450
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the object this attachments member belongs to. (naming round r9_008_CMoGeneratorResAttachments, high confidence)
 void * CMoGeneratorResAttachments::Slot1DeleteOwner(char arg1)
 {
   return orig::CMoGeneratorRes_ScalarDeletingDtor((char *)this - 48, arg1);

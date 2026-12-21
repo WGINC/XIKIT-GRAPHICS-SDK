@@ -11,9 +11,9 @@ public:
 
     void **vftable;  // +0x0
     uint8_t _pad_4[0x10];
-    uint32_t * field_14;  // +0x14
+    uint32_t * selfHandle;  // +0x14 The resource's own handle node (node[0] is the object).
     uint8_t _pad_18[0x18];
 };
 #pragma pack(pop)
 static_assert(sizeof(CMoBm2Res) == 0x30, "CMoBm2Res: sizeof");
-static_assert(XI_OFFSETOF(CMoBm2Res, field_14) == 0x14, "CMoBm2Res: layout");
+static_assert(XI_OFFSETOF(CMoBm2Res, selfHandle) == 0x14, "CMoBm2Res: layout");

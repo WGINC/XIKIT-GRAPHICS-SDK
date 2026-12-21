@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10253F60
 // GATE: PASS -- 100 trials, 100 returned normally, 624 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the sprite or texture held at this+520 with linear filtering and alpha test (GREATER than 16), then restores point mag filtering and alpha ref 0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Gfx_DrawSpriteAlphaTested(void *self_, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10)
 {
   int result;
@@ -25,6 +26,7 @@ XI_API int __thiscall Gfx_DrawSpriteAlphaTested(void *self_, int arg2, int arg3,
 
 // FUNCTION: FFXIMAIN 0x102572E0
 // GATE: PASS -- 100 trials, 93 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 93
+// SUMMARY: Inverts each byte of a block when the mode argument is 1. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl DmsgText_InvertBytes(int arg1, int arg2, int arg3)
 {
   int i1;
@@ -43,6 +45,7 @@ XI_API bits32 __cdecl DmsgText_InvertBytes(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x102573C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Byte-swaps the two dwords of a table header. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl DmsgText_SwapEndianPair(uint32_t * arg1)
 {
   uint64_t u1;
@@ -98,6 +101,7 @@ XI_API short * __cdecl DmsgText_GetCellData(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10257590
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Rounds a size up to the next multiple of four. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl DmsgText_Align4(int arg1)
 {
   return ((int)(arg1 + 3 + (arg1 + 3 >> 0x1f & 3U)) >> 2) << 2;
@@ -132,6 +136,7 @@ XI_API bits32 __cdecl DmsgText_GetWord40(int arg1)
 
 // FUNCTION: FFXIMAIN 0x102575E0
 // GATE: PASS -- 100 trials, 29 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 29
+// SUMMARY: Computes the total size of the table's data block. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl DmsgText_ComputeTotalSize(int arg1)
 {
   uint32_t u1;
@@ -179,6 +184,7 @@ XI_API int __cdecl DmsgText_ComputeTotalSize(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10257670
 // GATE: PASS -- 100 trials, 65 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 65
+// SUMMARY: Allocates and fills a compact copy of the table. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 * __cdecl DmsgText_Clone(bits32 * arg1, uint32_t * arg2)
 {
   int *p1;
@@ -324,6 +330,7 @@ XI_API bits32 __cdecl DmsgText_GetDwordEntry(uint16_t * arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10257830
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the d_msg table object. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __cdecl DmsgText_GetDMsgTable(void)
 {
   return &g_1033CE74;
@@ -339,6 +346,7 @@ XI_API void __thiscall DmsgText_CallFreeData(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10257850
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the data block held by the object. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_FreeData(void * self_)
 {
   if (*(LPVOID *)self_ != (LPVOID)0x0) {
@@ -349,6 +357,7 @@ XI_API void __thiscall DmsgText_FreeData(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10257870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the base address of a row of the table. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall DmsgText_GetRowBase(void * self_, uint32_t arg2)
 {
   int i1;
@@ -365,6 +374,7 @@ XI_API int __thiscall DmsgText_GetRowBase(void * self_, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x102578B0
 // GATE: PASS -- 100 trials, 92 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 92
+// SUMMARY: Returns the cell at a row and column of the table. (naming round r6_unit_prefix, medium confidence)
 XI_API short * __thiscall DmsgText_GetCell(void * self_, uint32_t arg2, uint32_t arg3)
 {
   int i1;
@@ -402,6 +412,7 @@ XI_API bits32 __thiscall DmsgText_GetDwordCell(void * self_, uint32_t arg2, uint
 
 // FUNCTION: FFXIMAIN 0x10257950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the first cell of a table row. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall DmsgText_GetCellCol0(void * self_, bits32 arg2)
 {
   short *p1;
@@ -511,6 +522,7 @@ code_102579EE:
 
 // FUNCTION: FFXIMAIN 0x10257AF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the number of rows in the table. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall DmsgText_GetRowCount(void * self_)
 {
   return *(uint32_t *)(*(int *)((int)self_ + 4) + 0x28);
@@ -518,6 +530,7 @@ XI_API bits32 __thiscall DmsgText_GetRowCount(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10257B10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reports whether the table has a source bound. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall DmsgText_IsBound(void * self_)
 {
   return ((uint32_t)(((uint32_t)(xi_strunc24(((uint32_t)*(int *)((int)self_ + 4) >> 8))) << 8) | (uint8_t)(*(int *)((int)self_ + 4) != 0)));
@@ -525,6 +538,7 @@ XI_API bits32 __thiscall DmsgText_IsBound(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10257B60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the table's source and data fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_Clear(void * self_)
 {
   *(uint8_t *)self_ = 0;
@@ -563,6 +577,7 @@ XI_API void __thiscall DmsgText_BindDataAndMark(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10257BF0
 // GATE: PASS -- 100 trials, 38 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 38
+// SUMMARY: Stores the table's data block and prepares its row index. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_BindData(void * self_, int arg2)
 {
   int i1;
@@ -733,6 +748,7 @@ XI_API uint8_t * __cdecl DmsgText_PickFormString(int arg1, int arg2, int arg3, i
 
 // FUNCTION: FFXIMAIN 0x102581D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the first control byte (2-15) in a Shift-JIS string. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl DmsgText_FindFirstTypeByte(char * arg1)
 {
   char *p1;
@@ -759,6 +775,7 @@ XI_API int __cdecl DmsgText_FindFirstTypeByte(char * arg1)
 
 // FUNCTION: FFXIMAIN 0x10258430
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a Shift-JIS text into a buffer, replacing its control bytes 1..15 with the word-form strings they select. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl DmsgText_ExpandFormCodes(void * arg1, bits32 arg2, bits32 arg3, char * arg4)
 {
   char *p1;
@@ -911,6 +928,7 @@ XI_API void __thiscall DmsgText_FormatTextAtC(void * self_, void * arg2, int arg
 
 // FUNCTION: FFXIMAIN 0x10258990
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reports whether the string's first character is in a Shift-JIS character set. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl DmsgText_IsInSjisSet(char * arg1)
 {
   int i1;
@@ -943,6 +961,7 @@ XI_API bits32 __cdecl DmsgText_IsInSjisSet(char * arg1)
 
 // FUNCTION: FFXIMAIN 0x10258AD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the node's text at +0x14. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall DmsgText_GetText14(void * self_)
 {
   uint8_t *p1;
@@ -1138,6 +1157,7 @@ XI_API void __thiscall DmsgText_ClearListHeader(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10259100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a node to the end of a text list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_Append(void * self_, bits32 arg2)
 {
   if (*(int *)((int)self_ + 8) != 0) {
@@ -1152,6 +1172,7 @@ XI_API void __thiscall DmsgText_Append(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10259130
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reports whether a text list has no nodes. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall DmsgText_IsEmpty(void * self_)
 {
   return (uint32_t)(*(int *)self_ == 0);
@@ -1200,6 +1221,7 @@ XI_API void __thiscall DmsgText_AppendNodeType2(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x102593F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a string node to a text list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_AppendString(void * self_, char * arg2)
 {
   uint32_t *p1;
@@ -1750,6 +1772,7 @@ XI_API void __attribute__((stdcall, regparm(3))) DmsgText_DeleteNodesB(bits32 xi
 
 // FUNCTION: FFXIMAIN 0x1025A860
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a node to the end of a text list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_AppendNode(void * self_, bits32 arg2)
 {
   if (*(int *)((int)self_ + 8) != 0) {
@@ -1780,6 +1803,7 @@ XI_API int __stdcall DmsgText_FindNextTyped9(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1025A8C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reports whether the first character of the argument occurs in the reference string. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl DmsgText_ContainsChar(char * arg1)
 {
   char *p1;
@@ -2084,6 +2108,7 @@ code_1025AC2C:
 
 // FUNCTION: FFXIMAIN 0x1025AEF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a string node to a text list, with a special node for leading spaces. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_AppendStringNode(void * self_, char * arg2)
 {
   int i1;
@@ -2174,6 +2199,7 @@ XI_API void __thiscall DmsgText_AppendIdString(void * self_, bits32 arg2, int ar
 
 // FUNCTION: FFXIMAIN 0x1025B100
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Links a node into a text list and fills the pending values of the matching nodes. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall DmsgText_LinkNode(void * self_, bits32 arg2)
 {
   int i1;
@@ -2226,6 +2252,7 @@ XI_API void __thiscall DmsgText_AppendTypeTwo(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1025B4F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Selects the language's table of file numbers. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl DmsgText_SelectTableByLanguage(bits32 arg1)
 {
   switch(xi_sw(arg1)) {
@@ -2610,6 +2637,7 @@ XI_API bits32 __cdecl DmsgText_HasKnownPrefix(char * arg1)
 
 // FUNCTION: FFXIMAIN 0x1025BB60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reports whether a string starts with a dash that is not followed by a digit. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl DmsgText_IsDashNotDigit(char * arg1)
 {
   if (*arg1 != '-') {

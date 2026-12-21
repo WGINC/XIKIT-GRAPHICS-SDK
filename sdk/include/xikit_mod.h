@@ -15,7 +15,7 @@
 extern "C" {
 #endif
 
-#define XIKIT_API_VERSION 5      /* 2: device_hook; 3: hook_keeping_registers; 4: declared settings; 5: hook chains */
+#define XIKIT_API_VERSION 8      /* 2: device_hook; 3: hook_keeping_registers; 4: declared settings; 5: hook chains; 6: float and text settings; 7: another mod's int settings, set in memory; 8: keys taken from the game, one owner */
 
 /* hook() results */
 #define XIKIT_OK              0
@@ -66,9 +66,39 @@ typedef struct XikitHost {
   int (__cdecl *declare_int)(const char *key, int def, int lo, int hi, const char *help);
   /* a declared setting's current value (def for a key this mod did not declare); any thread */
   int (__cdecl *setting_int)(const char *key, int def);
-  /* write a declared setting's value to xikit_mods.ini (what an in-game command would do): 1 written, 0 not declared or
-     out of range; the new value is read, and xikit_mod_settings called, at the kit's next check */
+  /* set a declared setting's value (what an in-game command would do): 1 set, 0 not declared or out of range. Since
+     version 7 (18 Dec) the value is set in the kit's memory at once (setting_int returns it), xikit_mod_settings is
+     called on the next frame, and xikit_mods.ini is written within 30 frames (a value set in the last 30 frames before
+     the game closes may not reach the file). Before version 7: written to the file, read back at the kit's next
+     check (every 30 frames). */
   int (__cdecl *set_int)(const char *key, int value);
+  /* --- version 6: float and text settings (14 Dec, Prishe build plan 5.5), as declare_int and its two --- */
+  /* a decimal setting: def clamped to lo..hi as declare_int; written to the file with %g; only in xikit_mod_init */
+  double (__cdecl *declare_float)(const char *key, double def, double lo, double hi, const char *help);
+  double (__cdecl *setting_float)(const char *key, double def);
+  int (__cdecl *set_float)(const char *key, double value);
+  /* a text setting of at most max_len bytes (1..255; longer values in the file are cut there); one line, no ';' or
+     line breaks written (set_string refuses them). declare_string returns 1 when declared; setting_string copies the
+     value (or def for a key not declared) into out (n bytes with its 0) and returns its length; any thread */
+  int (__cdecl *declare_string)(const char *key, const char *def, int max_len, const char *help);
+  int (__cdecl *setting_string)(const char *key, const char *def, char *out, int n);
+  int (__cdecl *set_string)(const char *key, const char *value);
+  /* --- version 7 (18 Dec): another mod's declared int setting, by its section in xikit_mods.ini (its file name without
+     .dll, e.g. "photo_mode"): read from the kit's memory (no file read), and set as set_int sets one's own (at once; that
+     mod's xikit_mod_settings on the next frame; the file within 30 frames). mod_setting_int returns def and set_mod_int
+     0 for a key that mod did not declare (or a mod not loaded) and for a value out of its range. Check
+     host->size > offsetof(XikitHost, set_mod_int) before calling: an older kit has neither. Render thread or any. --- */
+  int (__cdecl *mod_setting_int)(const char *section, const char *key, int def);
+  int (__cdecl *set_mod_int)(const char *section, const char *key, int value);
+  /* --- version 8 (19 Dec): keys taken from the game. dik_mask is 256 bytes, one per DirectInput key code (dinput.h:
+     DIK_W 0x11, ...); a key whose byte is not 0 reads as up to the game and its buffered presses are dropped, for as long
+     as any mod's mask has it. Each call replaces the calling mod's mask (the kit tells mods apart by the module the
+     call comes from); NULL takes none. The kit wraps the game's keyboard device once for all mods and gives a mod's keys
+     back when it is reloaded or turned off. Returns 1 when done (or nothing to take), 0 when the game has no keyboard
+     device yet or its device is wrapped by something else (logged). Render thread. Use xiui::take_keys (xikit_ui.hpp),
+     which calls this on a kit with it and combines a mod's own users of it. Check host->size > offsetof(XikitHost,
+     take_keys). --- */
+  int (__cdecl *take_keys)(const unsigned char *dik_mask);
 } XikitHost;
 
 /* what a mod exports (C names, cdecl; with MinGW link with -Wl,--kill-at or none is needed for cdecl):
@@ -122,7 +152,9 @@ XIKIT_ABI_ASSERT(offsetof(XikitHost, version) == 0 && offsetof(XikitHost, size) 
                  offsetof(XikitHost, dir) == 24 && offsetof(XikitHost, log) == 28 && offsetof(XikitHost, hook) == 32 &&
                  offsetof(XikitHost, reconstruction) == 36 && offsetof(XikitHost, device_hook) == 40 &&
                  offsetof(XikitHost, hook_keeping_registers) == 44 && offsetof(XikitHost, declare_int) == 48 &&
-                 offsetof(XikitHost, setting_int) == 52 && offsetof(XikitHost, set_int) == 56 && sizeof(XikitHost) == 60,
+                 offsetof(XikitHost, setting_int) == 52 && offsetof(XikitHost, set_int) == 56 && offsetof(XikitHost, declare_float) == 60 &&
+                 offsetof(XikitHost, set_string) == 80 && offsetof(XikitHost, mod_setting_int) == 84 &&
+                 offsetof(XikitHost, set_mod_int) == 88 && offsetof(XikitHost, take_keys) == 92 && sizeof(XikitHost) == 96,
                  "XikitHost's layout as released (devkit release 1, version 4): fields are only added at the end");
 #endif
 

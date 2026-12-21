@@ -11,6 +11,7 @@ XI_API void __cdecl SqgxVertexShaderRelease_NoOp(void)
 
 // FUNCTION: FFXIMAIN 0x10284EF0
 // GATE: PASS -- 100 trials, 100 returned normally, 77 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the vertex shader handle stored at ctx+0xA18 and zeroes it. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxVertexShaderRelease(void)
 {
   int result;

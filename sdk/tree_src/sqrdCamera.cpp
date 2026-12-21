@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10291110
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqrdCamera with its default near, far and field values. (naming round 237_sqrdCamera, medium confidence)
 XI_API void __cdecl SqrdCamera_Init(bits32 * arg1)
 {
   *arg1 = 0x70001;

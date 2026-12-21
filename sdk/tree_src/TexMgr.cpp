@@ -11,6 +11,7 @@ XI_API int __thiscall TexMgr_GetField8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1003AAF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the address of the last link in the texture list, for appending a texture. (naming round 278_unit_1003AAB0_TexMgr, medium confidence)
 XI_API int * __thiscall TexMgr_GetTailLink(void * self_)
 {
   int i1;

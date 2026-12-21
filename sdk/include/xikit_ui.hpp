@@ -63,6 +63,102 @@ inline uint32_t chat_line_stamp() {
   return h ? h : 1;
 }
 
+// Whether the player is typing in the chat line: the game's own test, TextInputFiles_IsModeFourOrFive (0x101B5C90,
+// thiscall, `ret 0` in data/purges.json; this = [0x10662D40], which its callers test for null first, e.g. 0x10123387):
+// the text input's mode word (+0xF108 in 6A995428) is 4 or 5. The key bindings marked 0x40 are refused while it is
+// (docs/INPUT.md 4). A mod that acts on keys leaves them alone while it is true.
+// (18 Dec) It was `[0x1062193C] != 0` until now: that is one of the two chat log window objects (T12.md R20, a5), set
+// while the window exists, so it read "typing" all game long and photo_mode's free camera never took WASD.
+inline bool chat_line_open() {
+  typedef int (__thiscall *ModeFn)(void *);
+  void *ti = *xikit::game<void *>(0x10662D40u);
+  if (!ti) return false;
+  return reinterpret_cast<ModeFn>(XI_GAME(0x101B5C90u))(ti) != 0;
+}
+
+// (14 Dec, the owner: WASD did not reach Phantasia's free camera) keys taken from the game. The game reads the keyboard
+// only through its DirectInput device ([g_pAppInputState 0x10455C20] + 0x88: GetDeviceState, slot +0x24, and
+// GetDeviceData, slot +0x28, in its poll 0x10005A40; docs/INPUT.md 2, 3 and 8 (b), "the complete one"): the movement keys
+// reach the virtual pad inside that poll, so only the device's own answers can keep a key from every part of the game.
+// take_keys(mask) gives that one device its own copy of its method table with the two slots wrapped: a key whose
+// mask[dik] is set reads as up (GetDeviceState) and its buffered events are dropped (GetDeviceData). Other programs and
+// devices are not touched (DirectInput's table is shared; the device's pointer to it is changed, not the table).
+// Call it every frame with the keys to take (nullptr: none); a device the game made again is wrapped again. Keys are
+// DirectInput codes (DIK_W 0x11, DIK_A 0x1E, DIK_S 0x1F, DIK_D 0x20, ...; dinput.h).
+namespace keys_detail {
+typedef long (__stdcall *GetState)(void *, unsigned long, void *);
+typedef long (__stdcall *GetData)(void *, unsigned long, void *, unsigned long *, unsigned long);
+inline uint8_t *mask() { static uint8_t m[256]; return m; }
+inline void **&table() { static void **t; return t; }
+inline void **&game_table() { static void **t; return t; }
+inline GetState &orig_state() { static GetState f; return f; }
+inline GetData &orig_data() { static GetData f; return f; }
+inline long __stdcall my_state(void *dev, unsigned long cb, void *data) {
+  long r = orig_state()(dev, cb, data);
+  if (r >= 0 && data && cb >= 256) { uint8_t *k = static_cast<uint8_t *>(data); for (int i = 0; i < 256; i++) if (mask()[i]) k[i] = 0; }
+  return r;
+}
+inline long __stdcall my_data(void *dev, unsigned long cb, void *rgdod, unsigned long *inout, unsigned long flags) {
+  long r = orig_data()(dev, cb, rgdod, inout, flags);
+  if (r >= 0 && rgdod && inout && cb >= 8) {                     // DIDEVICEOBJECTDATA: dwOfs (the key) first
+    uint8_t *b = static_cast<uint8_t *>(rgdod); unsigned long n = *inout, w = 0;
+    for (unsigned long i = 0; i < n; i++) { uint32_t ofs = *reinterpret_cast<uint32_t *>(b + i * cb); if (ofs < 256 && mask()[ofs]) continue; if (w != i) memmove(b + w * cb, b + i * cb, cb); w++; }
+    *inout = w;
+  }
+  return r;
+}
+}  // namespace keys_detail
+// (19 Dec, Prishe TODO 4.42) with kit API 8 the kit owns the device's wrap for every mod (XikitHost::take_keys): call
+// xiui::keys_init(host) once from xikit_mod_init and take_keys goes to the kit; on an older kit (or before keys_init)
+// it wraps the device itself as before. Inside one mod several users take keys (photo_mode's free camera and xiimgui's
+// text fields, 4.41): each passes its own user number (0..3) and the mod's keys are their union.
+namespace keys_detail {
+inline const XikitHost *&host() { static const XikitHost *h; return h; }
+inline uint8_t (&users())[4][256] { static uint8_t u[4][256]; return u; }
+inline bool kit_has() { const XikitHost *h = host(); return h && h->size > offsetof(XikitHost, take_keys) && h->take_keys; }
+inline bool wrap_self(const uint8_t *dik_mask) {
+  if (dik_mask) memcpy(mask(), dik_mask, 256); else memset(mask(), 0, 256);
+  uint8_t *st = *xikit::game<uint8_t *>(0x10455C20u); if (!st) return false;
+  void **dev = *reinterpret_cast<void ***>(st + 0x88); if (!dev) return false;
+  void **vt = *reinterpret_cast<void ***>(dev);
+  if (vt == table()) return true;                                // already ours
+  if (!dik_mask) return true;                                    // nothing to take: no need to wrap
+  // (15 Dec, the researcher's audit) IDirectInputDevice8A has 32 methods (IUnknown's 3 and its own 29: counted in
+  // MinGW's dinput.h, DECLARE_INTERFACE_(IDirectInputDevice8A)); the copy was 64, reading past the end of the
+  // device's table into whatever follows it
+  static void *copy[32];
+  memcpy(copy, vt, sizeof copy);
+  game_table() = vt;
+  orig_state() = reinterpret_cast<GetState>(vt[9]); orig_data() = reinterpret_cast<GetData>(vt[10]);
+  copy[9] = reinterpret_cast<void *>(&my_state); copy[10] = reinterpret_cast<void *>(&my_data);
+  table() = copy; *reinterpret_cast<void ***>(dev) = copy;
+  return true;
+}
+}  // namespace keys_detail
+inline void keys_init(const XikitHost *host) { keys_detail::host() = host; }
+// Whether the kit owns the keys (API 8 and keys_init called).
+inline bool keys_by_kit() { return keys_detail::kit_has(); }
+inline bool take_keys(const uint8_t *dik_mask, int user = 0) {
+  using namespace keys_detail;
+  if (user < 0 || user > 3) return false;
+  if (dik_mask) memcpy(users()[user], dik_mask, 256); else memset(users()[user], 0, 256);
+  uint8_t all[256]; bool any = false;
+  for (int k = 0; k < 256; k++) { all[k] = users()[0][k] | users()[1][k] | users()[2][k] | users()[3][k]; any |= all[k] != 0; }
+  if (kit_has()) return host()->take_keys(any ? all : nullptr) != 0;
+  return wrap_self(any ? all : nullptr);
+}
+// The device's own table put back (xikit_mod_unload of a mod that took keys: the wrappers live in its DLL). With the kit
+// owning the keys, the mod's keys are given back (the kit also does that itself when it reloads or turns off a mod).
+inline void untake_keys() {
+  using namespace keys_detail;
+  memset(users(), 0, sizeof users());
+  if (kit_has()) { host()->take_keys(nullptr); return; }
+  memset(mask(), 0, 256);
+  uint8_t *st = *xikit::game<uint8_t *>(0x10455C20u); void **dev = st ? *reinterpret_cast<void ***>(st + 0x88) : nullptr;
+  if (dev && table() && *reinterpret_cast<void ***>(dev) == table() && game_table()) *reinterpret_cast<void ***>(dev) = game_table();
+  table() = nullptr;
+}
+
 // The game's cursor, g_pCursor ([0x104E1D4C]) +4 and +8, in pixels of the drawn interface (the same units as
 // unit_x() * 640). False before the cursor object exists.
 inline bool cursor(int *x, int *y) {

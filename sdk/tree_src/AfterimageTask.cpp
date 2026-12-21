@@ -64,6 +64,7 @@ XI_API uint64_t __thiscall Scheduler_ResolveOwner(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10062830
 // GATE: PASS -- 100 trials, 97 returned normally, 126 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: Sets the caster of the afterimage task, notifying the old and new objects. (naming round 289_unit_1005FFD0_AfterimageTask, medium confidence)
 XI_API void __thiscall AfterimageTask_SetCaster(void * self_, int arg2)
 {
   void *obj1;
@@ -86,6 +87,7 @@ XI_API void __thiscall AfterimageTask_SetCaster(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10062880
 // GATE: PASS -- 100 trials, 97 returned normally, 126 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: Sets the target of the afterimage task, notifying the old and new objects. (naming round 289_unit_1005FFD0_AfterimageTask, medium confidence)
 XI_API void __thiscall AfterimageTask_SetTarget(void * self_, int arg2)
 {
   void *obj1;
@@ -108,6 +110,7 @@ XI_API void __thiscall AfterimageTask_SetTarget(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10062E20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the afterimage scheduler entry for a resource. (naming round 289_unit_1005FFD0_AfterimageTask, medium confidence)
 XI_API uint64_t __cdecl AfterimageTask_Execute(bits32 * arg1, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   uint8_t *p1;
@@ -130,6 +133,7 @@ XI_API uint64_t __cdecl AfterimageTask_Execute(bits32 * arg1, bits32 arg2, bits3
 
 // FUNCTION: FFXIMAIN 0x10062E80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stops the afterimage scheduler entry for a resource. (naming round 289_unit_1005FFD0_AfterimageTask, medium confidence)
 XI_API uint64_t __cdecl AfterimageTask_Kill(bits32 arg1, bits32 arg2, int arg3, int arg4)
 {
   uint32_t *p1;
@@ -168,7 +172,7 @@ XI_API bits32 __cdecl AfterimageTask_IsResourceMoving(bits32 * arg1, bits32 arg2
     p1 = (int *)orig::CMoResource_FindByTypeAndId_v2((void *)*arg1,&arg2,7,arg2);
     arg1 = (bits32 *)*p1;
     if (arg1 != (bits32 *)0x0) {
-      u1 = orig::Scheduler_IsMoving_as_v0((void *)*arg1,arg3,arg4);
+      u1 = orig::Scheduler_IsMoving((void *)*arg1,arg3,arg4);
       return u1;
     }
   }

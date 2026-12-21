@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10017BB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the capture object's vtable and its two fields to zero. (naming round 202_XiCapture, medium confidence)
 XI_API bits32 __thiscall XiCapture_Init(void * self_)
 {
   *(uint8_t ***)self_ = &g_10329F34;

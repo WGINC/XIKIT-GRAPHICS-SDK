@@ -56,6 +56,7 @@ XI_API int __cdecl SqMem_GetPayloadEnd(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10275510
 // GATE: PASS -- 100 trials, 97 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: sqMemCheck: walks the current memory pool and prints every corrupt block, or 'Memory check successful'. (naming round r3_055_unit_10275140, high confidence)
 XI_API uint64_t __cdecl SqMem_Check(void)
 {
   int i1;
@@ -178,6 +179,7 @@ XI_API void __cdecl sqMemPoolRegister(int arg1, uint32_t arg2, int arg3, bits32 
 
 // FUNCTION: FFXIMAIN 0x10275CC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Prints name, size, head, lo and hi of each of the 8 memory pools, marking the current one. (naming round r3_055_unit_10275140, high confidence)
 XI_API void __cdecl SqMem_PrintPools(void)
 {
   char *p1;
@@ -204,6 +206,7 @@ XI_API void __cdecl SqMem_PrintPools(void)
 
 // FUNCTION: FFXIMAIN 0x10275D40
 // GATE: PASS -- 100 trials, 58 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Allocates a zeroed block of count times size bytes. (naming round 331_unit_10275140, medium confidence)
 XI_API bits32 * __cdecl SqMem_AllocZeroed(int arg1, int arg2, bits32 arg3, bits32 arg4)
 {
   bits32 *p1;
@@ -227,6 +230,7 @@ XI_API bits32 * __cdecl SqMem_AllocZeroed(int arg1, int arg2, bits32 arg3, bits3
 
 // FUNCTION: FFXIMAIN 0x10275E90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: sqRealloc: resizes a pool block (in place when it is the last block), allocating when the pointer is null. (naming round r3_055_unit_10275140, high confidence)
 XI_API bits32 * __cdecl SqMem_Realloc(bits32 * arg1, uint32_t arg2, bits32 arg3, bits32 arg4)
 {
   bits32 *p1;

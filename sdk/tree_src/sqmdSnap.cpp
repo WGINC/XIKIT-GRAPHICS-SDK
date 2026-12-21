@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1028DC00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and initialises a model snapshot record. (naming round 227_sqmdSnap, medium confidence)
 XI_API bits32 * __cdecl SqmdSnap_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqmdSnap_Create(void)
 
 // FUNCTION: FFXIMAIN 0x1028DC20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a model snapshot record and its function table. (naming round 227_sqmdSnap, medium confidence)
 XI_API void __cdecl SqmdSnap_Init(bits32 * arg1)
 {
   *arg1 = 0x1c0002;

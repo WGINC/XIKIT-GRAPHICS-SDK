@@ -70,6 +70,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10029B60
 // GATE: PASS -- 100 trials, 99 returned normally, 124 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Releases every vertex buffer and resets the related graphics state. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl ModelDtInit_ReleaseAll(void)
 {
   int *p1;

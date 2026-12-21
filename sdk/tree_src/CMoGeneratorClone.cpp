@@ -12,11 +12,11 @@ int CMoGeneratorClone::InitCloneFromSource(uint32_t *arg1)
   this->typeTag = *arg1;
   this->typeSizeFlags = arg1[1];
   this->pParentNode = arg1[2];
-  this->field_2C = arg1[3];
+  this->nextRegisteredHandle = arg1[3];
   this->field_34 = arg1[4];
   this->field_38 = arg1[5];
-  this->field_3C = arg1[6];
-  this->field_40 = arg1[7];
+  this->attachFirstActor = arg1[6];
+  this->attachSecondActor = arg1[7];
   memcpy(self + 48, arg1 + 24, 16 * (((arg1[1] >> 7) & 0x7FFFF) - 6));
   this->field_9C = 0;
   this->field_70 = arg1[8];
@@ -160,6 +160,7 @@ L3:
 
 // FUNCTION: FFXIMAIN 0x100480D0
 // GATE: PASS -- 100 trials, 100 returned normally, 74 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the generator's held object and then runs the base cleanup. (naming round 015_unit_10048000, medium confidence)
 void __thiscall CMoGeneratorClone::Release(void * self)
 {
   int *obj1;
@@ -175,6 +176,7 @@ void __thiscall CMoGeneratorClone::Release(void * self)
 
 // FUNCTION: FFXIMAIN 0x10048140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Unlinks an element from the generator's first doubly linked element list (links at elem+0x14C/+0x150, head at this+0xB0) and releases a resource ref. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CMoGeneratorClone::UnlinkElemListA(void * self, int arg2)
 {
   if (*(int *)(arg2 + 0x14c) == 0) {
@@ -192,6 +194,7 @@ void __thiscall CMoGeneratorClone::UnlinkElemListA(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10048220
 // GATE: PASS -- 100 trials, 27 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 27
+// SUMMARY: Resolves each command's resource id to its target object. (naming round 015_unit_10048000, medium confidence)
 void __thiscall CMoGeneratorClone::ResolveCmdTargets(void * self)
 {
   uint8_t *p1;
@@ -906,6 +909,7 @@ code_1004907C:
 
 // FUNCTION: FFXIMAIN 0x100492F0
 // GATE: PASS -- 100 trials, 70 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 70
+// SUMMARY: Scans the generator's packed command stream (this+0xE4) for the first record whose type byte equals a2. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 uint32_t * __thiscall CMoGeneratorClone::FindCmdByType(void * self, uint32_t arg2)
 {
   uint32_t *p1;
@@ -943,6 +947,7 @@ void __thiscall CMoGeneratorClone::CopyType1Dwords(void * self, uint32_t * arg2)
 
 // FUNCTION: FFXIMAIN 0x10049570
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resolves and caches the generator's target object from its header (type code + id), with a zone-map fallback for type 31. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __thiscall CMoGeneratorClone::ResolveTarget(void * self)
 {
   int i1;
@@ -1026,6 +1031,7 @@ bits32 __thiscall CMoGeneratorClone::TestFlag20000000(void * self)
 
 // FUNCTION: FFXIMAIN 0x1004E720
 // GATE: PASS -- 100 trials, 77 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 77
+// SUMMARY: Runs each command in the generator's command list according to its type. (naming round 015_unit_10048000, medium confidence)
 void CMoGeneratorClone::ExecuteCmdList(int arg1)
 {
   uint32_t * self = reinterpret_cast<uint32_t *>(this);  // byte-exact view for the rest
@@ -1148,6 +1154,7 @@ void __thiscall CMoGeneratorClone::SetFlagBit1At17B(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10053450
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies generator parameter fields (+0x20..+0xEC, including bitfields at +0xD8) from a source generator, clearing pointer members +0xA4..+0xB0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CMoGeneratorClone::CopyParams(void * self, int arg2)
 {
   int i1;
@@ -1267,7 +1274,7 @@ int CMoGeneratorClone::CreateInstance(uint32_t *arg1, uint32_t *arg2, int arg3)
   *(uint8_t *)(i1 + 26) |= 5u;
   *(uint32_t *)(i1 + 156) = 0;
   *(uint32_t *)(i1 + 36) = i2 | 0x4000000;
-  *(uint32_t *)(i1 + 244) = this->field_14;
+  *(uint32_t *)(i1 + 244) = this->selfHandle;
   orig::MeshResourceMng_AllocHandle((uint32_t *)g_pMeshResourceMng, &i4, i1);
   orig::CMoAttachments_SetCaster((int *)(i1 + 48), arg1);
   orig::CMoAttachments_SetTarget((int *)(i1 + 48), arg2);
@@ -1275,7 +1282,7 @@ int CMoGeneratorClone::CreateInstance(uint32_t *arg1, uint32_t *arg2, int arg3)
   *(uint32_t *)(i1 + 32) = 1852796003;
   *(uint32_t *)(i1 + 156) = 0;
   *(uint32_t *)(i1 + 216) = i3 & 0xFFFFF7FF;
-  *(uint32_t *)(i1 + 40) = this->field_14;
+  *(uint32_t *)(i1 + 40) = this->selfHandle;
   *(uint16_t *)(i1 + 24) &= 0x8000u;
   *(uint32_t *)(i1 + 36) &= ~0x8000000u;
   orig::CMoResource_RegisterInTypeList((uint32_t *)i1);
@@ -1301,10 +1308,10 @@ int CMoGeneratorClone::CreateInstance(uint32_t *arg1, uint32_t *arg2, int arg3)
 int CMoGeneratorClone::InitDefaultParams()
 {
   uint32_t *p1;
-  if ( this->field_A4 == 0 )
+  if ( this->pMatrix == 0 )
   {
     p1 = orig::Mem_AllocWithHeader12(64, 1);
-    this->field_A4 = p1;
+    this->pMatrix = p1;
     orig::MoProcessor_CallVSlot49(p1);
     this->field_78 = 1065353216;
     this->field_7C = 1065353216;
@@ -1313,11 +1320,12 @@ int CMoGeneratorClone::InitDefaultParams()
     this->field_88 = 1065353216;
     this->field_8C = 1065353216;
   }
-  return this->field_A4;
+  return this->pMatrix;
 }
 
 // FUNCTION: FFXIMAIN 0x100542F0
 // GATE: PASS -- 100 trials, 100 returned normally, 72 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destructor of CMoGeneratorClone: detaches, deletes owned object, clears the back-pointer in its element and frees its handle before chaining to the generator base dtor. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoGeneratorClone::Destructor(void * self)
 {
   char xi_frame[12] __attribute__((aligned(4)));

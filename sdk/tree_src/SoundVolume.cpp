@@ -25,6 +25,7 @@ XI_API bits32 __thiscall SoundVolume_SendStopToLobby(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10036C70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Works out a sound's volume from its distance to the camera's target and its left-right pan (0 to 127, 64 centre) from where it is in view. (naming round r7_012_SoundVolume, medium confidence)
 XI_API uint32_t __cdecl SoundVolume_ComputeDistanceVolumeAndPan(float * arg1, uint32_t * arg2, float * arg3, float arg4, float arg5, float arg6, bits32 arg7, int arg8)
 {
   long double f1;
@@ -157,6 +158,7 @@ XI_API uint32_t __cdecl SoundVolume_ComputeDistanceVolumeAndPan(float * arg1, ui
 
 // FUNCTION: FFXIMAIN 0x10036F00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a music track's volume from one value through the vector form 0x10036F50. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall SoundVolume_SetVolumeScalar(void * self_, bits32 arg2, bits32 arg3)
 {
   uint64_t u1;
@@ -192,6 +194,7 @@ XI_API bits32 __thiscall SoundVolume_SetVolumeVector(void * self_, bits32 arg2, 
 
 // FUNCTION: FFXIMAIN 0x10037020
 // GATE: PASS -- 100 trials, 37 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 37
+// SUMMARY: Creates a sound element under this object with a position and its parameters. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall SoundVolume_CreateSoundElem(void * self_, bits32 * arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7, bits32 arg8, bits32 arg9)
 {
   int xi_eax;

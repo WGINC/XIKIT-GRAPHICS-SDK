@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006D9C0
 // GATE: PASS -- 100 trials, 99 returned normally, 198 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Builds the rotation matrix for three angles (one about each axis) into the output, multiplying the three axis rotations through its own matrix-product slot. (naming round r7_060_ProcessorRotation, medium confidence)
 XI_API bits32 __thiscall ProcessorRotation_MakeFromAngles(void * self_, bits32 arg2, float * arg3)
 {
   int i1;

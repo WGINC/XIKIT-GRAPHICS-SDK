@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1003FD70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns this+128 for element types outside 5..7, otherwise the 16-byte entry indexed by +52 in the array from sub_1003FCF0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall MoElem_GetVertexData(void * self_)
 {
   uint8_t u1;

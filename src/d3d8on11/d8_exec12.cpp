@@ -19,6 +19,8 @@ static ID3D12Resource *readback_buffer12(ID3D12Device *dev, uint64_t bytes);
 
 DXGI_FORMAT vdxgi(uint8_t f);                      // d8_exec.cpp
 std::string gen_vs(const VSKey &k);
+void vsprog_put(const uint8_t *p, uint32_t n);   // (d8_exec.cpp) a vertex shader program's statements (X_VSPROG)
+void psprog_put(const uint8_t *p, uint32_t n);   // (d8_exec.cpp) a pixel shader program's statements (X_PSPROG)
 std::string gen_ps(const PSKey &k);
 
 static double qpc12() {
@@ -515,6 +517,8 @@ void Exec12::run(uint16_t op, const uint8_t *p, uint32_t n, int32_t *hr, std::ve
   case X_SNAP: snap(*(const XSnap *)p); break;
   case X_PASS_SHADER: *hr = n >= sizeof(XPassShader) && ((const XPassShader *)p)->bytes <= n - sizeof(XPassShader)
                             ? pass_shader(*(const XPassShader *)p, (const char *)p + sizeof(XPassShader)) : D3DERR_INVALIDCALL; break;
+  case X_VSPROG: vsprog_put(p, n); break;
+  case X_PSPROG: psprog_put(p, n); break;
   case X_PASS: if (n >= sizeof(XPass) && ((const XPass *)p)->nconst <= XPASS_MAXCONST && n >= sizeof(XPass) + 16u * ((const XPass *)p)->nconst)
                  pass(*(const XPass *)p, (const float *)(p + sizeof(XPass))); break;
   case X_READBACK: *hr = readback(*(const XRef *)p, reply); break;
@@ -1470,6 +1474,8 @@ void Exec12::draw(const XDraw &d, const uint8_t *data, const MergeIn *mi) {
       if (nl > 0) { for (int a = 0; a < 7; a++) parts[np++] = {larr[a], (uint16_t)(16 * nl)}; need |= ((1u << nl) - 1) << 10; }
     }
     if (d.vk.vfog) { parts[np++] = {(uint16_t)offsetof(VSConst, fog), 16}; need |= 1u << 18; }
+    // a vertex shader program (6.2): its constants c0..c111, then the pixel offset, are all of VSConst (d8_ff.cpp)
+    if (vk_prog(d.vk)) { np = 0; parts[np++] = {0, (uint16_t)sizeof(VSConst)}; need = 1u << 19; }
     bool same = last_c_epoch == submits && (need & ~vc_have) == 0;
     const uint8_t *nv = (const uint8_t *)&d.vc; uint8_t *lv = (uint8_t *)&last_vc;
     for (int i = 0; same && i < np; i++) if (memcmp(nv + parts[i].off, lv + parts[i].off, parts[i].len)) same = false;
@@ -1938,7 +1944,7 @@ int disc_look(uint16_t op, const uint8_t *p, uint32_t n, void *v) {
     if (c.ds && c.cur_ds == c.id && zs) {
       c.verdict = x.nrects == 0 && (x.flags & D3DCLEAR_ZBUFFER) && (!c.stencil || (x.flags & D3DCLEAR_STENCIL)) ? 1 : -1; return 1; }
     return 0; }
-  case X_TEX: case X_BUF: case X_UPLOAD_BUF: case X_OPTION: case X_SKIN: case X_PAD: return 0;
+  case X_TEX: case X_BUF: case X_UPLOAD_BUF: case X_OPTION: case X_SKIN: case X_PAD: case X_VSPROG: case X_PSPROG: return 0;
   case X_UPLOAD_TEX: if (n >= sizeof(XUpTex) && ((const XUpTex *)p)->id == c.id) { c.verdict = -1; return 1; } return 0;
   case X_MIPS: if (n >= sizeof(XMips) && ((const XMips *)p)->id == c.id) { c.verdict = -1; return 1; } return 0;
   case X_DESTROY: if (n >= 4 && *(const uint32_t *)p == c.id) { c.verdict = -1; return 1; } return 0;

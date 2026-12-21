@@ -52,6 +52,7 @@ XI_API void __cdecl Sqgx_ResetPendingList(void)
 
 // FUNCTION: FFXIMAIN 0x1029C1B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds an entry to the pending list, reporting an error when the list is full. (naming round 356_unit_1029BCD0, medium confidence)
 XI_API void __cdecl Sqgx_AddPendingEntry(bits32 arg1, bits32 * arg2, float arg3)
 {
   if (*(int *)(g_pSqgxContext_as_s32 + 0xaec) == 10) {

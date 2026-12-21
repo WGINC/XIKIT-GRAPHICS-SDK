@@ -6,10 +6,10 @@ Group: `CXi` (by the file name only). Source: `sdk/tree_src/CXiSkeletonActor.cpp
 
 | Function | Address | Size | Hookable | D3D depth | Summary (the naming review) | Confidence |
 |---|---|---|---|---|---|---|
-| `CXiSkeletonActor::DrawModel` | 0x1002B6E0 | 2959 | yes | 0 | - | - |
-| `CXiSkeletonActor::AnimateModels` | 0x1002C2D0 | 86 | yes | - | - | - |
-| `CXiSkeletonActor::PrepareModelsOnce` | 0x1002C360 | 114 | yes | 0 | - | - |
-| `CXiSkeletonActor::GetElemThunk` | 0x1002C3E0 | 23 | yes | - | - | - |
+| `CXiSkeletonActor::DrawModel` | 0x1002B6E0 | 2959 | yes | 0 | Draws the model (the actor's CYyModel at +0x674). (reviewed as game_1002B6E0) | high |
+| `CXiSkeletonActor::AnimateModels` | 0x1002C2D0 | 86 | yes | - | Animates the model's parts. (reviewed as game_1002C2D0) | high |
+| `CXiSkeletonActor::PrepareModelsOnce` | 0x1002C360 | 114 | yes | 0 | Prepares the model's parts once before drawing. (reviewed as game_1002C360) | high |
+| `CXiSkeletonActor::GetElemThunk` | 0x1002C3E0 | 23 | yes | - | Forwards to game_1002C400 with its own arguments. (reviewed as game_1002C3E0) | high |
 | `CXiSkeletonActor::GetModelElem` | 0x1002C5C0 | 58 | yes | - | - | - |
 | `CXiSkeletonActor::PoseCompose` | 0x100343C0 | 603 | yes | - | - | - |
 | `CXiSkeletonActor::GetEnglishName` | 0x10082F20 | 64 | yes | - | - | - |

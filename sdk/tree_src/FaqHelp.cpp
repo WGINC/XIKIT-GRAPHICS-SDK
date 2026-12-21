@@ -154,6 +154,7 @@ XI_API bits32 __cdecl FaqHelp_ReturnTrue(void)
 
 // FUNCTION: FFXIMAIN 0x1021BDB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Saves the slot assignments to a data file. (naming round r6_unit_prefix, medium confidence)
 XI_API unsigned char __thiscall FaqHelp_SaveToDat(void * self_, char * arg2)
 {
   int i1;
@@ -190,6 +191,7 @@ XI_API unsigned char __thiscall FaqHelp_SaveToDat(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1021BF60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the slot assignments from a data file. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall FaqHelp_LoadFromDat(void * self_, char * arg2, bits32 xi_s2)
 {
   uint8_t *p1;

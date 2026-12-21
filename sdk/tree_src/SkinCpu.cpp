@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1002F130
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Caches the vertex buffer and stride for stream a1 in global arrays and applies it to the device. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Gfx_SetStreamSourceCached(int StreamNumber, bits32 arg2, bits32 arg3)
 {
   *(uint32_t *)(((char *)&g_streamSourceVB_as_v0) + StreamNumber * 4) = arg2;
@@ -14,6 +15,7 @@ XI_API void __cdecl Gfx_SetStreamSourceCached(int StreamNumber, bits32 arg2, bit
 
 // FUNCTION: FFXIMAIN 0x1002F160
 // GATE: PASS -- 100 trials, 100 returned normally, 36 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If a vertex buffer is cached for stream a1, calls IDirect3DDevice8::SetStreamSource with it and the cached stride. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_ApplyCachedStreamSource(unsigned int StreamNumber)
 {
   IDirect3DVertexBuffer8 *pStreamData;
@@ -26,6 +28,7 @@ XI_API int __cdecl Gfx_ApplyCachedStreamSource(unsigned int StreamNumber)
 
 // FUNCTION: FFXIMAIN 0x1002F1A0
 // GATE: PASS -- 100 trials, 100 returned normally, 94 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls SetVertexShader with the cached global vertex shader handle if non-zero. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_ApplyCachedVertexShader(void)
 {
   if ( g_vertexShader_B6A0 != 0 )
@@ -36,6 +39,7 @@ XI_API int __cdecl Gfx_ApplyCachedVertexShader(void)
 
 // FUNCTION: FFXIMAIN 0x1002F1D0
 // GATE: PASS -- 100 trials, 37 returned normally, 18 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 37
+// SUMMARY: Software skinning: for each single-bone and two-bone-weighted vertex group, transforms positions/normals by bone matrices from the bone table (64-byte stride) into the locked VB pointers; separate path when model flag bit 0 is set. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Model_SkinVerticesCpu(void * self_)
 {
   long double f1;
@@ -759,6 +763,7 @@ XI_API void __thiscall Model_SkinVerticesCpu(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100303B0
 // GATE: PASS -- 100 trials, 24 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 24
+// SUMMARY: Blends the bone matrices of each skinned vertex into the weight-matrix table. (naming round 093_unit_1002F130, medium confidence)
 XI_API void __thiscall Skin_BlendWeightMatrices(void * self_)
 {
   int i1;

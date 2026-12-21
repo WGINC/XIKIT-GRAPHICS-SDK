@@ -124,6 +124,7 @@ XI_API bits32 __cdecl StModelItem_Refresh(uint32_t * arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10252C80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a game state object and its opcode system. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl StModelItem_Init(bits32 * arg1)
 {
   if (arg1 == (bits32 *)0x0) {

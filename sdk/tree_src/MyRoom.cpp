@@ -240,7 +240,7 @@ XI_API bits32 __thiscall MyRoom_BeginMode(void * self_, int arg2)
       u1 = (&ActerBuffPtr_as_v0)[u1 & 0xffff];
       i1 = *(int *)(u1 + 0xa0);
       if (i1 != 0) {
-        u1 = orig::AfterimageTask_IsResourceMoving_as_v0_v1((uint32_t *)0xbf8,0x6e69616d,i1,i1);
+        u1 = orig::AfterimageTask_IsResourceMoving_v1((uint32_t *)0xbf8,0x6e69616d,i1,i1);
         if ((char)u1 == '\0') {
           u1 = orig::AfterimageTask_Execute_v1(0xbf8,0x6e69616d,i1,i1,0);
         }

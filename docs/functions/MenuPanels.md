@@ -91,7 +91,7 @@ Why the file has this name (data/unit_names.json): Menu_* panels, Movie_CreateFr
 | `MenuPanels_LoadFromFile` | 0x102239C0 | 201 | yes | - | Loads a table's entries from a file. | low |
 | `MenuPanels_InitAndRegister` | 0x10223BB0 | 76 | yes | - | Initialises a table and registers it with the data manager. | low |
 | `MenuPanels_ClearRecordIfAskedOrFull` | 0x10223C00 | 36 | yes | - | Clears a record when asked or when its count is past 0x6FF. | low |
-| `MenuPanels_Refresh` | 0x10223C90 | 91 | no | - | Refreshes a table from its source. | low |
+| `MenuPanels_Refresh_GameOnly` | 0x10223C90 | 91 | yes | - | Refreshes a table from its source. (reviewed as game_10223C90) | low |
 | `MenuPanels_ConstructFillMinus1` | 0x10223E60 | 33 | yes | - | Constructs the base object, sets its vtable and fills 24 dwords from offset 0x70 with -1. | low |
 | `MenuPanels_GetEntryId` | 0x10224120 | 50 | yes | - | Returns the id of a list entry by index, or -1. | low |
 | `MenuPanels_GetRecord` | 0x10224160 | 56 | yes | - | Returns the 48-byte record for an index (or for the current entry). | low |
@@ -237,8 +237,8 @@ Read from the game's code (call/jmp rel32 to a function start).
 - `MenuPanels_CreateSubsystems` calls `Allocator_Generic`, `NetCellFont_ClearWords`, `MenuPanels_ConstructFillMinus1`, `MenuPanels_InitAndRegister`, `MenuPanels_ConstructFromScene`, `MenuPanels_InitIndexMap128`, `MenuPanels_ConstructSetGlobals`, `MenuPanels_InitIndexMap64`, `MenuPanels_ConstructZeroFields`
 - `MenuPanels_ResolveAlias` calls nothing directly
 - `MenuPanels_GetSlotInfo` calls `MenuPanels_ResolveAlias`, `MenuPanels_ComputeCount`, `MenuPanels_ComputeDelta`
-- `MenuPanels_FindRecordIdByText` calls `MenuPanels_GetObjectOnce`, `game_10223A90`, `game_10223B10`, `MenuPanels_Refresh`, `YkCommon_GetCC4F0ActorByIndexAt1FA`, `XI_PACKET_100FC9C0 (left out)`
-- `MenuPanels_FindByTypeIndex` calls `MenuPanels_Refresh`
+- `MenuPanels_FindRecordIdByText` calls `MenuPanels_GetObjectOnce`, `game_10223A90`, `game_10223B10`, `MenuPanels_Refresh_GameOnly`, `YkCommon_GetCC4F0ActorByIndexAt1FA`, `XI_PACKET_100FC9C0 (left out)`
+- `MenuPanels_FindByTypeIndex` calls `MenuPanels_Refresh_GameOnly`
 - `MenuPanels_IsListedIdFlagged` calls `Acter_IsByte10483158Set`
 - `MenuPanels_FindEntryByCallback` calls `MenuPanels_IsListedIdFlagged`, `MenuPanels_GetObjectOnce`, `game_10223A90`, `game_10223B10`
 - `MenuPanels_HasBitIdPlus200` calls `NetCellFont_GetBlock2CDE8IfReady`, `MenuPanels_TestBit`
@@ -251,7 +251,7 @@ Read from the game's code (call/jmp rel32 to a function start).
 - `MenuPanels_LoadFromFile` calls `Scene_GetTableValue`, `FileMng_ResolveOrExit`, `Allocator_Generic`, `TextInputFiles_ForwardOrExit`, `DmsgText_GetDMsgTable`, `DmsgText_Assign`, `DmsgText_Clone`, `operator_delete`, `YkCommon_Load`
 - `MenuPanels_InitAndRegister` calls `MenuPanels_ClearArrays`, `TextInputFiles_Register`
 - `MenuPanels_ClearRecordIfAskedOrFull` calls nothing directly
-- `MenuPanels_Refresh` calls `NetCellFont_GetBlock2CDE8IfReady`, `MenuPanels_UpdateIndexList`, `Acter_IsFlag40DB6OrState17`
+- `MenuPanels_Refresh_GameOnly` calls `NetCellFont_GetBlock2CDE8IfReady`, `MenuPanels_UpdateIndexList`, `Acter_IsFlag40DB6OrState17`
 - `MenuPanels_ConstructFillMinus1` calls `MenuPanels_Construct`
 - `MenuPanels_GetEntryId` calls nothing directly
 - `MenuPanels_GetRecord` calls `MenuPanels_GetEntryId`

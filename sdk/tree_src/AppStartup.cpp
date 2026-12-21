@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10010370
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Registers about 18 named system DAT resources (IS/IS2, BS, CL, TI, MB, SB, SK, CA, WR..WR8, B2) with their handles through 0x1021C070, then sets flag bit 2 on dword_104E0AF4. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl App_RegisterSystemDats(void)
 {
   orig::FaqHelp_Construct(g_10666E2C,0,(int)XI_GAME(0x103502D4u),(int)XI_GAME(0x103502DCu));
@@ -62,6 +63,7 @@ XI_API void __cdecl App_RegisterSystemDats(void)
 
 // FUNCTION: FFXIMAIN 0x10010520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Saves every slot object's data to its .dat file and frees them. (naming round r2_137_unit_10010370_App, medium confidence)
 XI_API void __cdecl App_SaveAllSlotData(void)
 {
   uint32_t u1;
@@ -197,6 +199,7 @@ XI_API void * __thiscall App_Constructor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10010CE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the sequence step (word +4) and clears the sub-counter (word +6). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall App_SetSeqStep(void * self_, bits32 arg2)
 {
   *(uint16_t *)((int)self_ + 6) = 0;
@@ -206,6 +209,7 @@ XI_API void __thiscall App_SetSeqStep(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10010D00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Increments the sequence step word (+4) and clears the sub-counter (+6). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall App_AdvanceSeqStep(void * self_)
 {
   *(short *)((int)self_ + 4) = *(short *)((int)self_ + 4) + 1;

@@ -35,7 +35,7 @@ XI_API uint32_t __cdecl StAvatar_Teardown(uint32_t * arg1, uint32_t arg2, uint32
   else {
     u1 = 0xa9;
   }
-  orig::StAvatar_SwitchMusicTask_as_v0(u1);
+  orig::StAvatar_SwitchMusicTask(u1);
   orig::StAvatar_SetTableValues((uint8_t *)arg1,arg2);
   arg1[2] = arg2;
   arg1[3] = arg3;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1029B5C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the display list for the sqgx context and clears its counters. (naming round 218_sqgxDlist, medium confidence)
 XI_API void __cdecl SqgxDlist_CreateContextList(void)
 {
   bits32 *p1;

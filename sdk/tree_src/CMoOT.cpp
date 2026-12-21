@@ -12,6 +12,7 @@ char ** __cdecl CMoOT::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x100552A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a CMoOT object and sets its vtable. (naming round 161_CMoOT, medium confidence)
 void * __thiscall CMoOT::Constructor(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CMoOT_GetRuntimeClass_1032B6F4;

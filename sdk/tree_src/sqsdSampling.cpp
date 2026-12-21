@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10299090
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a drawable in its base pass and an optional additive second pass. (naming round r2_131_sqsdSampling, medium confidence)
 XI_API void __cdecl SqsdSampling_DrawPasses(int arg1, int * arg2)
 {
   uint32_t u1;
@@ -96,7 +97,7 @@ XI_API int __cdecl sqsdSampling_BakeOntoShape(int arg1, int arg2)
   orig::sqgxShader_v1(u1,0);
   orig::SqgxDlist_CreateContextList();
   orig::sqDrawableDraw_v1(arg2);
-  p1 = orig::sqgxDlistEnd_as_v0();
+  p1 = orig::sqgxDlistEnd();
   p2 = orig::SqshDispList_Create();
   p2[0x11] = p1;
   orig::SqBounds_Copy(p2 + 5,(bits32 *)(arg2 + 0x14));

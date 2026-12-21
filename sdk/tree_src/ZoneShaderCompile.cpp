@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x101771B0
 // GATE: PASS -- 100 trials, 100 returned normally, 246 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Assembles a vertex shader and creates it on the Direct3D device. (naming round 307_unit_10177070, medium confidence)
 XI_API int __stdcall Gfx_CompileVertexShader(int arg1, int arg2)
 {
   int i1;
@@ -31,6 +32,7 @@ XI_API int __stdcall Gfx_CompileVertexShader(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101772E0
 // GATE: PASS -- 100 trials, 100 returned normally, 261 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Assembles a pixel shader from source text and creates it on the device. (naming round 307_unit_10177070, medium confidence)
 XI_API int __thiscall Gfx_CompilePixelShader(const char **self_, int arg2)
 {
   char *Text;

@@ -54,6 +54,10 @@ FAULTDLL = os.path.join(os.path.dirname(MODDLL), 'mod_fault.dll')          # the
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), FAULTDLL, os.path.join(H, 'mod_fault.cpp')], check=True)
 HOOKFAULTDLL = os.path.join(os.path.dirname(MODDLL), 'mod_hookfault.dll')  # (10 Dec, build plan 0.7) a mod whose hook faults in the game's call
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), HOOKFAULTDLL, os.path.join(H, 'mod_hookfault.cpp')], check=True)
+FUTUREDLL = os.path.join(os.path.dirname(MODDLL), 'mod_future.dll')        # (14 Dec, TODO 6.14) a mod asking for kit API 99: refused
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), FUTUREDLL, os.path.join(H, 'mod_future.cpp')], check=True)
+STDLL = os.path.join(os.path.dirname(MODDLL), 'self_trace.dll')            # (16 Dec) the self tracer (docs/SELF_TRACE.md): the stmod run
+subprocess.run([os.path.join(H, '..', '..', 'self_trace', 'build.sh'), STDLL], check=True, env=dict(os.environ, XIKIT_MANIFEST=os.path.join(DIST, 'xikit_manifest.txt')))
 FACTS = os.path.join(os.path.dirname(MODDLL), 'xikit_facts.txt')
 # a facts file is in the analysed build's numbering, with its bytes: made from the analysed DLL ($FFXI_DLL_6A995428
 # when the run is on another build). On a build where a site's code moved and its bytes hold a moved address (the
@@ -91,7 +95,7 @@ def run_host(cmd, d, env, mode, timeout=600):
     print('-- files: ' + ', '.join('%s %d' % (f, os.path.getsize(os.path.join(d, f))) for f in sorted(os.listdir(d)) if os.path.isfile(os.path.join(d, f))))
     print('-- kept for reading: %s' % d)
     return None
-ALL_MODES = ('base', 'relocated', 'profile', 'traceblock', 'mod', 'modrel', 'reload', 'chain', 'modfault', 'safemode', 'staterun', 'capture', 'facts', 'ab', 'realdev', 'realdev_ours', 'texmod', 'fxmod', 'cammod', 'ovlmod', 'audmod', 'envmod', 'phomod', 'cfmod', 'uimod', 'ctmod', 'hbmod', 'vdmod', 'igmod', 'xtmod', 'fx2mod', 'prishe', 'prishert', 'native', 'measure') + TOOL_MODES
+ALL_MODES = ('base', 'relocated', 'profile', 'traceblock', 'mod', 'modrel', 'reload', 'chain', 'modfault', 'safemode', 'staterun', 'capture', 'facts', 'ab', 'realdev', 'realdev_ours', 'texmod', 'fxmod', 'cammod', 'ovlmod', 'audmod', 'envmod', 'phomod', 'cfmod', 'uimod', 'ctmod', 'hbmod', 'vdmod', 'igmod', 'xtmod', 'fx2mod', 'prishe', 'prishert', 'native', 'measure', 'stmod') + TOOL_MODES
 # texmod: sdk/examples/texture_replace through the kit with the game's TexObj_Create/TexObj_Upload on Wine's d3d8
 TEXMOD = os.path.join(os.path.dirname(MODDLL), 'texture_replace.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), TEXMOD, os.path.join(SDK, 'examples', 'texture_replace.cpp'),
@@ -134,6 +138,8 @@ AUDMOD = os.path.join(os.path.dirname(MODDLL), 'audio_mix.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), AUDMOD, os.path.join(SDK, 'examples', 'audio_mix.cpp')], check=True)
 ENVMOD = os.path.join(os.path.dirname(MODDLL), 'world_light.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), ENVMOD, os.path.join(SDK, 'examples', 'world_light.cpp')], check=True)
+SKMOD = os.path.join(os.path.dirname(MODDLL), 'sky_colour.dll')   # (15 Dec, Prishe 4.9) tested in envmod beside world_light
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), SKMOD, os.path.join(SDK, 'examples', 'sky_colour.cpp')], check=True)
 PHOMOD = os.path.join(os.path.dirname(MODDLL), 'photo_mode.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), PHOMOD, os.path.join(SDK, 'examples', 'photo_mode.cpp'), os.path.join(SDK, 'examples', 'photo_mode_core.cpp')], check=True)
 CFMOD = os.path.join(os.path.dirname(MODDLL), 'color_filter.dll')
@@ -161,7 +167,15 @@ VDMOD = os.path.join(os.path.dirname(MODDLL), 'vanadiel.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), VDMOD, os.path.join(SDK, 'examples', 'vanadiel.cpp'), os.path.join(SDK, 'examples', 'vanadiel_core.cpp')], check=True)
 CTMOD = os.path.join(os.path.dirname(MODDLL), 'click_target.dll')
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), CTMOD, os.path.join(SDK, 'examples', 'click_target.cpp')], check=True)
+CCMOD = os.path.join(os.path.dirname(MODDLL), 'cursor_calm.dll')   # (14 Dec, TODO 6.18) tested in ctmod beside click_target
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), CCMOD, os.path.join(SDK, 'examples', 'cursor_calm.cpp')], check=True)
+NPMOD = os.path.join(os.path.dirname(MODDLL), 'nameplates.dll')   # (14 Dec, Prishe 5.8) tested in ctmod too
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), NPMOD, os.path.join(SDK, 'examples', 'nameplates.cpp'), os.path.join(SDK, 'examples', 'nameplates_core.cpp')], check=True)
+GTMOD = os.path.join(os.path.dirname(MODDLL), 'gear_tint.dll')   # (15 Dec, Prishe 4.21) tested in ctmod too
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), GTMOD, os.path.join(SDK, 'examples', 'gear_tint.cpp')], check=True)
 subprocess.run([os.path.join(SDK, 'build_mod.sh'), UIMOD, os.path.join(SDK, 'examples', 'ui_layout.cpp'), os.path.join(SDK, 'examples', 'ui_layout_core.cpp')], check=True)
+CMMOD = os.path.join(os.path.dirname(MODDLL), 'context_menu.dll')   # (15 Dec, Prishe 5.14) tested in uimod beside ui_layout
+subprocess.run([os.path.join(SDK, 'build_mod.sh'), CMMOD, os.path.join(SDK, 'examples', 'context_menu.cpp'), os.path.join(SDK, 'examples', 'context_menu_core.cpp')], check=True)
 def ovl_files(d):
     for rel, s in (('ROM/1/2.DAT', 'orig2'), ('ROM/1/3.DAT', 'orig3'), ('overlay/10_a/ROM/1/2.DAT', 'packA'), ('overlay/20_b/ROM/1/2.DAT', 'packB')):
         os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True); open(os.path.join(d, rel), 'w').write(s)
@@ -212,9 +226,10 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
     if mode.startswith('mod') or mode in ('reload', 'chain'): shutil.copy(MODDLL, d)
     if mode in ('reload', 'chain'): shutil.copy(MODDLL2, d)
     if mode == 'chain': shutil.copy(CHAINDLL, d)
-    if mode == 'modfault': shutil.copy(MODDLL, d); shutil.copy(FAULTDLL, d); shutil.copy(HOOKFAULTDLL, d)
+    if mode == 'modfault': shutil.copy(MODDLL, d); shutil.copy(FAULTDLL, d); shutil.copy(HOOKFAULTDLL, d); shutil.copy(FUTUREDLL, d)
     if mode == 'safemode': shutil.copy(MODDLL, d)
     if mode == 'staterun': shutil.copy(STATEDLL, d)
+    if mode == 'stmod': shutil.copy(STDLL, d)
     if os.environ.get('EXTRA_MOD'): shutil.copy(os.environ['EXTRA_MOD'], d); os.environ['XIKIT_EXTRA_MOD'] = os.path.basename(os.environ['EXTRA_MOD'])   # (host.c's touch_ini adds it to mods=)   # (10 Dec) one more mod in every mode (EXTRA_KEEP: a folder its output files are copied to)
     if mode.startswith('toolhook_'):
         shutil.copy(CMDDLL, d)
@@ -230,10 +245,10 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
     if mode == 'prishert': shutil.copy(PRTMOD, d); prishert_files(d)
     if mode == 'ovlmod': shutil.copy(OVLMOD, d); ovl_files(d)
     if mode == 'audmod': shutil.copy(AUDMOD, d)
-    if mode == 'envmod': shutil.copy(ENVMOD, d)
+    if mode == 'envmod': shutil.copy(ENVMOD, d); shutil.copy(SKMOD, d)
     if mode == 'phomod': shutil.copy(PHOMOD, d)
-    if mode == 'uimod': shutil.copy(UIMOD, d)
-    if mode == 'ctmod': shutil.copy(CTMOD, d)
+    if mode == 'uimod': shutil.copy(UIMOD, d); shutil.copy(CMMOD, d)
+    if mode == 'ctmod': shutil.copy(CTMOD, d); shutil.copy(CCMOD, d); shutil.copy(NPMOD, d); shutil.copy(GTMOD, d)
     if mode == 'igmod': shutil.copy(IGMOD, d)
     if mode == 'vdmod': shutil.copy(VDMOD, d)
     if mode == 'xtmod': shutil.copy(XTMOD, d); shutil.copy(XTBMOD, d)
@@ -430,8 +445,12 @@ for mode in [m for m in ALL_MODES if m in os.environ.get('MODES', ' '.join(ALL_M
         cases = os.path.join(H, '..', '..', '..', 'verification', 'cases_clean_final.json')
         if len(xc) != 2: print('FAIL: %d .xcap files written, not 2' % len(xc)); bad += 1
         for x in sorted(xc):
+            # (15 Dec) xcap.py's own rule: the gate's original is the analysed DLL, and a capture taken on another
+            # build names that build's translation (--build); without them 6B113B4B's moved SetColor was compared
+            # with other code and failed for no fault of the reconstruction
+            xb = ['--build', _bj1] if _ts1 != '6A995428' and os.path.exists(_bj1) else []
             r = subprocess.run([sys.executable, os.path.join(H, '..', '..', '..', 'pipeline', 'xcap.py'), os.path.join(d, x), cases,
-                                tree_dll, os.path.join(d, 'replay')], capture_output=True, text=True)
+                                tree_dll, os.path.join(d, 'replay')] + xb, capture_output=True, text=True, env=dict(os.environ, FFXI_DLL=_an))
             print(r.stdout.strip(), r.stderr.strip()[-1500:])
             ok = r.returncode == 0 and ': PASS;' in r.stdout and "'return': 8" in r.stdout and 'this 0x' in r.stdout
             if '_A4830_' in x: ok = ok and "args ['0x5566AABB']" in r.stdout          # SetColor's argument, read off the captured stack

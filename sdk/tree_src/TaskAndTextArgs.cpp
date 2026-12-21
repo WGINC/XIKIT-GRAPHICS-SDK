@@ -21,6 +21,7 @@ XI_API int __thiscall TaskAndTextArgs_FindTask(void * self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10075280
 // GATE: PASS -- 100 trials, 48 returned normally, 685 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 48
+// SUMMARY: Creates render-target cube textures of size 32<<i (3 sizes), then clears each face except one by drawing a screen quad into it. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Gfx_InitCubeMapTextures(void)
 {
   int i1;
@@ -115,6 +116,7 @@ XI_API int __cdecl Gfx_InitCubeMapTextures(void)
 
 // FUNCTION: FFXIMAIN 0x10075520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resolves a texture reference by name: it looks the name up in g_pTextureMng (sub_1003AF10), and if that misses it scans the manager's list for an entry whose 8-byte name matches this+8..+15, then stores the found handle in *this. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall TexRef_ResolveByName(void * self_, bits32 arg2)
 {
   int *p1;
@@ -155,6 +157,7 @@ XI_API bits32 __thiscall TexRef_ResolveByName(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x100755A0
 // GATE: PASS -- 100 trials, 100 returned normally, 93 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Makes sure a cached CAcc render-target helper (dword_1047D158) matches the width and height (+36/+38) of the referenced texture. If the size differs, it releases the helper and recreates it with a surface from sub_1006A150 and an object from sub_1000AD70. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall TexRef_EnsureRenderTarget(int *self_)
 {
   int i1;
@@ -289,6 +292,7 @@ XI_API int __thiscall TextureHolder_BindWarped(int *self_, int Stage, float arg3
 
 // FUNCTION: FFXIMAIN 0x10075960
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Binds the referenced texture (the D3D texture at +64, falling back to +68) to texture stage a2, or binds NULL when the reference is empty. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall TexRef_SetTexture(int *self_, int Stage)
 {
   int i1;
@@ -389,6 +393,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10076830
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Splits a command line into arguments, keeping quoted text together. (naming round 020_unit_10074CA0, medium confidence)
 XI_API int __cdecl Arg_SplitQuoted(char * arg1, char * arg2, bits32 * arg3, bits32 * arg4, int arg5, bits32 arg6)
 {
   char c1;
@@ -536,6 +541,7 @@ XI_API int __cdecl Arg_CopyCharOrPair(char * arg1, char * arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10076A70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes matching surrounding quotes from an argument. (naming round 020_unit_10074CA0, medium confidence)
 XI_API char * __cdecl Arg_StripQuotes(char * arg1)
 {
   char c1;
@@ -1073,6 +1079,7 @@ XI_API bits32 __cdecl Acter_FindMatchingActor(void)
 
 // FUNCTION: FFXIMAIN 0x10077E30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats a message and adds it to the chat log. (naming round 020_unit_10074CA0, medium confidence)
 XI_API bits32 __cdecl ChatLog_AddFormattedMessage(bits32 arg1, bits32 xi_s2)
 {
   uint32_t u1;

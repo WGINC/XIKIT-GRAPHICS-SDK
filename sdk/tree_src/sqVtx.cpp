@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102A9520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and initialises a vertex record. (naming round 215_sqVtx, medium confidence)
 XI_API bits32 * __cdecl SqVtx_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqVtx_Create(void)
 
 // FUNCTION: FFXIMAIN 0x102A9550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a vertex record and sets its function table. (naming round 215_sqVtx, medium confidence)
 XI_API void __cdecl SqVtx_Init(bits32 * arg1)
 {
   int i1;
@@ -39,6 +41,7 @@ XI_API void __cdecl SqVtx_Init(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x102A9980
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates one field (slot) of a vertex buffer. (naming round r3_032_sqVtx, high confidence)
 XI_API void __cdecl SqVtx_AllocateField(int arg1, int arg2, int arg3)
 {
   bits32 *p1;

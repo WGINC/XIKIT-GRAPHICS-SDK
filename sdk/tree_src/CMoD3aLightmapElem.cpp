@@ -12,6 +12,7 @@ char ** __cdecl CMoD3aLightmapElem::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10052C30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the base element and sets the CMoD3aLightmapElem vtable and its field at 0x176. (naming round 150_CMoD3aLightmapElem, medium confidence)
 uint64_t __thiscall CMoD3aLightmapElem::Init(void * self)
 {
   uint64_t u1;

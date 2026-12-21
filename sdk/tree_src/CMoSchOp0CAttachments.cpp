@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10043DC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the object this attachments member belongs to. (naming round r9_025_CMoSchOp0CAttachments, high confidence)
 int * CMoSchOp0CAttachments::Slot1DeleteOwner(char arg1)
 {
   uint32_t * self = reinterpret_cast<uint32_t *>(this);  // byte-exact view for the rest

@@ -161,7 +161,7 @@ public:
     uint8_t _pad_B9[0x3];
     float distanceToCamera;  // +0xBC copied to g_shadowCasterDistance
     uint8_t _pad_C0[0x39];
-    uint8_t field_F9;  // +0xF9
+    uint8_t isFreeRun;  // +0xF9 Byte behind the IsFreeRun accessors (PS2 XiControlActor), tested when the target actor is destroyed.
     uint8_t _pad_FA[0x82];
     uint8_t field_17C;  // +0x17C
     uint8_t _pad_17D[0x41F];
@@ -175,7 +175,7 @@ public:
     int32_t posOffsetX;  // +0x60C X of an offset added to the position when the world matrix translation is built.
     int32_t posOffsetY;  // +0x610 Y of the position offset used for the world matrix translation.
     int32_t posOffsetZ;  // +0x614 Z of the position offset used for the world matrix translation.
-    int32_t field_618;  // +0x618
+    int32_t posOffsetW;  // +0x618 W component of the position-offset vector at +0x60C, set to 1.0 after each copy.
     int32_t rotX;  // +0x61C First element of the direction (rotation angle) vector GetDir returns.
     int32_t rotY;  // +0x620 Second element of the direction vector returned by GetDir.
     int32_t rotZ;  // +0x624 Third element of the direction vector returned by GetDir.
@@ -183,16 +183,16 @@ public:
     int32_t rotOffsetX;  // +0x62C X of an angle offset added to the direction before the rotation matrix is built.
     int32_t rotOffsetY;  // +0x630 Y of the angle offset added to the direction.
     int32_t rotOffsetZ;  // +0x634 Z of the angle offset added to the direction.
-    int32_t field_638;  // +0x638
+    int32_t rotOffsetW;  // +0x638 W component of the rotation-offset vector at +0x62C, set to 1.0 after each copy.
     uint8_t _pad_63C[0x20];
     int32_t field_65C;  // +0x65C
     unsigned int color;  // +0x660
     int32_t opacityFade;  // +0x664 Fade value that scales opacity down when below 0.8.
     unsigned int multiTexAlpha;  // +0x668
     unsigned int shadowAlpha;  // +0x66C
-    uint16_t field_670;  // +0x670
+    uint16_t noGroundShadow;  // +0x670 When 1, the zone-drawn shadows (modes 0 and 2) are not drawn for this actor.
     uint8_t _pad_672[0xB6];
-    int32_t field_728;  // +0x728
+    int32_t lastPrimitiveCount;  // +0x728 Primitive count of the actor's last DrawModel call (the embedded model at +0x674, its +0xB4).
     uint8_t _pad_72C[0x4];
     int emapAlphaMode;  // +0x730
     unsigned int effectFlags;  // +0x734
@@ -211,39 +211,39 @@ public:
     uint32_t linkedActor0;  // +0x768 Slot 0 of the mutual actor link table (owner/attached actor).
     uint32_t linkedActor1;  // +0x76C Slot 1 of the mutual actor link table.
     uint8_t _pad_770[0x28];
-    int32_t field_798;  // +0x798
+    int32_t motionSyncActor;  // +0x798 Actor whose per-queue motion values this actor copies each OnMove (0 = none).
     uint8_t field_79C;  // +0x79C
     uint8_t _pad_79D[0x3];
     int32_t field_7A0;  // +0x7A0
-    int32_t field_7A4;  // +0x7A4
+    int32_t attachElemIndex;  // +0x7A4 Index of the host actor's element this actor is placed on (-1 = not attached).
     uint8_t _pad_7A8[0xC];
-    int32_t field_7B4;  // +0x7B4
-    int32_t field_7B8;  // +0x7B8
-    int32_t field_7BC;  // +0x7BC
-    int32_t field_7C0;  // +0x7C0
-    uint32_t field_7C4;  // +0x7C4
+    int32_t attachOffsetX;  // +0x7B4 X of the offset from the host element at which an attached actor is placed.
+    int32_t attachOffsetY;  // +0x7B8 Y of the attach offset.
+    int32_t attachOffsetZ;  // +0x7BC Z of the attach offset.
+    int32_t attachOffsetW;  // +0x7C0 W of the attach offset (copied, not used by the transform).
+    uint32_t lastSchedulerChunkId;  // +0x7C4 Id of the last type-7 resource started by vtable +0x2F8, avoided by the next random pick.
     uint8_t _pad_7C8[0x11];
     uint8_t field_7D9;  // +0x7D9
     uint16_t field_7DA;  // +0x7DA
-    int32_t field_7DC;  // +0x7DC
-    int32_t field_7E0;  // +0x7E0
+    int32_t moveMotionRate;  // +0x7DC Playback rate of the locomotion motion last started by 0x100C83C0.
+    int32_t moveMotionRateScale;  // +0x7E0 Factor applied to the locomotion rate chosen by 0x100C8BB0.
     int32_t resourceList;  // +0x7E4 list walked with List_GetTail in IsReadCompleteBody
-    int32_t field_7E8;  // +0x7E8
-    int32_t field_7EC;  // +0x7EC
-    int32_t field_7F0;  // +0x7F0
-    int32_t field_7F4;  // +0x7F4
-    int32_t field_7F8;  // +0x7F8
-    int32_t field_7FC;  // +0x7FC
-    int32_t field_800;  // +0x800
-    int32_t field_804;  // +0x804
-    int32_t field_808;  // +0x808
-    int32_t field_80C;  // +0x80C
-    int32_t field_810;  // +0x810
+    int32_t elem9PrevY;  // +0x7E8 Element 9's y from the previous call of 0x100D4BC0; a crossing to >= 0 triggers the sound.
+    int32_t elem8PrevY;  // +0x7EC Element 8's y from the previous call of 0x100D4BC0.
+    int32_t elemBPrevY;  // +0x7F0 Element 0xB's y from the previous call of 0x100D4BC0.
+    int32_t elemAPrevY;  // +0x7F4 Element 0xA's y from the previous call of 0x100D4BC0.
+    int32_t fsSoundId;  // +0x7F8 Id of the 0x3D sound cached in +0x7FC.
+    int32_t fsSoundRes;  // +0x7FC Cached 0x3D sound resource for the id in +0x7F8.
+    int32_t fsScopeRes;  // +0x800 Type-1 resource ('fses' or 'fser') inside which the sounds and generators are looked up.
+    int32_t fsScopeName;  // +0x804 Four-letter name of the resource held in +0x800.
+    int32_t i900GeneratorRef;  // +0x808 Reference to the running 'i900' generator clone.
+    int32_t fsGeneratorId;  // +0x80C Id of the type-5 generator cached in +0x810.
+    int32_t fsGeneratorRes;  // +0x810 Cached type-5 generator resource for the id in +0x80C.
     uint32_t generatorCloneRef2;  // +0x814 Second reference to a generator clone released by the destructor.
-    int32_t field_818;  // +0x818
-    int32_t field_81C;  // +0x81C
-    int32_t field_820;  // +0x820
-    int32_t field_824;  // +0x824
+    int32_t fmrkGeneratorRes;  // +0x818 Cached 'fmrk' type-5 resource that 0x100D4BC0 scales and runs.
+    int32_t delayedMotionKind;  // +0x81C Which delayed motion (1 or 2) 0x100CAE60 plays when +0x820 runs out.
+    int32_t delayedMotionTimer;  // +0x820 Countdown in frames until the +0x81C motion is played.
+    int32_t smoothedMoveRate;  // +0x824 Movement rate smoothed once per call, used to choose idle, walk or run.
     int32_t field_828;  // +0x828
     uint8_t _pad_82C[0xC];
     int32_t directionLockCount;  // +0x838 IsDirectionLock_Set increments or decrements it
@@ -251,39 +251,39 @@ public:
     uint8_t _pad_83D[0x1];
     uint16_t constrain2;  // +0x83E returned by CXiSkeletonActor::IsConstrain2
     int32_t lockFlags;  // +0x840 bit 0x40 is the motion lock (IsMotionLock / IsMotionLock_Set)
-    int32_t field_844;  // +0x844
+    int32_t colorPulseTimer;  // +0x844 40-frame countdown whose triangle wave modulates a colour built in 0x100CB4E0.
     int32_t headLookTargetX;  // +0x848 X of the point the head looks at.
     int32_t headLookTargetY;  // +0x84C Y of the point the head looks at.
     int32_t headLookTargetZ;  // +0x850 Z of the point the head looks at.
     int32_t headLookTargetW;  // +0x854 State word of the head-look target vector (-1 none, 0 point valid, 1 forced).
-    int32_t field_858;  // +0x858
-    int32_t field_85C;  // +0x85C
-    int32_t field_860;  // +0x860
+    int32_t evevResource;  // +0x858 Cached kind-0xA resource 'evev', published to dword_1045745C for drawing.
+    int32_t kind5EResource;  // +0x85C Cached kind-0x5E resource (also copied to +0x714).
+    int32_t ohnoResource;  // +0x860 Cached kind-0xA resource 'ohno'.
     uint32_t partSlot9Resource;  // +0x864 Resource pointer of the part added in slot 9.
-    int32_t field_868;  // +0x868
-    int32_t field_86C;  // +0x86C
-    int32_t field_870;  // +0x870
-    int32_t field_874;  // +0x874
-    uint8_t field_878;  // +0x878
+    int32_t cubemapSpecTexture;  // +0x868 Cached 'cubemap spec' texture, published to dword_104570F4 for drawing.
+    int32_t turnTaskCount;  // +0x86C Count of active scheduler turn tasks; non-zero makes OnMove apply the scripted turn.
+    int32_t turnAngleLeft;  // +0x870 Angle still to turn in the scripted turn.
+    int32_t turnAngleStep;  // +0x874 Signed angle added to rotY per OnMove during the scripted turn.
+    uint8_t infoByte0;  // +0x878 Byte 0 of the actor's copy of the 0x45 info data at +0x878.
     uint8_t _pad_879[0x27];
-    int32_t field_8A0;  // +0x8A0
+    int32_t pendingPartStepArg;  // +0x8A0 Argument (e.g. the emote pack number) of the step held in pendingPartStep.
     uint8_t pendingPartStep;  // +0x8A4 Which part-loading step is still to be run.
     uint8_t field_8A5;  // +0x8A5
-    uint8_t field_8A6;  // +0x8A6
-    uint8_t field_8A7;  // +0x8A7
-    uint8_t field_8A8;  // +0x8A8
+    uint8_t arrowElemIndex;  // +0x8A6 Element index GetArrowPos reads the position from.
+    uint8_t nameElemIndex;  // +0x8A7 Element index GetNamePos reads the name position from.
+    uint8_t targetElemIndex;  // +0x8A8 Element index used for the target position (0x80 = per-kind default).
     uint8_t field_8A9;  // +0x8A9
-    uint8_t field_8AA;  // +0x8AA
-    uint8_t field_8AB;  // +0x8AB
+    uint8_t blinkHoldCount;  // +0x8AA Counter that, while non-zero, stops new eye3 blinks.
+    uint8_t fsCheckHoldCount;  // +0x8AB Counter that, while non-zero, makes 0x100D4BC0 check the element crossings even when idle.
     uint8_t field_8AC;  // +0x8AC
     uint8_t _pad_8AD[0x3];
     int32_t loadedPartMask;  // +0x8B0 Bit mask of the part slots that have been added.
-    uint8_t field_8B4;  // +0x8B4
+    uint8_t blinkEnabled;  // +0x8B4 When 0, OnMove does not run the random eye3 blink.
     uint8_t field_8B5;  // +0x8B5
-    uint8_t field_8B6;  // +0x8B6
+    uint8_t fsCheckPending;  // +0x8B6 One pending crossing check that 0x100D4BC0 does even when idle.
     uint8_t _pad_8B7[0x1];
     int32_t randomTimer;  // +0x8B8 Countdown that triggers a random action and is refilled with a random value.
-    int32_t field_8BC;  // +0x8BC
+    int32_t jmpMotionTimer;  // +0x8BC Countdown during which the locomotion motion is 'jmp'.
     float nameHeightOffset;  // +0x8C0 added to the Y of the position returned by GetNamePos and GetArrowPos
     uint32_t pendingFourCC;  // +0x8C4 FourCC tag held until resources are loaded, then dispatched and cleared.
     uint8_t _pad_8C8[0xC];
@@ -291,17 +291,17 @@ public:
     uint8_t _pad_8D8[0x10];
     uint8_t updateRequested;  // +0x8E8 Requests one update while updates are restricted by 0x8D4.
     uint8_t _pad_8E9[0x3];
-    int32_t field_8EC;  // +0x8EC
+    int32_t depthKeyBias;  // +0x8EC Bias added to the actor's depth key in the entry at +0x8C8.
     char boundUnk0[16];  // +0x8F0
     float boundRadius;  // +0x900
     char boundUnk1[12];  // +0x904
-    float field_910;  // +0x910
+    float projBoundsMaxZ;  // +0x910 Largest projected z of the actor's bound corners, computed in OnMove.
     uint8_t _pad_914[0xC4];
-    int32_t field_9D8;  // +0x9D8
-    int32_t field_9DC;  // +0x9DC
-    int32_t field_9E0;  // +0x9E0
-    uint32_t field_9E4;  // +0x9E4
-    uint8_t field_9E8;  // +0x9E8
+    int32_t prevPosX;  // +0x9D8 X of the position at the start of the previous OnMove.
+    int32_t prevPosY;  // +0x9DC Y of the position at the start of the previous OnMove.
+    int32_t prevPosZ;  // +0x9E0 Z of the position at the start of the previous OnMove.
+    uint32_t prevPosW;  // +0x9E4 W of the previous-position vector, forced to 1.0.
+    uint8_t i900GeneratorOn;  // +0x9E8 Set while the 'i900' generator in +0x808 is running.
     uint8_t _pad_9E9[0x3];
     unsigned int updateSerial;  // +0x9EC
     unsigned int bucketA;  // +0x9F0
@@ -332,7 +332,7 @@ static_assert(XI_OFFSETOF(CXiSkeletonActor, hiddenFlagWord) == 0xB2, "CXiSkeleto
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_B4) == 0xB4, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_B8) == 0xB8, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, distanceToCamera) == 0xBC, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_F9) == 0xF9, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, isFreeRun) == 0xF9, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_17C) == 0x17C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, opacity) == 0x59C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, worldMatrixOverride) == 0x5F8, "CXiSkeletonActor: layout");
@@ -343,7 +343,7 @@ static_assert(XI_OFFSETOF(CXiSkeletonActor, posW) == 0x608, "CXiSkeletonActor: l
 static_assert(XI_OFFSETOF(CXiSkeletonActor, posOffsetX) == 0x60C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, posOffsetY) == 0x610, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, posOffsetZ) == 0x614, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_618) == 0x618, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, posOffsetW) == 0x618, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, rotX) == 0x61C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, rotY) == 0x620, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, rotZ) == 0x624, "CXiSkeletonActor: layout");
@@ -351,14 +351,14 @@ static_assert(XI_OFFSETOF(CXiSkeletonActor, rotW) == 0x628, "CXiSkeletonActor: l
 static_assert(XI_OFFSETOF(CXiSkeletonActor, rotOffsetX) == 0x62C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, rotOffsetY) == 0x630, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, rotOffsetZ) == 0x634, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_638) == 0x638, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, rotOffsetW) == 0x638, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_65C) == 0x65C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, color) == 0x660, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, opacityFade) == 0x664, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, multiTexAlpha) == 0x668, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, shadowAlpha) == 0x66C, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_670) == 0x670, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_728) == 0x728, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, noGroundShadow) == 0x670, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, lastPrimitiveCount) == 0x728, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, emapAlphaMode) == 0x730, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, effectFlags) == 0x734, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_738) == 0x738, "CXiSkeletonActor: layout");
@@ -375,85 +375,85 @@ static_assert(XI_OFFSETOF(CXiSkeletonActor, widthScale) == 0x760, "CXiSkeletonAc
 static_assert(XI_OFFSETOF(CXiSkeletonActor, generatorCloneRef) == 0x764, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, linkedActor0) == 0x768, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, linkedActor1) == 0x76C, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_798) == 0x798, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, motionSyncActor) == 0x798, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_79C) == 0x79C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7A0) == 0x7A0, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7A4) == 0x7A4, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7B4) == 0x7B4, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7B8) == 0x7B8, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7BC) == 0x7BC, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7C0) == 0x7C0, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7C4) == 0x7C4, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, attachElemIndex) == 0x7A4, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, attachOffsetX) == 0x7B4, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, attachOffsetY) == 0x7B8, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, attachOffsetZ) == 0x7BC, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, attachOffsetW) == 0x7C0, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, lastSchedulerChunkId) == 0x7C4, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7D9) == 0x7D9, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7DA) == 0x7DA, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7DC) == 0x7DC, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7E0) == 0x7E0, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, moveMotionRate) == 0x7DC, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, moveMotionRateScale) == 0x7E0, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, resourceList) == 0x7E4, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7E8) == 0x7E8, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7EC) == 0x7EC, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7F0) == 0x7F0, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7F4) == 0x7F4, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7F8) == 0x7F8, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_7FC) == 0x7FC, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_800) == 0x800, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_804) == 0x804, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_808) == 0x808, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_80C) == 0x80C, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_810) == 0x810, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, elem9PrevY) == 0x7E8, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, elem8PrevY) == 0x7EC, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, elemBPrevY) == 0x7F0, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, elemAPrevY) == 0x7F4, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsSoundId) == 0x7F8, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsSoundRes) == 0x7FC, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsScopeRes) == 0x800, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsScopeName) == 0x804, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, i900GeneratorRef) == 0x808, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsGeneratorId) == 0x80C, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsGeneratorRes) == 0x810, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, generatorCloneRef2) == 0x814, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_818) == 0x818, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_81C) == 0x81C, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_820) == 0x820, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_824) == 0x824, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fmrkGeneratorRes) == 0x818, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, delayedMotionKind) == 0x81C, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, delayedMotionTimer) == 0x820, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, smoothedMoveRate) == 0x824, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_828) == 0x828, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, directionLockCount) == 0x838, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, constrain) == 0x83C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, constrain2) == 0x83E, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, lockFlags) == 0x840, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_844) == 0x844, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, colorPulseTimer) == 0x844, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, headLookTargetX) == 0x848, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, headLookTargetY) == 0x84C, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, headLookTargetZ) == 0x850, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, headLookTargetW) == 0x854, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_858) == 0x858, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_85C) == 0x85C, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_860) == 0x860, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, evevResource) == 0x858, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, kind5EResource) == 0x85C, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, ohnoResource) == 0x860, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, partSlot9Resource) == 0x864, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_868) == 0x868, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_86C) == 0x86C, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_870) == 0x870, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_874) == 0x874, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_878) == 0x878, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8A0) == 0x8A0, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, cubemapSpecTexture) == 0x868, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, turnTaskCount) == 0x86C, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, turnAngleLeft) == 0x870, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, turnAngleStep) == 0x874, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, infoByte0) == 0x878, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, pendingPartStepArg) == 0x8A0, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, pendingPartStep) == 0x8A4, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8A5) == 0x8A5, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8A6) == 0x8A6, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8A7) == 0x8A7, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8A8) == 0x8A8, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, arrowElemIndex) == 0x8A6, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, nameElemIndex) == 0x8A7, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, targetElemIndex) == 0x8A8, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8A9) == 0x8A9, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8AA) == 0x8AA, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8AB) == 0x8AB, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, blinkHoldCount) == 0x8AA, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsCheckHoldCount) == 0x8AB, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8AC) == 0x8AC, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, loadedPartMask) == 0x8B0, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8B4) == 0x8B4, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, blinkEnabled) == 0x8B4, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8B5) == 0x8B5, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8B6) == 0x8B6, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, fsCheckPending) == 0x8B6, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, randomTimer) == 0x8B8, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8BC) == 0x8BC, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, jmpMotionTimer) == 0x8BC, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, nameHeightOffset) == 0x8C0, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, pendingFourCC) == 0x8C4, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, updateOnRequestOnly) == 0x8D4, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, updateRequested) == 0x8E8, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_8EC) == 0x8EC, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, depthKeyBias) == 0x8EC, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, boundUnk0) == 0x8F0, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, boundRadius) == 0x900, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, boundUnk1) == 0x904, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_910) == 0x910, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_9D8) == 0x9D8, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_9DC) == 0x9DC, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_9E0) == 0x9E0, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_9E4) == 0x9E4, "CXiSkeletonActor: layout");
-static_assert(XI_OFFSETOF(CXiSkeletonActor, field_9E8) == 0x9E8, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, projBoundsMaxZ) == 0x910, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, prevPosX) == 0x9D8, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, prevPosY) == 0x9DC, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, prevPosZ) == 0x9E0, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, prevPosW) == 0x9E4, "CXiSkeletonActor: layout");
+static_assert(XI_OFFSETOF(CXiSkeletonActor, i900GeneratorOn) == 0x9E8, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, updateSerial) == 0x9EC, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, bucketA) == 0x9F0, "CXiSkeletonActor: layout");
 static_assert(XI_OFFSETOF(CXiSkeletonActor, visibleSampleCount) == 0x9F4, "CXiSkeletonActor: layout");

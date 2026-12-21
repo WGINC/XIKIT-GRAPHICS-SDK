@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x100378B0
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Makes the given music track the current one: stops the previous one if different and asks the sound thread to load it with a level of 127 times two stored factors. (naming round r5_002_frame, medium confidence)
 bits32 __cdecl CYyMusicLoadTask::StartTrack(int arg1)
 {
   uint32_t u1;

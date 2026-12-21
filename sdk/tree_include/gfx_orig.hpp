@@ -23,7 +23,7 @@ XI_ORIG unsigned long long Gfx_CopySurfaceRectToTexture(XI_ANY arg1, XI_ANY arg2
 XI_ORIG char Gfx_ProbeDeviceCaps(int arg1, void * arg2, void * arg3) { return reinterpret_cast<char (__cdecl *)(int, void *, void *)>(XI_GAME(0x10002130u))(arg1, arg2, arg3); }
 XI_ORIG unsigned int AppMainLoop_SwapRedBlue(int arg1) { return reinterpret_cast<unsigned int (__cdecl *)(int)>(XI_GAME(0x10002440u))(arg1); }
 XI_ORIG void game_10002840(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10002840u))(arg1, arg2); }
-XI_ORIG bits32 Gfx_IsGammaSupported_as_v0() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10002BE0u))(); }
+XI_ORIG bits32 Gfx_IsGammaSupported() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10002BE0u))(); }
 XI_ORIG CDx * Gfx_SetGammaRGB(int arg1, int arg2, int arg3) { return reinterpret_cast<CDx * (__cdecl *)(int, int, int)>(XI_GAME(0x10002C00u))(arg1, arg2, arg3); }
 XI_ORIG void Gfx_SetGammaR(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10002C30u))(arg1); }
 XI_ORIG void Gfx_SetGammaG(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10002C80u))(arg1); }
@@ -50,7 +50,7 @@ XI_ORIG char Gfx_CreateDevice(void * arg1, int arg2, int arg3, int arg4, int arg
 XI_ORIG int nullsub_71() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x100035A0u))(); }
 XI_ORIG int Gfx_InitObject(int arg1) { return reinterpret_cast<int (__thiscall *)(int)>(XI_GAME(0x100035F0u))(arg1); }
 XI_ORIG void Gfx_ResetObject(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10003640u))(arg1); }
-XI_ORIG char DebugOverlay_Draw_as_v0(void * arg1) { return reinterpret_cast<char (__thiscall *)(void *)>(XI_GAME(0x10003650u))(arg1); }
+XI_ORIG char DebugOverlay_Draw(void * arg1) { return reinterpret_cast<char (__thiscall *)(void *)>(XI_GAME(0x10003650u))(arg1); }
 XI_ORIG void Debug_Construct(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10003660u))(arg1); }
 XI_ORIG void game_10003700(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10003700u))(arg1); }
 XI_ORIG void DebugOverlay_Update(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10003710u))(arg1); }
@@ -195,7 +195,7 @@ XI_ORIG char WinMain_StepMenuOkThenRelease(void * arg1) { return reinterpret_cas
 XI_ORIG uint8_t Camera_ReleaseAll(void * arg1) { return reinterpret_cast<uint8_t (__thiscall *)(void *)>(XI_GAME(0x10014C10u))(arg1); }
 XI_ORIG void WinMain_ApplyTables103501F8() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x10014C60u))(); }
 XI_ORIG bits32 WinMain_ShutdownActorsAndTables(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10014C90u))(arg1); }
-XI_ORIG bits32 WinMain_ApplyTables10350210_as_v0() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10014CB0u))(); }
+XI_ORIG bits32 WinMain_ApplyTables10350210_v1() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10014CB0u))(); }
 XI_ORIG bits32 WinMain_ApplyTables10350210() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10014CB0u))(); }
 XI_ORIG bits32 Camera_ClearByte0A() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10014CE0u))(); }
 XI_ORIG double Camera_GetFrameScale() { return reinterpret_cast<double (__cdecl *)()>(XI_GAME(0x10014CF0u))(); }
@@ -320,7 +320,7 @@ XI_ORIG uint32_t * TimerResolution_CreateObject() { return reinterpret_cast<uint
 XI_ORIG void CXiTimer_Constructor(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10019210u))(arg1); }
 XI_ORIG void * CXiTimerLow_Init(void * arg1) { return reinterpret_cast<void * (__thiscall *)(void *)>(XI_GAME(0x10019490u))(arg1); }
 XI_ORIG void CXiTimerLow_AccumulateElapsed(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100194F0u))(arg1); }
-XI_ORIG unsigned long long MotionQueue_ApplyPolicy_as_v0(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) {
+XI_ORIG unsigned long long MotionQueue_ApplyPolicy(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) {
     uint32_t xs[4] = {arg2.bits, arg3.bits, arg4.bits, arg5.bits}; uint32_t ra = arg6.bits, rc = arg1.bits, rd = 0;
     __asm__ volatile("pushl 12(%%esi)\n\t""pushl 8(%%esi)\n\t""pushl 4(%%esi)\n\t""pushl 0(%%esi)\n\t""call *%%edi\n\t"
         : "+a"(ra), "+c"(rc), "+d"(rd) : "S"(xs), "D"(XI_GAME(0x10019A50u)) : "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
@@ -522,11 +522,11 @@ XI_ORIG void Mem_FreeObject_v1(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(
 XI_ORIG int SharedDeleteHelper(int arg1) { return reinterpret_cast<int (__cdecl *)(int)>(XI_GAME(0x10028710u))(arg1); }
 XI_ORIG void SharedDeleteHelper_v1(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10028710u))(arg1); }
 XI_ORIG bits32 MathVector_Call10029150(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x10028720u))(arg1); }
-XI_ORIG int Mem_GetPtrMinus0x20_as_v0() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x10028730u))(); }
+XI_ORIG int Mem_GetPtrMinus0x20_v1() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x10028730u))(); }
 XI_ORIG int Mem_GetPtrMinus0x20(XI_ANY arg1) { return reinterpret_cast<int (__cdecl *)(XI_ANY)>(XI_GAME(0x10028730u))(arg1); }
 XI_ORIG int MemBlock_AllocFromFront(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10028850u))(arg1, arg2, arg3); }
 XI_ORIG int MemBlock_AllocFromBack(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10028930u))(arg1, arg2, arg3); }
-XI_ORIG int MemBlock_FindLargestFreeSize_as_v0() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x100289F0u))(); }
+XI_ORIG int MemBlock_FindLargestFreeSize_v1() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x100289F0u))(); }
 XI_ORIG int MemBlock_FindLargestFreeSize(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x100289F0u))(arg1, arg2); }
 XI_ORIG void Mem_FreeBlockMergeNeighbours(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10028AA0u))(arg1); }
 XI_ORIG int MemBlock_GetSize(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x10028B90u))(arg1); }
@@ -582,9 +582,9 @@ XI_ORIG int CYyModel_GetField44Addr_v1(void * arg1) { return reinterpret_cast<in
 XI_ORIG int CYyModel_TailLink(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1002B5E0u))(arg1); }
 XI_ORIG void CYyModel_AppendBase(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1002B630u))(arg1, arg2); }
 XI_ORIG bits32 CYyModel_CreateModelBase(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1002B6A0u))(arg1); }
-XI_ORIG char CXiSkeletonActor_DrawModel(int arg1, void * arg2, void * arg3, int arg4, void * arg5, int arg6, int arg7, unsigned int arg8) { return reinterpret_cast<char (__thiscall *)(int, void *, void *, int, void *, int, int, unsigned int)>(XI_GAME(0x1002B6E0u))(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8); }
-XI_ORIG char CXiSkeletonActor_AnimateModels(int arg1, void * arg2, void * arg3, int arg4, void * arg5) { return reinterpret_cast<char (__thiscall *)(int, void *, void *, int, void *)>(XI_GAME(0x1002C2D0u))(arg1, arg2, arg3, arg4, arg5); }
-XI_ORIG void CXiSkeletonActor_PrepareModelsOnce(int arg1, int arg2, int arg3) { reinterpret_cast<void (__thiscall *)(int, int, int)>(XI_GAME(0x1002C360u))(arg1, arg2, arg3); }
+XI_ORIG char CYyModel_DrawModel(int arg1, void * arg2, void * arg3, int arg4, void * arg5, int arg6, int arg7, unsigned int arg8) { return reinterpret_cast<char (__thiscall *)(int, void *, void *, int, void *, int, int, unsigned int)>(XI_GAME(0x1002B6E0u))(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8); }
+XI_ORIG char CYyModel_AnimateModels(int arg1, void * arg2, void * arg3, int arg4, void * arg5) { return reinterpret_cast<char (__thiscall *)(int, void *, void *, int, void *)>(XI_GAME(0x1002C2D0u))(arg1, arg2, arg3, arg4, arg5); }
+XI_ORIG void CYyModel_PrepareModelsOnce(int arg1, int arg2, int arg3) { reinterpret_cast<void (__thiscall *)(int, int, int)>(XI_GAME(0x1002C360u))(arg1, arg2, arg3); }
 XI_ORIG bits32 CYyModel_GetPartOffset(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1002C400u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 CYyModel_QueryPartsA(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1002C710u))(arg1, arg2); }
 XI_ORIG uint32_t CYyModel_QueryPartsB(void * arg1, XI_ANY arg2) { return reinterpret_cast<uint32_t (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1002C750u))(arg1, arg2); }
@@ -638,7 +638,7 @@ XI_ORIG unsigned short * Skel_GetTableAfterBones(int arg1, int arg2) { return re
 XI_ORIG uint16_t * Skel_GetTableAfterBones_v1(void * arg1) { return reinterpret_cast<uint16_t * (__thiscall *)(void *)>(XI_GAME(0x10035250u))(arg1); }
 XI_ORIG bits32 Skel_ClearMarks(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x100352A0u))(arg1); }
 XI_ORIG void Skel_MarkMarkedChains(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100352F0u))(arg1); }
-XI_ORIG void Skel_MarkChain_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10035330u))(arg1, arg2, arg3, arg4); }
+XI_ORIG void Skel_MarkChain_v1(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10035330u))(arg1, arg2, arg3, arg4); }
 XI_ORIG void Skel_MarkChain(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10035330u))(arg1, arg2, arg3, arg4); }
 XI_ORIG void * CMoTask_CtorByMode(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<void * (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10035A00u))(arg1, arg2, arg3, arg4); }
 XI_ORIG char CMoVolumeChangeTask_Destructor(void * arg1) { return reinterpret_cast<char (__thiscall *)(void *)>(XI_GAME(0x10035B00u))(arg1); }
@@ -710,7 +710,7 @@ XI_ORIG void SoundVolume_CreateSoundElem(void * arg1, XI_ANY arg2, XI_ANY arg3, 
 XI_ORIG void game_100372A0(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x100372A0u))(arg1); }
 XI_ORIG void game_100372E0(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x100372E0u))(arg1); }
 XI_ORIG bits32 CYyMusicLoadTask_StartTrack(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x100378B0u))(arg1); }
-XI_ORIG void StAvatar_SwitchMusicTask_as_v0(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10037960u))(arg1); }
+XI_ORIG void StAvatar_SwitchMusicTask(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10037960u))(arg1); }
 XI_ORIG void LobbyThread_SendCmd6IfRunning() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x10037A10u))(); }
 XI_ORIG void SetMusicTrackVolume_C() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x10037B30u))(); }
 XI_ORIG uint64_t SetMusicTrackVolume_A() { return reinterpret_cast<uint64_t (__cdecl *)()>(XI_GAME(0x10037B90u))(); }
@@ -830,7 +830,7 @@ XI_ORIG bits32 CMoAttachments_SetTarget_v1(void * arg1, XI_ANY arg2) { return re
 XI_ORIG void CMoAttachments_SetTarget_v2(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1003B830u))(arg1, arg2); }
 XI_ORIG int CMoAttachments_FindKindInChain(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1003B8B0u))(arg1); }
 XI_ORIG int CMoAttachments_FindKindFromRoot(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1003B900u))(arg1); }
-XI_ORIG long double CMoAttachments_MatrixPointingFromTo_as_v0(void * arg1, void * arg2, void * arg3) { return reinterpret_cast<long double (__cdecl *)(void *, void *, void *)>(XI_GAME(0x1003B980u))(arg1, arg2, arg3); }
+XI_ORIG long double CMoAttachments_MatrixPointingFromTo(void * arg1, void * arg2, void * arg3) { return reinterpret_cast<long double (__cdecl *)(void *, void *, void *)>(XI_GAME(0x1003B980u))(arg1, arg2, arg3); }
 XI_ORIG float * game_1003BA20(void * arg1, int arg2, void * arg3, void * arg4, int arg5) { return reinterpret_cast<float * (__cdecl *)(void *, int, void *, void *, int)>(XI_GAME(0x1003BA20u))(arg1, arg2, arg3, arg4, arg5); }
 XI_ORIG int CMoAttachments_SetMappedSlot(int arg1, int arg2, int arg3) { return reinterpret_cast<int (__cdecl *)(int, int, int)>(XI_GAME(0x1003BD90u))(arg1, arg2, arg3); }
 XI_ORIG long double YmGenerater_BuildAttachMatrix(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<long double (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1003BE10u))(arg1, arg2, arg3, arg4); }
@@ -1059,7 +1059,7 @@ XI_ORIG unsigned long long Scheduler_Execute_v1(XI_ANY arg1, XI_ANY arg2, XI_ANY
 }
 XI_ORIG void Scheduler_RemoveTasksFor(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10056EB0u))(arg1); }
 XI_ORIG uint64_t Scheduler_Kill(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<uint64_t (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10056EF0u))(arg1, arg2, arg3); }
-XI_ORIG bits32 Scheduler_IsMoving_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10057010u))(arg1, arg2, arg3); }
+XI_ORIG bits32 Scheduler_IsMoving(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10057010u))(arg1, arg2, arg3); }
 XI_ORIG void * CMoSchedularTask_Construct(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<void * (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10057270u))(arg1, arg2, arg3, arg4); }
 XI_ORIG void CMoSchedularTask_ResetFlags(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100573B0u))(arg1); }
 XI_ORIG void CMoSchedularTask_InitFromSource(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x100573E0u))(arg1, arg2, arg3, arg4); }
@@ -1108,7 +1108,7 @@ XI_ORIG uint64_t AfterimageTask_Execute(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, X
 XI_ORIG bits32 AfterimageTask_Execute_v1(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10062E20u))(arg1, arg2, arg3, arg4, arg5); }
 XI_ORIG uint64_t AfterimageTask_Kill(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<uint64_t (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10062E80u))(arg1, arg2, arg3, arg4); }
 XI_ORIG uint32_t AfterimageTask_IsResourceMoving(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<uint32_t (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10062ED0u))(arg1, arg2, arg3, arg4); }
-XI_ORIG bits32 AfterimageTask_IsResourceMoving_as_v0_v1(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10062ED0u))(arg1, arg2, arg3, arg4); }
+XI_ORIG bits32 AfterimageTask_IsResourceMoving_v1(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10062ED0u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 CMoSpline_Construct(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10063460u))(arg1); }
 XI_ORIG uint32_t * CMoSpline_Destructor(void * arg1) { return reinterpret_cast<uint32_t * (__thiscall *)(void *)>(XI_GAME(0x100634A0u))(arg1); }
 XI_ORIG void CMoSpline_Destructor_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100634A0u))(arg1); }
@@ -1189,7 +1189,7 @@ XI_ORIG int Occlusion_QueryScreenRectImpl(void * arg1, void * arg2, int arg3, in
 XI_ORIG int DrawScreenProbe(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9) { return reinterpret_cast<int (__stdcall *)(int, int, int, int, int, int, int, int, int)>(XI_GAME(0x1006C530u))(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9); }
 XI_ORIG void unknown_libname_59() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1006C890u))(); }
 XI_ORIG void unknown_libname_60() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1006C8A0u))(); }
-XI_ORIG int Occlusion_ReadbackCount_as_v0(void * arg1, char arg2) { return reinterpret_cast<int (__thiscall *)(void *, char)>(XI_GAME(0x1006C8B0u))(arg1, arg2); }
+XI_ORIG int Occlusion_ReadbackCount(void * arg1, char arg2) { return reinterpret_cast<int (__thiscall *)(void *, char)>(XI_GAME(0x1006C8B0u))(arg1, arg2); }
 XI_ORIG int OcclusionMng_Prepare(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1006C9B0u))(arg1); }
 XI_ORIG bits32 Occlusion_IsFloatClassAccepted(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x1006CA20u))(arg1); }
 XI_ORIG bits32 Occlusion_AreAll16FloatsAccepted(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x1006CA60u))(arg1); }
@@ -1250,7 +1250,7 @@ XI_ORIG bits32 game_10071F80(void * arg1) { return reinterpret_cast<bits32 (__th
 XI_ORIG int CMoResource_RegisterInTypeList(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x10072030u))(arg1); }
 XI_ORIG void CMoResource_RegisterInTypeList_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10072030u))(arg1); }
 XI_ORIG void game_100720B0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100720B0u))(arg1); }
-XI_ORIG bits32 WeatherRes_GetTimeKey_as_v0(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10072180u))(arg1, arg2); }
+XI_ORIG bits32 WeatherRes_GetTimeKey(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10072180u))(arg1, arg2); }
 XI_ORIG unsigned long long CMoResource_Destroy(XI_ANY arg1, XI_ANY arg2) {
     uint32_t xs[1] = {0}; uint32_t ra = arg2.bits, rc = arg1.bits, rd = 0;
     __asm__ volatile("call *%%edi\n\t"
@@ -1264,7 +1264,7 @@ XI_ORIG uint32_t * CMoResource_FindByTypeAndId(void * arg1, void * arg2, int arg
 XI_ORIG uint64_t CMoResource_FindByTypeAndId_v1(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<uint64_t (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10072290u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 CMoResource_FindByTypeAndId_v2(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10072290u))(arg1, arg2, arg3, arg4); }
 XI_ORIG uint64_t CMoResource_FindWorker(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { return reinterpret_cast<uint64_t (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x100722C0u))(arg1, arg2, arg3, arg4, arg5); }
-XI_ORIG uint64_t CMoResource_FindWorker_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { return reinterpret_cast<uint64_t (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x100722C0u))(arg1, arg2, arg3, arg4, arg5); }
+XI_ORIG uint64_t CMoResource_FindWorker_v1(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { return reinterpret_cast<uint64_t (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x100722C0u))(arg1, arg2, arg3, arg4, arg5); }
 XI_ORIG unsigned long long CMoResource_FindInScope(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) {
     uint32_t xs[4] = {arg1.bits, arg2.bits, arg3.bits, arg4.bits}; uint32_t ra = arg5.bits, rc = 0, rd = 0;
     __asm__ volatile("pushl 12(%%esi)\n\t""pushl 8(%%esi)\n\t""pushl 4(%%esi)\n\t""pushl 0(%%esi)\n\t""call *%%edi\n\t"
@@ -1335,7 +1335,7 @@ XI_ORIG void CMoTask_Destructor_v1(void * arg1) { reinterpret_cast<void (__thisc
 XI_ORIG void Task_Remove(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x100747F0u))(arg1, arg2); }
 XI_ORIG void game_10074850(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10074850u))(arg1, arg2); }
 XI_ORIG void CMoTask_DestroyChain(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10074890u))(arg1); }
-XI_ORIG void CMoTask_DestroyChain_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10074890u))(arg1); }
+XI_ORIG void CMoTask_DestroyChain_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10074890u))(arg1); }
 XI_ORIG int CMoTask_ResetFields(int arg1) { return reinterpret_cast<int (__thiscall *)(int)>(XI_GAME(0x100748F0u))(arg1); }
 XI_ORIG bits32 CMoTask_ResetFields_v1(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x100748F0u))(arg1); }
 XI_ORIG void CMoTask_ResetFields_v2(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100748F0u))(arg1); }
@@ -2044,7 +2044,7 @@ XI_ORIG char Game_InitSceneState(int arg1) { return reinterpret_cast<char (__thi
 XI_ORIG bits32 game_100DAF30(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x100DAF30u))(arg1); }
 XI_ORIG int GameMode_PollPendingState(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x100DB140u))(arg1); }
 XI_ORIG int GameMode_PollPendingState_v1(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x100DB140u))(arg1); }
-XI_ORIG bits32 GameMode_RequestState_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x100DB170u))(arg1, arg2, arg3); }
+XI_ORIG bits32 GameMode_RequestState_v1(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x100DB170u))(arg1, arg2, arg3); }
 XI_ORIG int GameMode_RequestState(void * arg1, int arg2, int arg3) { return reinterpret_cast<int (__thiscall *)(void *, int, int)>(XI_GAME(0x100DB170u))(arg1, arg2, arg3); }
 XI_ORIG bits32 NetCellFont_GetRecordWordFwd(XI_ANY arg1) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY)>(XI_GAME(0x100DB780u))(arg1); }
 XI_ORIG int NetCellFont_GetRecordDwordFwd(int arg1) { return reinterpret_cast<int (__stdcall *)(int)>(XI_GAME(0x100DB790u))(arg1); }
@@ -2162,7 +2162,7 @@ XI_ORIG bits32 NetCellFont_StartRequestOnNewNodeA(void * arg1, XI_ANY arg2, XI_A
 XI_ORIG bits32 NetCellFont_StartRequestOnNewNodeB(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x100F2720u))(arg1, arg2, arg3, arg4, arg5); }
 XI_ORIG bits32 NetCellFont_StartRequestSlot24(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x100F2760u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 NetCellFont_ClearNode(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x100F29E0u))(arg1); }
-XI_ORIG void NetCellFont_DestroyNode_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100F2A40u))(arg1); }
+XI_ORIG void NetCellFont_DestroyNode_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100F2A40u))(arg1); }
 XI_ORIG void NetCellFont_DestroyNode(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x100F2A40u))(arg1); }
 XI_ORIG bits32 game_100F2A70(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x100F2A70u))(arg1); }
 XI_ORIG bits32 NetCellFont_Complete(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x100F2B80u))(arg1); }
@@ -2268,7 +2268,7 @@ XI_ORIG unsigned long long NetCellFont_RefStringRelease(XI_ANY arg1, XI_ANY arg2
 XI_ORIG void NetCellFont_Copy12(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1010E040u))(arg1, arg2); }
 XI_ORIG void NetCellFont_RecorderAddHandler(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1010FA30u))(arg1, arg2, arg3, arg4, arg5, arg6); }
 XI_ORIG void NetCellFont_RecorderRecordCode(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x1010FBD0u))(arg1, arg2, arg3); }
-XI_ORIG void NetCellFont_ForwardToGlobal1708_as_v0() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1010FEB0u))(); }
+XI_ORIG void NetCellFont_ForwardToGlobal1708_v1() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1010FEB0u))(); }
 XI_ORIG void NetCellFont_ForwardToGlobal1708(XI_ANY arg1, XI_ANY arg2) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x1010FEB0u))(arg1, arg2); }
 XI_ORIG void NetCellFont_Copy12B(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1010FEE0u))(arg1, arg2); }
 XI_ORIG void NetCellFont_ListInsertBefore(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10110040u))(arg1, arg2); }
@@ -2277,7 +2277,7 @@ XI_ORIG uint8_t game_10113C50() { return reinterpret_cast<uint8_t (__cdecl *)()>
 XI_ORIG uint64_t NetCellFont_StartRequestSlot24WithCallback(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<uint64_t (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10113CA0u))(arg1, arg2, arg3); }
 XI_ORIG void NetCellFont_ErrorLogDtor(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10114070u))(arg1); }
 XI_ORIG bits32 * NetCellFont_ErrorLogPop(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 * (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10114120u))(arg1, arg2); }
-XI_ORIG void NetCellFont_PushRingEntryLocked_as_v0(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10114250u))(arg1, arg2); }
+XI_ORIG void NetCellFont_PushRingEntryLocked_v1(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10114250u))(arg1, arg2); }
 XI_ORIG void NetCellFont_PushRingEntryLocked(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10114250u))(arg1, arg2); }
 XI_ORIG void NetCellFont_ErrorLogFlush(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10114320u))(arg1); }
 XI_ORIG int NetCellFont_SumWords16(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<int (__stdcall *)(XI_ANY, XI_ANY)>(XI_GAME(0x10114620u))(arg1, arg2); }
@@ -2470,7 +2470,7 @@ XI_ORIG uint64_t Sjis_ToJisIndex(XI_ANY arg1) { return reinterpret_cast<uint64_t
 XI_ORIG short Font_DecodeNextChar(void * arg1) { return reinterpret_cast<short (__cdecl *)(void *)>(XI_GAME(0x1011CE80u))(arg1); }
 XI_ORIG int Font_DecodeNextChar_v1(XI_ANY arg1) { return reinterpret_cast<int (__cdecl *)(XI_ANY)>(XI_GAME(0x1011CE80u))(arg1); }
 XI_ORIG int Font_GetCharWidth(XI_ANY arg1) { return reinterpret_cast<int (__cdecl *)(XI_ANY)>(XI_GAME(0x1011CEC0u))(arg1); }
-XI_ORIG int Font_MeasureText_as_v0() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x1011CF70u))(); }
+XI_ORIG int Font_MeasureText() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x1011CF70u))(); }
 XI_ORIG int Font_MeasureText_1011CF70(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x1011CF70u))(arg1, arg2); }
 XI_ORIG void Font_MeasureTextAll(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1011D000u))(arg1); }
 XI_ORIG bits32 Font_MeasureTextAll2(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x1011D010u))(arg1); }
@@ -2859,7 +2859,7 @@ XI_ORIG int TargetMenu_Clear32() { return reinterpret_cast<int (__cdecl *)()>(XI
 XI_ORIG bits32 TargetMenu_ReleaseAll32() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10152FA0u))(); }
 XI_ORIG bits32 TargetMenu_ReleaseOne(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x10152FC0u))(arg1); }
 XI_ORIG bits32 TargetMenu_LoadMessageBlock(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x10152FF0u))(arg1, arg2); }
-XI_ORIG int TargetMenu_GetEntryPtrByLayout_as_v0() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x101530C0u))(); }
+XI_ORIG int TargetMenu_GetEntryPtrByLayout_v1() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x101530C0u))(); }
 XI_ORIG int TargetMenu_GetEntryPtrByLayout(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x101530C0u))(arg1, arg2); }
 XI_ORIG int TargetMenu_GetEntryWord3E(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x10153100u))(arg1, arg2); }
 XI_ORIG bits32 TargetMenu_IsMinus6Word(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x10153130u))(arg1); }
@@ -2870,7 +2870,7 @@ XI_ORIG bits32 TargetMenu_ReadArgCode(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { r
 XI_ORIG int TargetMenu_FormatDecimal(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10153230u))(arg1, arg2, arg3); }
 XI_ORIG bits32 game_101532B0(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x101532B0u))(arg1); }
 XI_ORIG bits32 TargetMenu_Call101532B0OnWordBE(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x101532F0u))(arg1); }
-XI_ORIG int TargetMenu_ExpandMessageCodes_as_v0(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10153310u))(arg1, arg2, arg3, arg4, arg5, arg6); }
+XI_ORIG int TargetMenu_ExpandMessageCodes_v1(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10153310u))(arg1, arg2, arg3, arg4, arg5, arg6); }
 XI_ORIG int TargetMenu_ExpandMessageCodes(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10153310u))(arg1, arg2, arg3, arg4, arg5, arg6); }
 XI_ORIG bits32 TargetMenu_FormatMessageWithArgs(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10153A40u))(arg1, arg2, arg3, arg4, arg5, arg6); }
 XI_ORIG bits32 TargetMenu_LoadMessageBlocksSetA() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10153AF0u))(); }
@@ -2975,7 +2975,7 @@ XI_ORIG bits32 Target_Select(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4)
 XI_ORIG char Target_SelectByIndex(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { return reinterpret_cast<char (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10157C60u))(arg1, arg2, arg3, arg4, arg5); }
 XI_ORIG int TargetMenu_GetTargetActorPtr74(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x10157CB0u))(arg1); }
 XI_ORIG bits32 TargetMenu_GetCachedUnlessFlag21(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10157CF0u))(arg1); }
-XI_ORIG int TargetMenu_GetCachedUnlessFlag21_as_v0(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x10157CF0u))(arg1); }
+XI_ORIG int TargetMenu_GetCachedUnlessFlag21_v1(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x10157CF0u))(arg1); }
 XI_ORIG bits32 Menu_IsFocusNotInList() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10157D20u))(); }
 XI_ORIG bits32 Target_FindCandidate() { return reinterpret_cast<bits32 (__cdecl *)()>(XI_GAME(0x10157D60u))(); }
 XI_ORIG void Target_CycleMenuStep(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10157E20u))(arg1); }
@@ -3168,7 +3168,7 @@ XI_ORIG unsigned long long TargetMenu_MenuInitAndFadeItem_v2(XI_ANY arg1, XI_ANY
 }
 XI_ORIG int Menu_FindFirstActiveItem(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1015E7E0u))(arg1); }
 XI_ORIG uint64_t game_1015E830(void * arg1, XI_ANY arg2) { return reinterpret_cast<uint64_t (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1015E830u))(arg1, arg2); }
-XI_ORIG void Menu_SetItemAt54_as_v0(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1015E850u))(arg1, arg2); }
+XI_ORIG void Menu_SetItemAt54_v2(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1015E850u))(arg1, arg2); }
 XI_ORIG unsigned long long Menu_SetItemAt54(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) {
     uint32_t xs[1] = {arg2.bits}; uint32_t ra = arg3.bits, rc = arg1.bits, rd = 0;
     __asm__ volatile("pushl 0(%%esi)\n\t""call *%%edi\n\t"
@@ -3223,14 +3223,14 @@ XI_ORIG void Menu_CallChildSlot34ForEachItem(void * arg1) { reinterpret_cast<voi
 XI_ORIG void MenuMng_UpdateForSceneState(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1015EF60u))(arg1); }
 XI_ORIG bits32 Menu_ApplyFlagsToItems(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1015F3E0u))(arg1, arg2); }
 XI_ORIG int Menu_DrawLayers(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1015F6A0u))(arg1); }
-XI_ORIG bits32 UI_DockReset_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x1015F760u))(arg1, arg2, arg3); }
+XI_ORIG bits32 UI_DockReset(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x1015F760u))(arg1, arg2, arg3); }
 XI_ORIG bits32 Menu_PositionWindow(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY, XI_ANY)>(XI_GAME(0x1015F790u))(arg1, arg2); }
 XI_ORIG bits32 TargetMenu_MenuGetItemRect(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY, XI_ANY)>(XI_GAME(0x1015F8F0u))(arg1, arg2); }
 XI_ORIG bits32 Menu_GetDwordAt8C(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1015F960u))(arg1, arg2); }
 XI_ORIG int TargetMenu_ResolveLayoutIndex(XI_ANY arg1) { return reinterpret_cast<int (__cdecl *)(XI_ANY)>(XI_GAME(0x1015F980u))(arg1); }
 XI_ORIG bits32 TargetMenu_MenuGetLayoutWord(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1015F9C0u))(arg1, arg2); }
 XI_ORIG int Menu_GetWordPtrAtA0(void * arg1, XI_ANY arg2) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1015F9E0u))(arg1, arg2); }
-XI_ORIG int Menu_DrawAll_as_v0(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1015FA00u))(arg1); }
+XI_ORIG int Menu_DrawAll(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1015FA00u))(arg1); }
 XI_ORIG uint64_t Menu_GetNormalizedPos(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<uint64_t (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x101601D0u))(arg1, arg2, arg3); }
 XI_ORIG void Menu_GetNormalizedPos_v1(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x101601D0u))(arg1, arg2, arg3); }
 XI_ORIG void TargetMenu_GetScaledPos80(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10160210u))(arg1, arg2, arg3); }
@@ -3434,7 +3434,7 @@ XI_ORIG bits32 game_10183370(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast
 XI_ORIG int ZoneMap_FindSlotByName(void * arg1, XI_ANY arg2) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10183420u))(arg1, arg2); }
 XI_ORIG float * XiZone_DrawModelAtMatrix(void * arg1, void * arg2, int arg3) { return reinterpret_cast<float * (__thiscall *)(void *, void *, int)>(XI_GAME(0x10183490u))(arg1, arg2, arg3); }
 XI_ORIG uint32_t * ZoneMap_DrawMeshById(int arg1, int arg2, int arg3) { return reinterpret_cast<uint32_t * (__thiscall *)(int, int, int)>(XI_GAME(0x10183DA0u))(arg1, arg2, arg3); }
-XI_ORIG unsigned long long ModelActor_Draw_as_v0(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) {
+XI_ORIG unsigned long long ModelActor_Draw(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) {
     uint32_t xs[2] = {arg2.bits, arg3.bits}; uint32_t ra = arg4.bits, rc = arg1.bits, rd = 0;
     __asm__ volatile("pushl 4(%%esi)\n\t""pushl 0(%%esi)\n\t""call *%%edi\n\t"
         : "+a"(ra), "+c"(rc), "+d"(rd) : "S"(xs), "D"(XI_GAME(0x101844C0u)) : "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
@@ -3473,12 +3473,12 @@ XI_ORIG long double ZoneMap_GetFloatRef1CPlus4_v1(void * arg1) { return reinterp
 XI_ORIG long double ZoneMap_GetFloatRef1CPlus8(void * arg1) { return reinterpret_cast<long double (__thiscall *)(void *)>(XI_GAME(0x10186FF0u))(arg1); }
 XI_ORIG int ZoneMap_GetByteRef1CPlus10(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x10187000u))(arg1); }
 XI_ORIG long double ZoneMap_GetFloatRef1CPlus0C(void * arg1) { return reinterpret_cast<long double (__thiscall *)(void *)>(XI_GAME(0x10187020u))(arg1); }
-XI_ORIG void ZoneMap_ReleaseChain_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10187030u))(arg1); }
+XI_ORIG void ZoneMap_ReleaseChain_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10187030u))(arg1); }
 XI_ORIG void ZoneMap_ReleaseChain(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10187030u))(arg1); }
-XI_ORIG void Env_ApplyRecord_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10187050u))(arg1); }
+XI_ORIG void Env_ApplyRecord(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10187050u))(arg1); }
 XI_ORIG void * ZoneMap_SetVtableApplyRecord(void * arg1) { return reinterpret_cast<void * (__thiscall *)(void *)>(XI_GAME(0x10187380u))(arg1); }
 XI_ORIG void ZoneMap_Destroy(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10187470u))(arg1); }
-XI_ORIG uint32_t ZoneMap_Update_as_v0(void * arg1) { return reinterpret_cast<uint32_t (__thiscall *)(void *)>(XI_GAME(0x101874A0u))(arg1); }
+XI_ORIG uint32_t ZoneMap_Update_v1(void * arg1) { return reinterpret_cast<uint32_t (__thiscall *)(void *)>(XI_GAME(0x101874A0u))(arg1); }
 XI_ORIG uint32_t ZoneMap_Update(void * arg1) { return reinterpret_cast<uint32_t (__thiscall *)(void *)>(XI_GAME(0x101874A0u))(arg1); }
 XI_ORIG unsigned long long ZoneMap_ForEachFindKind5B(XI_ANY arg1, XI_ANY arg2) {
     uint32_t xs[1] = {0}; uint32_t ra = arg2.bits, rc = arg1.bits, rd = 0;
@@ -3500,39 +3500,39 @@ XI_ORIG int ZoneMap_GetCurrent() { return reinterpret_cast<int (__cdecl *)()>(XI
 XI_ORIG void ZoneMap_AppendToList(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10188910u))(arg1); }
 XI_ORIG int ZoneMap_GetTail() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x101889A0u))(); }
 XI_ORIG int XiZone_FindSubArea(XI_ANY arg1) { return reinterpret_cast<int (__cdecl *)(XI_ANY)>(XI_GAME(0x101889C0u))(arg1); }
-XI_ORIG void XiZone_UpdateTree_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x101889E0u))(arg1); }
+XI_ORIG void XiZone_UpdateTree_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x101889E0u))(arg1); }
 XI_ORIG unsigned long long XiZone_UpdateTree(XI_ANY arg1, XI_ANY arg2) {
     uint32_t xs[1] = {0}; uint32_t ra = arg2.bits, rc = arg1.bits, rd = 0;
     __asm__ volatile("call *%%edi\n\t"
         : "+a"(ra), "+c"(rc), "+d"(rd) : "S"(xs), "D"(XI_GAME(0x101889E0u)) : "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
     return ((unsigned long long)rd << 32) | ra;
 }
-XI_ORIG void XiZone_DestroyChildList_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10188A10u))(arg1); }
+XI_ORIG void XiZone_DestroyChildList_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10188A10u))(arg1); }
 XI_ORIG bits32 XiZone_DestroyChildList(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10188A10u))(arg1); }
-XI_ORIG uint32_t Env_RampWindStrength_as_v0(void * arg1) { return reinterpret_cast<uint32_t (__thiscall *)(void *)>(XI_GAME(0x10188A50u))(arg1); }
+XI_ORIG uint32_t Env_RampWindStrength(void * arg1) { return reinterpret_cast<uint32_t (__thiscall *)(void *)>(XI_GAME(0x10188A50u))(arg1); }
 XI_ORIG uint32_t * XiZone_GetDirLights(int arg1, void * arg2, void * arg3) { return reinterpret_cast<uint32_t * (__thiscall *)(int, void *, void *)>(XI_GAME(0x10188B70u))(arg1, arg2, arg3); }
 XI_ORIG void XiZone_GetDirLights_v1(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10188B70u))(arg1, arg2, arg3); }
 XI_ORIG int ZoneMap_FillDirLight(int arg1, void * arg2, int arg3) { return reinterpret_cast<int (__thiscall *)(int, void *, int)>(XI_GAME(0x10188CA0u))(arg1, arg2, arg3); }
 XI_ORIG void ZoneMap_FillDirLight_v1(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10188CA0u))(arg1, arg2, arg3); }
 XI_ORIG uint32_t * Env_ComputeAmbient(void * arg1, void * arg2, int arg3) { return reinterpret_cast<uint32_t * (__thiscall *)(void *, void *, int)>(XI_GAME(0x10188E00u))(arg1, arg2, arg3); }
 XI_ORIG void Env_ComputeAmbient_v1(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10188E00u))(arg1, arg2, arg3); }
-XI_ORIG void Env_ComputeFog_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189120u))(arg1, arg2, arg3, arg4, arg5); }
-XI_ORIG void Env_ComputeFog_as_v1(int arg1, void * arg2, void * arg3, void * arg4, int arg5) { reinterpret_cast<void (__thiscall *)(int, void *, void *, void *, int)>(XI_GAME(0x10189120u))(arg1, arg2, arg3, arg4, arg5); }
+XI_ORIG void Env_ComputeFog(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189120u))(arg1, arg2, arg3, arg4, arg5); }
+XI_ORIG void Env_ComputeFog_v1(int arg1, void * arg2, void * arg3, void * arg4, int arg5) { reinterpret_cast<void (__thiscall *)(int, void *, void *, void *, int)>(XI_GAME(0x10189120u))(arg1, arg2, arg3, arg4, arg5); }
 XI_ORIG long double Env_FogDistanceFactor(void * arg1, XI_ANY arg2) { return reinterpret_cast<long double (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x101892B0u))(arg1, arg2); }
-XI_ORIG bits32 * WeatherRes_Construct_as_v0(void * arg1, void * arg2) { return reinterpret_cast<bits32 * (__fastcall *)(void *, void *)>(XI_GAME(0x101893B0u))(arg1, arg2); }
+XI_ORIG bits32 * WeatherRes_Construct(void * arg1, void * arg2) { return reinterpret_cast<bits32 * (__fastcall *)(void *, void *)>(XI_GAME(0x101893B0u))(arg1, arg2); }
 XI_ORIG void * WeatherRes_InitKeyDefaults(void * arg1) { return reinterpret_cast<void * (__thiscall *)(void *)>(XI_GAME(0x10189400u))(arg1); }
 XI_ORIG void Env_BlendKeys(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189490u))(arg1, arg2, arg3, arg4); }
-XI_ORIG void Env_BlendKeys_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189490u))(arg1, arg2, arg3, arg4); }
+XI_ORIG void Env_BlendKeys_v1(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189490u))(arg1, arg2, arg3, arg4); }
 XI_ORIG void game_10189750(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189750u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 Env_LerpFloat(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189810u))(arg1, arg2, arg3, arg4); }
 XI_ORIG void Env_LerpKeyValues(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101898E0u))(arg1, arg2, arg3, arg4); }
 XI_ORIG void game_10189980(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10189980u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 WeatherRes_IsTimeKeyName(XI_ANY arg1) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY)>(XI_GAME(0x10189BD0u))(arg1); }
-XI_ORIG void Zone_GetClock_as_v0(XI_ANY arg1) { reinterpret_cast<void (__stdcall *)(XI_ANY)>(XI_GAME(0x10189C60u))(arg1); }
+XI_ORIG void Zone_GetClock(XI_ANY arg1) { reinterpret_cast<void (__stdcall *)(XI_ANY)>(XI_GAME(0x10189C60u))(arg1); }
 XI_ORIG void Env_FindPrevKey(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10189CA0u))(arg1, arg2, arg3); }
-XI_ORIG void * WeatherRes_FindAtOrBefore_as_v0(void * arg1, XI_ANY arg2) { return reinterpret_cast<void * (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10189E30u))(arg1, arg2); }
+XI_ORIG void * WeatherRes_FindAtOrBefore(void * arg1, XI_ANY arg2) { return reinterpret_cast<void * (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10189E30u))(arg1, arg2); }
 XI_ORIG void Env_FindNextKey(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10189F20u))(arg1, arg2, arg3); }
-XI_ORIG void * WeatherRes_FindNeighbor_as_v0(void * arg1, XI_ANY arg2) { return reinterpret_cast<void * (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018A0F0u))(arg1, arg2); }
+XI_ORIG void * WeatherRes_FindNeighbor(void * arg1, XI_ANY arg2) { return reinterpret_cast<void * (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018A0F0u))(arg1, arg2); }
 XI_ORIG void Env_UpdatePrevKey(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018A220u))(arg1); }
 XI_ORIG void Env_UpdateNextKey(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018A260u))(arg1); }
 XI_ORIG void Env_UpdateKeyAtOrBefore(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018A2A0u))(arg1); }
@@ -3542,7 +3542,7 @@ XI_ORIG void Env_SetKeyField30(void * arg1, XI_ANY arg2) { reinterpret_cast<void
 XI_ORIG void Env_SetKeyField24(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018A300u))(arg1, arg2); }
 XI_ORIG bits32 Env_SetKeyField28(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018A310u))(arg1, arg2); }
 XI_ORIG void Env_UpdateTimeKeys(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018A320u))(arg1); }
-XI_ORIG void Env_BlendTimeOfDay_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018A340u))(arg1); }
+XI_ORIG void Env_BlendTimeOfDay(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018A340u))(arg1); }
 XI_ORIG unsigned long long YmCombineWeather_FindKind5A(XI_ANY arg1, XI_ANY arg2) {
     uint32_t xs[1] = {0}; uint32_t ra = arg2.bits, rc = arg1.bits, rd = 0;
     __asm__ volatile("call *%%edi\n\t"
@@ -3562,22 +3562,22 @@ XI_ORIG unsigned long long game_1018ABB0(XI_ANY arg1, XI_ANY arg2) {
     return ((unsigned long long)rd << 32) | ra;
 }
 XI_ORIG bits32 game_1018ABB0_v1(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x1018ABB0u))(arg1); }
-XI_ORIG void YmCombineWeather_Release_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ABF0u))(arg1); }
+XI_ORIG void YmCombineWeather_Release_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ABF0u))(arg1); }
 XI_ORIG void YmCombineWeather_Release(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ABF0u))(arg1); }
 XI_ORIG bits32 EnvBlend_GetField4(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1018AD50u))(arg1); }
 XI_ORIG void EnvBlend_SetField10Of4(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018AD60u))(arg1, arg2); }
 XI_ORIG void * Blend_FindPrevious(void * arg1) { return reinterpret_cast<void * (__thiscall *)(void *)>(XI_GAME(0x1018AD80u))(arg1); }
 XI_ORIG void Blend_FreeResult(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ADA0u))(arg1); }
-XI_ORIG void Blend_FreeResult_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ADA0u))(arg1); }
+XI_ORIG void Blend_FreeResult_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ADA0u))(arg1); }
 XI_ORIG void EnvBlend_CallBlendUpdate(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ADD0u))(arg1); }
 XI_ORIG void Blend_Update(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ADE0u))(arg1); }
-XI_ORIG void Blend_Update_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ADE0u))(arg1); }
+XI_ORIG void Blend_Update_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018ADE0u))(arg1); }
 XI_ORIG bits32 Blend_AllocResult(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY, XI_ANY)>(XI_GAME(0x1018AEB0u))(arg1, arg2); }
-XI_ORIG bits32 Blend_AllocResult_as_v0(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY, XI_ANY)>(XI_GAME(0x1018AEB0u))(arg1, arg2); }
-XI_ORIG void XiZone_GetInstance_as_v0() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1018B130u))(); }
-XI_ORIG uint32_t * XiZone_GetInstance() { return reinterpret_cast<uint32_t * (__cdecl *)()>(XI_GAME(0x1018B130u))(); }
+XI_ORIG bits32 Blend_AllocResult_v1(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY, XI_ANY)>(XI_GAME(0x1018AEB0u))(arg1, arg2); }
+XI_ORIG void XiZone_GetInstance() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1018B130u))(); }
+XI_ORIG uint32_t * XiZone_GetInstance_v1() { return reinterpret_cast<uint32_t * (__cdecl *)()>(XI_GAME(0x1018B130u))(); }
 XI_ORIG void * XiZone_Constructor(void * arg1) { return reinterpret_cast<void * (__thiscall *)(void *)>(XI_GAME(0x1018B170u))(arg1); }
-XI_ORIG void XiZone_ResetState_as_v0(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018B620u))(arg1); }
+XI_ORIG void XiZone_ResetState_v1(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018B620u))(arg1); }
 XI_ORIG void XiZone_ResetState(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018B620u))(arg1); }
 XI_ORIG int XiZone_DrawScene(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1018B860u))(arg1); }
 XI_ORIG void XiZone_Call10036170(XI_ANY arg1) { reinterpret_cast<void (__stdcall *)(XI_ANY)>(XI_GAME(0x1018B8B0u))(arg1); }
@@ -3591,7 +3591,7 @@ XI_ORIG void XiZone_GetFog_v1(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4
 XI_ORIG void XiZone_SetPtr1D8FromTable(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018BAE0u))(arg1, arg2); }
 XI_ORIG bits32 unknown_libname_158(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1018BBB0u))(arg1); }
 XI_ORIG void * Time_SetNormalized(void * arg1, XI_ANY arg2) { return reinterpret_cast<void * (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018BBC0u))(arg1, arg2); }
-XI_ORIG unsigned long long Time_Normalize_as_v0(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) {
+XI_ORIG unsigned long long Time_Normalize(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) {
     uint32_t xs[1] = {arg2.bits}; uint32_t ra = arg3.bits, rc = arg1.bits, rd = 0;
     __asm__ volatile("pushl 0(%%esi)\n\t""call *%%edi\n\t"
         : "+a"(ra), "+c"(rc), "+d"(rd) : "S"(xs), "D"(XI_GAME(0x1018BC40u)) : "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
@@ -3599,10 +3599,10 @@ XI_ORIG unsigned long long Time_Normalize_as_v0(XI_ANY arg1, XI_ANY arg2, XI_ANY
 }
 XI_ORIG int Time_GetDiv5184000(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x1018BD30u))(arg1); }
 XI_ORIG void Time_SetModulo216000Div3600(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018BF00u))(arg1, arg2); }
-XI_ORIG void Time_FromHours_as_v0(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018BF50u))(arg1, arg2); }
+XI_ORIG void Time_FromHours(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018BF50u))(arg1, arg2); }
 XI_ORIG void Time_SetModulo155520000Div5184000(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018BFA0u))(arg1, arg2); }
 XI_ORIG void game_1018C180(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1018C180u))(arg1); }
-XI_ORIG bits32 Time_SubtractFrameScale_as_v0(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1018C290u))(arg1); }
+XI_ORIG bits32 Time_SubtractFrameScale_v1(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1018C290u))(arg1); }
 XI_ORIG bits32 Time_SubtractFrameScale(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1018C290u))(arg1); }
 XI_ORIG unsigned int game_1018C2B0() { return reinterpret_cast<unsigned int (__cdecl *)()>(XI_GAME(0x1018C2B0u))(); }
 XI_ORIG void CXiSchStatus_Destructor(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018C620u))(arg1); }
@@ -3629,7 +3629,7 @@ XI_ORIG int TextInputFiles_FillCompletionWords(void * arg1, XI_ANY arg2, XI_ANY 
 XI_ORIG bits32 TextInputFiles_CommitPending8C(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x1018D980u))(arg1); }
 XI_ORIG void TextInputFiles_ClearByte10E(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018DA10u))(arg1); }
 XI_ORIG bits32 TextInputFiles_AppendCompletionWord(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__stdcall *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1018DB10u))(arg1, arg2, arg3, arg4); }
-XI_ORIG int TextInputFiles_GetEntryMod_as_v0(void * arg1, XI_ANY arg2) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018DC70u))(arg1, arg2); }
+XI_ORIG int TextInputFiles_GetEntryMod_v1(void * arg1, XI_ANY arg2) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018DC70u))(arg1, arg2); }
 XI_ORIG int TextInputFiles_GetEntryMod(void * arg1, XI_ANY arg2) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x1018DC70u))(arg1, arg2); }
 XI_ORIG void TextInputFiles_ClearEntries(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x1018DCB0u))(arg1); }
 XI_ORIG void * TextInputFiles_InitPecDat(void * arg1) { return reinterpret_cast<void * (__thiscall *)(void *)>(XI_GAME(0x1018DCD0u))(arg1); }
@@ -3914,7 +3914,7 @@ XI_ORIG bits32 FsTextInput_HasText(void * arg1) { return reinterpret_cast<bits32
 XI_ORIG void FsTextInput_MoveCursorLeft(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x101AC4E0u))(arg1); }
 XI_ORIG void FsTextInput_MoveCursorRight(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x101AC520u))(arg1); }
 XI_ORIG bits32 FsTextInput_ResetBuffer(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x101AC580u))(arg1); }
-XI_ORIG uint32_t FsTextInput_ExpandMarkedPhrase_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6, XI_ANY arg7, XI_ANY arg8) { return reinterpret_cast<uint32_t (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101AC5E0u))(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8); }
+XI_ORIG uint32_t FsTextInput_ExpandMarkedPhrase_v1(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6, XI_ANY arg7, XI_ANY arg8) { return reinterpret_cast<uint32_t (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101AC5E0u))(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8); }
 XI_ORIG uint32_t FsTextInput_ExpandMarkedPhrase(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6, XI_ANY arg7, XI_ANY arg8) { return reinterpret_cast<uint32_t (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101AC5E0u))(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8); }
 XI_ORIG int FsTextInput_BuildDisplayText(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6, XI_ANY arg7) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101AC990u))(arg1, arg2, arg3, arg4, arg5, arg6, arg7); }
 XI_ORIG int FsTextInput_BuildDisplayTextTrimmed(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5, XI_ANY arg6) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101ACAC0u))(arg1, arg2, arg3, arg4, arg5, arg6); }
@@ -3963,7 +3963,7 @@ XI_ORIG void TextInputFiles_CloseInlineMenu(void * arg1) { reinterpret_cast<void
 XI_ORIG bits32 TextInputFiles_IsModeTwo(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x101B5C80u))(arg1); }
 XI_ORIG bits32 TextInputFiles_IsModeFourOrFive(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x101B5C90u))(arg1); }
 XI_ORIG bits32 TextInputFiles_IsModeThree(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x101B5CC0u))(arg1); }
-XI_ORIG bits32 TextInputFiles_HandleEditKey_as_v0(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101B5D10u))(arg1, arg2, arg3, arg4); }
+XI_ORIG bits32 TextInputFiles_HandleEditKey_v1(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101B5D10u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 TextInputFiles_HandleEditKey(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x101B5D10u))(arg1, arg2, arg3, arg4); }
 XI_ORIG int FsTextInput_OnChar(void * arg1, XI_ANY arg2) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x101B6810u))(arg1, arg2); }
 XI_ORIG bits32 TextInputFiles_InputSubmit(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x101B6C00u))(arg1, arg2, arg3); }
@@ -4353,7 +4353,7 @@ XI_ORIG void YkJpeg_PutBytes(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpre
 XI_ORIG void JpegScreenshot_PutWordBE(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x101D0A20u))(arg1, arg2); }
 XI_ORIG void JpegScreenshot_PutFFThenByte(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x101D0A40u))(arg1, arg2); }
 XI_ORIG void YkJpeg_FlushBits(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x101D0A60u))(arg1); }
-XI_ORIG char CopyrightText_Draw_as_v0() { return reinterpret_cast<char (__cdecl *)()>(XI_GAME(0x101D0B00u))(); }
+XI_ORIG char CopyrightText_Draw() { return reinterpret_cast<char (__cdecl *)()>(XI_GAME(0x101D0B00u))(); }
 XI_ORIG uint8_t * CopyrightText_Format() { return reinterpret_cast<uint8_t * (__cdecl *)()>(XI_GAME(0x101D0C40u))(); }
 XI_ORIG char game_101D0C70() { return reinterpret_cast<char (__cdecl *)()>(XI_GAME(0x101D0C70u))(); }
 XI_ORIG bits32 JpegScreenshot_SaveJpeg512x382(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x101D1000u))(arg1); }
@@ -4926,7 +4926,7 @@ XI_ORIG bits32 StAvatar_GetValue2B(XI_ANY arg1, XI_ANY arg2) { return reinterpre
 XI_ORIG bits32 StAvatar_ComputeRatioValue(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x10251410u))(arg1, arg2); }
 XI_ORIG bits32 StDancer_Init(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x102514C0u))(arg1); }
 XI_ORIG int StDancer_Update(void * arg1) { return reinterpret_cast<int (__thiscall *)(void *)>(XI_GAME(0x10251500u))(arg1); }
-XI_ORIG int Dancer_WorldEnd_as_v0(void * arg1, int arg2) { return reinterpret_cast<int (__thiscall *)(void *, int)>(XI_GAME(0x102515F0u))(arg1, arg2); }
+XI_ORIG int Dancer_WorldEnd(void * arg1, int arg2) { return reinterpret_cast<int (__thiscall *)(void *, int)>(XI_GAME(0x102515F0u))(arg1, arg2); }
 XI_ORIG void StAvatar_SetActive(void * arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4, XI_ANY arg5) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10251620u))(arg1, arg2, arg3, arg4, arg5); }
 XI_ORIG void StAvatar_SetStateTeardown(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x102516B0u))(arg1, arg2, arg3); }
 XI_ORIG void StAvatar_SetMode(void * arg1, XI_ANY arg2) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10251720u))(arg1, arg2); }
@@ -5010,12 +5010,12 @@ XI_ORIG void game_10257860(void * arg1) { reinterpret_cast<void (__thiscall *)(v
 XI_ORIG int DmsgText_GetRowBase(void * arg1, XI_ANY arg2) { return reinterpret_cast<int (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10257870u))(arg1, arg2); }
 XI_ORIG short * DmsgText_GetCell(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<short * (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x102578B0u))(arg1, arg2, arg3); }
 XI_ORIG bits32 DmsgText_GetDwordCell(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10257920u))(arg1, arg2, arg3); }
-XI_ORIG bits32 DmsgText_GetCellCol0_as_v0(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10257950u))(arg1, arg2); }
+XI_ORIG bits32 DmsgText_GetCellCol0_v1(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10257950u))(arg1, arg2); }
 XI_ORIG bits32 DmsgText_GetCellCol0(void * arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY)>(XI_GAME(0x10257950u))(arg1, arg2); }
 XI_ORIG bits32 DmsgText_Assign(void * arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10257980u))(arg1, arg2, arg3); }
 XI_ORIG void DmsgText_Bind(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x102579B0u))(arg1, arg2, arg3); }
 XI_ORIG bits32 DmsgText_GetRowCount(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10257AF0u))(arg1); }
-XI_ORIG bits32 DmsgText_IsBound_as_v0(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10257B10u))(arg1); }
+XI_ORIG bits32 DmsgText_IsBound_v1(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10257B10u))(arg1); }
 XI_ORIG bits32 DmsgText_IsBound(void * arg1) { return reinterpret_cast<bits32 (__thiscall *)(void *)>(XI_GAME(0x10257B10u))(arg1); }
 XI_ORIG void DmsgText_Clear(void * arg1) { reinterpret_cast<void (__thiscall *)(void *)>(XI_GAME(0x10257B60u))(arg1); }
 XI_ORIG void DmsgText_BindSource(void * arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__thiscall *)(void *, XI_ANY, XI_ANY)>(XI_GAME(0x10257BA0u))(arg1, arg2, arg3); }
@@ -5088,7 +5088,7 @@ XI_ORIG int DmsgText_FindMarker(XI_ANY arg1, XI_ANY arg2) { return reinterpret_c
 XI_ORIG bits32 DmsgText_IsWrapBreak(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x1025BE20u))(arg1); }
 XI_ORIG uint32_t game_1025BE80(XI_ANY arg1) { return reinterpret_cast<uint32_t (__cdecl *)(XI_ANY)>(XI_GAME(0x1025BE80u))(arg1); }
 XI_ORIG uint32_t DmsgText_ConvertCharByLanguage(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<uint32_t (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1025BFB0u))(arg1, arg2, arg3); }
-XI_ORIG int DmsgText_WrapSjisAt_as_v0() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x1025C0F0u))(); }
+XI_ORIG int DmsgText_WrapSjisAt_v1() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x1025C0F0u))(); }
 XI_ORIG int DmsgText_WrapSjisAt(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1025C0F0u))(arg1, arg2, arg3); }
 XI_ORIG bits32 FitFont_ReturnFalse(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x1025E020u))(arg1); }
 XI_ORIG unsigned long long FitFont_ReturnFalse_v1(XI_ANY arg1) {
@@ -5124,7 +5124,7 @@ XI_ORIG uint8_t sqxfXformTD_Destroy() { return reinterpret_cast<uint8_t (__cdecl
 XI_ORIG void sqxfXformTD_Update(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1026E1F0u))(arg1); }
 XI_ORIG void sqxfXformTD_Update_v1() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1026E1F0u))(); }
 XI_ORIG uint8_t sqrdLightDestroy() { return reinterpret_cast<uint8_t (__cdecl *)()>(XI_GAME(0x1026E2C0u))(); }
-XI_ORIG void sqrdLight_Init_as_v0(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1026E2F0u))(arg1); }
+XI_ORIG void sqrdLight_Init(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1026E2F0u))(arg1); }
 XI_ORIG uint8_t sqrdLightPrint() { return reinterpret_cast<uint8_t (__cdecl *)()>(XI_GAME(0x1026E350u))(); }
 XI_ORIG void SqgxContext_StoreVec14(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1026E3D0u))(arg1); }
 XI_ORIG int StAvatar_InitGlobals1099AEB8() { return reinterpret_cast<int (__cdecl *)()>(XI_GAME(0x1026E400u))(); }
@@ -5199,7 +5199,7 @@ XI_ORIG uint32_t * SceneRecord_InitRecord(void * arg1) { return reinterpret_cast
 XI_ORIG void chasm_10273920(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10273920u))(arg1); }
 XI_ORIG bits32 Chasm_ApplyAtCurrentIndex(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10273D60u))(arg1, arg2, arg3); }
 XI_ORIG bits32 Chasm_ToggleLayerState(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10273E80u))(arg1, arg2, arg3); }
-XI_ORIG bits32 Chasm_ToggleLayerState_as_v0(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10273E80u))(arg1, arg2, arg3); }
+XI_ORIG bits32 Chasm_ToggleLayerState_v1(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10273E80u))(arg1, arg2, arg3); }
 XI_ORIG int SqVec_Relink(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x102741F0u))(arg1, arg2); }
 XI_ORIG uint8_t game_102742C0() { return reinterpret_cast<uint8_t (__cdecl *)()>(XI_GAME(0x102742C0u))(); }
 XI_ORIG bits32 SqVec_GetInterpolated(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x10274370u))(arg1, arg2, arg3, arg4); }
@@ -5319,7 +5319,7 @@ XI_ORIG bits32 SqMatrixConnect_IsConnected(XI_ANY arg1) { return reinterpret_cas
 XI_ORIG bits32 SqMatrixConnect_UpdateRange(XI_ANY arg1) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY)>(XI_GAME(0x1027E450u))(arg1); }
 XI_ORIG void SqMatrixConnect_Advance(XI_ANY arg1, XI_ANY arg2) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x1027E490u))(arg1, arg2); }
 XI_ORIG void SqMatrixConnect_Forward1027EBD0(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1027EAF0u))(arg1); }
-XI_ORIG void SqMatrixConnect_Zero_as_v0() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1027EB00u))(); }
+XI_ORIG void SqMatrixConnect_Zero_v1() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1027EB00u))(); }
 XI_ORIG void SqMatrixConnect_Zero(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1027EB00u))(arg1); }
 XI_ORIG void M4fSet(void * arg1, void * arg2) { reinterpret_cast<void (__cdecl *)(void *, void *)>(XI_GAME(0x1027EB10u))(arg1, arg2); }
 XI_ORIG void M4fSet_v1(XI_ANY arg1, XI_ANY arg2) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x1027EB10u))(arg1, arg2); }
@@ -5456,7 +5456,7 @@ XI_ORIG bits32 SqmdDMB_ResolveMatrices(XI_ANY arg1, XI_ANY arg2) { return reinte
 XI_ORIG char * SqmdDMB_ResolveStrings(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<char * (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x10288C20u))(arg1, arg2); }
 XI_ORIG void SqmdDMB_ClearTables(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10288DC0u))(arg1); }
 XI_ORIG void SqmdDMB_ResetCounts(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10288E00u))(arg1); }
-XI_ORIG uint8_t * sqmdDMBBuildShapes_as_v0(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<uint8_t * (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x10288E60u))(arg1, arg2); }
+XI_ORIG uint8_t * sqmdDMBBuildShapes(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<uint8_t * (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x10288E60u))(arg1, arg2); }
 XI_ORIG uint8_t * SqmdDMB_BuildUpdaters(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<uint8_t * (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x10288FF0u))(arg1, arg2); }
 XI_ORIG void SqmdDMBUpdaters_ResolveSkelRefs(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x102894E0u))(arg1, arg2, arg3); }
 XI_ORIG void SqopSystem_Init(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x10289620u))(arg1); }
@@ -5638,7 +5638,7 @@ XI_ORIG int sqskSkeleton_GetNodeByIndex(XI_ANY arg1, XI_ANY arg2) { return reint
 XI_ORIG void SqinSkin_BuildPartShapes(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1029A450u))(arg1); }
 XI_ORIG void SqinSkin_ReleaseIfHasData(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1029A6F0u))(arg1); }
 XI_ORIG int SqinBuild_BuildSQO(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1029AA80u))(arg1, arg2, arg3); }
-XI_ORIG void sqinSkinBuildBinary_as_v0(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1029ABD0u))(arg1, arg2, arg3, arg4); }
+XI_ORIG void sqinSkinBuildBinary(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1029ABD0u))(arg1, arg2, arg3, arg4); }
 XI_ORIG bits32 SqskSkeleton_BuildSQO(XI_ANY arg1, XI_ANY arg2) { return reinterpret_cast<bits32 (__cdecl *)(XI_ANY, XI_ANY)>(XI_GAME(0x1029ADF0u))(arg1, arg2); }
 XI_ORIG int SqskSkeleton_BuildBinary(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1029AF20u))(arg1, arg2, arg3); }
 XI_ORIG bits32 * SqmdSort_Create() { return reinterpret_cast<bits32 * (__cdecl *)()>(XI_GAME(0x1029B100u))(); }
@@ -5647,7 +5647,7 @@ XI_ORIG uint8_t game_1029B1A0() { return reinterpret_cast<uint8_t (__cdecl *)()>
 XI_ORIG void SqmdSort_AllocLists(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3) { reinterpret_cast<void (__cdecl *)(XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1029B310u))(arg1, arg2, arg3); }
 XI_ORIG int SqmdSort_CreateForStrips(XI_ANY arg1, XI_ANY arg2, XI_ANY arg3, XI_ANY arg4) { return reinterpret_cast<int (__cdecl *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY)>(XI_GAME(0x1029B3A0u))(arg1, arg2, arg3, arg4); }
 XI_ORIG void SqgxDlist_CreateContextList() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1029B5C0u))(); }
-XI_ORIG bits32 * sqgxDlistEnd_as_v0() { return reinterpret_cast<bits32 * (__cdecl *)()>(XI_GAME(0x1029B620u))(); }
+XI_ORIG bits32 * sqgxDlistEnd() { return reinterpret_cast<bits32 * (__cdecl *)()>(XI_GAME(0x1029B620u))(); }
 XI_ORIG void SqgxDlist_Nop() { reinterpret_cast<void (__cdecl *)()>(XI_GAME(0x1029BB50u))(); }
 XI_ORIG void Sqgx_CopyBlockToContext(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1029BCD0u))(arg1); }
 XI_ORIG void Sqgx_SetFloat18(XI_ANY arg1) { reinterpret_cast<void (__cdecl *)(XI_ANY)>(XI_GAME(0x1029BD40u))(arg1); }
@@ -5876,7 +5876,7 @@ constexpr uint32_t Gfx_CopySurfaceRectToTexture = 0x10002040u;
 constexpr uint32_t Gfx_ProbeDeviceCaps = 0x10002130u;
 constexpr uint32_t AppMainLoop_SwapRedBlue = 0x10002440u;
 constexpr uint32_t game_10002840 = 0x10002840u;
-constexpr uint32_t Gfx_IsGammaSupported_as_v0 = 0x10002BE0u;
+constexpr uint32_t Gfx_IsGammaSupported = 0x10002BE0u;
 constexpr uint32_t Gfx_SetGammaRGB = 0x10002C00u;
 constexpr uint32_t Gfx_SetGammaR = 0x10002C30u;
 constexpr uint32_t Gfx_SetGammaG = 0x10002C80u;
@@ -5903,7 +5903,7 @@ constexpr uint32_t Gfx_CreateDevice = 0x100034B0u;
 constexpr uint32_t nullsub_71 = 0x100035A0u;
 constexpr uint32_t Gfx_InitObject = 0x100035F0u;
 constexpr uint32_t Gfx_ResetObject = 0x10003640u;
-constexpr uint32_t DebugOverlay_Draw_as_v0 = 0x10003650u;
+constexpr uint32_t DebugOverlay_Draw = 0x10003650u;
 constexpr uint32_t Debug_Construct = 0x10003660u;
 constexpr uint32_t game_10003700 = 0x10003700u;
 constexpr uint32_t DebugOverlay_Update = 0x10003710u;
@@ -6038,7 +6038,7 @@ constexpr uint32_t WinMain_StepMenuOkThenRelease = 0x10014AD0u;
 constexpr uint32_t Camera_ReleaseAll = 0x10014C10u;
 constexpr uint32_t WinMain_ApplyTables103501F8 = 0x10014C60u;
 constexpr uint32_t WinMain_ShutdownActorsAndTables = 0x10014C90u;
-constexpr uint32_t WinMain_ApplyTables10350210_as_v0 = 0x10014CB0u;
+constexpr uint32_t WinMain_ApplyTables10350210_v1 = 0x10014CB0u;
 constexpr uint32_t WinMain_ApplyTables10350210 = 0x10014CB0u;
 constexpr uint32_t Camera_ClearByte0A = 0x10014CE0u;
 constexpr uint32_t Camera_GetFrameScale = 0x10014CF0u;
@@ -6148,7 +6148,7 @@ constexpr uint32_t TimerResolution_CreateObject = 0x100191D0u;
 constexpr uint32_t CXiTimer_Constructor = 0x10019210u;
 constexpr uint32_t CXiTimerLow_Init = 0x10019490u;
 constexpr uint32_t CXiTimerLow_AccumulateElapsed = 0x100194F0u;
-constexpr uint32_t MotionQueue_ApplyPolicy_as_v0 = 0x10019A50u;
+constexpr uint32_t MotionQueue_ApplyPolicy = 0x10019A50u;
 constexpr uint32_t SampleAnimationTrack_ToBuffer = 0x10019B30u;
 constexpr uint32_t SampleAnimationTrack_Live = 0x10019EE0u;
 constexpr uint32_t CYyMotionQue_SetSlotMotion = 0x1001A660u;
@@ -6330,11 +6330,11 @@ constexpr uint32_t Mem_FreeObject_v1 = 0x10028700u;
 constexpr uint32_t SharedDeleteHelper = 0x10028710u;
 constexpr uint32_t SharedDeleteHelper_v1 = 0x10028710u;
 constexpr uint32_t MathVector_Call10029150 = 0x10028720u;
-constexpr uint32_t Mem_GetPtrMinus0x20_as_v0 = 0x10028730u;
+constexpr uint32_t Mem_GetPtrMinus0x20_v1 = 0x10028730u;
 constexpr uint32_t Mem_GetPtrMinus0x20 = 0x10028730u;
 constexpr uint32_t MemBlock_AllocFromFront = 0x10028850u;
 constexpr uint32_t MemBlock_AllocFromBack = 0x10028930u;
-constexpr uint32_t MemBlock_FindLargestFreeSize_as_v0 = 0x100289F0u;
+constexpr uint32_t MemBlock_FindLargestFreeSize_v1 = 0x100289F0u;
 constexpr uint32_t MemBlock_FindLargestFreeSize = 0x100289F0u;
 constexpr uint32_t Mem_FreeBlockMergeNeighbours = 0x10028AA0u;
 constexpr uint32_t MemBlock_GetSize = 0x10028B90u;
@@ -6385,9 +6385,9 @@ constexpr uint32_t CYyModel_GetField44Addr_v1 = 0x1002B5A0u;
 constexpr uint32_t CYyModel_TailLink = 0x1002B5E0u;
 constexpr uint32_t CYyModel_AppendBase = 0x1002B630u;
 constexpr uint32_t CYyModel_CreateModelBase = 0x1002B6A0u;
-constexpr uint32_t CXiSkeletonActor_DrawModel = 0x1002B6E0u;
-constexpr uint32_t CXiSkeletonActor_AnimateModels = 0x1002C2D0u;
-constexpr uint32_t CXiSkeletonActor_PrepareModelsOnce = 0x1002C360u;
+constexpr uint32_t CYyModel_DrawModel = 0x1002B6E0u;
+constexpr uint32_t CYyModel_AnimateModels = 0x1002C2D0u;
+constexpr uint32_t CYyModel_PrepareModelsOnce = 0x1002C360u;
 constexpr uint32_t CYyModel_GetPartOffset = 0x1002C400u;
 constexpr uint32_t CYyModel_QueryPartsA = 0x1002C710u;
 constexpr uint32_t CYyModel_QueryPartsB = 0x1002C750u;
@@ -6441,7 +6441,7 @@ constexpr uint32_t Skel_GetTableAfterBones = 0x10035250u;
 constexpr uint32_t Skel_GetTableAfterBones_v1 = 0x10035250u;
 constexpr uint32_t Skel_ClearMarks = 0x100352A0u;
 constexpr uint32_t Skel_MarkMarkedChains = 0x100352F0u;
-constexpr uint32_t Skel_MarkChain_as_v0 = 0x10035330u;
+constexpr uint32_t Skel_MarkChain_v1 = 0x10035330u;
 constexpr uint32_t Skel_MarkChain = 0x10035330u;
 constexpr uint32_t CMoTask_CtorByMode = 0x10035A00u;
 constexpr uint32_t CMoVolumeChangeTask_Destructor = 0x10035B00u;
@@ -6483,7 +6483,7 @@ constexpr uint32_t SoundVolume_CreateSoundElem = 0x10037020u;
 constexpr uint32_t game_100372A0 = 0x100372A0u;
 constexpr uint32_t game_100372E0 = 0x100372E0u;
 constexpr uint32_t CYyMusicLoadTask_StartTrack = 0x100378B0u;
-constexpr uint32_t StAvatar_SwitchMusicTask_as_v0 = 0x10037960u;
+constexpr uint32_t StAvatar_SwitchMusicTask = 0x10037960u;
 constexpr uint32_t LobbyThread_SendCmd6IfRunning = 0x10037A10u;
 constexpr uint32_t SetMusicTrackVolume_C = 0x10037B30u;
 constexpr uint32_t SetMusicTrackVolume_A = 0x10037B90u;
@@ -6588,7 +6588,7 @@ constexpr uint32_t CMoAttachments_SetTarget_v1 = 0x1003B830u;
 constexpr uint32_t CMoAttachments_SetTarget_v2 = 0x1003B830u;
 constexpr uint32_t CMoAttachments_FindKindInChain = 0x1003B8B0u;
 constexpr uint32_t CMoAttachments_FindKindFromRoot = 0x1003B900u;
-constexpr uint32_t CMoAttachments_MatrixPointingFromTo_as_v0 = 0x1003B980u;
+constexpr uint32_t CMoAttachments_MatrixPointingFromTo = 0x1003B980u;
 constexpr uint32_t game_1003BA20 = 0x1003BA20u;
 constexpr uint32_t CMoAttachments_SetMappedSlot = 0x1003BD90u;
 constexpr uint32_t YmGenerater_BuildAttachMatrix = 0x1003BE10u;
@@ -6777,7 +6777,7 @@ constexpr uint32_t Scheduler_Execute = 0x10056C70u;
 constexpr uint32_t Scheduler_Execute_v1 = 0x10056C70u;
 constexpr uint32_t Scheduler_RemoveTasksFor = 0x10056EB0u;
 constexpr uint32_t Scheduler_Kill = 0x10056EF0u;
-constexpr uint32_t Scheduler_IsMoving_as_v0 = 0x10057010u;
+constexpr uint32_t Scheduler_IsMoving = 0x10057010u;
 constexpr uint32_t CMoSchedularTask_Construct = 0x10057270u;
 constexpr uint32_t CMoSchedularTask_ResetFlags = 0x100573B0u;
 constexpr uint32_t CMoSchedularTask_InitFromSource = 0x100573E0u;
@@ -6826,7 +6826,7 @@ constexpr uint32_t AfterimageTask_Execute = 0x10062E20u;
 constexpr uint32_t AfterimageTask_Execute_v1 = 0x10062E20u;
 constexpr uint32_t AfterimageTask_Kill = 0x10062E80u;
 constexpr uint32_t AfterimageTask_IsResourceMoving = 0x10062ED0u;
-constexpr uint32_t AfterimageTask_IsResourceMoving_as_v0_v1 = 0x10062ED0u;
+constexpr uint32_t AfterimageTask_IsResourceMoving_v1 = 0x10062ED0u;
 constexpr uint32_t CMoSpline_Construct = 0x10063460u;
 constexpr uint32_t CMoSpline_Destructor = 0x100634A0u;
 constexpr uint32_t CMoSpline_Destructor_v1 = 0x100634A0u;
@@ -6902,7 +6902,7 @@ constexpr uint32_t Occlusion_QueryScreenRectImpl = 0x1006C300u;
 constexpr uint32_t DrawScreenProbe = 0x1006C530u;
 constexpr uint32_t unknown_libname_59 = 0x1006C890u;
 constexpr uint32_t unknown_libname_60 = 0x1006C8A0u;
-constexpr uint32_t Occlusion_ReadbackCount_as_v0 = 0x1006C8B0u;
+constexpr uint32_t Occlusion_ReadbackCount = 0x1006C8B0u;
 constexpr uint32_t OcclusionMng_Prepare = 0x1006C9B0u;
 constexpr uint32_t Occlusion_IsFloatClassAccepted = 0x1006CA20u;
 constexpr uint32_t Occlusion_AreAll16FloatsAccepted = 0x1006CA60u;
@@ -6958,7 +6958,7 @@ constexpr uint32_t game_10071F80 = 0x10071F80u;
 constexpr uint32_t CMoResource_RegisterInTypeList = 0x10072030u;
 constexpr uint32_t CMoResource_RegisterInTypeList_v1 = 0x10072030u;
 constexpr uint32_t game_100720B0 = 0x100720B0u;
-constexpr uint32_t WeatherRes_GetTimeKey_as_v0 = 0x10072180u;
+constexpr uint32_t WeatherRes_GetTimeKey = 0x10072180u;
 constexpr uint32_t CMoResource_Destroy = 0x100721F0u;
 constexpr uint32_t Resource_FindSelfLinkedNode = 0x10072240u;
 constexpr uint32_t CMoResource_GetParent = 0x10072270u;
@@ -6967,7 +6967,7 @@ constexpr uint32_t CMoResource_FindByTypeAndId = 0x10072290u;
 constexpr uint32_t CMoResource_FindByTypeAndId_v1 = 0x10072290u;
 constexpr uint32_t CMoResource_FindByTypeAndId_v2 = 0x10072290u;
 constexpr uint32_t CMoResource_FindWorker = 0x100722C0u;
-constexpr uint32_t CMoResource_FindWorker_as_v0 = 0x100722C0u;
+constexpr uint32_t CMoResource_FindWorker_v1 = 0x100722C0u;
 constexpr uint32_t CMoResource_FindInScope = 0x10072430u;
 constexpr uint32_t CMoResource_FindInScope_v1 = 0x10072430u;
 constexpr uint32_t YmResourceFile_FindResourceUnder = 0x100724C0u;
@@ -7023,7 +7023,7 @@ constexpr uint32_t CMoTask_Destructor_v1 = 0x100747C0u;
 constexpr uint32_t Task_Remove = 0x100747F0u;
 constexpr uint32_t game_10074850 = 0x10074850u;
 constexpr uint32_t CMoTask_DestroyChain = 0x10074890u;
-constexpr uint32_t CMoTask_DestroyChain_as_v0 = 0x10074890u;
+constexpr uint32_t CMoTask_DestroyChain_v1 = 0x10074890u;
 constexpr uint32_t CMoTask_ResetFields = 0x100748F0u;
 constexpr uint32_t CMoTask_ResetFields_v1 = 0x100748F0u;
 constexpr uint32_t CMoTask_ResetFields_v2 = 0x100748F0u;
@@ -7499,7 +7499,7 @@ constexpr uint32_t Game_InitSceneState = 0x100DA6A0u;
 constexpr uint32_t game_100DAF30 = 0x100DAF30u;
 constexpr uint32_t GameMode_PollPendingState = 0x100DB140u;
 constexpr uint32_t GameMode_PollPendingState_v1 = 0x100DB140u;
-constexpr uint32_t GameMode_RequestState_as_v0 = 0x100DB170u;
+constexpr uint32_t GameMode_RequestState_v1 = 0x100DB170u;
 constexpr uint32_t GameMode_RequestState = 0x100DB170u;
 constexpr uint32_t NetCellFont_GetRecordWordFwd = 0x100DB780u;
 constexpr uint32_t NetCellFont_GetRecordDwordFwd = 0x100DB790u;
@@ -7607,7 +7607,7 @@ constexpr uint32_t NetCellFont_StartRequestOnNewNodeA = 0x100F2690u;
 constexpr uint32_t NetCellFont_StartRequestOnNewNodeB = 0x100F2720u;
 constexpr uint32_t NetCellFont_StartRequestSlot24 = 0x100F2760u;
 constexpr uint32_t NetCellFont_ClearNode = 0x100F29E0u;
-constexpr uint32_t NetCellFont_DestroyNode_as_v0 = 0x100F2A40u;
+constexpr uint32_t NetCellFont_DestroyNode_v1 = 0x100F2A40u;
 constexpr uint32_t NetCellFont_DestroyNode = 0x100F2A40u;
 constexpr uint32_t game_100F2A70 = 0x100F2A70u;
 constexpr uint32_t NetCellFont_Complete = 0x100F2B80u;
@@ -7689,7 +7689,7 @@ constexpr uint32_t NetCellFont_RefStringRelease = 0x101094D0u;
 constexpr uint32_t NetCellFont_Copy12 = 0x1010E040u;
 constexpr uint32_t NetCellFont_RecorderAddHandler = 0x1010FA30u;
 constexpr uint32_t NetCellFont_RecorderRecordCode = 0x1010FBD0u;
-constexpr uint32_t NetCellFont_ForwardToGlobal1708_as_v0 = 0x1010FEB0u;
+constexpr uint32_t NetCellFont_ForwardToGlobal1708_v1 = 0x1010FEB0u;
 constexpr uint32_t NetCellFont_ForwardToGlobal1708 = 0x1010FEB0u;
 constexpr uint32_t NetCellFont_Copy12B = 0x1010FEE0u;
 constexpr uint32_t NetCellFont_ListInsertBefore = 0x10110040u;
@@ -7698,7 +7698,7 @@ constexpr uint32_t game_10113C50 = 0x10113C50u;
 constexpr uint32_t NetCellFont_StartRequestSlot24WithCallback = 0x10113CA0u;
 constexpr uint32_t NetCellFont_ErrorLogDtor = 0x10114070u;
 constexpr uint32_t NetCellFont_ErrorLogPop = 0x10114120u;
-constexpr uint32_t NetCellFont_PushRingEntryLocked_as_v0 = 0x10114250u;
+constexpr uint32_t NetCellFont_PushRingEntryLocked_v1 = 0x10114250u;
 constexpr uint32_t NetCellFont_PushRingEntryLocked = 0x10114250u;
 constexpr uint32_t NetCellFont_ErrorLogFlush = 0x10114320u;
 constexpr uint32_t NetCellFont_SumWords16 = 0x10114620u;
@@ -7823,7 +7823,7 @@ constexpr uint32_t Sjis_ToJisIndex = 0x1011C940u;
 constexpr uint32_t Font_DecodeNextChar = 0x1011CE80u;
 constexpr uint32_t Font_DecodeNextChar_v1 = 0x1011CE80u;
 constexpr uint32_t Font_GetCharWidth = 0x1011CEC0u;
-constexpr uint32_t Font_MeasureText_as_v0 = 0x1011CF70u;
+constexpr uint32_t Font_MeasureText = 0x1011CF70u;
 constexpr uint32_t Font_MeasureText_1011CF70 = 0x1011CF70u;
 constexpr uint32_t Font_MeasureTextAll = 0x1011D000u;
 constexpr uint32_t Font_MeasureTextAll2 = 0x1011D010u;
@@ -8122,7 +8122,7 @@ constexpr uint32_t TargetMenu_Clear32 = 0x10152F80u;
 constexpr uint32_t TargetMenu_ReleaseAll32 = 0x10152FA0u;
 constexpr uint32_t TargetMenu_ReleaseOne = 0x10152FC0u;
 constexpr uint32_t TargetMenu_LoadMessageBlock = 0x10152FF0u;
-constexpr uint32_t TargetMenu_GetEntryPtrByLayout_as_v0 = 0x101530C0u;
+constexpr uint32_t TargetMenu_GetEntryPtrByLayout_v1 = 0x101530C0u;
 constexpr uint32_t TargetMenu_GetEntryPtrByLayout = 0x101530C0u;
 constexpr uint32_t TargetMenu_GetEntryWord3E = 0x10153100u;
 constexpr uint32_t TargetMenu_IsMinus6Word = 0x10153130u;
@@ -8133,7 +8133,7 @@ constexpr uint32_t TargetMenu_ReadArgCode = 0x101531D0u;
 constexpr uint32_t TargetMenu_FormatDecimal = 0x10153230u;
 constexpr uint32_t game_101532B0 = 0x101532B0u;
 constexpr uint32_t TargetMenu_Call101532B0OnWordBE = 0x101532F0u;
-constexpr uint32_t TargetMenu_ExpandMessageCodes_as_v0 = 0x10153310u;
+constexpr uint32_t TargetMenu_ExpandMessageCodes_v1 = 0x10153310u;
 constexpr uint32_t TargetMenu_ExpandMessageCodes = 0x10153310u;
 constexpr uint32_t TargetMenu_FormatMessageWithArgs = 0x10153A40u;
 constexpr uint32_t TargetMenu_LoadMessageBlocksSetA = 0x10153AF0u;
@@ -8208,7 +8208,7 @@ constexpr uint32_t Target_Select = 0x10157B40u;
 constexpr uint32_t Target_SelectByIndex = 0x10157C60u;
 constexpr uint32_t TargetMenu_GetTargetActorPtr74 = 0x10157CB0u;
 constexpr uint32_t TargetMenu_GetCachedUnlessFlag21 = 0x10157CF0u;
-constexpr uint32_t TargetMenu_GetCachedUnlessFlag21_as_v0 = 0x10157CF0u;
+constexpr uint32_t TargetMenu_GetCachedUnlessFlag21_v1 = 0x10157CF0u;
 constexpr uint32_t Menu_IsFocusNotInList = 0x10157D20u;
 constexpr uint32_t Target_FindCandidate = 0x10157D60u;
 constexpr uint32_t Target_CycleMenuStep = 0x10157E20u;
@@ -8326,7 +8326,7 @@ constexpr uint32_t TargetMenu_MenuInitAndFadeItem_v1 = 0x1015E790u;
 constexpr uint32_t TargetMenu_MenuInitAndFadeItem_v2 = 0x1015E790u;
 constexpr uint32_t Menu_FindFirstActiveItem = 0x1015E7E0u;
 constexpr uint32_t game_1015E830 = 0x1015E830u;
-constexpr uint32_t Menu_SetItemAt54_as_v0 = 0x1015E850u;
+constexpr uint32_t Menu_SetItemAt54_v2 = 0x1015E850u;
 constexpr uint32_t Menu_SetItemAt54 = 0x1015E850u;
 constexpr uint32_t Menu_SetItemAt54_v1 = 0x1015E850u;
 constexpr uint32_t Menu_RemoveAndFreeItem = 0x1015E8A0u;
@@ -8351,14 +8351,14 @@ constexpr uint32_t Menu_CallChildSlot34ForEachItem = 0x1015EF20u;
 constexpr uint32_t MenuMng_UpdateForSceneState = 0x1015EF60u;
 constexpr uint32_t Menu_ApplyFlagsToItems = 0x1015F3E0u;
 constexpr uint32_t Menu_DrawLayers = 0x1015F6A0u;
-constexpr uint32_t UI_DockReset_as_v0 = 0x1015F760u;
+constexpr uint32_t UI_DockReset = 0x1015F760u;
 constexpr uint32_t Menu_PositionWindow = 0x1015F790u;
 constexpr uint32_t TargetMenu_MenuGetItemRect = 0x1015F8F0u;
 constexpr uint32_t Menu_GetDwordAt8C = 0x1015F960u;
 constexpr uint32_t TargetMenu_ResolveLayoutIndex = 0x1015F980u;
 constexpr uint32_t TargetMenu_MenuGetLayoutWord = 0x1015F9C0u;
 constexpr uint32_t Menu_GetWordPtrAtA0 = 0x1015F9E0u;
-constexpr uint32_t Menu_DrawAll_as_v0 = 0x1015FA00u;
+constexpr uint32_t Menu_DrawAll = 0x1015FA00u;
 constexpr uint32_t Menu_GetNormalizedPos = 0x101601D0u;
 constexpr uint32_t Menu_GetNormalizedPos_v1 = 0x101601D0u;
 constexpr uint32_t TargetMenu_GetScaledPos80 = 0x10160210u;
@@ -8521,7 +8521,7 @@ constexpr uint32_t game_10183370 = 0x10183370u;
 constexpr uint32_t ZoneMap_FindSlotByName = 0x10183420u;
 constexpr uint32_t XiZone_DrawModelAtMatrix = 0x10183490u;
 constexpr uint32_t ZoneMap_DrawMeshById = 0x10183DA0u;
-constexpr uint32_t ModelActor_Draw_as_v0 = 0x101844C0u;
+constexpr uint32_t ModelActor_Draw = 0x101844C0u;
 constexpr uint32_t XiZone_DrawGroundShadowQuad = 0x10184C90u;
 constexpr uint32_t CTsZoneMap_DrawProjectedShadow = 0x10184FE0u;
 constexpr uint32_t XiZone_DrawDecalOnTriangles = 0x10185CA0u;
@@ -8555,12 +8555,12 @@ constexpr uint32_t ZoneMap_GetFloatRef1CPlus4_v1 = 0x10186FE0u;
 constexpr uint32_t ZoneMap_GetFloatRef1CPlus8 = 0x10186FF0u;
 constexpr uint32_t ZoneMap_GetByteRef1CPlus10 = 0x10187000u;
 constexpr uint32_t ZoneMap_GetFloatRef1CPlus0C = 0x10187020u;
-constexpr uint32_t ZoneMap_ReleaseChain_as_v0 = 0x10187030u;
+constexpr uint32_t ZoneMap_ReleaseChain_v1 = 0x10187030u;
 constexpr uint32_t ZoneMap_ReleaseChain = 0x10187030u;
-constexpr uint32_t Env_ApplyRecord_as_v0 = 0x10187050u;
+constexpr uint32_t Env_ApplyRecord = 0x10187050u;
 constexpr uint32_t ZoneMap_SetVtableApplyRecord = 0x10187380u;
 constexpr uint32_t ZoneMap_Destroy = 0x10187470u;
-constexpr uint32_t ZoneMap_Update_as_v0 = 0x101874A0u;
+constexpr uint32_t ZoneMap_Update_v1 = 0x101874A0u;
 constexpr uint32_t ZoneMap_Update = 0x101874A0u;
 constexpr uint32_t ZoneMap_ForEachFindKind5B = 0x101875C0u;
 constexpr uint32_t ZoneMap_ForEachFindKind5A = 0x101875E0u;
@@ -8572,34 +8572,34 @@ constexpr uint32_t ZoneMap_GetCurrent = 0x10188900u;
 constexpr uint32_t ZoneMap_AppendToList = 0x10188910u;
 constexpr uint32_t ZoneMap_GetTail = 0x101889A0u;
 constexpr uint32_t XiZone_FindSubArea = 0x101889C0u;
-constexpr uint32_t XiZone_UpdateTree_as_v0 = 0x101889E0u;
+constexpr uint32_t XiZone_UpdateTree_v1 = 0x101889E0u;
 constexpr uint32_t XiZone_UpdateTree = 0x101889E0u;
-constexpr uint32_t XiZone_DestroyChildList_as_v0 = 0x10188A10u;
+constexpr uint32_t XiZone_DestroyChildList_v1 = 0x10188A10u;
 constexpr uint32_t XiZone_DestroyChildList = 0x10188A10u;
-constexpr uint32_t Env_RampWindStrength_as_v0 = 0x10188A50u;
+constexpr uint32_t Env_RampWindStrength = 0x10188A50u;
 constexpr uint32_t XiZone_GetDirLights = 0x10188B70u;
 constexpr uint32_t XiZone_GetDirLights_v1 = 0x10188B70u;
 constexpr uint32_t ZoneMap_FillDirLight = 0x10188CA0u;
 constexpr uint32_t ZoneMap_FillDirLight_v1 = 0x10188CA0u;
 constexpr uint32_t Env_ComputeAmbient = 0x10188E00u;
 constexpr uint32_t Env_ComputeAmbient_v1 = 0x10188E00u;
-constexpr uint32_t Env_ComputeFog_as_v0 = 0x10189120u;
-constexpr uint32_t Env_ComputeFog_as_v1 = 0x10189120u;
+constexpr uint32_t Env_ComputeFog = 0x10189120u;
+constexpr uint32_t Env_ComputeFog_v1 = 0x10189120u;
 constexpr uint32_t Env_FogDistanceFactor = 0x101892B0u;
-constexpr uint32_t WeatherRes_Construct_as_v0 = 0x101893B0u;
+constexpr uint32_t WeatherRes_Construct = 0x101893B0u;
 constexpr uint32_t WeatherRes_InitKeyDefaults = 0x10189400u;
 constexpr uint32_t Env_BlendKeys = 0x10189490u;
-constexpr uint32_t Env_BlendKeys_as_v0 = 0x10189490u;
+constexpr uint32_t Env_BlendKeys_v1 = 0x10189490u;
 constexpr uint32_t game_10189750 = 0x10189750u;
 constexpr uint32_t Env_LerpFloat = 0x10189810u;
 constexpr uint32_t Env_LerpKeyValues = 0x101898E0u;
 constexpr uint32_t game_10189980 = 0x10189980u;
 constexpr uint32_t WeatherRes_IsTimeKeyName = 0x10189BD0u;
-constexpr uint32_t Zone_GetClock_as_v0 = 0x10189C60u;
+constexpr uint32_t Zone_GetClock = 0x10189C60u;
 constexpr uint32_t Env_FindPrevKey = 0x10189CA0u;
-constexpr uint32_t WeatherRes_FindAtOrBefore_as_v0 = 0x10189E30u;
+constexpr uint32_t WeatherRes_FindAtOrBefore = 0x10189E30u;
 constexpr uint32_t Env_FindNextKey = 0x10189F20u;
-constexpr uint32_t WeatherRes_FindNeighbor_as_v0 = 0x1018A0F0u;
+constexpr uint32_t WeatherRes_FindNeighbor = 0x1018A0F0u;
 constexpr uint32_t Env_UpdatePrevKey = 0x1018A220u;
 constexpr uint32_t Env_UpdateNextKey = 0x1018A260u;
 constexpr uint32_t Env_UpdateKeyAtOrBefore = 0x1018A2A0u;
@@ -8609,27 +8609,27 @@ constexpr uint32_t Env_SetKeyField30 = 0x1018A2F0u;
 constexpr uint32_t Env_SetKeyField24 = 0x1018A300u;
 constexpr uint32_t Env_SetKeyField28 = 0x1018A310u;
 constexpr uint32_t Env_UpdateTimeKeys = 0x1018A320u;
-constexpr uint32_t Env_BlendTimeOfDay_as_v0 = 0x1018A340u;
+constexpr uint32_t Env_BlendTimeOfDay = 0x1018A340u;
 constexpr uint32_t YmCombineWeather_FindKind5A = 0x1018AAC0u;
 constexpr uint32_t YmCombineWeather_FindKind5B = 0x1018AB40u;
 constexpr uint32_t game_1018ABB0 = 0x1018ABB0u;
 constexpr uint32_t game_1018ABB0_v1 = 0x1018ABB0u;
-constexpr uint32_t YmCombineWeather_Release_as_v0 = 0x1018ABF0u;
+constexpr uint32_t YmCombineWeather_Release_v1 = 0x1018ABF0u;
 constexpr uint32_t YmCombineWeather_Release = 0x1018ABF0u;
 constexpr uint32_t EnvBlend_GetField4 = 0x1018AD50u;
 constexpr uint32_t EnvBlend_SetField10Of4 = 0x1018AD60u;
 constexpr uint32_t Blend_FindPrevious = 0x1018AD80u;
 constexpr uint32_t Blend_FreeResult = 0x1018ADA0u;
-constexpr uint32_t Blend_FreeResult_as_v0 = 0x1018ADA0u;
+constexpr uint32_t Blend_FreeResult_v1 = 0x1018ADA0u;
 constexpr uint32_t EnvBlend_CallBlendUpdate = 0x1018ADD0u;
 constexpr uint32_t Blend_Update = 0x1018ADE0u;
-constexpr uint32_t Blend_Update_as_v0 = 0x1018ADE0u;
+constexpr uint32_t Blend_Update_v1 = 0x1018ADE0u;
 constexpr uint32_t Blend_AllocResult = 0x1018AEB0u;
-constexpr uint32_t Blend_AllocResult_as_v0 = 0x1018AEB0u;
-constexpr uint32_t XiZone_GetInstance_as_v0 = 0x1018B130u;
+constexpr uint32_t Blend_AllocResult_v1 = 0x1018AEB0u;
 constexpr uint32_t XiZone_GetInstance = 0x1018B130u;
+constexpr uint32_t XiZone_GetInstance_v1 = 0x1018B130u;
 constexpr uint32_t XiZone_Constructor = 0x1018B170u;
-constexpr uint32_t XiZone_ResetState_as_v0 = 0x1018B620u;
+constexpr uint32_t XiZone_ResetState_v1 = 0x1018B620u;
 constexpr uint32_t XiZone_ResetState = 0x1018B620u;
 constexpr uint32_t XiZone_DrawScene = 0x1018B860u;
 constexpr uint32_t XiZone_Call10036170 = 0x1018B8B0u;
@@ -8643,13 +8643,13 @@ constexpr uint32_t XiZone_GetFog_v1 = 0x1018BA20u;
 constexpr uint32_t XiZone_SetPtr1D8FromTable = 0x1018BAE0u;
 constexpr uint32_t unknown_libname_158 = 0x1018BBB0u;
 constexpr uint32_t Time_SetNormalized = 0x1018BBC0u;
-constexpr uint32_t Time_Normalize_as_v0 = 0x1018BC40u;
+constexpr uint32_t Time_Normalize = 0x1018BC40u;
 constexpr uint32_t Time_GetDiv5184000 = 0x1018BD30u;
 constexpr uint32_t Time_SetModulo216000Div3600 = 0x1018BF00u;
-constexpr uint32_t Time_FromHours_as_v0 = 0x1018BF50u;
+constexpr uint32_t Time_FromHours = 0x1018BF50u;
 constexpr uint32_t Time_SetModulo155520000Div5184000 = 0x1018BFA0u;
 constexpr uint32_t game_1018C180 = 0x1018C180u;
-constexpr uint32_t Time_SubtractFrameScale_as_v0 = 0x1018C290u;
+constexpr uint32_t Time_SubtractFrameScale_v1 = 0x1018C290u;
 constexpr uint32_t Time_SubtractFrameScale = 0x1018C290u;
 constexpr uint32_t game_1018C2B0 = 0x1018C2B0u;
 constexpr uint32_t CXiSchStatus_Destructor = 0x1018C620u;
@@ -8676,7 +8676,7 @@ constexpr uint32_t TextInputFiles_FillCompletionWords = 0x1018D7F0u;
 constexpr uint32_t TextInputFiles_CommitPending8C = 0x1018D980u;
 constexpr uint32_t TextInputFiles_ClearByte10E = 0x1018DA10u;
 constexpr uint32_t TextInputFiles_AppendCompletionWord = 0x1018DB10u;
-constexpr uint32_t TextInputFiles_GetEntryMod_as_v0 = 0x1018DC70u;
+constexpr uint32_t TextInputFiles_GetEntryMod_v1 = 0x1018DC70u;
 constexpr uint32_t TextInputFiles_GetEntryMod = 0x1018DC70u;
 constexpr uint32_t TextInputFiles_ClearEntries = 0x1018DCB0u;
 constexpr uint32_t TextInputFiles_InitPecDat = 0x1018DCD0u;
@@ -8901,7 +8901,7 @@ constexpr uint32_t FsTextInput_HasText = 0x101AC4D0u;
 constexpr uint32_t FsTextInput_MoveCursorLeft = 0x101AC4E0u;
 constexpr uint32_t FsTextInput_MoveCursorRight = 0x101AC520u;
 constexpr uint32_t FsTextInput_ResetBuffer = 0x101AC580u;
-constexpr uint32_t FsTextInput_ExpandMarkedPhrase_as_v0 = 0x101AC5E0u;
+constexpr uint32_t FsTextInput_ExpandMarkedPhrase_v1 = 0x101AC5E0u;
 constexpr uint32_t FsTextInput_ExpandMarkedPhrase = 0x101AC5E0u;
 constexpr uint32_t FsTextInput_BuildDisplayText = 0x101AC990u;
 constexpr uint32_t FsTextInput_BuildDisplayTextTrimmed = 0x101ACAC0u;
@@ -8950,7 +8950,7 @@ constexpr uint32_t TextInputFiles_CloseInlineMenu = 0x101B5A80u;
 constexpr uint32_t TextInputFiles_IsModeTwo = 0x101B5C80u;
 constexpr uint32_t TextInputFiles_IsModeFourOrFive = 0x101B5C90u;
 constexpr uint32_t TextInputFiles_IsModeThree = 0x101B5CC0u;
-constexpr uint32_t TextInputFiles_HandleEditKey_as_v0 = 0x101B5D10u;
+constexpr uint32_t TextInputFiles_HandleEditKey_v1 = 0x101B5D10u;
 constexpr uint32_t TextInputFiles_HandleEditKey = 0x101B5D10u;
 constexpr uint32_t FsTextInput_OnChar = 0x101B6810u;
 constexpr uint32_t TextInputFiles_InputSubmit = 0x101B6C00u;
@@ -9266,7 +9266,7 @@ constexpr uint32_t YkJpeg_PutBytes = 0x101D09E0u;
 constexpr uint32_t JpegScreenshot_PutWordBE = 0x101D0A20u;
 constexpr uint32_t JpegScreenshot_PutFFThenByte = 0x101D0A40u;
 constexpr uint32_t YkJpeg_FlushBits = 0x101D0A60u;
-constexpr uint32_t CopyrightText_Draw_as_v0 = 0x101D0B00u;
+constexpr uint32_t CopyrightText_Draw = 0x101D0B00u;
 constexpr uint32_t CopyrightText_Format = 0x101D0C40u;
 constexpr uint32_t game_101D0C70 = 0x101D0C70u;
 constexpr uint32_t JpegScreenshot_SaveJpeg512x382 = 0x101D1000u;
@@ -9723,7 +9723,7 @@ constexpr uint32_t StAvatar_GetValue2B = 0x10251370u;
 constexpr uint32_t StAvatar_ComputeRatioValue = 0x10251410u;
 constexpr uint32_t StDancer_Init = 0x102514C0u;
 constexpr uint32_t StDancer_Update = 0x10251500u;
-constexpr uint32_t Dancer_WorldEnd_as_v0 = 0x102515F0u;
+constexpr uint32_t Dancer_WorldEnd = 0x102515F0u;
 constexpr uint32_t StAvatar_SetActive = 0x10251620u;
 constexpr uint32_t StAvatar_SetStateTeardown = 0x102516B0u;
 constexpr uint32_t StAvatar_SetMode = 0x10251720u;
@@ -9782,12 +9782,12 @@ constexpr uint32_t game_10257860 = 0x10257860u;
 constexpr uint32_t DmsgText_GetRowBase = 0x10257870u;
 constexpr uint32_t DmsgText_GetCell = 0x102578B0u;
 constexpr uint32_t DmsgText_GetDwordCell = 0x10257920u;
-constexpr uint32_t DmsgText_GetCellCol0_as_v0 = 0x10257950u;
+constexpr uint32_t DmsgText_GetCellCol0_v1 = 0x10257950u;
 constexpr uint32_t DmsgText_GetCellCol0 = 0x10257950u;
 constexpr uint32_t DmsgText_Assign = 0x10257980u;
 constexpr uint32_t DmsgText_Bind = 0x102579B0u;
 constexpr uint32_t DmsgText_GetRowCount = 0x10257AF0u;
-constexpr uint32_t DmsgText_IsBound_as_v0 = 0x10257B10u;
+constexpr uint32_t DmsgText_IsBound_v1 = 0x10257B10u;
 constexpr uint32_t DmsgText_IsBound = 0x10257B10u;
 constexpr uint32_t DmsgText_Clear = 0x10257B60u;
 constexpr uint32_t DmsgText_BindSource = 0x10257BA0u;
@@ -9860,7 +9860,7 @@ constexpr uint32_t DmsgText_FindMarker = 0x1025BDE0u;
 constexpr uint32_t DmsgText_IsWrapBreak = 0x1025BE20u;
 constexpr uint32_t game_1025BE80 = 0x1025BE80u;
 constexpr uint32_t DmsgText_ConvertCharByLanguage = 0x1025BFB0u;
-constexpr uint32_t DmsgText_WrapSjisAt_as_v0 = 0x1025C0F0u;
+constexpr uint32_t DmsgText_WrapSjisAt_v1 = 0x1025C0F0u;
 constexpr uint32_t DmsgText_WrapSjisAt = 0x1025C0F0u;
 constexpr uint32_t FitFont_ReturnFalse = 0x1025E020u;
 constexpr uint32_t FitFont_ReturnFalse_v1 = 0x1025E020u;
@@ -9891,7 +9891,7 @@ constexpr uint32_t sqxfXformTD_Destroy = 0x1026DF90u;
 constexpr uint32_t sqxfXformTD_Update = 0x1026E1F0u;
 constexpr uint32_t sqxfXformTD_Update_v1 = 0x1026E1F0u;
 constexpr uint32_t sqrdLightDestroy = 0x1026E2C0u;
-constexpr uint32_t sqrdLight_Init_as_v0 = 0x1026E2F0u;
+constexpr uint32_t sqrdLight_Init = 0x1026E2F0u;
 constexpr uint32_t sqrdLightPrint = 0x1026E350u;
 constexpr uint32_t SqgxContext_StoreVec14 = 0x1026E3D0u;
 constexpr uint32_t StAvatar_InitGlobals1099AEB8 = 0x1026E400u;
@@ -9966,7 +9966,7 @@ constexpr uint32_t SceneRecord_InitRecord = 0x102738D0u;
 constexpr uint32_t chasm_10273920 = 0x10273920u;
 constexpr uint32_t Chasm_ApplyAtCurrentIndex = 0x10273D60u;
 constexpr uint32_t Chasm_ToggleLayerState = 0x10273E80u;
-constexpr uint32_t Chasm_ToggleLayerState_as_v0 = 0x10273E80u;
+constexpr uint32_t Chasm_ToggleLayerState_v1 = 0x10273E80u;
 constexpr uint32_t SqVec_Relink = 0x102741F0u;
 constexpr uint32_t game_102742C0 = 0x102742C0u;
 constexpr uint32_t SqVec_GetInterpolated = 0x10274370u;
@@ -10081,7 +10081,7 @@ constexpr uint32_t SqMatrixConnect_IsConnected = 0x1027E440u;
 constexpr uint32_t SqMatrixConnect_UpdateRange = 0x1027E450u;
 constexpr uint32_t SqMatrixConnect_Advance = 0x1027E490u;
 constexpr uint32_t SqMatrixConnect_Forward1027EBD0 = 0x1027EAF0u;
-constexpr uint32_t SqMatrixConnect_Zero_as_v0 = 0x1027EB00u;
+constexpr uint32_t SqMatrixConnect_Zero_v1 = 0x1027EB00u;
 constexpr uint32_t SqMatrixConnect_Zero = 0x1027EB00u;
 constexpr uint32_t M4fSet = 0x1027EB10u;
 constexpr uint32_t M4fSet_v1 = 0x1027EB10u;
@@ -10213,7 +10213,7 @@ constexpr uint32_t SqmdDMB_ResolveMatrices = 0x10288BB0u;
 constexpr uint32_t SqmdDMB_ResolveStrings = 0x10288C20u;
 constexpr uint32_t SqmdDMB_ClearTables = 0x10288DC0u;
 constexpr uint32_t SqmdDMB_ResetCounts = 0x10288E00u;
-constexpr uint32_t sqmdDMBBuildShapes_as_v0 = 0x10288E60u;
+constexpr uint32_t sqmdDMBBuildShapes = 0x10288E60u;
 constexpr uint32_t SqmdDMB_BuildUpdaters = 0x10288FF0u;
 constexpr uint32_t SqmdDMBUpdaters_ResolveSkelRefs = 0x102894E0u;
 constexpr uint32_t SqopSystem_Init = 0x10289620u;
@@ -10380,7 +10380,7 @@ constexpr uint32_t sqskSkeleton_GetNodeByIndex = 0x1029A420u;
 constexpr uint32_t SqinSkin_BuildPartShapes = 0x1029A450u;
 constexpr uint32_t SqinSkin_ReleaseIfHasData = 0x1029A6F0u;
 constexpr uint32_t SqinBuild_BuildSQO = 0x1029AA80u;
-constexpr uint32_t sqinSkinBuildBinary_as_v0 = 0x1029ABD0u;
+constexpr uint32_t sqinSkinBuildBinary = 0x1029ABD0u;
 constexpr uint32_t SqskSkeleton_BuildSQO = 0x1029ADF0u;
 constexpr uint32_t SqskSkeleton_BuildBinary = 0x1029AF20u;
 constexpr uint32_t SqmdSort_Create = 0x1029B100u;
@@ -10389,7 +10389,7 @@ constexpr uint32_t game_1029B1A0 = 0x1029B1A0u;
 constexpr uint32_t SqmdSort_AllocLists = 0x1029B310u;
 constexpr uint32_t SqmdSort_CreateForStrips = 0x1029B3A0u;
 constexpr uint32_t SqgxDlist_CreateContextList = 0x1029B5C0u;
-constexpr uint32_t sqgxDlistEnd_as_v0 = 0x1029B620u;
+constexpr uint32_t sqgxDlistEnd = 0x1029B620u;
 constexpr uint32_t SqgxDlist_Nop = 0x1029BB50u;
 constexpr uint32_t Sqgx_CopyBlockToContext = 0x1029BCD0u;
 constexpr uint32_t Sqgx_SetFloat18 = 0x1029BD40u;

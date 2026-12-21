@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10285740
 // GATE: PASS -- 100 trials, 23 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 23
+// SUMMARY: Releases a sq object through its type's release function. (naming round r3_030_sqObject, medium confidence)
 XI_API void __cdecl SqObject_Release(int * arg1)
 {
   uint32_t *p1;

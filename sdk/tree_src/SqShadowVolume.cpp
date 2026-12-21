@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102972D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the cotangent of half an angle given in degrees in the rendering context. (naming round r3_058_unit_102971F0, medium confidence)
 XI_API void __cdecl SqgxContext_SetCotHalfAngle(float arg1)
 {
   long double f1;
@@ -15,6 +16,7 @@ XI_API void __cdecl SqgxContext_SetCotHalfAngle(float arg1)
 
 // FUNCTION: FFXIMAIN 0x10297CC0
 // GATE: PASS -- 100 trials, 100 returned normally, 227 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets render state for stencil shadow-volume passes: 0 = front faces INCR, 1 = back faces DECR, 2 = restore (stencil off, Z/color writes on, Gouraud). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl sqsnShadowVolumeSetPass(int arg1)
 {
   int result;
@@ -85,6 +87,7 @@ XI_API int __cdecl sqgxShadowStencilEnable(int arg1)
 
 // FUNCTION: FFXIMAIN 0x102981E0
 // GATE: PASS -- 100 trials, 29 returned normally, 258 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 29
+// SUMMARY: Prepares the shadow-volume vertex buffer: creates a 720000-byte XYZ dynamic VB if needed, binds it (stride 12, FVF XYZ) and locks it with DISCARD. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl sqsnShadowVolumeBeginVB(void)
 {
   g_pSqgxContext[81] = 0;

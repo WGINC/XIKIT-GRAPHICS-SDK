@@ -43,7 +43,7 @@ char CXiSkeletonActor::DrawModel(uint32_t *arg1, short *arg2, int arg3, uint32_t
     goto L1;
   if ( *(uint32_t *)(arg6 + 12) != -1082130432 && *(float *)(arg6 + 12) != 0.0 )
   {
-    if ( orig::CXiSkeletonActor_AnimateModels(self, arg1, arg2, frame.i2, (float *)arg6) == 0 )
+    if ( orig::CYyModel_AnimateModels(self, arg1, arg2, frame.i2, (float *)arg6) == 0 )
     {
       result = g_modelPrimitiveCount;
       this->field_B4 = g_modelPrimitiveCount;
@@ -198,7 +198,7 @@ L3:
       (g_pCDx->pDevice)->lpVtbl->SetTextureStageState((g_pCDx->pDevice), 1u, D3DTSS_MIPFILTER, D3DTEXF_NONE);
     }
     (g_pCDx->pDevice)->lpVtbl->SetRenderState((g_pCDx->pDevice), D3DRS_ALPHAREF, 69u);
-    orig::CXiSkeletonActor_PrepareModelsOnce(self, (int)arg1, frame.i2);
+    orig::CYyModel_PrepareModelsOnce(self, (int)arg1, frame.i2);
     ++g_modelsDrawnThisFrame;
     (g_pCDx->pDevice)->lpVtbl->SetRenderState((g_pCDx->pDevice), D3DRS_CULLMODE, D3DCULL_NONE);
     (g_pCDx->pDevice)->lpVtbl->SetRenderState((g_pCDx->pDevice), D3DRS_ALPHAFUNC, D3DCMP_ALWAYS);
@@ -237,7 +237,7 @@ L3:
     result = (g_pCDx->pDevice)->lpVtbl->SetTextureStageState((g_pCDx->pDevice), 0, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
     goto L2;
   }
-  result = orig::CXiSkeletonActor_AnimateModels(self, arg1, arg2, frame.i2, nullptr);
+  result = orig::CYyModel_AnimateModels(self, arg1, arg2, frame.i2, nullptr);
   if ( result != 0 )
     goto L1;
   this->field_B4 = g_modelPrimitiveCount;
@@ -314,6 +314,7 @@ bits32 __thiscall CXiSkeletonActor::GetElemThunk(void * self, bits32 arg2, bits3
 
 // FUNCTION: FFXIMAIN 0x1002C5C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the a3-th model in the actor's model list and returns sub_1002A9B0(model, idx, a2) (an element pointer). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int __thiscall CXiSkeletonActor::GetModelElem(void * self, uint32_t arg2, int arg3)
 {
   int *p1;
@@ -560,6 +561,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) CXiSkeletonActor_IsReadComple
 
 // FUNCTION: FFXIMAIN 0x100A47F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes the actor's part slot 9 resource to the output. (naming round r7_001_CXiSkeletonActor, medium confidence)
 uint32_t * CXiSkeletonActor::GetPartSlot9Resource(uint32_t *partSlot9Resource)
 {
   *partSlot9Resource = this->partSlot9Resource;
@@ -570,7 +572,7 @@ uint32_t * CXiSkeletonActor::GetPartSlot9Resource(uint32_t *partSlot9Resource)
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 short CXiSkeletonActor::SetField670(short arg1)
 {
-  this->field_670 = arg1;
+  this->noGroundShadow = arg1;
   return arg1;
 }
 
@@ -578,7 +580,7 @@ short CXiSkeletonActor::SetField670(short arg1)
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 short CXiSkeletonActor::GetField670()
 {
-  return this->field_670;
+  return this->noGroundShadow;
 }
 
 // FUNCTION: FFXIMAIN 0x100A4820
@@ -749,6 +751,7 @@ BOOL CXiSkeletonActor::IsMasking()
 
 // FUNCTION: FFXIMAIN 0x100A4A00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether bit 3 of the actor's effect flags is set. (naming round r7_001_CXiSkeletonActor, medium confidence)
 BOOL CXiSkeletonActor::IsEffectFlag8()
 {
   return (this->effectFlags & 8) != 0;
@@ -812,14 +815,14 @@ char CXiSkeletonActor::SetByte8A5(char arg1)
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 char CXiSkeletonActor::GetByte8A6()
 {
-  return this->field_8A6;
+  return this->arrowElemIndex;
 }
 
 // FUNCTION: FFXIMAIN 0x100A4AC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 char CXiSkeletonActor::SetByte8A6(char arg1)
 {
-  this->field_8A6 = arg1;
+  this->arrowElemIndex = arg1;
   return arg1;
 }
 
@@ -827,14 +830,14 @@ char CXiSkeletonActor::SetByte8A6(char arg1)
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 char CXiSkeletonActor::GetByte8A7()
 {
-  return this->field_8A7;
+  return this->nameElemIndex;
 }
 
 // FUNCTION: FFXIMAIN 0x100A4AE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 char CXiSkeletonActor::SetByte8A7(char arg1)
 {
-  this->field_8A7 = arg1;
+  this->nameElemIndex = arg1;
   return arg1;
 }
 
@@ -842,14 +845,14 @@ char CXiSkeletonActor::SetByte8A7(char arg1)
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 char CXiSkeletonActor::GetByte8A8()
 {
-  return this->field_8A8;
+  return this->targetElemIndex;
 }
 
 // FUNCTION: FFXIMAIN 0x100A4B00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 char CXiSkeletonActor::ActivateFlag9F8(char arg1)
 {
-  this->field_8A8 = arg1;
+  this->targetElemIndex = arg1;
   return arg1;
 }
 
@@ -870,6 +873,7 @@ char CXiSkeletonActor::SetByte8A9(char arg1)
 
 // FUNCTION: FFXIMAIN 0x100A4B30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the actor's force-update flag. (naming round r7_001_CXiSkeletonActor, medium confidence)
 void CXiSkeletonActor::SetForceUpdateFlag()
 {
   this->forceUpdateFlag = 1;
@@ -924,7 +928,7 @@ int CXiSkeletonActor::Constructor_1Arg(int arg1)
   orig::Vec4_Copy((uint32_t *)(self + 1532), p1);
   this->posW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 2520), p1);
-  this->field_9E4 = 1065353216;
+  this->prevPosW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 1656), (uint32_t *)(self + 1532));
   orig::Actor_SetSlotTableEntry(1u, (int)XI_CODE(TargetActor_SlotHandler1));
   orig::Actor_SetSlotTableEntry(0, (int)XI_CODE(TargetActor_SlotHandler0));
@@ -1027,7 +1031,7 @@ int CXiSkeletonActor::Constructor_2Arg(uint32_t *arg1, int arg2)
   orig::Vec4_Copy((uint32_t *)(self + 1532), arg1);
   this->posW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 2520), arg1);
-  this->field_9E4 = 1065353216;
+  this->prevPosW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 1656), (uint32_t *)(self + 1532));
   orig::Actor_SetSlotTableEntry(1u, (int)XI_CODE(TargetActor_SlotHandler1));
   orig::Actor_SetSlotTableEntry(0, (int)XI_CODE(TargetActor_SlotHandler0));
@@ -1074,7 +1078,7 @@ int CXiSkeletonActor::Constructor_3Arg(uint32_t *arg1, int arg2, int arg3)
   orig::Vec4_Copy((uint32_t *)(self + 1532), arg1);
   this->posW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 2520), arg1);
-  this->field_9E4 = 1065353216;
+  this->prevPosW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 1656), (uint32_t *)(self + 1532));
   this->pModelInfo = arg2;
   orig::CXiSkeletonActor_LoadSkeletonResource((uint32_t *)self, -1);
@@ -1119,7 +1123,7 @@ int CXiSkeletonActor::Constructor_4Arg(uint32_t *arg1, int arg2, int dvdno1, int
   orig::Vec4_Copy((uint32_t *)(self + 1532), arg1);
   this->posW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 2520), arg1);
-  this->field_9E4 = 1065353216;
+  this->prevPosW = 1065353216;
   orig::Vec4_Copy((uint32_t *)(self + 1656), (uint32_t *)(self + 1532));
   this->pModelInfo = arg2;
   orig::CXiSkeletonActor_LoadSkeletonResource((uint32_t *)self, dvdno1);
@@ -1192,7 +1196,7 @@ int CXiSkeletonActor::Constructor_Factory(uint32_t *arg1, int arg2, int arg3)
     orig::Vec4_Copy((uint32_t *)(self + 1532), arg1);
     this->posW = 1065353216;
     orig::Vec4_Copy((uint32_t *)(self + 2520), arg1);
-    this->field_9E4 = 1065353216;
+    this->prevPosW = 1065353216;
     orig::Vec4_Copy((uint32_t *)(self + 1656), (uint32_t *)(self + 1532));
     this->pModelInfo = *(uint32_t *)(*(uint32_t *)(i4 + self) + 112);
     orig::CMoTaskMng_Forward10075120(i3);
@@ -1289,7 +1293,7 @@ char CXiSkeletonActor::DestructorBody()
     orig::CMoResource_ReleaseChain(*p3, i4);
     orig::ResHandle_FreeIfUnreferenced((int **)(self + 2148));
   }
-  if ( orig::ActorHandle_Resolve(g_targetActorHandle) == self && this->field_F9 == 0 )
+  if ( orig::ActorHandle_Resolve(g_targetActorHandle) == self && this->isFreeRun == 0 )
     orig::TargetMenu_SetTargetMode((int)g_pTargetMng, 0);
   bucketA = this->bucketA;
   i6 = g_actorUpdateBucketCountA[bucketA];
@@ -1371,7 +1375,7 @@ int CXiSkeletonActor::Init()
   at<int32_t>(this, 0x764) = 0;
   memset(self + 474, 0, 0x30u);
   i1 = *self;
-  this->field_798 = 0;
+  this->motionSyncActor = 0;
   (*(void (__thiscall **)(int *, int))(i1 + 508))(self, 1);
   i2 = *self;
   this->lockFlags &= ~0x800000u;
@@ -1380,15 +1384,15 @@ int CXiSkeletonActor::Init()
   (*(void (__thiscall **)(int *, uint32_t, int))(*self + 796))(self, 0, 1);
   (*(void (__thiscall **)(int *, uint32_t, uint32_t))(*self + 804))(self, 0, 0);
   (*(void (__thiscall **)(int *, uint32_t, int))(*self + 804))(self, 0, 1);
-  this->field_7F8 = 538976288;
-  this->field_7FC = 0;
-  this->field_800 = 0;
-  this->field_804 = 538976288;
-  this->field_80C = 538976288;
-  this->field_810 = 0;
-  this->field_808 = 0;
+  this->fsSoundId = 538976288;
+  this->fsSoundRes = 0;
+  this->fsScopeRes = 0;
+  this->fsScopeName = 538976288;
+  this->fsGeneratorId = 538976288;
+  this->fsGeneratorRes = 0;
+  this->i900GeneratorRef = 0;
   at<int32_t>(this, 0x814) = 0;
-  this->field_818 = 0;
+  this->fmrkGeneratorRes = 0;
   i3 = this->lockFlags;
   i3 = (int)(((uint32_t)(i3) & 0xFFFFFF00u) | ((uint32_t)(uint8_t)(i3 & 0xFC) << 0));
   this->lockFlags = i3;
@@ -1457,18 +1461,18 @@ int CXiSkeletonActor::Init()
     this->field_4C = this->field_4C - 0x1.921cac0000000p+2;
   if ( this->field_4C < -0x1.921cac0000000p+1 )
     this->field_4C = this->field_4C + 0x1.921cac0000000p+2;
-  this->field_9D8 = c_skelActorInit_9D8;
-  this->field_9DC = c_skelActorInit_9DC;
-  this->field_9E0 = c_skelActorInit_9E0;
+  this->prevPosX = c_skelActorInit_9D8;
+  this->prevPosY = c_skelActorInit_9DC;
+  this->prevPosZ = c_skelActorInit_9E0;
   at<int32_t>(this, 0x9E4) = c_skelActorInit_9E4;
   this->posOffsetX = c_skelActorInit_60C;
   this->posOffsetY = c_skelActorInit_610;
   this->posOffsetZ = c_skelActorInit_614;
-  this->field_618 = c_skelActorInit_618;
+  this->posOffsetW = c_skelActorInit_618;
   this->rotOffsetX = c_skelActorInit_62C;
   this->rotOffsetY = c_skelActorInit_630;
   this->rotOffsetZ = c_skelActorInit_634;
-  this->field_638 = c_skelActorInit_638;
+  this->rotOffsetW = c_skelActorInit_638;
   u1 = this->lockFlags & 0xFF8FFFFF;
   at<int32_t>(this, 0x758) = -1082130432;
   at<int32_t>(this, 0x75C) = -1082130432;
@@ -1481,32 +1485,32 @@ int CXiSkeletonActor::Init()
   this->opacity = 0;
   this->multiTexAlpha = 128;
   this->shadowAlpha = 128;
-  this->field_670 = 0;
+  this->noGroundShadow = 0;
   this->updateOnRequestOnly = 0;
   this->updateRequested = 1;
-  this->field_8EC = 0;
+  this->depthKeyBias = 0;
   this->field_7A0 = 0;
-  this->field_7E8 = 0;
-  this->field_7EC = 0;
-  this->field_7F0 = 0;
-  this->field_7F4 = 0;
+  this->elem9PrevY = 0;
+  this->elem8PrevY = 0;
+  this->elemBPrevY = 0;
+  this->elemAPrevY = 0;
   this->randomTimer = 1123024896;
-  this->field_9E8 = 0;
-  this->field_81C = 0;
-  this->field_820 = 0;
+  this->i900GeneratorOn = 0;
+  this->delayedMotionKind = 0;
+  this->delayedMotionTimer = 0;
   this->field_8B5 = 0;
   orig::CXiSkeletonActor_SetFlag840Bit23(self, 0);
   f7 = at<float>(this, 0x0);
-  this->field_824 = 0;
+  this->smoothedMoveRate = 0;
   strcpy((char *)self + 1992, "idl?wlk?run?btl?");
   this->field_7D9 = 0;
   this->field_7DA = 0;
-  this->field_7DC = 1065353216;
-  this->field_7E0 = 1065353216;
+  this->moveMotionRate = 1065353216;
+  this->moveMotionRateScale = 1065353216;
   at<int32_t>(this, 0x8C4) = 0;
   at<int32_t>(this, 0x7C4) = 0;
   this->resourceList = 0;
-  this->field_8A0 = 0;
+  this->pendingPartStepArg = 0;
   this->pendingPartStep = 0;
   (*(void (__thiscall **)(int *, int))((*(uint32_t *)&(f7)) + 168))(self, 8);
   (*(void (__thiscall **)(int *, int))(*self + 176))(self, 2);
@@ -1516,35 +1520,35 @@ int CXiSkeletonActor::Init()
   (*(void (__thiscall **)(int *, int))((*(uint32_t *)&(f8)) + 192))(self, 128);
   (*(void (__thiscall **)(int *, int))(*self + 200))(self, 128);
   this->loadedPartMask = 0;
-  this->field_8B4 = 1;
-  this->field_8AA = 0;
-  this->field_8AB = 0;
+  this->blinkEnabled = 1;
+  this->blinkHoldCount = 0;
+  this->fsCheckHoldCount = 0;
   orig::CXiSkeletonActor_FindPartValue((char *)self, 0);
   lockFlags = this->lockFlags;
   posHandle = this->posHandle;
   this->field_8AC &= 0xF8u;
   c7 = at<uint8_t>(this, 0xB2) | 1;
-  this->field_8BC = 0;
-  this->field_8B6 = 0;
-  this->field_86C = 0;
-  this->field_870 = 0;
-  this->field_874 = 0;
-  this->field_858 = 0;
-  this->field_85C = 0;
-  this->field_860 = 0;
-  this->field_868 = 0;
+  this->jmpMotionTimer = 0;
+  this->fsCheckPending = 0;
+  this->turnTaskCount = 0;
+  this->turnAngleLeft = 0;
+  this->turnAngleStep = 0;
+  this->evevResource = 0;
+  this->kind5EResource = 0;
+  this->ohnoResource = 0;
+  this->cubemapSpecTexture = 0;
   at<int32_t>(this, 0x864) = 0;
   this->lockFlags = lockFlags & 0xF9F00003 | 0x7FF00;
-  this->field_844 = 0;
+  this->colorPulseTimer = 0;
   this->posHandle = posHandle & 0xFFFFF9FF;
   at<uint8_t>(this, 0xB2) = c7;
   this->hiddenFlagByte = 1;
-  this->field_7A4 = -1;
+  this->attachElemIndex = -1;
   orig::game_100814F0_as_v0((int)(self + 490), 0);
-  this->field_7B4 = c_skelActorInit_7B4;
-  this->field_7B8 = c_skelActorInit_7B8;
-  this->field_7BC = c_skelActorInit_7BC;
-  this->field_7C0 = c_skelActorInit_7C0;
+  this->attachOffsetX = c_skelActorInit_7B4;
+  this->attachOffsetY = c_skelActorInit_7B8;
+  this->attachOffsetZ = c_skelActorInit_7BC;
+  this->attachOffsetW = c_skelActorInit_7C0;
   (*(void (__thiscall **)(int *))(*self + 84))(self);
   i12 = 1;
   this->updateSerial = g_actorSerialCounter++;
@@ -1588,6 +1592,7 @@ int CXiSkeletonActor::Init()
 
 // FUNCTION: FFXIMAIN 0x100C9C10
 // GATE: PASS -- 100 trials, 96 returned normally, 286 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 96
+// SUMMARY: Places the actor's attached actors on a circle around a centre, 15 degrees apart, and keeps their state and on/off events in step. (naming round r4_003_unit_100C8280, medium confidence)
 void __thiscall CXiSkeletonActor::PlaceAttachedInRing(void * self, bits32 xi_s1)
 {
   long double f1;
@@ -2111,7 +2116,7 @@ void CXiSkeletonActor::PerActor_FourBucketStaggeredUpdate()
   g_shadowCasterDistance = this->distanceToCamera;
   if ( (*(unsigned char (__thiscall **)(void *))(*(uint32_t *)self + 772))(self) == 0 )
   {
-    if ( this->field_728 <= 1 )
+    if ( this->lastPrimitiveCount <= 1 )
       goto L2;
     if ( orig::CXiActor_IsInModelSlotTable(self) )
     {
@@ -2324,7 +2329,7 @@ L6:
   this->forceUpdateFlag = 0;
   if ( ((short)(((b12 || xi_fpu_unord) ? 0x100 : 0) | ((xi_fpu_unord) ? 0x400 : 0) | ((b13 || xi_fpu_unord) ? 0x4000 : 0)) & 0x100) != 0 )
     goto L8;
-  f7 = this->field_910 - this->boundRadius;
+  f7 = this->projBoundsMaxZ - this->boundRadius;
   f8 = at<float>(this, 0x8F8);
   f9 = at<float>(this, 0x8FC);
   frame.f22 = at<float>(this, 0x90C);
@@ -2449,7 +2454,7 @@ L13:
       else
       {
         if ( orig::CXiActor_TestModelFlags100000_200000_4000(self)
-          || ((char)(i22 = this->field_878) <= 0 || (uint8_t)i22 == 3)
+          || ((char)(i22 = this->infoByte0) <= 0 || (uint8_t)i22 == 3)
           && orig::CXiActor_GetModelField170(self) != 2
           && orig::CXiActor_GetModelField170(self) != 3 )
         {
@@ -2487,7 +2492,7 @@ L13:
       {
         frame.i30 = (*(int (__thiscall **)(void *))(*(uint32_t *)self + 448))(self);
         p12 = (uint32_t *)(*(int (__thiscall **)(void *))(*(uint32_t *)self + 444))(self);
-        orig::CXiSkeletonActor_DrawModel((int)self + 1652, self, (short *)self + 1228, (int)frame.i39, p12, frame.i30, (int)&frame.f19, frame.u2);
+        orig::CYyModel_DrawModel((int)self + 1652, self, (short *)self + 1228, (int)frame.i39, p12, frame.i30, (int)&frame.f19, frame.u2);
         ++g_actorUpdateCounter;
         goto L14;
       }
@@ -2500,7 +2505,7 @@ L13:
 L15:
           frame.i29 = (*(int (__thiscall **)(void *))(*(uint32_t *)self + 448))(self);
           p11 = (uint32_t *)(*(int (__thiscall **)(void *))(*(uint32_t *)self + 444))(self);
-          orig::CXiSkeletonActor_DrawModel(
+          orig::CYyModel_DrawModel(
             (int)self + 1652,
             self,
             (short *)self + 1228,
@@ -2515,7 +2520,7 @@ L14:
           return;
         }
         linkedActor1 = this->linkedActor1;
-        if ( (linkedActor1 == 0 || *(uint32_t *)(linkedActor1 + 1700) != 4) && this->field_728 > 1 )
+        if ( (linkedActor1 == 0 || *(uint32_t *)(linkedActor1 + 1700) != 4) && this->lastPrimitiveCount > 1 )
           goto L14;
       }
       frame.u1 = frame.u2;
@@ -2593,7 +2598,7 @@ L20:
   else
   {
     if ( orig::CXiActor_TestModelFlags100000_200000_4000(self)
-      || ((char)(i17 = this->field_878) <= 0 || (uint8_t)i17 == 3)
+      || ((char)(i17 = this->infoByte0) <= 0 || (uint8_t)i17 == 3)
       && orig::CXiActor_GetModelField170(self) != 2
       && orig::CXiActor_GetModelField170(self) != 3 )
     {
@@ -2615,14 +2620,14 @@ L20:
   orig::Vec3_Copy(&frame.f19, (uint32_t *)self + 530);
   frame.f22 = *(float *)(i2 + 188);
   if ( frame.f22 == -1.0 || frame.f22 == 0.0 )
-    orig::CXiSkeletonActor_AnimateModels(
+    orig::CYyModel_AnimateModels(
       (int)self + 1652,
       self,
       (short *)self + 1228,
       bit_copy<int32_t>(this->distanceToCamera),
       nullptr);
   else
-    orig::CXiSkeletonActor_AnimateModels(
+    orig::CYyModel_AnimateModels(
       (int)self + 1652,
       self,
       (short *)self + 1228,
@@ -2833,6 +2838,7 @@ char * CXiSkeletonActor::SetMotion(int *arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x100CD4E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a motion on the model's motion queue slot. (naming round 006_CXiSkeletonActor, medium confidence)
 void __thiscall CXiSkeletonActor::SetSlotMotion(void * self, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7, int arg8)
 {
   int *p1;
@@ -3161,6 +3167,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x100CDF90
 // GATE: PASS -- 100 trials, 100 returned normally, 25 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Counts down a random interval by the frame scale and, when it expires, starts a motion found in the actor's resources. (naming round 006_CXiSkeletonActor, medium confidence)
 void __thiscall CXiSkeletonActor::UpdateRandomTimer(void * self)
 {
   uint32_t xi_entry_eax = 0;
@@ -3213,6 +3220,7 @@ void __thiscall CXiSkeletonActor::UpdateRandomTimer(void * self)
 
 // FUNCTION: FFXIMAIN 0x100CE160
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Advances the actor model's motion queue list by a fixed step of 8.0 when the model has a list. (naming round r2_011_CXiSkeletonActor, medium confidence)
 void __thiscall CXiSkeletonActor::AdvanceMotionQueue(void * self)
 {
   int *p1;
@@ -3288,7 +3296,7 @@ L1:
               *arg1 = *(uint32_t *)(j + 20);
               return arg1;
             }
-            if ( *(uint32_t *)(j + 32) != this->field_7C4 || arg6 == 1 )
+            if ( *(uint32_t *)(j + 32) != this->lastSchedulerChunkId || arg6 == 1 )
             {
 L2:
               *arg1 = *(uint32_t *)(j + 20);
@@ -3340,7 +3348,7 @@ L2:
         {
           if ( i1 != 7 )
             goto L2;
-          if ( *(uint32_t *)(j + 32) != this->field_7C4 || arg6 == 1 )
+          if ( *(uint32_t *)(j + 32) != this->lastSchedulerChunkId || arg6 == 1 )
             goto L1;
         }
         else
@@ -3377,7 +3385,7 @@ L2:
         {
           if ( i1 != 7 )
             goto L1;
-          if ( *(uint32_t *)(j + 32) != this->field_7C4 || arg6 == 1 )
+          if ( *(uint32_t *)(j + 32) != this->lastSchedulerChunkId || arg6 == 1 )
             goto L2;
         }
         else
@@ -3856,6 +3864,7 @@ void CXiSkeletonActor::ForwardToModelField24(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100CFA50
 // NOT VERIFIED -- INCONCLUSIVE
+// SUMMARY: Adds a part to the model for each resource of the given type, and spawns generators when the resource asks for them. (naming round 006_CXiSkeletonActor, medium confidence)
 void __thiscall CXiSkeletonActor::AddResourceParts(void * self, int * file, void * arg3)
 {
   bits32 *p1;
@@ -3904,6 +3913,7 @@ uint8_t * __thiscall CXiSkeletonActor::GetTableOrDefault(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x100CFB40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns entry 0, 1 or 2 of the skeleton's after-bones table, chosen by the actor's model kind (field 170). (naming round r3_010_CXiSkeletonActor, medium confidence)
 int __thiscall CXiSkeletonActor::GetTableEntryByModelKind(void * self)
 {
   uint32_t u1;
@@ -4343,6 +4353,7 @@ bits32 __stdcall CXiSkeletonActor::ProjectToScreen(float * arg1, bits32 xi_s2, b
 
 // FUNCTION: FFXIMAIN 0x100D0880
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls Actor_DrawWorldText(a2..a6) unless the actor's u16 at +0xB2 is nonzero. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CXiSkeletonActor::DrawNameIfVisible(void * self, bits32 * arg2, char * arg3, float arg4, uint32_t arg5, uint32_t arg6)
 {
   if (*(short *)((int)self + 0xb2) == 0) {
@@ -4441,6 +4452,7 @@ double CXiSkeletonActor::GetDepthScale()
 
 // FUNCTION: FFXIMAIN 0x100D0B50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a loaded part resource's parts to the actor's model, copies its per-slot settings and marks the slot as loaded. (naming round r5_002_frame, medium confidence)
 bits32 __thiscall CXiSkeletonActor::AddPartAndMarkSlot(void * self, int * file, int arg3, int arg4, bits32 arg5)
 {
   uint8_t u1;
@@ -5525,6 +5537,7 @@ bits32 __thiscall CXiSkeletonActor::LoadSkeletonResource(void * self, bits32 dvd
 
 // FUNCTION: FFXIMAIN 0x100D43E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a file number (0xCA53 plus a table offset chosen by a 0/1 setting) used by CXiSkeletonActor_LoadSkeletonSync. (naming round r3_010_CXiSkeletonActor, medium confidence)
 int __cdecl CXiSkeletonActor::GetSkeletonFileNo()
 {
   uint32_t u1;
@@ -5539,6 +5552,7 @@ int __cdecl CXiSkeletonActor::GetSkeletonFileNo()
 
 // FUNCTION: FFXIMAIN 0x100D4410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a list entry, fills it from the arguments and adds it to the actor's list. (naming round 006_CXiSkeletonActor, medium confidence)
 int __thiscall CXiSkeletonActor::AddListEntry(void * self, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   void *p1;
@@ -5579,6 +5593,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) CXiSkeletonActor_ReleaseListE
 
 // FUNCTION: FFXIMAIN 0x100D4540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the entry in the actor's list whose key matches the argument. (naming round 006_CXiSkeletonActor, medium confidence)
 int __thiscall CXiSkeletonActor::FindListEntry(void * self, int arg2)
 {
   int i1;
@@ -5689,6 +5704,7 @@ void __thiscall CXiSkeletonActor::BuildBasisFromVf210(void * self, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x100D5B10
 // GATE: PASS -- 100 trials, 89 returned normally, 3 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 89
+// SUMMARY: Chooses a look-at target (the current target or sub_100845E0) when the actor's motion and category allow it. It takes joint 3 of the target (lowered by 1.2 when target+0xB2 is set), and ramps a look weight at controller+188 up or down at about 0.04 per step depending on whether the target is in front and near. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CXiSkeletonActor::UpdateHeadLook(void * self)
 {
   int i1;

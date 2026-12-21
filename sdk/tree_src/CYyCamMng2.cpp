@@ -17,6 +17,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) CYyCamMng2_SetGlobalFlags(bits3
 
 // FUNCTION: FFXIMAIN 0x1001E470
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and constructs a 280-byte object, stores it in global dword_10456D6C, initialises it and returns the result of sub_10015100 on it. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __cdecl CYyCamMng2::CreateGlobal()
 {
   void *self;
@@ -98,6 +99,7 @@ bits32 __thiscall CYyCamMng2::SetDefaultDistances(void * self)
 
 // FUNCTION: FFXIMAIN 0x1001E600
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the camera manager and clears its global state. (naming round 191_CYyCamMng2, medium confidence)
 void * __thiscall CYyCamMng2::Construct(void * self)
 {
   uint32_t xi_eax;

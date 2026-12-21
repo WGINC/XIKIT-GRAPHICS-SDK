@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006D380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Scales a 3-vector in place. (naming round r9_002_CMoProcessorSSE, high confidence)
 float * CMoProcessorSSE::Vec3Scale(float *arg1, float arg2)
 {
   *arg1 = arg2 * *arg1;
@@ -14,6 +15,7 @@ float * CMoProcessorSSE::Vec3Scale(float *arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x1006F5B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); float result equal at its declared precision (the original returns ST0 unrounded); gates: fuzz PASS 100
+// SUMMARY: Dot product of two 3-vectors. (naming round r9_002_CMoProcessorSSE, high confidence)
 double CMoProcessorSSE::Vec3Dot(float *arg1, float *arg2)
 {
   return arg1[2] * arg2[2] + arg1[1] * arg2[1] + *arg1 * *arg2;
@@ -21,6 +23,7 @@ double CMoProcessorSSE::Vec3Dot(float *arg1, float *arg2)
 
 // FUNCTION: FFXIMAIN 0x1006FA30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_Lerp3. (naming round r9_002_CMoProcessorSSE, medium confidence)
 float * CMoProcessorSSE::Vec3Lerp(float *arg1, float *arg2, float *arg3, float arg4)
 {
   return orig::CMoProcessor_Lerp3(arg1, arg2, arg3, arg4);
@@ -28,6 +31,7 @@ float * CMoProcessorSSE::Vec3Lerp(float *arg1, float *arg2, float *arg3, float a
 
 // FUNCTION: FFXIMAIN 0x10070020
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_CalcScreenBoundsAndVisible. (naming round r9_002_CMoProcessorSSE, medium confidence)
 CMoProcessor * CMoProcessorSSE::CalcScreenBoundsAndVisible(float *arg1, float *arg2, int arg3, int arg4, int arg5, float arg6, float arg7)
 {
   float * self = reinterpret_cast<float *>(this);  // byte-exact view for the rest
@@ -36,6 +40,7 @@ CMoProcessor * CMoProcessorSSE::CalcScreenBoundsAndVisible(float *arg1, float *a
 
 // FUNCTION: FFXIMAIN 0x10070040
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls CMoProcessor_CalcScreenBounds. (naming round r9_002_CMoProcessorSSE, medium confidence)
 CMoProcessor * CMoProcessorSSE::CalcScreenBounds(float *arg1, float *arg2, int arg3, int arg4, const void *arg5)
 {
   return orig::CMoProcessor_CalcScreenBounds(arg1, arg2, arg3, arg4, arg5);

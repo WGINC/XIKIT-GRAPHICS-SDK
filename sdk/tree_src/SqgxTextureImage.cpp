@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10280D10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Debug-prints 16 floats as four indented lines of four. (naming round r4_023_unit_10280C40, high confidence)
 XI_API void __cdecl Sq_PrintFloat4x4Indented(float * arg1, bits32 arg2, int arg3)
 {
   uint32_t xi_entry_eax = 0;
@@ -56,6 +57,7 @@ XI_API void __cdecl SqgxTextureImage_CompositeBlendPasses(int arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x10281510
 // GATE: PASS -- 100 trials, 98 returned normally, 296 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Creates a managed D3D texture for sqgxTexture slot a1 and fills it from the slot's image data, converting RGB24 or RGBA32 to BGRA; 8-bit images get an identity palette. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl sqgxTextureCreateFromImage(int arg1, uint8_t *arg2)
 {
   int i1;
@@ -221,6 +223,7 @@ XI_API int __cdecl sqgxTextureAddZ(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10281810
 // GATE: PASS -- 100 trials, 88 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 88
+// SUMMARY: Returns the smallest n such that 2^n >= a1. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl sqgxCeilLog2(int arg1)
 {
   int i1;

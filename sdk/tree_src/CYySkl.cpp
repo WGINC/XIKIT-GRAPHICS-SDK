@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10034230
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the skeleton object and clears its fields. (naming round 196_CYySkl, medium confidence)
 void __thiscall CYySkl::Construct(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CYySkl_GetRuntimeClass_1032A888;

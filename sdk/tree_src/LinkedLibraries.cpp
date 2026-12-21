@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102BC820
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jump stub to the imported ImmGetVirtualKey. (naming round r5_003_frame, high confidence)
 XI_API UINT __stdcall Imm_GetVirtualKeyJmp(HWND arg1)
 {
   UINT u1;
@@ -16,6 +17,7 @@ XI_API UINT __stdcall Imm_GetVirtualKeyJmp(HWND arg1)
 
 // FUNCTION: FFXIMAIN 0x102BC826
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jumps to the imported ImmGetDescriptionA. (naming round r7_049_LinkedLibraries, high confidence)
 XI_API UINT __stdcall LinkedLibraries_JmpImmGetDescriptionA(HKL arg1, LPSTR lpszDescription, UINT uBufLen)
 {
   UINT u1;
@@ -28,6 +30,7 @@ XI_API UINT __stdcall LinkedLibraries_JmpImmGetDescriptionA(HKL arg1, LPSTR lpsz
 
 // FUNCTION: FFXIMAIN 0x102BC82C
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jumps to the imported ImmGetContext. (naming round r7_049_LinkedLibraries, high confidence)
 XI_API HIMC __stdcall LinkedLibraries_JmpImmGetContext(HWND arg1)
 {
   HIMC val1;
@@ -40,6 +43,7 @@ XI_API HIMC __stdcall LinkedLibraries_JmpImmGetContext(HWND arg1)
 
 // FUNCTION: FFXIMAIN 0x102BC832
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jumps to the imported ImmReleaseContext. (naming round r7_049_LinkedLibraries, high confidence)
 XI_API BOOL __stdcall LinkedLibraries_JmpImmReleaseContext(HWND arg1, HIMC arg2)
 {
   BOOL i1;
@@ -52,6 +56,7 @@ XI_API BOOL __stdcall LinkedLibraries_JmpImmReleaseContext(HWND arg1, HIMC arg2)
 
 // FUNCTION: FFXIMAIN 0x102BC838
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jump stub to the imported ImmNotifyIME. (naming round r5_003_frame, high confidence)
 XI_API BOOL __stdcall Imm_NotifyIMEJmp(HIMC arg1, DWORD dwAction, DWORD dwIndex, DWORD dwValue)
 {
   BOOL i1;
@@ -64,6 +69,7 @@ XI_API BOOL __stdcall Imm_NotifyIMEJmp(HIMC arg1, DWORD dwAction, DWORD dwIndex,
 
 // FUNCTION: FFXIMAIN 0x102BC83E
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jumps to the imported ImmSetCandidateWindow. (naming round r7_049_LinkedLibraries, high confidence)
 XI_API BOOL __stdcall LinkedLibraries_JmpImmSetCandidateWindow(HIMC arg1, LPCANDIDATEFORM lpCandidate)
 {
   BOOL i1;
@@ -76,6 +82,7 @@ XI_API BOOL __stdcall LinkedLibraries_JmpImmSetCandidateWindow(HIMC arg1, LPCAND
 
 // FUNCTION: FFXIMAIN 0x102BC844
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jumps to the imported ImmSetCompositionWindow. (naming round r7_049_LinkedLibraries, high confidence)
 XI_API BOOL __stdcall LinkedLibraries_JmpImmSetCompositionWindow(HIMC arg1, LPCOMPOSITIONFORM lpCompForm)
 {
   BOOL i1;
@@ -88,6 +95,7 @@ XI_API BOOL __stdcall LinkedLibraries_JmpImmSetCompositionWindow(HIMC arg1, LPCO
 
 // FUNCTION: FFXIMAIN 0x102BC856
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jump stub to the imported ImmSetOpenStatus. (naming round r5_003_frame, high confidence)
 XI_API BOOL __stdcall Imm_SetOpenStatusJmp(HIMC arg1, BOOL arg2)
 {
   BOOL i1;
@@ -100,6 +108,7 @@ XI_API BOOL __stdcall Imm_SetOpenStatusJmp(HIMC arg1, BOOL arg2)
 
 // FUNCTION: FFXIMAIN 0x102BC85C
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jump stub to the imported ImmGetOpenStatus. (naming round r5_003_frame, high confidence)
 XI_API BOOL __stdcall Imm_GetOpenStatusJmp(HIMC arg1)
 {
   BOOL i1;
@@ -112,6 +121,7 @@ XI_API BOOL __stdcall Imm_GetOpenStatusJmp(HIMC arg1)
 
 // FUNCTION: FFXIMAIN 0x102BC862
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jump stub to the imported ImmGetConversionStatus. (naming round r5_003_frame, high confidence)
 XI_API BOOL __stdcall Imm_GetConversionStatusJmp(HIMC arg1, LPDWORD lpfdwConversion, LPDWORD lpfdwSentence)
 {
   BOOL i1;
@@ -124,6 +134,7 @@ XI_API BOOL __stdcall Imm_GetConversionStatusJmp(HIMC arg1, LPDWORD lpfdwConvers
 
 // FUNCTION: FFXIMAIN 0x102BC868
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jump stub to the imported ImmGetCompositionStringA. (naming round r5_003_frame, high confidence)
 XI_API LONG __stdcall Imm_GetCompositionStringAJmp(HIMC arg1, DWORD arg2, LPVOID lpBuf, DWORD dwBufLen)
 {
   LONG i1;
@@ -136,6 +147,7 @@ XI_API LONG __stdcall Imm_GetCompositionStringAJmp(HIMC arg1, DWORD arg2, LPVOID
 
 // FUNCTION: FFXIMAIN 0x102BC86E
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jump stub to the imported ImmSetCompositionStringA. (naming round r5_003_frame, high confidence)
 XI_API BOOL __stdcall Imm_SetCompositionStringAJmp(HIMC arg1, DWORD dwIndex, LPVOID lpComp, DWORD dwCompLen, LPVOID lpRead, DWORD dwReadLen)
 {
   BOOL i1;
@@ -148,6 +160,7 @@ XI_API BOOL __stdcall Imm_SetCompositionStringAJmp(HIMC arg1, DWORD dwIndex, LPV
 
 // FUNCTION: FFXIMAIN 0x102BC874
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jumps to the imported ImmSetConversionStatus. (naming round r7_049_LinkedLibraries, high confidence)
 XI_API BOOL __stdcall LinkedLibraries_JmpImmSetConversionStatus(HIMC arg1, DWORD arg2, DWORD arg3)
 {
   BOOL i1;

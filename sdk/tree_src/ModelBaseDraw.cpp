@@ -33,6 +33,7 @@ XI_API bits32 __thiscall ModelBaseDraw_ApplyToVec4(void * self_, bits32 arg2, bi
 
 // FUNCTION: FFXIMAIN 0x1002A890
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a part's translation vector to the output. (naming round 027_unit_1002A0C0, medium confidence)
 XI_API void __stdcall Part_CopyTranslation(int arg1, bits32 * arg2)
 {
   orig::Vec3_Copy_v1(arg2,(uint32_t *)(arg1 + 0xe));

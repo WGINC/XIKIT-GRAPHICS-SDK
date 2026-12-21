@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10071050
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards the resource handle stored in *this to MoRes_FreeIfUnreferenced. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall ResHandle_FreeIfUnreferenced(void * self_)
 {
   uint32_t u1;
@@ -37,6 +38,7 @@ XI_API bits32 __thiscall ResourceHandle_IsResident(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100710F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates an attachments task with its caster and target. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MeshResourceCreate_Create(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   bits32 *obj1;
@@ -105,6 +107,7 @@ XI_API void __thiscall MeshResourceCreate_CopyField14At8(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10071270
 // GATE: PASS -- 100 trials, 87 returned normally, 80 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 87
+// SUMMARY: Allocates and constructs the resource object for a resource header by its kind, evicting cached mesh resources when memory runs low. (naming round r5_002_frame, medium confidence)
 XI_API int * __thiscall MeshResourceMng_CreateResourceByKind(void * self_, bits32 xi_s1)
 {
   int i1;
@@ -262,7 +265,7 @@ code_1007183F:
       u1 = orig::Mem_AllocWithFallback_v1(i2 + 0xcc,1);
       g_1047D12C_as_v0 = 1;
       if ((uint32_t *)u1 == (uint32_t *)0x0) goto code_10071298;
-      obj1 =(int*)(orig::WeatherRes_Construct_as_v0((uint32_t *)u1,(int)((uint64_t)u1 >> 0x20)));
+      obj1 =(int*)(orig::WeatherRes_Construct((uint32_t *)u1,(int)((uint64_t)u1 >> 0x20)));
       break;
     case 0x30:
       u1 = orig::Mem_AllocWithFallback_v1(i2 + 0x21,1);

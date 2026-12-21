@@ -25,9 +25,9 @@ public:
 
     void **vftable;  // +0x0
     uint8_t _pad_4[0x10];
-    uint32_t * field_14;  // +0x14
+    uint32_t * selfHandle;  // +0x14 the resource's own node in the g_pMeshResourceMng handle pool; the node's first dword points back at the object
     uint8_t _pad_18[0x18];
 };
 #pragma pack(pop)
 static_assert(sizeof(CMoResource) == 0x30, "CMoResource: sizeof");
-static_assert(XI_OFFSETOF(CMoResource, field_14) == 0x14, "CMoResource: layout");
+static_assert(XI_OFFSETOF(CMoResource, selfHandle) == 0x14, "CMoResource: layout");

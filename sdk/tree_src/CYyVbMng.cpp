@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x1003B210
 // GATE: PASS -- 100 trials, 100 returned normally, 105 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Rounds the size up to 2000 bytes and reuses a free pooled vertex buffer of matching FVF/usage/pool (aging and evicting unused ones when over 300), otherwise creates a new D3D vertex buffer and wraps it in a CYyVb. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 int CYyVbMng::AcquireVertexBuffer(int arg1, int Usage, int FVF, int arg4, int *arg5, char arg6)
 {
   uint32_t * self = reinterpret_cast<uint32_t *>(this);  // byte-exact view for the rest
@@ -111,6 +112,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x1003B3C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the pooled entry in use (state 3) holding the given D3D vertex buffer and decrements its state, returning it to the pool. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 bits32 __stdcall CYyVbMng::ReleaseVertexBuffer(int * arg1)
 {
   int *p1;

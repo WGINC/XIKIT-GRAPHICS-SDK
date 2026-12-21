@@ -13,6 +13,7 @@ XI_API bits32 __thiscall OpeningSubtitle_IsStateFour(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10018A50
 // GATE: PASS -- 100 trials, 75 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 75
+// SUMMARY: Constructs the opening-subtitle object: picks a mesh/resource id by region (39531/55747/56167), looks it up in g_pMeshResourceMng, and loads the 'screens subtitle' font texture. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void * __thiscall OpeningSubtitle_Constructor(void * self_, int arg2)
 {
   uint32_t *p1;
@@ -53,6 +54,7 @@ XI_API void * __thiscall OpeningSubtitle_Constructor(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10018B30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If the subtitle resource is loaded, resets its two progress fields (+0xC/+0x10). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall OpeningSubtitle_Reset(void * self_)
 {
   if ((*(int **)((int)self_ + 4) != (int *)0x0) && (**(int **)((int)self_ + 4) != 0)) {
@@ -109,6 +111,7 @@ XI_API void __thiscall OpeningSubtitle_UpdateRangeEntries(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10018C50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a small CXiOpening helper object (vtable off_10329FE0) and zeroes its state. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void * __thiscall Vt10329FE0_Constructor(void * self_)
 {
   int i1;
@@ -126,6 +129,7 @@ XI_API void * __thiscall Vt10329FE0_Constructor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10018CE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Zeroes the helper object's state fields (+4..+0x1C, +0x34, +0x38) and returns 0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Vt10329FE0_Reset(void * self_)
 {
   int i1;

@@ -228,6 +228,7 @@ def main(recon, out, report=None, raw_json=None):
         if why: rep['hook_only'][key] = why; continue
         raw = bytes(img[ea - 4 - BASE:ea + 16 - BASE]); rel = [r - (ea - 4) for r in sorted(relocs) if ea - 7 <= r <= ea + 15]
         flags = 64 | 4 | (1 if b'\x64\xA1\x00\x00\x00\x00' in bytes(img[ea - BASE:ea - BASE + 64]) else 0)
+        if h.get('register_input'): flags |= 8   # (16 Dec) its entry reads a register: only hook_keeping_registers may hook it
         tr, tw = trampoline(ea, rs, img, targets)
         if tr == '-': rep['hook_only'][key] = 'no trampoline: ' + str(tw); continue
         lines.append('%08X %d %s %s %s %s T=%s' % (ea - BASE, flags, h['name'], raw.hex().upper(), ','.join(map(str, rel)) or '-', h['name'], tr))

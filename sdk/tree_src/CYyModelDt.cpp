@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10022FA0
 // GATE: PASS -- 100 trials, 100 returned normally, 83 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Caches a vertex shader/FVF handle in g_vertexShader_6E4C and sets it on the device when non-zero. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 int __cdecl CYyModelDt::SetVertexShader(int arg1)
 {
   g_vertexShader_6E4C = arg1;
@@ -16,6 +17,7 @@ int __cdecl CYyModelDt::SetVertexShader(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10025010
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the model-dt object on top of its base and sets its defaults. (naming round 260_unit_100231F0_SkinVerticesFinish, medium confidence)
 void * __thiscall CYyModelDt::Construct(void * self)
 {
   orig::CYyModelDt_Init(self);
@@ -77,6 +79,7 @@ char ** __cdecl CYyModelDt::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10029BB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the base part of a CYyModelDt object. (naming round 266_unit_100298D0, medium confidence)
 void __thiscall CYyModelDt::InitBase(void * self)
 {
   *(uint8_t ***)self = &g_1032A6DC;
@@ -95,6 +98,7 @@ void __thiscall CYyModelDt::InitBase(void * self)
 
 // FUNCTION: FFXIMAIN 0x10029C90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a CYyModelDt object and its base part. (naming round 266_unit_100298D0, medium confidence)
 bits32 * __thiscall CYyModelDt::Init(void * self)
 {
   orig::CYyModelDt_InitBase((void *)((int)self + 0x10));
@@ -140,6 +144,7 @@ bits32 __thiscall CYyModelDt::PrepareRenderStateV2SimpleEntry(void * self, bits3
 
 // FUNCTION: FFXIMAIN 0x1002A080
 // GATE: PASS -- 100 trials, 80 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 80
+// SUMMARY: Returns the dword at +0x5E of the model's resource. (naming round 092_unit_1002A080, medium confidence)
 bits32 __thiscall CYyModelDt::GetResourceWord5E(void * self)
 {
   int i1;
@@ -150,6 +155,7 @@ bits32 __thiscall CYyModelDt::GetResourceWord5E(void * self)
 
 // FUNCTION: FFXIMAIN 0x1002DC10
 // GATE: PASS -- 100 trials, 60 returned normally, 967 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 60
+// SUMMARY: Locks the model's position/normal VBs (Sleep(0) retry), runs CPU skinning (sub_1002F1D0), unlocks, then sets texture-factor/stage state and walks the model's command stream issuing SetStreamSource/SetIndices/DrawIndexedPrimitive per material. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 short CYyModelDt::SkinAndDrawV2(int arg1, int arg2, int _180, int arg4, uint32_t *arg5, uint32_t *arg6)
 {
   int self = reinterpret_cast<int>(this);  // byte-exact view for the rest

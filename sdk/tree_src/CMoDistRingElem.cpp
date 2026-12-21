@@ -126,7 +126,7 @@ void CMoDistRingElem::AllocRingGeometry()
   }
   orig::RegisterWithProcessor((int)this);
   p5 = (char *)i19;
-  if ( orig::CMoDistMorphElem_ValidateMorphData(i19, i21, (int)&this->field_A0, 0) != 0 )
+  if ( orig::CMoDistMorphElem_ValidateMorphData(i19, i21, (int)&this->worldMatrix, 0) != 0 )
   {
     if ( (CMoDistRingElem_AllocRingGeometry_staticGuard & 1) == 0 )
     {
@@ -160,6 +160,7 @@ void CMoDistRingElem::AllocRingGeometry()
 
 // FUNCTION: FFXIMAIN 0x10052FD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the distortion ring element and sets its vtable and type word. (naming round 156_CMoDistRingElem, medium confidence)
 uint64_t __thiscall CMoDistRingElem::Construct(void * self)
 {
   uint64_t u1;
@@ -172,6 +173,7 @@ uint64_t __thiscall CMoDistRingElem::Construct(void * self)
 
 // FUNCTION: FFXIMAIN 0x10052FF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 5, the kind this element class answers to. (naming round r7_029_CMoDistRingElem, medium confidence)
 BOOL CMoDistRingElem::IsKind5(int arg1)
 {
   return arg1 == 5;

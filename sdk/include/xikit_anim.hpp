@@ -385,6 +385,12 @@ struct Poser {
   struct Entry { void *actor; void *parts[kParts]; int nparts; Pose pose; };
   Entry e[kActors]; int count = 0;
   long applied = 0;                                   // bones written by the hook (for tests and a status line)
+  // (18 Dec, Prishe 4.40) every bone's local rotation as drawn, taken once by the hook: set capture_actor (an actor
+  // with an entry: get() it first) and ncaptured = -1; after the next drawing of its first part, ncaptured is the
+  // skeleton's bone count (at most Pose::kBones) and captured[] holds each bone's rotation after the motion and the
+  // pose, the same scratch quaternions apply() writes (0x1045F030 + 0x34 x bone), so a pose of "set" lines from them
+  // gives that frame's look whatever motion is under it
+  void *capture_actor = nullptr; int ncaptured = 0; Quat captured[Pose::kBones];
   static int parts_of(void *a, void **out) {
     int n = 0; uint8_t *p = *reinterpret_cast<uint8_t **>(static_cast<uint8_t *>(a) + 0x674 + 0x44);
     for (int k = 0; p && k < 32 && n < kParts; k++, p = *reinterpret_cast<uint8_t **>(p + 4)) out[n++] = p;
@@ -416,6 +422,10 @@ struct Poser {
         else *q = bp.q;
         reinterpret_cast<Norm>(XI_GAME(0x10032DA0u))(q);
         applied++;
+      }
+      if (capture_actor && capture_actor == e[i].actor && ncaptured < 0) {
+        for (int b = 0; b < n; b++) captured[b] = *reinterpret_cast<Quat *>(XI_GAME(0x1045F030u) + 0x34u * b);
+        ncaptured = n; capture_actor = nullptr;
       }
       return;
     }

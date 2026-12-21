@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10040E70
 // GATE: PASS -- 100 trials, 100 returned normally, 148 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the element's model into the effects' offscreen target and projects it onto the ground. (naming round r10_001_elem_methods, high confidence)
 bits32 __thiscall CMoD3mLightmapElem::DrawLightmapPass(void * self)
 {
   uint32_t *p1;

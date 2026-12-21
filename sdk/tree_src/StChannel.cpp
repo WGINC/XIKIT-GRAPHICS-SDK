@@ -47,6 +47,7 @@ XI_API bits32 __cdecl StChannelItemResolve(uint32_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x10251070
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Registers a channel item in the model entry table and starts it at a time. (naming round r2_106_StChannel, medium confidence)
 XI_API uint32_t __cdecl StChannel_RegisterItem(uint32_t * arg1, int arg2, float arg3)
 {
   long double f1;

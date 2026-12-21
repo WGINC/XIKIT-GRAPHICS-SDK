@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1029AA80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a skin from an SQLE-tagged binary block. (naming round r3_060_unit_1029A9B0, high confidence)
 XI_API int __cdecl SqinBuild_BuildSQO(bits32 arg1, char * arg2, bits32 arg3)
 {
   char *p1;
@@ -34,7 +35,7 @@ XI_API int __cdecl SqinBuild_BuildSQO(bits32 arg1, char * arg2, bits32 arg3)
   if (((uint32_t)arg2 & 0x10000) != 0) {
     p3 = orig::SqinSkin_Create();
     p3[7] = arg1;
-    orig::sqinSkinBuildBinary_as_v0(p3,(int)p2,(uint32_t)arg2 & 0xfffeffff,u1);
+    orig::sqinSkinBuildBinary(p3,(int)p2,(uint32_t)arg2 & 0xfffeffff,u1);
     return (int)p3;
   }
   orig::sqDebugPrintf_v1(str_____Error__Only_binary_formats_s_103BC3E8);

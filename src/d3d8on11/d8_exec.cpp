@@ -68,7 +68,76 @@ static std::string io_struct(const char *name, bool flat) {
   return std::string("struct ") + name + " { float4 pos : SV_Position; " + q + "float4 d0 : COLOR0; " + q +
          "float4 d1 : COLOR1; float d1a : SPECALPHA; float4 tc[8] : TEXCOORD0; float fog : FOG; };\n";
 }
+// ---- vertex shader programs (6.2, 14 Dec): the HLSL statements of each (X_VSPROG; d8_vsh.cpp), by number --------------
+static std::unordered_map<uint32_t, std::string> g_vsprog;
+void vsprog_put(const uint8_t *p, uint32_t n) {
+  if (n < sizeof(XVsProg)) return;
+  const XVsProg &x = *(const XVsProg *)p;
+  if (x.bytes > n - sizeof(XVsProg)) return;
+  g_vsprog[x.prog].assign((const char *)p + sizeof(XVsProg), x.bytes);
+}
+// the declaration's register for an element (d8_ff.cpp layout_decl reads them the other way: d3d8types.h D3DVSDE_*)
+static int decl_reg(const VElem &e) {
+  switch (e.sem) {
+  case SE_POS: return e.idx ? 15 : 0; case SE_WEIGHT: return 1; case SE_NORMAL: return e.idx ? 16 : 3; case SE_PSIZE: return 4;
+  case SE_COLOR: return e.idx ? 6 : 5; case SE_TEX: return 7 + e.idx; default: return -1;
+  }
+}
+// a program's vertex shader: its inputs v0..v16 as the declaration loads them, its statements, and its outputs in the
+// executor's VO (io_struct). Constants: c0..c111 at the head of the draw's constant buffer, then the pixel offset (fix)
+// (d8_ff.cpp writes them so). Registers a declaration does not load, the temporaries and the outputs start at 0 (our
+// choice: Direct3D 8's documentation gives no value). The colours are clamped to [0, 1], as the fixed-function path
+// clamps them (t8 vs_program writes 2 and -1 and compares with Wine's d3d8). Fog: the shader's oFog.x is the factor
+// (as 255 * factor, read like the specular-alpha coordinate) when there is no table fog; table fog reads the depth from
+// the position: z with an affine projection, else w (camera z under the "W-friendly" projection that the DirectX 8.1
+// reference says table fog needs; d8_ff.cpp picks which)
+static std::string gen_vs_prog(const VSKey &k) {
+  auto it = g_vsprog.find(vk_prog(k));
+  if (it == g_vsprog.end()) return std::string();
+  std::string s = "cbuffer C : register(b0) { float4 c[112]; float4 fixp; };\nstruct VI {\n";
+  const char *t[] = {"float", "float2", "float3", "float4", "float4", "uint4", "int2", "int4"};
+  const char *sem[] = {"POSITION", "POSITIONT", "NORMAL", "COLOR", "TEXCOORD", "PSIZE", "BLENDWEIGHT", "SKIN"};
+  for (int i = 0; i < k.nel; i++) {
+    const VElem &e = k.el[i]; if (e.sem == SE_SKIN || decl_reg(e) < 0) return std::string();
+    char b[96]; snprintf(b, sizeof b, "  %s a%d : %s%d;\n", t[e.fmt], i, e.sem == SE_POST ? "POSITION" : sem[e.sem], e.sem == SE_POST ? 0 : e.idx);
+    s += b;
+  }
+  s += "};\n" + io_struct("VO", k.flat);
+  // (plain variables, not arrays: Wine's HLSL compiler drew nothing from local float4 arrays filled by loops; d8_vsh.cpp)
+  s += "VO main(VI v) {\n  VO o = (VO)0;\n";
+  for (int q = 0; q < 17; q++) s += "  float4 v" + std::to_string(q) + "_ = 0;\n";
+  for (int q = 0; q < 12; q++) s += "  float4 r" + std::to_string(q) + "_ = 0;\n";
+  for (int q = 0; q < 8; q++) s += "  float4 oT" + std::to_string(q) + "_ = 0;\n";
+  s += "  float4 oPos = 0;\n  float4 oFog = 0;\n  float4 oPts = 0;\n  float4 oD0 = 0;\n  float4 oD1 = 0;\n";
+  for (int i = 0; i < k.nel; i++) {
+    const VElem &e = k.el[i]; std::string n = "v.a" + std::to_string(i), x;
+    // "(value, 0.0, 0.0, 1.0)", "(value, value, 0.0, 1.0)", "(value, value, value, 1.0)"; SHORT2 as FLOAT2 (DirectX 8.1, D3DVSD_REG)
+    switch (e.fmt) {
+    case V_F1: x = "float4(" + n + ", 0, 0, 1)"; break; case V_F2: case V_SHORT2: x = "float4(" + n + ", 0, 1)"; break;
+    case V_F3: x = "float4(" + n + ", 1)"; break; default: x = "float4(" + n + ")";
+    }
+    s += "  v" + std::to_string(decl_reg(e)) + "_ = " + x + ";\n";
+  }
+  s += it->second;
+  s += "  o.pos = oPos; o.pos.xy += fixp.xy * o.pos.w;\n  o.d0 = saturate(oD0); o.d1 = saturate(oD1);\n";
+  for (int i = 0; i < k.ntc && i < 8; i++) s += "  o.tc[" + std::to_string(i) + "] = oT" + std::to_string(k.tc[i].idx & 7) + "_;\n";
+  switch (k.fogsrc) {
+  case FOG_SPECA: s += "  o.fog = saturate(oFog.x) * 255;\n"; break;
+  case FOG_CLIPZ: s += "  o.fog = o.pos.z;\n"; break;
+  case FOG_EYEZ: s += "  o.fog = abs(o.pos.w);\n"; break;
+  default: s += "  o.fog = 0;\n";
+  }
+  s += "  o.d1a = o.d1.a;\n  return o;\n}\n";
+  // a test only (D8ON11_TEST_DUMP_VSPROG=1): each program's shader written whole to vsprog_<number>.hlsl beside the process
+  static const bool dump = getenv("D8ON11_TEST_DUMP_VSPROG") != nullptr;
+  if (dump) { char fn[64]; snprintf(fn, sizeof fn, "vsprog_%u.hlsl", (unsigned)vk_prog(k)); if (FILE *f = fopen(fn, "wb")) { fwrite(s.data(), 1, s.size(), f); fclose(f); }
+    // ... and vsprog_<number>.override.hlsl, when there is one, is compiled instead (to try a change without a build)
+    snprintf(fn, sizeof fn, "vsprog_%u.override.hlsl", (unsigned)vk_prog(k));
+    if (FILE *f = fopen(fn, "rb")) { std::string o; char b[4096]; size_t n; while ((n = fread(b, 1, sizeof b, f)) > 0) o.append(b, n); fclose(f); return o; } }
+  return s;
+}
 std::string gen_vs(const VSKey &k) {
+  if (vk_prog(k)) return gen_vs_prog(k);
   std::string s = VS_CB;
   s += "struct VI {\n";
   int has[8][8] = {};
@@ -202,7 +271,14 @@ std::string gen_vs(const VSKey &k) {
       // a coordinate set's missing components: the one after its last is 1, the rest 0 (so a 2D set's translation
       // is the matrix's third row, as the DirectX 8 reference describes texture transforms) PROVISIONAL
       int ix = has[SE_TEX][t.idx]; std::string n = "v.a" + std::to_string(ix - 1);
+      // Without a transform (15 Dec, 6.2): D3DVSD_REG's expansion, "(value, 0.0, 0.0, 1.0)", "(value, value, 0.0, 1.0)",
+      // "(value, value, value, 1.0)" (DirectX 8.1), which a pixel shader's texcoord reads whole (t8 ps_program equals
+      // Wine's d3d8 with it); a fixed-function stage reads only .xy (.xyz for a cube) there
       if (!ix) src = "float4(0,0,0,0)";
+      else if (!t.count) switch (k.el[ix - 1].fmt) {
+        case V_F1: src = "float4(" + n + ", 0, 0, 1)"; break; case V_F2: case V_SHORT2: src = "float4(" + n + ", 0, 1)"; break;
+        case V_F3: src = "float4(" + n + ", 1)"; break; default: src = "float4(" + n + ")";
+      }
       else switch (k.el[ix - 1].fmt) {
         case V_F1: src = "float4(" + n + ", 1, 0, 0)"; break; case V_F2: case V_SHORT2: src = "float4(" + n + ", 1, 0)"; break;
         case V_F3: src = "float4(" + n + ", 1)"; break; default: src = "float4(" + n + ")";
@@ -273,7 +349,63 @@ static std::string op(int o, const std::string &a1, const std::string &a2, const
 static float rhw_offset() { static float e = getenv("D8ON11_TEST_RHW_OFFSET") ? (float)atof(getenv("D8ON11_TEST_RHW_OFFSET")) : 0.5f; return e; }
 static float texedge() { static float e = getenv("D8ON11_TEST_TEXEDGE") ? (float)atof(getenv("D8ON11_TEST_TEXEDGE")) : 0; return e; }
 static float ties() { static float e = getenv("D8ON11_TEST_TIES") ? (float)atof(getenv("D8ON11_TEST_TIES")) : 0; return e > 0 ? e : 1.0f / 256; }
+// the alpha test and fog after the stages or a pixel shader program ("cur": the colour so far)
+static std::string ps_tail(const PSKey &k) {
+  std::string s;
+  if (k.alphatest) {
+    // D3DCMP: NEVER 1, LESS 2, EQUAL 3, LESSEQUAL 4, GREATER 5, NOTEQUAL 6, GREATEREQUAL 7, ALWAYS 8 (pass when alpha OP ref).
+    // ALPHAREF "is an 8-bit value" and "the incoming alpha value is compared with" it (DirectX 8.1, D3DRENDERSTATETYPE);
+    // the text does not say how the incoming alpha is made 8-bit. Measured on the reference device (t8 random, 14 Oct:
+    // alpha T*T, a two-stage chain, ADDSIGNED's half steps, against each function): floor(alpha * 255), taken once
+    // after the last stage, whatever the function. The 1/512 added first is ours: it keeps a value that is exactly
+    // k/255 from falling a step under float rounding (a product of 8-bit values is m/255, 1/255 from the next step)
+    static const char *c[] = {"", "false", "a < r", "a == r", "a <= r", "a > r", "a != r", "a >= r", "true"};
+    s += std::string("  { float a = floor(cur.a * 255 + 1.0 / 512), r = round(aref.x * 255); if (!(") + c[k.alphatest] + ")) discard; }\n";
+  }
+  // fog: 1 linear, 2 exp, 3 exp2 (fogp: start, end, density, 1 / (end - start))
+  if (k.fog == 1) s += "  cur.rgb = lerp(fogcolor.rgb, cur.rgb, saturate((fogp.y - i.fog) * fogp.w));\n";
+  else if (k.fog == 2) s += "  cur.rgb = lerp(fogcolor.rgb, cur.rgb, saturate(exp(-fogp.z * i.fog)));\n";
+  else if (k.fog == 3) s += "  cur.rgb = lerp(fogcolor.rgb, cur.rgb, saturate(exp(-fogp.z * fogp.z * i.fog * i.fog)));\n";
+  return s;
+}
+// ---- pixel shader programs (6.2, 15 Dec): the statements of each (X_PSPROG; d8_vsh.cpp psh_translate), by number --------
+static std::unordered_map<uint32_t, std::string> g_psprog;
+void psprog_put(const uint8_t *p, uint32_t n) {
+  if (n < sizeof(XVsProg)) return;
+  const XVsProg &x = *(const XVsProg *)p;
+  if (x.bytes > n - sizeof(XVsProg)) return;
+  g_psprog[x.prog].assign((const char *)p + sizeof(XVsProg), x.bytes);
+}
+// a program's pixel shader: v0 the diffuse colour, v1 the specular (its alpha the interpolated one), t0..t3 the stages'
+// textures at their coordinates (projected as the fixed-function stage would, D3DTTFF_PROJECTED), c0..c7 after the fixed
+// constants; r0, clamped to [0, 1] as the target stores it, is the colour that the alpha test and fog then take, as
+// Direct3D 8 applies them after a pixel shader. Registers start at 0 (our choice, as for vertex programs)
+static std::string gen_ps_prog(const PSKey &k) {
+  auto it = g_psprog.find((uint32_t)k.prog_lo | (uint32_t)k.prog_hi << 8);
+  if (it == g_psprog.end()) return std::string();
+  std::string s = "cbuffer C : register(b0) { float4 tfactor, fogcolor, fogp, aref; float4 c[8]; };\n" + io_struct("PI", k.flat);
+  std::string body = it->second;
+  for (int i = 0; i < 4; i++) {
+    char b[160];
+    if (k.s[i].tex == 1) snprintf(b, sizeof b, "Texture2D t%d : register(t%d); SamplerState s%d : register(s%d);\n", i, i, i, i);
+    else if (k.s[i].tex == 2) snprintf(b, sizeof b, "TextureCube t%d : register(t%d); SamplerState s%d : register(s%d);\n", i, i, i, i);
+    else b[0] = 0;
+    s += b;
+    std::string tc = "i.tc[" + std::to_string(i) + "]", uv = k.s[i].tcn ? tc + ".xy / " + tc + "." + "xyzw"[k.s[i].tcn - 1] : tc + ".xy";
+    // a stage with no texture reads (0, 0, 0, 1): our choice (not settled here; t8's ps_program binds every texture it reads)
+    std::string smp = k.s[i].tex == 1 ? "t" + std::to_string(i) + ".Sample(s" + std::to_string(i) + ", " + uv + ")"
+                    : k.s[i].tex == 2 ? "t" + std::to_string(i) + ".Sample(s" + std::to_string(i) + ", " + tc + ".xyz)" : "float4(0, 0, 0, 1)";
+    std::string m = "@TEX" + std::to_string(i) + "@"; for (size_t p; (p = body.find(m)) != std::string::npos;) body.replace(p, m.size(), smp);
+    m = "@TC" + std::to_string(i) + "@"; for (size_t p; (p = body.find(m)) != std::string::npos;) body.replace(p, m.size(), tc);
+  }
+  s += "float4 main(PI i) : SV_Target {\n  float4 v0_ = i.d0, v1_ = float4(i.d1.rgb, i.d1a);\n"
+       "  float4 r0_ = 0;\n  float4 r1_ = 0;\n  float4 t0_ = 0;\n  float4 t1_ = 0;\n  float4 t2_ = 0;\n  float4 t3_ = 0;\n";
+  s += body;
+  s += "  float4 cur = saturate(r0_);\n" + ps_tail(k) + "  return cur;\n}\n";
+  return s;
+}
 std::string gen_ps(const PSKey &k) {
+  if (k.prog_lo | k.prog_hi) return gen_ps_prog(k);
   std::string s =
     "cbuffer C : register(b0) { float4 tfactor, fogcolor, fogp, aref; };\n"
     + io_struct("PI", k.flat);
@@ -338,20 +470,7 @@ std::string gen_ps(const PSKey &k) {
     s += b;
   }
   if (k.specadd) s += "  cur.rgb = saturate(cur.rgb + i.d1.rgb);\n";
-  if (k.alphatest) {
-    // D3DCMP: NEVER 1, LESS 2, EQUAL 3, LESSEQUAL 4, GREATER 5, NOTEQUAL 6, GREATEREQUAL 7, ALWAYS 8 (pass when alpha OP ref).
-    // ALPHAREF "is an 8-bit value" and "the incoming alpha value is compared with" it (DirectX 8.1, D3DRENDERSTATETYPE);
-    // the text does not say how the incoming alpha is made 8-bit. Measured on the reference device (t8 random, 14 Oct:
-    // alpha T*T, a two-stage chain, ADDSIGNED's half steps, against each function): floor(alpha * 255), taken once
-    // after the last stage, whatever the function. The 1/512 added first is ours: it keeps a value that is exactly
-    // k/255 from falling a step under float rounding (a product of 8-bit values is m/255, 1/255 from the next step)
-    static const char *c[] = {"", "false", "a < r", "a == r", "a <= r", "a > r", "a != r", "a >= r", "true"};
-    s += std::string("  { float a = floor(cur.a * 255 + 1.0 / 512), r = round(aref.x * 255); if (!(") + c[k.alphatest] + ")) discard; }\n";
-  }
-  // fog: 1 linear, 2 exp, 3 exp2 (fogp: start, end, density, 1 / (end - start))
-  if (k.fog == 1) s += "  cur.rgb = lerp(fogcolor.rgb, cur.rgb, saturate((fogp.y - i.fog) * fogp.w));\n";
-  else if (k.fog == 2) s += "  cur.rgb = lerp(fogcolor.rgb, cur.rgb, saturate(exp(-fogp.z * i.fog)));\n";
-  else if (k.fog == 3) s += "  cur.rgb = lerp(fogcolor.rgb, cur.rgb, saturate(exp(-fogp.z * fogp.z * i.fog * i.fog)));\n";
+  s += ps_tail(k);
   if (k.tie_minpt | k.tie_magpt) s += "  if (tie) cur = float4(1, 0, 1, 1);\n";   // the tie marker (D8ON11_TEST_TIES)
   s += "  return cur;\n}\n";
   return s;
@@ -1466,6 +1585,8 @@ void Exec::exec(uint16_t op, const uint8_t *p, uint32_t n, int32_t *hr, std::vec
     break; }
   case X_PASS_SHADER: *hr = n >= sizeof(XPassShader) && ((const XPassShader *)p)->bytes <= n - sizeof(XPassShader)
                             ? pass_shader(*(const XPassShader *)p, (const char *)p + sizeof(XPassShader)) : D3DERR_INVALIDCALL; break;
+  case X_VSPROG: vsprog_put(p, n); break;
+  case X_PSPROG: psprog_put(p, n); break;
   case X_PASS: if (n >= sizeof(XPass) && ((const XPass *)p)->nconst <= XPASS_MAXCONST && n >= sizeof(XPass) + 16u * ((const XPass *)p)->nconst)
                  pass(*(const XPass *)p, (const float *)(p + sizeof(XPass))); break;
   case X_READBACK: {

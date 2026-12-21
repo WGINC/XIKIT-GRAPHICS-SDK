@@ -44,3 +44,6 @@ extern "C" __declspec(dllexport) long ip_test_frames(void) { return xiimgui_game
 extern "C" __declspec(dllexport) int ip_test_had_mouse(void) { return xiimgui_game_had_mouse(); }
 extern "C" __declspec(dllexport) void ip_test_force_focus(int on) { xiimgui_game_force_focus(on); }
 extern "C" __declspec(dllexport) void ip_test_clicks(long *kept, long *passed) { xiimgui_game_clicks(kept, passed); }
+extern "C" __declspec(dllexport) void ip_test_kept_other(long *right, long *wheel) { xiimgui_game_kept_other(right, wheel); }   // (18 Dec)
+extern "C" __declspec(dllexport) void ip_test_force_text(int on) { xiimgui_game_force_text(on); }   // (19 Dec, 4.41)
+extern "C" __declspec(dllexport) long ip_test_typing_frames(void) { return xiimgui_game_typing_frames(); }

@@ -62,6 +62,10 @@ struct TexCore {
   // every frame); mcpu: the made levels (kept to make again only the part a write reaches: mip_update); cut: a cutout
   // (always made whole); dirty: the part of level 0 locked for writing since the last build (dall: all of it)
   long long live_b = -1;                         // (8 Dec) its GPU bytes as counted in d8_live (-1: not counted)
+  // decoded (6.3, 14 Dec): a block-format texture whose top level is not whole 4x4 blocks: the executor holds it as
+  // A8R8G8B8 and each level is decoded here (mip_decode) when sent (send), since D3D11 wants a BC top level in whole
+  // blocks; copies between it and GPU surfaces are refused (logged once)
+  bool decoded = false; void send(UINT face, UINT l);
   UINT xlevels = 0; bool gen = false, mipped = false, cut = false, dall = false, dany = false; uint32_t regen_frame = 0; uint64_t regen = 0;
   UINT dx0 = 0, dy0 = 0, dx1 = 0, dy1 = 0; std::vector<std::vector<uint8_t>> mcpu;
   uint32_t mserial = 0;                          // mip_async: the build whose levels may be taken (a newer write makes older builds void)
@@ -187,11 +191,13 @@ struct State {
   DWORD vs, ps;
   float clip[6][4];
   UINT palette;                                  // the current texture palette (SetCurrentTexturePalette)
+  float vsc[256][4];                             // the vertex shader constants c0..c255 (SetVertexShaderConstant; 6.2)
+  float psc[8][4];                               // the pixel shader constants c0..c7 (SetPixelShaderConstant; 6.2)
 };
 
 // recorded state blocks: which pieces the block holds, with their values
 struct Block {
-  bool rs[256], tss[8][32], tex[8], xf[512], vp, mat, stream[16], ib, vs, ps, clip[6], palette;
+  bool rs[256], tss[8][32], tex[8], xf[512], vp, mat, stream[16], ib, vs, ps, clip[6], palette, vsc[256], psc[8];
   std::vector<int> lights;                      // indices set or enabled
   State s;
   // the indices of rs, tss (stage * 32 + state) and xf that are set, made from the flags at the block's first copy
@@ -223,6 +229,10 @@ struct Dev final : public IDirect3DDevice8_Stub {
   // tail (X_DRAW_SAME); the executor puts it after the last full packet's head. fast_mask: the streams that packet read
   uint32_t sgen = 0, fast_gen = 0; bool fast_ok = false, draw_delta = false; uint16_t fast_mask = 0;
   uint64_t delta_n = 0, full_n = 0, delta_tot = 0, full_tot = 0;
+  // up_merge (6.4, 14 Dec; d8_ff.cpp): consecutive DrawPrimitiveUP list or strip draws whose packets are equal in all
+  // but their vertices are sent as one list draw; held here until a draw that differs or any other record (Link::pre)
+  bool up_merge = false, um_have = false; XDraw um_p; std::vector<uint8_t> um_v; uint64_t um_in = 0, um_out = 0;
+  void up_flush();
   uint8_t fast_virt = 0;                         // the last full packet was a skinned draw (its head differs)
   // gpu skinning: the live vertex and index buffer objects (a mod's pointers are checked against them), the bone
   // table last sent (D8ON11_Skin sends it again only when a bone the mesh uses differs), and counts for the log
@@ -255,7 +265,13 @@ struct Dev final : public IDirect3DDevice8_Stub {
   bool interp_world(VB *s0, D3DMATRIX *out);  // a skinned draw's world matrix at the blend, if it is to be blended
   void interp_present();
   std::vector<Block *> blocks; Block *rec = nullptr;
-  struct VShader { bool used; DWORD fvf; std::vector<DWORD> decl, code; };
+  // prog (6.2): the program's number at the executor (X_VSPROG), 0 when it has no code or was not translated (why)
+  struct VShader { bool used; DWORD fvf; std::vector<DWORD> decl, code; uint32_t prog = 0; std::string why; };
+  uint32_t vsprog_next = 1;
+  // pixel shader programs (6.2): handle = index + 1; prog: the program's number at the executor (X_PSPROG), 0 when not
+  // translated (why); tex: bit n when it samples stage n
+  struct PShader { bool used; uint32_t prog; unsigned tex; std::string why; };
+  std::vector<PShader> pshaders; uint32_t psprog_next = 1;
   std::vector<VShader> vshaders;                // handle = (index << 1) | 1, as D3D8 handles have bit 0 set
   D3DGAMMARAMP gamma; bool inScene = false; UINT64 draws = 0, drawsNotExecuted = 0;
   HRESULT ff_draw(int kind, D3DPRIMITIVETYPE type, UINT prims, UINT startVertex, UINT minIndex, UINT numVerts, UINT startIndex,
@@ -272,6 +288,9 @@ struct Dev final : public IDirect3DDevice8_Stub {
   // Present's SyncInterval (d8_device.cpp, Dev::present_interval): d3d8on11.ini present_interval=0..4 forces it (-1:
   // not set, from the game's D3DPRESENT_PARAMETERS); `sync` is what X_INIT / X_RESIZE send the executor
   int present_force = -1; uint32_t sync = 0;
+  int fs_borderless = 1;                                    // fullscreen= in d3d8on11.ini: 1 borderless (default) or mode, 0 window (d8_device.cpp, fs_cover)
+  int fs_mode = 0;                                          // fullscreen=mode: the display mode is changed to the back buffer's size (fs_cover)
+  void fs_cover();
   uint32_t present_interval(const D3DPRESENT_PARAMETERS &p, const char *at);
   void destroy_obj(uint32_t id) { if (id && link) link->put(X_DESTROY, &id, 4); }
   // the snapshot slots (X_SNAP): handed out to lockable render targets as CopyRects first writes them, given back when
@@ -353,10 +372,16 @@ struct Dev final : public IDirect3DDevice8_Stub {
   HRESULT STDMETHODCALLTYPE DrawPrimitiveUP(D3DPRIMITIVETYPE, UINT, const void *, UINT);
   HRESULT STDMETHODCALLTYPE DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE, UINT, UINT, UINT, const void *, D3DFORMAT, const void *, UINT);
   HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD *, const DWORD *, DWORD *, DWORD);
+  HRESULT STDMETHODCALLTYPE SetVertexShaderConstant(DWORD, const void *, DWORD);
+  HRESULT STDMETHODCALLTYPE GetVertexShaderConstant(DWORD, void *, DWORD);
   HRESULT STDMETHODCALLTYPE SetVertexShader(DWORD);
   HRESULT STDMETHODCALLTYPE GetVertexShader(DWORD *);
   HRESULT STDMETHODCALLTYPE DeleteVertexShader(DWORD);
   HRESULT STDMETHODCALLTYPE SetPixelShader(DWORD);
+  HRESULT STDMETHODCALLTYPE CreatePixelShader(const DWORD *, DWORD *);
+  HRESULT STDMETHODCALLTYPE DeletePixelShader(DWORD);
+  HRESULT STDMETHODCALLTYPE SetPixelShaderConstant(DWORD, const void *, DWORD);
+  HRESULT STDMETHODCALLTYPE GetPixelShaderConstant(DWORD, void *, DWORD);
   HRESULT STDMETHODCALLTYPE GetPixelShader(DWORD *);
   HRESULT STDMETHODCALLTYPE SetStreamSource(UINT, IDirect3DVertexBuffer8 *, UINT);
   HRESULT STDMETHODCALLTYPE GetStreamSource(UINT, IDirect3DVertexBuffer8 **, UINT *);

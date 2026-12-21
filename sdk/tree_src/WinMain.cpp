@@ -44,6 +44,7 @@ XI_API uint8_t __thiscall WinMain_EnterState4AfterShutdown(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10014A20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether fn_10014C90 (Acter_ShutdownGlobals then the table reset) succeeded. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall WinMain_TryShutdownActors(void * self_)
 {
   uint32_t u1;
@@ -168,6 +169,7 @@ XI_API bits32 __thiscall WinMain_StepMenuOkThenRelease(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10014C10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the release helpers in turn and returns 1 only when the shutdown and the 32-slot release both succeed. (naming round r2_013_unit_10014350_Camera, medium confidence)
 XI_API uint8_t __thiscall Camera_ReleaseAll(void * self_)
 {
   uint32_t u1;
@@ -190,6 +192,7 @@ XI_API uint8_t __thiscall Camera_ReleaseAll(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10014C60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies the three table entries at 0x103501F8 when DAT_104570B0 is set. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl WinMain_ApplyTables103501F8(void)
 {
   uint8_t *p1;
@@ -206,6 +209,7 @@ XI_API void __cdecl WinMain_ApplyTables103501F8(void)
 
 // FUNCTION: FFXIMAIN 0x10014C90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls Acter_ShutdownGlobals and, when it succeeds, applies the tables at 0x10350210; returns whether it succeeded. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall WinMain_ShutdownActorsAndTables(void * self_)
 {
   uint32_t u1;
@@ -220,6 +224,7 @@ XI_API bits32 __thiscall WinMain_ShutdownActorsAndTables(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10014CB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies the three table entries at 0x10350210 when DAT_104570B0 is set. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl WinMain_ApplyTables10350210(void)
 {
   uint32_t u1;
@@ -249,6 +254,7 @@ XI_API bits32 __cdecl Camera_ClearByte0A(void)
 
 // FUNCTION: FFXIMAIN 0x10014CF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the float at g_pCamera+0x28, clamped to a minimum of 1.0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API long double __cdecl Camera_GetFrameScale(void)
 {
   uint8_t u1;
@@ -282,6 +288,7 @@ XI_API bits32 __cdecl Camera_GetField38(void)
 
 // FUNCTION: FFXIMAIN 0x10014D70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the float at g_pCamera+0x2DC. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API long double __cdecl Camera_GetFloat2DC(void)
 {
   return *(float *)(g_pCamera_as_s32 + 0x2dc);
@@ -289,6 +296,7 @@ XI_API long double __cdecl Camera_GetFloat2DC(void)
 
 // FUNCTION: FFXIMAIN 0x10014D80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the float at g_pCamera+0x2E0. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API long double __cdecl Camera_GetFloat2E0(void)
 {
   return *(float *)(g_pCamera_as_s32 + 0x2e0);
@@ -296,6 +304,7 @@ XI_API long double __cdecl Camera_GetFloat2E0(void)
 
 // FUNCTION: FFXIMAIN 0x10014D90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets g_pCamera's background clear colour (+0x308) from r,g,b bytes with alpha 0x80. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Camera_SetClearColorRGB(bits32 arg1, bits32 arg2, bits32 arg3)
 {
   orig::Camera_SetClearColorPacked(g_pCamera_as_v2,arg1,arg2,arg3);
@@ -304,6 +313,7 @@ XI_API void __cdecl Camera_SetClearColorRGB(bits32 arg1, bits32 arg2, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10014DB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the clear colour as one packed value. (naming round 018_unit_10014350_Camera, medium confidence)
 XI_API void __thiscall Camera_SetClearColorPacked(void * self_, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
   *(uint32_t *)((int)self_ + 0x308) =
@@ -313,6 +323,7 @@ XI_API void __thiscall Camera_SetClearColorPacked(void * self_, uint32_t arg2, u
 
 // FUNCTION: FFXIMAIN 0x10014E00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Camera_SetField304Bytes on the global camera. (naming round r3_014_unit_10014350_Camera, high confidence)
 XI_API void __cdecl Camera_SetField304BytesOnGlobal(bits32 arg1, bits32 arg2, bits32 arg3)
 {
   orig::Camera_SetField304Bytes(g_pCamera_as_v2,arg1,arg2,arg3);
@@ -362,6 +373,7 @@ XI_API void __cdecl Camera_SetField318(float arg1)
 
 // FUNCTION: FFXIMAIN 0x10015100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: sub_100151A0 on the global camera. (naming round r3_014_unit_10014350_Camera, high confidence)
 XI_API bits32 __cdecl Camera_Call100151A0OnGlobal(bits32 arg1)
 {
   uint32_t u1;
@@ -372,6 +384,7 @@ XI_API bits32 __cdecl Camera_Call100151A0OnGlobal(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10015120
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the camera's view matrices from a 4x4 matrix and derives its inverse. (naming round 018_unit_10014350_Camera, medium confidence)
 XI_API bits32 __thiscall Camera_SetViewMatrices(void * self_, bits32 xi_s1, bits32 xi_s2, bits32 xi_s3, bits32 xi_s4, bits32 xi_s5, bits32 xi_s6, bits32 xi_s7, bits32 xi_s8, bits32 xi_s9, bits32 xi_s10, bits32 xi_s11, bits32 xi_s12, bits32 xi_s13, bits32 xi_s14, bits32 xi_s15, bits32 xi_s16)
 {
   uint32_t u1;
@@ -391,6 +404,7 @@ XI_API bits32 __thiscall Camera_SetViewMatrices(void * self_, bits32 xi_s1, bits
 
 // FUNCTION: FFXIMAIN 0x100151D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the camera's projection matrix from a 4x4 matrix. (naming round 018_unit_10014350_Camera, medium confidence)
 XI_API void __thiscall Camera_SetProjectionMatrix(void * self_, bits32 xi_s1, bits32 xi_s2, bits32 xi_s3, bits32 xi_s4, bits32 xi_s5, bits32 xi_s6, bits32 xi_s7, bits32 xi_s8, bits32 xi_s9, bits32 xi_s10, bits32 xi_s11, bits32 xi_s12, bits32 xi_s13, bits32 xi_s14, bits32 xi_s15, bits32 xi_s16)
 {
   orig::Mat4_Copy_v1((void *)((int)self_ + 0x154),&xi_s1);
@@ -400,6 +414,7 @@ XI_API void __thiscall Camera_SetProjectionMatrix(void * self_, bits32 xi_s1, bi
 
 // FUNCTION: FFXIMAIN 0x10015220
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a pointer to the matrix at g_pCamera+0x94. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Camera_GetViewMatrixPtr(void)
 {
   return g_pCamera_as_s32 + 0x94;
@@ -407,6 +422,7 @@ XI_API int __cdecl Camera_GetViewMatrixPtr(void)
 
 // FUNCTION: FFXIMAIN 0x10015250
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the dword at g_pCamera+0x50. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __cdecl Camera_GetField50(void)
 {
   return *(uint32_t *)(g_pCamera_as_s32 + 0x50);
@@ -414,6 +430,7 @@ XI_API bits32 __cdecl Camera_GetField50(void)
 
 // FUNCTION: FFXIMAIN 0x10015270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a pointer to the matrix at g_pCamera+0x154. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Camera_GetMatrix154Ptr(void)
 {
   return g_pCamera_as_s32 + 0x154;
@@ -421,6 +438,7 @@ XI_API int __cdecl Camera_GetMatrix154Ptr(void)
 
 // FUNCTION: FFXIMAIN 0x10015290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Camera_SetField2F8 on the global camera. (naming round r3_014_unit_10014350_Camera, high confidence)
 XI_API void __cdecl Camera_SetField2F8OnGlobal(bits32 arg1)
 {
   orig::Camera_SetField2F8(g_pCamera_as_v2,arg1);
@@ -483,6 +501,7 @@ XI_API void __cdecl Camera_BuildProjection(void)
 
 // FUNCTION: FFXIMAIN 0x10015490
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the camera's perspective projection with D3DX from its field of view, aspect and clip planes. (naming round 018_unit_10014350_Camera, medium confidence)
 XI_API void __thiscall Camera_BuildPerspectiveFov(void * self_)
 {
   long double f1;
@@ -548,6 +567,7 @@ XI_API bits32 __cdecl Camera_GetViewportHeight(void)
 
 // FUNCTION: FFXIMAIN 0x100156A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Picks the table entry whose aspect ratio is closest to the given width and height. (naming round 018_unit_10014350_Camera, medium confidence)
 XI_API int __cdecl Camera_PickNearestAspect(int arg1, int arg2, bits32 * arg3, bits32 * arg4)
 {
   int i1;
@@ -588,6 +608,7 @@ XI_API int __cdecl Camera_PickNearestAspect(int arg1, int arg2, bits32 * arg3, b
 
 // FUNCTION: FFXIMAIN 0x10015740
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true (AL=1). (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl WinMain_ReturnTrue(void)
 {
   uint32_t xi_entry_eax = 0;
@@ -606,6 +627,7 @@ XI_API void __stdcall App_WinMainClearFileMng(bits32 arg1, bits32 arg2, bits32 a
 
 // FUNCTION: FFXIMAIN 0x10015AB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the process priority class, masks the FPU, calls CoInitialize, creates a helper object, creates the renderer/app and runs it, then cleans up and calls CoUninitialize. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __stdcall App_RunWithCOM(bits32 xi_s1, bits32 xi_s2)
 {
   HANDLE val1;
@@ -651,6 +673,7 @@ XI_API bits32 __stdcall App_RunWithCOM(bits32 xi_s1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x100161B0
 // GATE: PASS -- 100 trials, 29 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 29
+// SUMMARY: Creates CDx (2640 bytes) from the D3DHolder device, stores the back-buffer size and default back-buffer/depth surfaces, constructs CApp (dword_103D3C64), begins the timer period and creates helper objects. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API char __cdecl App_CreateRendererAndApp(void)
 {
   CDx *p1;
@@ -679,9 +702,9 @@ XI_API char __cdecl App_CreateRendererAndApp(void)
   *(uint32_t *)&(*(unsigned char *)((char *)p2 + 0x15C)) = xRight;
   *(uint32_t *)&(*(unsigned char *)((char *)g_pCDx + 0x160)) = yBottom;
   (g_pCDx->pDevice)->lpVtbl->GetBackBuffer((g_pCDx->pDevice), 0, D3DBACKBUFFER_TYPE_MONO, (IDirect3DSurface8 **)&frame.i2);
-  (*(void (__stdcall **)(int))(*(uint32_t *)frame.i2 + 8))(frame.i2);
+  ((IDirect3DSurface8 *)frame.i2)->Release();
   (g_pCDx->pDevice)->lpVtbl->GetDepthStencilSurface((g_pCDx->pDevice), (IDirect3DSurface8 **)&frame.i1);
-  (*(void (__stdcall **)(int))(*(uint32_t *)frame.i1 + 8))(frame.i1);
+  ((IDirect3DSurface8 *)frame.i1)->Release();
   if ( orig::CDx_SetDefaultRenderTargets(g_pCDx, 0, frame.i2, frame.i1) == 0 )
     return 0;
   p3 = orig::Mem_AllocDefault(68);
@@ -771,6 +794,7 @@ XI_API void __cdecl App_SetGlobal_104569C6(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10016400
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores its argument in dword_104569C8. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __cdecl App_SetGlobal_104569C8(bits32 arg1)
 {
   g_104569C8 = arg1;
@@ -779,6 +803,7 @@ XI_API bits32 __cdecl App_SetGlobal_104569C8(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10016410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the value of DAT_104569c8. (naming round r2_013_unit_10014350_Camera, medium confidence)
 XI_API bits32 __cdecl App_GetGlobal_104569C8(void)
 {
   return g_104569C8;
@@ -793,6 +818,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) WinMain_GetSceneStateByte68(bit
 
 // FUNCTION: FFXIMAIN 0x100164C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a startup error code in dword_104569F8. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl App_SetErrorCode(bits32 arg1)
 {
   g_104569F8 = arg1;
@@ -810,6 +836,7 @@ XI_API void __cdecl App_GetGlobalPair(bits32 * arg1, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10016870
 // GATE: PASS -- 100 trials, 1 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 1
+// SUMMARY: The window procedure the game registers with RegisterClassA for its window. (naming round r3_014_unit_10014350_Camera, high confidence)
 XI_API LRESULT __stdcall App_WndProc(HWND arg1, uint32_t arg2, uint32_t arg3, int arg4)
 {
   int i1;
@@ -1038,6 +1065,7 @@ code_10016D37:
 
 // FUNCTION: FFXIMAIN 0x100170A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the three requested gamma values (+1540/+1544/+1548). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall GammaRamp_SetRGB(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   *(uint32_t *)((int)self_ + 0x604) = arg2;
@@ -1048,6 +1076,7 @@ XI_API void __thiscall GammaRamp_SetRGB(void * self_, bits32 arg2, bits32 arg3, 
 
 // FUNCTION: FFXIMAIN 0x100170D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads the three requested gamma values into out-pointers. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall GammaRamp_GetRGB(void * self_, bits32 * arg2, bits32 * arg3, bits32 * arg4)
 {
   uint32_t u1;
@@ -1061,6 +1090,7 @@ XI_API bits32 __thiscall GammaRamp_GetRGB(void * self_, bits32 * arg2, bits32 * 
 
 // FUNCTION: FFXIMAIN 0x10017100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns one sample from each of the R, G and B ramp tables, scaled to floats by 1/28494. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall GammaRamp_GetChannelSamples(void * self_, float * arg2, float * arg3, float * arg4)
 {
   uint16_t u1;
@@ -1074,6 +1104,7 @@ XI_API bits32 __thiscall GammaRamp_GetChannelSamples(void * self_, float * arg2,
 
 // FUNCTION: FFXIMAIN 0x10017160
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the R, G and B 256-entry gamma tables from the applied gamma values. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall GammaRamp_BuildRamps(void * self_)
 {
   orig::game_100171B0(*(uint32_t *)((int)self_ + 0x610),(int)self_ + 4);
@@ -1084,6 +1115,7 @@ XI_API void __thiscall GammaRamp_BuildRamps(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10017230
 // GATE: PASS -- 100 trials, 100 returned normally, 5 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If the requested RGB gamma differs from the applied value, copies it over, rebuilds the ramps and calls SetGammaRamp (fullscreen mode 0 only). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall GammaRamp_ApplyIfChanged(int self_)
 {
   char c1;
@@ -1116,6 +1148,7 @@ XI_API void __thiscall GammaRamp_ApplyIfChanged(int self_)
 
 // FUNCTION: FFXIMAIN 0x10017310
 // GATE: PASS -- 100 trials, 100 returned normally, 26900 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a 256-entry ramp as a line graph with Direct3D. (naming round r6_unit_prefix, medium confidence)
 XI_API int __stdcall WinMain_Draw(int arg1, int arg2)
 {
   int i1;

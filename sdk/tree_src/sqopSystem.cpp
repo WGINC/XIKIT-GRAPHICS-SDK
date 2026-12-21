@@ -28,6 +28,7 @@ XI_API bits32 __cdecl sqopSystemActivate(uint32_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x10289620
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the opcode system and its function table. (naming round 235_sqopSystem, medium confidence)
 XI_API void __cdecl SqopSystem_Init(bits32 * arg1)
 {
   *arg1 = 0x1d0001;
@@ -44,6 +45,7 @@ XI_API void __cdecl SqopSystem_Init(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x102896A0
 // GATE: PASS -- 100 trials, 74 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 74
+// SUMMARY: Frees the opcode entries and re-initialises the system. (naming round 235_sqopSystem, medium confidence)
 XI_API void __cdecl SqopSystem_ClearOpcodes(bits32 * arg1)
 {
   int i1;

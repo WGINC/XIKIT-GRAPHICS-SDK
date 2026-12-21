@@ -11,6 +11,7 @@ XI_API bits32 __cdecl GeneratorRelease_Get10353710(void)
 
 // FUNCTION: FFXIMAIN 0x10054430
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a three-float vector from one address to another. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl GeneratorRelease_CopyFromPtr(bits32 * arg1, bits32 * arg2)
 {
   *arg1 = *arg2;

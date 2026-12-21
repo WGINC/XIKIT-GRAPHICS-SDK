@@ -14,7 +14,7 @@ char ** __cdecl CMoResource::GetRuntimeClass_variant0()
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 int CMoResource::CMoCamera_SetLinkedObject(int arg1)
 {
-  *this->field_14 = arg1;
+  *this->selfHandle = arg1;
   return arg1;
 }
 
@@ -76,6 +76,7 @@ unsigned int ** CMoResource::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x10071DE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Base destructor of CMoResource: destroys/unlinks the resource and frees its handle slot in the mesh resource manager. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoResource::Destructor(void * self)
 {
   uint32_t xi_entry_eax = 0;
@@ -88,6 +89,7 @@ void __thiscall CMoResource::Destructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x10071EC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Decrements the 15-bit reference count of a resource and its parents up to the root, clearing bit 15 at the root when it reaches zero. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __thiscall CMoResource::ReleaseChain(void * self)
 {
   uint16_t u1;
@@ -142,6 +144,7 @@ bits32 __thiscall CMoResource::ReleaseChain(void * self)
 
 // FUNCTION: FFXIMAIN 0x10072030
 // GATE: PASS -- 100 trials, 88 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 88
+// SUMMARY: Registers a resource once: allocates its handle and links it at the head of its per-type list and the global resource list. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __thiscall CMoResource::RegisterInTypeList(void * self)
 {
   uint32_t u1;
@@ -173,6 +176,7 @@ bits32 __thiscall CMoResource::RegisterInTypeList(void * self)
 
 // FUNCTION: FFXIMAIN 0x10072270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the parent resource from the parent handle at +0x28, or this if the resource is its own root. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void * __thiscall CMoResource::GetParent(void * self)
 {
   void *p1;
@@ -194,6 +198,7 @@ void * __thiscall CMoResource::GetParent(void * self)
 
 // FUNCTION: FFXIMAIN 0x10072290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up a resource of a given type and FourCC id under this resource with a fresh search serial; returns the handle via out param. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 uint64_t __thiscall CMoResource::FindByTypeAndId(void * self, bits32 * arg2, bits32 arg3, bits32 arg4)
 {
   uint64_t u1;
@@ -205,6 +210,7 @@ uint64_t __thiscall CMoResource::FindByTypeAndId(void * self, bits32 * arg2, bit
 
 // FUNCTION: FFXIMAIN 0x100722C0
 // GATE: PASS -- 100 trials, 5 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 5
+// SUMMARY: Searches the resource tree for an entry matching a type, an id and an owner. (naming round 077_unit_10071E50, medium confidence)
 uint64_t __thiscall CMoResource::FindWorker(void * self, bits32 * arg2, uint32_t arg3, int arg4, int arg5)
 {
   uint32_t u1;
@@ -288,14 +294,14 @@ code_10072343:
   }
   if (p2 != p4) {
     if (p1 != (uint32_t *)0x0) {
-      u4 = orig::CMoResource_FindWorker_as_v0((void *)*p1,arg2,arg3,arg4,arg5);
+      u4 = orig::CMoResource_FindWorker_v1((void *)*p1,arg2,arg3,arg4,arg5);
       return ((uint64_t)(((uint64_t)(uint32_t)((int)((uint64_t)u4 >> 0x20)) << 32) | (uint32_t)(arg2)));
     }
-    u4 = orig::CMoResource_FindWorker_as_v0((void *)0x0,arg2,arg3,arg4,arg5);
+    u4 = orig::CMoResource_FindWorker_v1((void *)0x0,arg2,arg3,arg4,arg5);
     return ((uint64_t)(((uint64_t)(uint32_t)((int)((uint64_t)u4 >> 0x20)) << 32) | (uint32_t)(arg2)));
   }
   if (*(uint32_t **)(g_pMeshResourceMng + 0x40008) != *(uint32_t **)((int)self + 0x14)) {
-    u4 = orig::CMoResource_FindWorker_as_v0((void *)**(uint32_t **)(g_pMeshResourceMng + 0x40008),arg2,arg3,
+    u4 = orig::CMoResource_FindWorker_v1((void *)**(uint32_t **)(g_pMeshResourceMng + 0x40008),arg2,arg3,
                          arg4,arg5);
     return ((uint64_t)(((uint64_t)(uint32_t)((int)((uint64_t)u4 >> 0x20)) << 32) | (uint32_t)(arg2)));
   }
@@ -305,6 +311,7 @@ code_10072343:
 
 // FUNCTION: FFXIMAIN 0x100730E0
 // GATE: PASS -- 100 trials, 63 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 63
+// SUMMARY: Finds the resource with the given id, or creates and registers a new task for it. (naming round 104_unit_10072D10, medium confidence)
 bits32 * __stdcall CMoResource::FindOrCreateTask(bits32 * arg1, int arg2)
 {
   int i1;
@@ -360,6 +367,7 @@ bits32 * __stdcall CMoResource::FindOrCreateTask(bits32 * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10073A60
 // GATE: PASS -- 100 trials, 100 returned normally, 31 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Registers a resource in its type list and marks it when its type is in a set. (naming round 044_unit_10073750_ResourceIter, medium confidence)
 void __stdcall CMoResource::RegisterAndMark(int * arg1, bits32 arg2)
 {
   uint32_t u1;

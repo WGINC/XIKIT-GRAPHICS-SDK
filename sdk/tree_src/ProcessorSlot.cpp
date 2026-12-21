@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100746A0
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards `this` to virtual slot 49 (+0xC4) of the g_pProcessor CMoProcessor singleton. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall MoProcessor_CallVSlot49(void * self_)
 {
   ((int (__thiscall *)(void *, XI_ANY))((**(untyped_fn **)(*g_pProcessor_as_v1 + 0xc4))))((void *)(g_pProcessor_as_v1),self_);

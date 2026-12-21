@@ -117,7 +117,7 @@ The level table `[0x103889F0]` (128 entries, read from the file): 0, 2340, 2511,
 |---|---|---|---|
 | 0 | `LobbyThread_SendCmd0` (track, id2) | 0x1024A720 | stop the effect channels with that id (all for a negative id; by id2 when id is 0): +0x48 = 0; also clears `[stream pool + 0x434]` |
 | 1 | `LobbyThread_QueueSoundCmd` (data not named "SeSep") | 0x1024AB50 | play a sound from a data block: blocks starting "SeWave" (0x10388C8C) go to 0x1024A7A0, others to 0x1024A440; each starts a playing thread 0x102480C0 |
-| 2 | `LobbyThread_QueueSoundCmd` ("SeSep" blocks), 0x102460A0, 0x102460E0 | 0x1024AB80 | play a sound by number: looked up (0x10249D10) or loaded (0x10249E00), then 0x1024A7A0. 0x102460E0 picks one of 4 entries of `[0x10669104]` |
+| 2 | `LobbyThread_QueueSoundCmd` ("SeSep" blocks), 0x102460A0, 0x102460E0 | 0x1024AB80 | play a sound by number: looked up (0x10249D10) or loaded (0x10249E00), then 0x1024A7A0. 0x102460E0 picks one of 4 entries of `[0x10669104]`. (15 Dec, the researcher, for L30; 6A995428's machine code) 0x102460A0 is `__stdcall (number, a, b)`, `ret 0xC` (data/purges.json 12): it takes a new track id from 0x10245F30, pushes command 2 with the number, that track id, `a & 0x7F`, `b & 0x7F` and three zeros on the queue `[0x106690B0]` (0x1024C060, `push 2` first), and returns the track id (for command 0 to stop it). 0x102460E0 is `__stdcall`, `ret 0x10`. **Neither has a caller in FFXiMain.dll** (no E8/E9 branch to either, no stored pointer, no export: searched 15 Dec), so no game call gives values for `a` and `b`; the queue's record (0x1024C060, 32 bytes) is kind at +0, then the pushed words in order: +4 the number, +8 the track id, +0xC `a`, +0x10 `b`, +0x14..+0x1C zero; command 2's handler 0x1024AB80 looks the number up (0x10249D10, else loads it, 0x10249E00) and passes its arguments 4-6 to 0x1024A7A0, but how the dispatcher maps the record onto those arguments, and so which of `a`, `b` is the pan or the volume, is not read; whether the stream thread takes command 2 while in a zone is not known |
 | 3 | `LobbyThread_SendCmd3` (track, pan & 0x7F, fade), from `LobbyThread_SendCmd3FromFloat` | 0x1024AE50 | **pan** of the effect channels with that id, over fade x 50 / 60 steps (it reaches `SetPan`) |
 | 4 | `LobbyThread_SendCmd4` (track, 0, volume & 0x7F, fade) | 0x1024ABD0 | **volume** of the effect channels with that id: level = table[volume] << 12 over fade x 50 / 60 steps |
 | 5 | 0x10246350 (track, fade), called from 0x10036BE0 | 0x1024AD00 | fade the effect channels with that id to table[1] and stop them at the end |
@@ -236,3 +236,30 @@ naming pipeline.
   pool is three channels of 0x1C0 bytes): commands 0 and 1 write 0 there (0x1024A72C, 0x1024A7BA) and no instruction
   in the game reads [register + 0x434] on the pool, nor +0xB4 of a stream channel in the sound code (the only reads of
   +0xB4 there are the effect thread's, 0x102480C0, on its own channel). As far as direct reads show, nothing uses it.
+
+## 7. A mod's own sounds, swapped sounds and dialogue lines (20 Dec)
+
+The owner's test (20 Dec): a mod can play its own audio on its own conditions, replace what a cutscene plays, and
+replace any sound the game calls; and, for voicing the game later, know which line of dialogue is shown. Read from
+6A995428's machine code (`pipeline/audio_paths.py`); built into `sdk/include/xikit_audio.hpp` and the example
+`sdk/examples/sound_swap.cpp`, both built offline only (not run in the game).
+
+- **One door for every request.** The sound ring's write pointer [0x106690C4] is written by two functions only:
+  `LobbyThread_PushCmd` (0x1024C060) and the ring's maker 0x1024B990. PushCmd's 17 callers are the senders of
+  section 4. It is in the kit's manifest (`xihook::LobbyThread_PushCmd`: flag 4 only, a trampoline), so a mod hooks it:
+  `xiaudio::install(host, filter)` gives each request (command, 7 words, the stream file's name) to the mod, which lets
+  it through, changes it or drops it. A dropped request returns what PushCmd returns for a full ring (0x1024C154).
+- **Cutscenes.** The event-script commands 0x5C and 0x5D reach PushCmd within three direct calls; a mod tells an event
+  is running from `xistate::in_event()`. Which event, and which of its sounds, is not read.
+- **A mod's own sound.** `xiaudio::play_wav(path)` plays a .wav through winmm's PlaySoundA, outside the game's mixer
+  (its volume settings do not apply; one sound at a time, as PlaySound).
+- **Dialogue lines.** The event-script commands 0x1D, 0x2B, 0x48, 0x49 and 0xB0 call 0x100964A0 (kind, n), which calls
+  the getter of text file kind (the table 0x1032D600, 10 kinds). Kind 1, pushed by 0x1D, 0x48 and 0x49 (read; 0x2B and
+  0xB0 not), is 0x100962C0 (n): line n of the zone's event-message file [0x10489908] (0x10096220: the file's offset
+  table, CAMERA.md and TEXT_FONTS.md for the file). The text then goes to 0x100AD5E0 or 0x100AD660 (into 0x103D3C84).
+  0x100962C0 is in the manifest (`Acter_LookupTable10489908`, flag 4, a trampoline), declared without its return
+  value, so `xiaudio::on_dialogue_line(host, fn)` hooks it with a stub that calls fn(n) and goes on to the game's code
+  with every register kept. (zone, n) is then a key for a voice clip. Not known: whether each fetch is a line shown
+  at once (other callers of 0x100964A0 with kind 1 would report too), and when the player moves to the next line.
+- **New files in the game's formats** (a swapped music file): the game reads format 0 (ADPCM) and format 3 (ATRAC3 under
+  the XOR table), section 4; no encoder exists here. A swapped numbered sound plays as a .wav instead.

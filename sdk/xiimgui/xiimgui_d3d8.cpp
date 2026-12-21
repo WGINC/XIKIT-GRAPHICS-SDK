@@ -11,6 +11,7 @@
 #include <stdint.h>
 #include <float.h>
 #include <string.h>
+#include <stdio.h>
 #include "../imgui/imgui.h"
 #include "xiimgui.h"
 
@@ -98,24 +99,45 @@ void common_states() {
 }
 }  // namespace
 
+static void make_context() {
+  if (ImGui::GetCurrentContext()) return;
+  ImGui::CreateContext();
+  ImGuiIO &io = ImGui::GetIO();
+  io.IniFilename = nullptr;                     // the mod keeps its own settings (xikit_mods.ini)
+  io.BackendRendererName = "xiimgui_d3d8"; io.BackendPlatformName = "xiimgui_game";
+  io.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
+}
+extern "C" int xiimgui_add_icon_font(const char *path, float size) {
+  make_context();
+  ImGuiIO &io = ImGui::GetIO();
+  FILE *f = path ? fopen(path, "rb") : nullptr; if (!f) return -1; fclose(f);
+  if (io.Fonts->Fonts.empty()) io.Fonts->AddFontDefault();
+  static const ImWchar ranges[] = { 0xE000, 0xF8FF, 0 };   // (static: ImGui keeps the pointer until the atlas is built)
+  ImFontConfig c; c.MergeMode = true; c.PixelSnapH = true;
+  float px = size > 0 ? size : 13.0f; c.GlyphMinAdvanceX = px;
+  if (!io.Fonts->AddFontFromFileTTF(path, px, &c, ranges)) return -1;
+  if (g_ready) {                                // the texture again, with the icons in it
+    if (g_font) { g_font->Release(); g_font = nullptr; }
+    io.Fonts->ClearTexData(); io.Fonts->Build();
+    if (!make_font()) return -2;
+  }
+  return 0;
+}
 extern "C" int xiimgui_init(void *device, void *window) {
   if (g_ready && device == g_dev) return 0;
   if (g_ready) free_objects();
   g_dev = (IDirect3DDevice8 *)device; g_wnd = (HWND)window;
   if (!g_dev) return -1;
-  if (!ImGui::GetCurrentContext()) {
-    ImGui::CreateContext();
-    ImGuiIO &io = ImGui::GetIO();
-    io.IniFilename = nullptr;                   // the mod keeps its own settings (xikit_mods.ini)
-    io.BackendRendererName = "xiimgui_d3d8"; io.BackendPlatformName = "xiimgui_game";
-    io.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
-  }
+  make_context();
   if (!make_font()) return -2;
   g_ready = true;
   return 0;
 }
 
 extern "C" void xiimgui_new_frame(float width, float height, int have_cursor, int cx, int cy, int focus) {
+  xiimgui_new_frame_f(width, height, have_cursor, (float)cx, (float)cy, focus);
+}
+extern "C" void xiimgui_new_frame_f(float width, float height, int have_cursor, float cx, float cy, int focus) {
   if (!g_ready) return;
   ImGuiIO &io = ImGui::GetIO();
   io.DisplaySize = ImVec2(width > 0 ? width : 640, height > 0 ? height : 480);
@@ -124,7 +146,7 @@ extern "C" void xiimgui_new_frame(float width, float height, int have_cursor, in
   QueryPerformanceCounter(&now);
   float dt = (float)(now.QuadPart - t0.QuadPart) / (float)f.QuadPart; t0 = now;
   io.DeltaTime = dt > 0 ? (dt < 1 ? dt : 1) : 1.0f / 60;
-  if (have_cursor) io.AddMousePosEvent((float)cx, (float)cy); else io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+  if (have_cursor) io.AddMousePosEvent(cx, cy); else io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
   io.AddMouseButtonEvent(0, focus && (GetAsyncKeyState(VK_LBUTTON) & 0x8000));
   io.AddMouseButtonEvent(1, focus && (GetAsyncKeyState(VK_RBUTTON) & 0x8000));
   io.AddMouseButtonEvent(2, focus && (GetAsyncKeyState(VK_MBUTTON) & 0x8000));
@@ -147,7 +169,32 @@ extern "C" void xiimgui_render(void) {
 // (8 Dec, the owner: Phantasia hidden by photo_mode's cover) the last frame's windows drawn again, over whatever was
 // drawn since: ImGui keeps the draw data of the last Render until the next NewFrame (imgui.h, GetDrawData)
 extern "C" void xiimgui_render_again(void) { if (g_ready) draw_data(ImGui::GetDrawData()); }
+// (14 Dec) the time in milliseconds, from kernel32's own QueryPerformanceCounter: this file includes windows.h. A file
+// that does not (xiimgui_game.cpp, through xikit_sdk.hpp) gets the game's import slot for that name instead
+// (tree/include/gfx_globals.hpp), which a test host that maps the game's DLL without its imports cannot call
+extern "C" double xiimgui_now_ms(void) {
+  static double per_ms; LARGE_INTEGER t;
+  if (!per_ms) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); per_ms = (double)f.QuadPart / 1000.0; }
+  QueryPerformanceCounter(&t); return (double)t.QuadPart / per_ms;
+}
+// (14 Dec, Prishe build plan 4.19) a picture as an ImGui texture: w x h pixels, 4 bytes each in B, G, R, A order (what
+// D3DFMT_A8R8G8B8 keeps in memory: d3d8types.h, the format's bits A 31..24, R, G, B 7..0, little-endian), made MANAGED
+// with one level; 0 when there is no device or it refuses. Free it with xiimgui_texture_free.
+extern "C" void *xiimgui_texture_bgra(int w, int h, const unsigned char *bgra) {
+  if (!g_dev || w <= 0 || h <= 0 || !bgra) return nullptr;
+  IDirect3DTexture8 *t = nullptr;
+  if (FAILED(g_dev->CreateTexture((UINT)w, (UINT)h, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &t)) || !t) return nullptr;
+  D3DLOCKED_RECT lr;
+  if (FAILED(t->LockRect(0, &lr, nullptr, 0))) { t->Release(); return nullptr; }
+  for (int y = 0; y < h; y++) memcpy((unsigned char *)lr.pBits + (size_t)y * lr.Pitch, bgra + (size_t)y * w * 4, (size_t)w * 4);
+  t->UnlockRect(0);
+  return t;
+}
+extern "C" void xiimgui_texture_free(void *tex) { if (tex) ((IDirect3DTexture8 *)tex)->Release(); }
+static long g_calls, g_verts;   // (14 Dec) the last draw's draw calls and vertices (xiimgui_last_draw)
+extern "C" void xiimgui_last_draw(long *calls, long *verts) { *calls = g_calls; *verts = g_verts; }
 static void draw_data(ImDrawData *dd) {
+  g_calls = 0; g_verts = dd ? dd->TotalVtxCount : 0;
   if (!dd || dd->DisplaySize.x <= 0 || dd->DisplaySize.y <= 0 || !dd->TotalVtxCount) return;
   DWORD sb = 0;
   if (FAILED(g_dev->CreateStateBlock(D3DSBT_ALL, &sb))) return;
@@ -177,9 +224,15 @@ static void draw_data(ImDrawData *dd) {
       if (c1.x - c0.x < 1 || c1.y - c0.y < 1) continue;
       set_states(c0.x, c0.y, c1.x, c1.y, disp, c0, c1);
       g_dev->SetTexture(0, (IDirect3DBaseTexture8 *)(intptr_t)cmd.GetTexID());
-      UINT nv = (UINT)(cl->VtxBuffer.Size - cmd.VtxOffset);
-      g_dev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, nv, cmd.ElemCount / 3, cl->IdxBuffer.Data + cmd.IdxOffset,
+      // (14 Dec, the owner: ImGui heavy while up) only the vertices this command's indices use: before, every command
+      // passed all the vertices from its offset to the list's end, which a DrawIndexedPrimitiveUP may copy each call
+      // (a list of many commands copied its vertices over and over)
+      const ImDrawIdx *ix = cl->IdxBuffer.Data + cmd.IdxOffset; UINT lo = 0xFFFFFFFFu, hi = 0;
+      for (unsigned k = 0; k < cmd.ElemCount; k++) { UINT v = ix[k]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (lo > hi) continue;
+      g_dev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, lo, hi - lo + 1, cmd.ElemCount / 3, ix,
                                     sizeof(ImDrawIdx) == 2 ? D3DFMT_INDEX16 : D3DFMT_INDEX32, g_vb + cmd.VtxOffset, sizeof(Vtx));
+      g_calls++;
     }
   }
   g_dev->ApplyStateBlock(sb); g_dev->DeleteStateBlock(sb);
@@ -188,9 +241,26 @@ static void draw_data(ImDrawData *dd) {
   if (t0) t0->Release();
 }
 
+// (18 Dec, the owner: the bone list's entries did not respond) the Windows pointer in the render target's pixels.
+// The game's cursor (xiui::cursor) is the game's own point, moved from WM_MOUSE* in interface units, with changes of 2
+// or less held (docs/HOTBAR_CURSOR.md 1) and moved by the game to menu items: in the owner's 18 Dec log ImGui saw four
+// presses at the same point while the pointer went to the list, so each press reopened it. The game presents with
+// Present(NULL, NULL, 0, NULL) (CDx::Present, tree/src/CDx.cpp:288), and a NULL destination rectangle fills the whole
+// client area (the D3D8 SDK's IDirect3DDevice8::Present), so a client pixel times (target size / client size) is the
+// target pixel. 0 when the pointer is outside the client area or a call fails.
+extern "C" int xiimgui_system_cursor(void *window, float width, float height, float *x, float *y) {
+  POINT p; RECT r;
+  if (!window || !GetCursorPos(&p) || !ScreenToClient((HWND)window, &p) || !GetClientRect((HWND)window, &r)) return 0;
+  int cw = r.right - r.left, ch = r.bottom - r.top;
+  if (cw <= 0 || ch <= 0 || p.x < 0 || p.y < 0 || p.x >= cw || p.y >= ch) return 0;
+  *x = (float)p.x * width / (float)cw; *y = (float)p.y * height / (float)ch;
+  return 1;
+}
+extern "C" void xiimgui_new_frame_f(float width, float height, int have_cursor, float cx, float cy, int focus);
 extern "C" int xiimgui_window_focused(void *window) { return window && GetForegroundWindow() == (HWND)window; }
 extern "C" int xiimgui_wants_mouse(void) { return g_ready && ImGui::GetIO().WantCaptureMouse; }
 extern "C" int xiimgui_wants_keyboard(void) { return g_ready && ImGui::GetIO().WantCaptureKeyboard; }
+extern "C" int xiimgui_wants_text(void) { return g_ready && ImGui::GetIO().WantTextInput; }
 
 static ImGuiKey vk_key(WPARAM vk) {
   switch (vk) {

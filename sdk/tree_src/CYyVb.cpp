@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x1003B420
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a CYyVb object's vtable and its field at offset 8. (naming round 062_CYyVb, medium confidence)
 bits32 __thiscall CYyVb::Init(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CYyVb_GetRuntimeClass_1032AAE0;
@@ -14,6 +15,7 @@ bits32 __thiscall CYyVb::Init(void * self)
 
 // FUNCTION: FFXIMAIN 0x1003B430
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys a CYyVb object and frees its storage when the delete flag is set. (naming round 062_CYyVb, medium confidence)
 XI_API void * __thiscall CYyVb_ScalarDelete(void * self_, bits32 arg2)
 {
   orig::CYyVb_Destroy(self_);
@@ -25,6 +27,7 @@ XI_API void * __thiscall CYyVb_ScalarDelete(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1003B450
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores CYyVb vtable, links it (sub_1003B4D0), and records size, FVF, usage, pool, in-use state 3 and the D3D VB pointer. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void * __thiscall CYyVb::Constructor(void * self, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6)
 {
   *(uint8_t ***)self = &ptr_to_CYyVb_GetRuntimeClass_1032AAE0;
@@ -41,6 +44,7 @@ void * __thiscall CYyVb::Constructor(void * self, bits32 arg2, bits32 arg3, bits
 
 // FUNCTION: FFXIMAIN 0x1003B4A0
 // GATE: PASS -- 100 trials, 100 returned normally, 80 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases a CYyVb object's resources and unlinks it from the vertex buffer list. (naming round 062_CYyVb, medium confidence)
 void __thiscall CYyVb::Destroy(void * self)
 {
   int *p1;

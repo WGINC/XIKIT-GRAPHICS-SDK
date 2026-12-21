@@ -39,6 +39,7 @@ bits32 __thiscall XiModelActor::CopyRectFromSlot(void * self, bits32 arg2, bits3
 
 // FUNCTION: FFXIMAIN 0x100C4B50
 // GATE: PASS -- 100 trials, 100 returned normally, 400 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the actor's world matrix from its rotation and translation. (naming round 080_unit_100C4410, medium confidence)
 bits32 __thiscall XiModelActor::BuildWorldMatrix(void * self, bits32 arg2, void * arg3)
 {
   int i1;
@@ -60,6 +61,7 @@ bits32 __thiscall XiModelActor::BuildWorldMatrix(void * self, bits32 arg2, void 
 
 // FUNCTION: FFXIMAIN 0x100C4C20
 // GATE: PASS -- 100 trials, 100 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the model actor's world matrix from its angles and position and draws its model through ModelActor_Draw, after an optional frame delay. (naming round r5_002_frame, medium confidence)
 bits32 __thiscall XiModelActor::BuildMatrixAndDraw(void * self)
 {
   void *obj1;
@@ -88,7 +90,7 @@ bits32 __thiscall XiModelActor::BuildMatrixAndDraw(void * self)
     orig::Mat4_PostRotateX_v1(obj1,*p2);
     orig::Mat4_SetTranslation_v2(obj1,p1);
     if (*(int *)((int)self + 0x774) == 0) {
-      u1 = orig::ModelActor_Draw_as_v0(g_pZoneMap,(int)self + 0x5c8,*(uint32_t *)((int)self + 0x770),
+      u1 = orig::ModelActor_Draw(g_pZoneMap,(int)self + 0x5c8,*(uint32_t *)((int)self + 0x770),
                            *(uint32_t *)((int)self + 0x770));
       return u1;
     }

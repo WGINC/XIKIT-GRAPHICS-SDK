@@ -153,7 +153,7 @@ XI_API int * __cdecl sqsdAniso_BakeOntoShape(int arg1, int * arg2)
     *(bits32 *)(i1 + 100) = u1;
     orig::SqgxDlist_CreateContextList();
     orig::sqDrawableDraw_v1((int)arg2);
-    p1 = orig::sqgxDlistEnd_as_v0();
+    p1 = orig::sqgxDlistEnd();
     orig::Sqgx_ResetCounter();
     *(bits32 *)(i1 + 100) = u2;
     p2 =(int*)(orig::SqshDispList_Create());

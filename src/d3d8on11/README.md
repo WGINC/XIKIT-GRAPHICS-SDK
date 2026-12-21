@@ -145,10 +145,23 @@ exec_batch.
   the log (every 600 Presents) counts the merged draws and the draws they took in.
 - Tests: every scene with it equals the scene without it, in each mode, with 4 MB slot arenas and with 512-byte ones that fill and start again.
 
+**UP merging (`up_merge=1`; 14 Dec, Prishe build plan 6.4; off by default until it is measured in the game).**
+- Why: the game draws text a glyph at a time (Font_DrawGlyphQuad: one four-vertex strip by DrawPrimitiveUP each) and
+  UI quads one by one; 582 of its 598 glyph draws a frame repeat the state (ROADMAP P2.2). draw_merge takes indexed
+  buffer draws only.
+- What merges: consecutive DrawPrimitiveUP triangle lists and strips, solid fill, whose packets are equal in all but
+  their vertices, up to 64 KB of vertices. A strip becomes a list, its odd triangles wound (i, i+2, i+1) as D3D8 flips
+  them; each triangle keeps vertex i first, the vertex flat shading takes. Fans are not merged.
+- How: the device holds the draws and sends them as one list draw before the next draw that differs, and before any
+  other record (`Link::pre`), so the executor sees the records in the game's order. Both executors need no change.
+- `up merge totals` in the log at release: the UP draws taken and the draws they were sent as.
+- Tests: every scene with it equals the scene without it, in each mode and on Direct3D 12 (t8: 138 UP draws sent as 97).
+- Not done: merging at the source (the menus' path to the draw functions is not known: ROADMAP P2 "Not known").
+
 **Delta draws (`draw_delta=1`; 11 Nov; off by default until it is measured in the game).**
-- A draw packet is 3,200 bytes, built from the device's state at every draw (2.2-2.4 us of the game's thread each in
+- A draw packet is 3,332 bytes (since 6.2's pixel programs), built from the device's state at every draw (2.2-2.4 us of the game's thread each in
   the owner's run of 16 Nov).
-- `sgen` counts every device call that can change what the packet's first 3,024 bytes are built from: the 28 methods
+- `sgen` counts every device call that can change what the packet's first 3,156 bytes are built from: the 28 methods
   that write the state, the state blocks, the targets or the vertex shader table. The stream sources and the index
   buffer are in the last 176 bytes.
 - A buffer draw (not a fan, not ...UP) made with `sgen` as it was at the last full packet sends only those 176 bytes
@@ -517,14 +530,77 @@ default; `d3d8on11.ini`, or D8ON11_REFUSE_TOO_LARGE) it is refused with D3DERR_I
 documented; INVALIDCALL is the documented CreateTexture failure for a bad argument. With 0, it is answered D3D_OK, as
 before 1 Dec, and the executor's CreateTexture2D fails. The owner's log had a request for 8388608x1 A8R8G8B8.
 
+Full screen (15 Dec, build plan 6.3): Direct3D 8's full screen changes the display mode to the back buffer's size; this
+device renders through a windowed DXGI swap chain. With `fullscreen=borderless` (the default; `d3d8on11.ini`, or
+D8ON11_FULLSCREEN), a device made or Reset with Windowed FALSE makes its window cover its monitor (styles that draw a
+frame taken off) and DXGI stretches the back buffer to it; no display mode change, so Alt+Tab loses no device. The
+game in window mode 0 (its full screen) makes a WS_POPUP|WS_VISIBLE, WS_EX_TOPMOST window of the configured size at
+0,0 and never moves or sizes it again in that mode (App_CreateMainWindow 0x100165B0; its one MoveWindow, 0x10016C36,
+and its WM_WINDOWPOSCHANGING branch, 0x1001691C, are skipped in mode 0). With the game's hardware-mouse option its
+window procedure takes WM_MOUSE* client pixels as back-buffer pixels (0x100016C0, the branch at 0x10001907), so the
+window's mouse messages (not the wheel's, which carry screen pixels) are scaled from the client size to the back
+buffer's when they differ; without that option the game reads DirectInput's relative mouse (docs/INPUT.md 2). A back
+buffer whose shape is not the monitor's is stretched out of shape: set the game's resolution to the monitor's to avoid
+it. `fullscreen=mode` (exclusive, as Direct3D 8's own): the display mode of the window's monitor is changed to the back
+buffer's size (ChangeDisplaySettingsExA, CDS_FULLSCREEN; FullScreen_RefreshRateInHz when not 0), so nothing is
+stretched; the desktop's mode is put back when the game loses the foreground (WM_ACTIVATEAPP), changed again when it
+has it back, and put back when the device is released (and by Windows when the process ends). It is done on the game's
+thread, not by DXGI's SetFullscreenState, which would send the window messages from the executor's thread while the
+game's thread may wait on it. The device is never lost. A mode the display refuses is logged and the window is then as
+with `borderless`. In mode 0 the game's main loop calls App_ForceForegroundWindow every frame (NAMES.md); how that and
+Alt+Tab work together on Windows is not checked. `fullscreen=window`: the window is left as the
+game made it (before 15 Dec). t8's `fullscreen` checks the window's
+size and the mouse scaling under Wine; the picture and the game itself are not checked on Windows yet.
+
+The chain mode (15 Dec, docs/LINUX_DXVK.md): `chain=` in `d3d8on11.ini` (`dxvk=` in gobbiefix.ini; D8ON11_CHAIN). With
+the chain, Direct3DCreate8 hands the game the Direct3D 8 of `d3d8_before_kit.dll` (the d3d8.dll set aside: DXVK's on
+Linux, dgVoodoo's on Windows) and still loads the kit, so speedfix and the mods run on top of it. `auto` (the default)
+chains only under Wine (ntdll's `wine_get_version`) when that DLL's version resource says CompanyName "DXVK" (DXVK
+2.4, 2.7.1, 3.0 and 3.2.1's x32 d3d8.dll all do); `1` chains whenever the file is there; `0` never. It is loaded with
+LOAD_WITH_ALTERED_SEARCH_PATH. DXVK's d3d8 imports d3d9.dll and works only with DXVK's: when the d3d9 loaded is not
+DXVK's (under Wine without a d3d9 override, Wine's own is loaded even with DXVK's beside it), the chain declines and
+d3d8on11 draws, logged (without that check DXVK 2.7.1's d3d8 read address 0 at its +0xED02). A chained DLL whose
+Direct3DCreate8 returns NULL turns the chain off and d3d8on11 draws; the chained object is made before the kit loads, so
+the mods see the final mode. While chained, `D8ON11_Mode` answers 1, D8ON11_LockDoNotWait answers 0, and the other
+exports find no device of this DLL: speedfix (`sf_d8on11`) and `xikit_render_load` stand d3d8on11's levers down.
+Checked here (Wine 9.0, lavapipe; test_d3d8on11.py, DXVK_X32 naming a DXVK x32 folder): DXVK 2.7.1's d3d8 draws t8 basic
+through the chain (29 checks pass; 3 differ, DXVK's own: the copy from a render target into a managed texture, twice,
+and tweening); without the d3d9 override the chain declines and d3d8on11's basic is ALL OK; a stand-in returning NULL
+falls back. **A limit:** a DXVK that cannot start on the machine may end the process inside its own Direct3DCreate8:
+DXVK 3.2.1 here ("No adapters found ... A Vulkan 1.3 capable setup is required", then std::terminate); `dxvk=0` is the
+way back. Mode A (d3d8on11 on DXVK's d3d11) did not run here: DXVK 2.7.1's dxgi faults (a division by zero in its 64-bit
+divide helper, dxgi.dll+0x10E293) and 3.2.1 does not start; on a real desktop: not known.
+
 Known gaps, each logged when hit:
-- full screen (renders windowed);
+- full screen through DXGI's own exclusive mode (SetFullscreenState): a display mode change is made instead (`fullscreen=mode`, above);
 - palettized texture formats (the palettes themselves are kept and read back; the game creates no palettized texture);
-- textures in a block format whose top level is not whole 4x4 blocks: D3D11 wants whole blocks; behaviour to be
-  checked;
+- textures in a block format whose top level is not whole 4x4 blocks: D3D11 wants whole blocks, so DXT1/3/5 ones are
+  held on the GPU as A8R8G8B8, each level decoded on the CPU when sent (6.3, t8's `dxt_odd`); a GPU copy to or from
+  one is refused, and DXT2/DXT4 ones are created as they are (both logged);
 - caps: the device answers with dgVoodoo's own D3DCAPS8 from the owner's machine (probe8's caps.raw, 13 Oct;
   data/dgvoodoo_caps8.json), so the game takes the paths it takes there. They promise features not implemented here
-  yet (vertex blending, the game's own shaders); those are logged when used.
+  yet (vertex blending, the game's pixel shader); those are logged when used.
+- vertex shader programs (6.2, 15 Dec; `d8_vsh.cpp`): vs.1.0 and vs.1.1 tokens become HLSL statements, wrapped by
+  the executor (`gen_vs` with `VSKey.prog`; both executors) around the declaration's inputs and the fixed-function
+  pipeline's pixel side. Translated: mov add sub mad mul dp3 dp4 min max slt sge rcp rsq and the m4x4 m4x3 m3x4 m3x3
+  m3x2 macros (all the game's five programs use, FORMATS.md 9), negated sources and swizzles; rcp and rsq only with a
+  replicate swizzle. Refused, named in the log, the draws skipped: a0 and relative addressing, exp log lit dst frc
+  expp logp, other source modifiers, constants past c111 (a draw packet carries c0..c111; SetVertexShaderConstant
+  keeps c0..c255, the caps' 256). Not done: constants in a declaration (D3DVSD_CONST; logged, not loaded: the game's
+  declarations carry none), the texture transform after a program (logged). t8's `vs_program` draws four programs with every
+  translated instruction and equals Wine's d3d8 (direct, thread, remote, Direct3D 12). Test aid:
+  `D8ON11_TEST_DUMP_VSPROG=1` writes each program's shader to vsprog_<n>.hlsl, and compiles vsprog_<n>.override.hlsl
+  instead when there is one.
+- pixel shader programs (6.2, 15 Dec; `d8_vsh.cpp` psh_translate): ps.1.0 and ps.1.1 become HLSL, wrapped by the
+  executor (`gen_ps_prog` with `PSKey.prog`; both executors) and followed by the alpha test and fog as for the fixed
+  pipeline. Translated: tex, texcoord, mov add sub mul mad lrp dp3; the source modifiers bias, bias-negate, sign (bx2),
+  sign-negate, complement and negate; the result shifts x2 x4 x8 d2 d4 d8 and _sat; registers r0-r1, t0-t3, v0-v1,
+  c0-c7 (SetPixelShaderConstant). Refused, named in the log, the draws skipped: co-issued instructions and every
+  other instruction. A stage with no texture reads (0,0,0,1) in tex: our choice, not taken from a reference. Without a
+  texture transform, a coordinate set's missing components are now D3DVSD_REG's expansion ((v,0,0,1), (u,v,0,1),
+  (u,v,w,1), DirectX 8.1), which texcoord reads whole; with a transform the earlier provisional form stays. t8's
+  `ps_program` draws two programs (the left with the instruction forms of the game's ps.1.1 program, the right with
+  the rest) and equals Wine's d3d8 (direct, thread, remote, Direct3D 12; 0 pixels over 8).
 
 ## Checked against Microsoft's documentation
 
@@ -561,7 +637,7 @@ Checked, area by area:
   and D3DSBT_ALL there omits the index buffer, which the runtime captures (changed twice: ALL first held the index
   buffer, then followed the documentation and dropped it; now it holds it again, as the runtime does, and takes
   neither D3DRS_ZVISIBLE nor D3DRS_DEBUGMONITORTOKEN). Shader constants are in all three on the runtime; ours keeps
-  none (SetVertexShaderConstant is not implemented). Recorded blocks record the methods the reference lists.
+  the vertex and pixel shader constants in all three (since 6.2). Recorded blocks record the methods the reference lists.
 - Palettes: SetPaletteEntries / SetCurrentTexturePalette as the reference (they failed before; the game calls both).
 - CopyRects: fails as the reference lists (the same surface, formats that differ, depth formats, a rectangle not
   inside both surfaces; changed: none of these was checked). A copy into a texture level also updates the copy the

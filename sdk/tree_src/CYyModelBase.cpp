@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x100250F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates the part table for a model from its resource header counts. (naming round 261_unit_100250C0, medium confidence)
 bits32 __thiscall CYyModelBase::AllocParts(void * self, int arg2)
 {
   int i1;
@@ -30,6 +31,7 @@ char ** __cdecl CYyModelBase::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10029D30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the model base object and sets its vtable and defaults. (naming round 192_CYyModelBase, medium confidence)
 void * __thiscall CYyModelBase::Construct(void * self)
 {
   int i1;
@@ -69,6 +71,7 @@ int * CYyModelBase::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x10029DD0
 // GATE: PASS -- 100 trials, 99 returned normally, 152 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: CYyModelBase destructor: sets vtable, releases its resource, deletes owned objects at +4 and +0x20, destroys two 7-element member arrays and the list at +8. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CYyModelBase::Destructor(void * self)
 {
   int *p1;
@@ -109,6 +112,7 @@ void __thiscall CYyModelBase::Destructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x10029E50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a resource handle at +0xC, refreshes the list at +8 and rebuilds the model. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CYyModelBase::SetResourceAndRebuild(void * self, bits32 arg2)
 {
   *(uint32_t *)((int)self + 0xc) = arg2;
@@ -119,6 +123,7 @@ void __thiscall CYyModelBase::SetResourceAndRebuild(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10029E70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the address of the part list at this+0x20. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int __thiscall CYyModelBase::GetPartList(void * self)
 {
   return (int)self + 0x20;
@@ -126,6 +131,7 @@ int __thiscall CYyModelBase::GetPartList(void * self)
 
 // FUNCTION: FFXIMAIN 0x10029F70
 // GATE: PASS -- 100 trials, 56 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 56
+// SUMMARY: Creates a model part for a resource handle (60-byte CYyModelDt for type 0, 456-byte object for type 1), links it into the model and rebuilds. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 * __thiscall CYyModelBase::AddPartFromResource(void * self, bits32 * arg2)
 {
   int i1;
@@ -192,6 +198,7 @@ void __thiscall CYyModelBase::RefreshParts(void * self)
 
 // FUNCTION: FFXIMAIN 0x1002A3B0
 // GATE: PASS -- 100 trials, 79 returned normally, 984 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 79
+// SUMMARY: Draws all model parts with scene lighting: sets ambient and up to N lights from the light table, ensures per-part dynamic vertex buffers, calls each part's draw method, then disables lights 0-3. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int CYyModelBase::DrawLit(int arg1, int arg2, int arg3)
 {
   int self = reinterpret_cast<int>(this);  // byte-exact view for the rest
@@ -369,6 +376,7 @@ int CYyModelBase::DrawLit(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1002A700
 // GATE: PASS -- 100 trials, 87 returned normally, 282 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 87
+// SUMMARY: Calls vtable slot 0x20 of every part of the model base, passing the model, the base, a value and two shared counters. (naming round r5_002_frame, medium confidence)
 bits32 __thiscall CYyModelBase::CallPartsSlot20(void * self, bits32 arg2, bits32 arg3)
 {
   int *obj1;
@@ -422,6 +430,7 @@ int __thiscall CYyModelBase::FindPartIndex(void * self, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x100342A0
 // GATE: PASS -- 100 trials, 64 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 64
+// SUMMARY: Allocates the matrix buffers for a model's resource. (naming round 271_unit_100342A0, medium confidence)
 void __thiscall CYyModelBase::AllocMatrixBuffers(void * self)
 {
   int i1;

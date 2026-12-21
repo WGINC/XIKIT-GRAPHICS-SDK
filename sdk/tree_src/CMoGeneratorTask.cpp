@@ -75,6 +75,7 @@ bits32 __thiscall CMoGeneratorTask::RunGeneratorAndFinish(void * self)
 
 // FUNCTION: FFXIMAIN 0x10054460
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns CMoGeneratorClone's class descriptor. (naming round r9_009_CMoGeneratorTask, high confidence)
 int CMoGeneratorTask::Slot11GetCloneRuntimeClass()
 {
   return (int)orig::CMoGeneratorClone_GetRuntimeClass();
@@ -82,6 +83,7 @@ int CMoGeneratorTask::Slot11GetCloneRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10054470
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the CMoGeneratorClone this is a member of. (naming round r9_009_CMoGeneratorTask, high confidence)
 int CMoGeneratorTask::Slot12DeleteClone(int arg1)
 {
   Vt_1032B680 * self = reinterpret_cast<Vt_1032B680 *>(this);  // byte-exact view for the rest

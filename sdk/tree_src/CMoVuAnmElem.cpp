@@ -12,6 +12,7 @@ char ** __cdecl CMoVuAnmElem::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x1003EF80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 8, the kind this element class answers to. (naming round r7_037_CMoVuAnmElem, medium confidence)
 BOOL CMoVuAnmElem::IsKind8(int arg1)
 {
   return arg1 == 8;
@@ -19,6 +20,7 @@ BOOL CMoVuAnmElem::IsKind8(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1003EF90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 8: calls the object's slot 10. (naming round r8_009_CMoVuAnmElem, high confidence)
 int CMoVuAnmElem::Slot8CallSlot10()
 {
   return ((int (__thiscall *)(CMoVuAnmElem *))(*(CMoTask_vtbl * *)&this->vftable)[1].vf10_CMoTask_vf010)(this);
@@ -36,6 +38,7 @@ void * CMoVuAnmElem::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x10052CD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a VU animation element with its type id. (naming round 183_CMoVuAnmElem, medium confidence)
 uint64_t __thiscall CMoVuAnmElem::Construct(void * self)
 {
   uint64_t u1;

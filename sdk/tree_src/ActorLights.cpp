@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x100CB4E0
 // GATE: PASS -- 100 trials, 99 returned normally, 547 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Picks up to 4 of the actor's 5 candidate lights. It ranks point lights by 1/(dist^2*atten) and blends directional lights toward their targets, then copies the chosen D3DLIGHT8 records into g_lightTable. Point lights are converted to directional lights pointing from the light to the actor and scaled by their weight. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Actor_SelectNearestLights(void *self_)
 {
   uint8_t *p1;
@@ -316,7 +317,7 @@ XI_API int __thiscall Actor_SelectNearestLights(void *self_)
   }
   i13 = (*(int (__thiscall **)(void *))(*(uint32_t *)self_ + 392))(self_);
   orig::XiZone_GetFog(g_pXiZone, &frame.Value, (float *)&frame.u4, (float *)&frame.u3, i10, i13);
-  p11 = (void *)orig::TargetMenu_GetCachedUnlessFlag21_as_v0(g_pTargetMng);
+  p11 = (void *)orig::TargetMenu_GetCachedUnlessFlag21_v1(g_pTargetMng);
   if ( p11 == nullptr )
     p11 = (void *)orig::ActorHandle_ResolveObject((int)XiControlActor_userControlTarget);
   if ( p11 == self_ || (*((uint32_t *)self_ + 34) & 0x200) != 0 )

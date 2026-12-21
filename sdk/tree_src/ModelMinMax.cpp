@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1026FBB0
 // GATE: PASS -- 100 trials, 62 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 62
+// SUMMARY: Computes the minimum and maximum bounds over all entries and returns 0 when any entry was found. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl ModelMinMax_ComputeMinMax(float * arg1)
 {
   uint8_t u1;

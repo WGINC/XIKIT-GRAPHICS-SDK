@@ -23,11 +23,17 @@
 #include <string.h>
 #include <math.h>
 #include <tlhelp32.h>
+#include "../../../sdk/examples/depth_of_field_hlsl.h"   /* (14 Dec) the depth-of-field mod's own shader, scene dof_pass */
 
 static IDirect3DDevice8 *d; static int fails;
 static void check(int c, const char *what) { printf("%s: %s\n", c ? "ok" : "FAIL", what); if (!c) fails++; }
 static LRESULT CALLBACK wp(HWND h, UINT m, WPARAM w, LPARAM l) { return DefWindowProcA(h, m, w, l); }
 
+static volatile int g_fs_x = -1, g_fs_y = -1;     /* t8 fullscreen: where the last mouse message arrived */
+static LRESULT CALLBACK fs_wp(HWND h, UINT m, WPARAM w, LPARAM l) {
+  if (m == WM_MOUSEMOVE || m == WM_LBUTTONDOWN) { g_fs_x = (short)LOWORD(l); g_fs_y = (short)HIWORD(l); return 0; }
+  return DefWindowProcA(h, m, w, l);
+}
 static HWND window(void) {
   WNDCLASSA wc; memset(&wc, 0, sizeof wc); wc.lpfnWndProc = wp; wc.hInstance = GetModuleHandleA(NULL); wc.lpszClassName = "t8"; RegisterClassA(&wc);
   return CreateWindowA("t8", "t8", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 0, 0, 320, 240, NULL, NULL, wc.hInstance, NULL);
@@ -488,6 +494,201 @@ static void scenes(void) {
     if (t) IDirect3DTexture8_Release(t); }
   end("dxt1_mips_fvf104");
 
+  /* (6.2, 14 Dec) vertex shader programs (vs.1.1 tokens, d3d8types.h): four programs, one per quarter, and every
+     instruction d3d8on11 translates (d8_vsh.cpp): mov add sub mad mul dp3 dp4 min max slt sge rcp rsq m4x4 m3x3, a negated
+     source, replicate swizzles, rsq of a negative number, colours past 1 and under 0 (clamped), a texture read through
+     oT0. Compared with Wine's d3d8 like any scene */
+  reset_state(); begin(0xFF000000);
+  {
+#define VDST(ty, r, m) (0x80000000u | (DWORD)(ty) | (DWORD)(r) | (DWORD)(m))
+#define VSRC(ty, r, sw) (0x80000000u | (DWORD)(ty) | (DWORD)(r) | ((DWORD)(sw) << 16))
+#define VS_NOSW 0xE4
+#define VS_X 0x00
+#define VS_Y 0x55
+#define VS_W 0xFF
+#define WALL D3DSP_WRITEMASK_ALL
+    static const DWORD decl[] = {D3DVSD_STREAM(0), D3DVSD_REG(0, D3DVSDT_FLOAT3), D3DVSD_REG(5, D3DVSDT_D3DCOLOR), D3DVSD_REG(7, D3DVSDT_FLOAT2), D3DVSD_END()};
+    /* every program begins: m4x4 oPos, v0, c0 */
+#define VPOS D3DSIO_M4x4, VDST(D3DSPR_RASTOUT, 0, WALL), VSRC(D3DSPR_INPUT, 0, VS_NOSW), VSRC(D3DSPR_CONST, 0, VS_NOSW)
+    /* A: mul r1, v5, c4; add r1, r1, -c5; mad r3, r1, c4.x, c5; sub r2, c6, r1; mov oD0, r3 (past 1); mov oD0.w, r2.w */
+    static const DWORD pa[] = {D3DVS_VERSION(1, 1), VPOS,
+      D3DSIO_MUL, VDST(D3DSPR_TEMP, 1, WALL), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 4, VS_NOSW),
+      D3DSIO_ADD, VDST(D3DSPR_TEMP, 1, WALL), VSRC(D3DSPR_TEMP, 1, VS_NOSW), VSRC(D3DSPR_CONST, 5, VS_NOSW) | D3DSPSM_NEG,
+      D3DSIO_MAD, VDST(D3DSPR_TEMP, 3, WALL), VSRC(D3DSPR_TEMP, 1, VS_NOSW), VSRC(D3DSPR_CONST, 4, VS_X), VSRC(D3DSPR_CONST, 5, VS_NOSW),
+      D3DSIO_SUB, VDST(D3DSPR_TEMP, 2, WALL), VSRC(D3DSPR_CONST, 6, VS_NOSW), VSRC(D3DSPR_TEMP, 1, VS_NOSW),
+      D3DSIO_MOV, VDST(D3DSPR_ATTROUT, 0, WALL), VSRC(D3DSPR_TEMP, 3, VS_NOSW),
+      D3DSIO_MOV, VDST(D3DSPR_ATTROUT, 0, D3DSP_WRITEMASK_3), VSRC(D3DSPR_TEMP, 2, VS_NOSW),
+      D3DVS_END()};
+    /* B: dp3 r4.x, v5, c7; dp4 r4.y, v5, c7; rsq r4.z, c8.x (-4); rcp r4.w, c8.y (4); m3x3 r5.xyz, v5, c9;
+       mul oD0, r4, c10; mov oD0.w, c6.w; add oD0.z, r5.x, -c6.z (under 0 where r5.x < 1) */
+    static const DWORD pb[] = {D3DVS_VERSION(1, 1), VPOS,
+      D3DSIO_DP3, VDST(D3DSPR_TEMP, 4, D3DSP_WRITEMASK_0), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 7, VS_NOSW),
+      D3DSIO_DP4, VDST(D3DSPR_TEMP, 4, D3DSP_WRITEMASK_1), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 7, VS_NOSW),
+      D3DSIO_RSQ, VDST(D3DSPR_TEMP, 4, D3DSP_WRITEMASK_2), VSRC(D3DSPR_CONST, 8, VS_X),
+      D3DSIO_RCP, VDST(D3DSPR_TEMP, 4, D3DSP_WRITEMASK_3), VSRC(D3DSPR_CONST, 8, VS_Y),
+      D3DSIO_M3x3, VDST(D3DSPR_TEMP, 5, D3DSP_WRITEMASK_0 | D3DSP_WRITEMASK_1 | D3DSP_WRITEMASK_2), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 9, VS_NOSW),
+      D3DSIO_MUL, VDST(D3DSPR_ATTROUT, 0, WALL), VSRC(D3DSPR_TEMP, 4, VS_NOSW), VSRC(D3DSPR_CONST, 12, VS_NOSW),
+      D3DSIO_MOV, VDST(D3DSPR_ATTROUT, 0, D3DSP_WRITEMASK_3), VSRC(D3DSPR_CONST, 6, VS_W),
+      D3DSIO_ADD, VDST(D3DSPR_ATTROUT, 0, D3DSP_WRITEMASK_2), VSRC(D3DSPR_TEMP, 5, VS_X), VSRC(D3DSPR_CONST, 6, VS_NOSW) | D3DSPSM_NEG,
+      D3DVS_END()};
+    /* C: slt r6, v5, c13; sge r7, v5, c13; min r8, v5, c13; max r9, v5, c13; mad oD0, r6, r8, r7 * r9 as mul+add */
+    static const DWORD pc[] = {D3DVS_VERSION(1, 1), VPOS,
+      D3DSIO_SLT, VDST(D3DSPR_TEMP, 6, WALL), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 13, VS_NOSW),
+      D3DSIO_SGE, VDST(D3DSPR_TEMP, 7, WALL), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 13, VS_NOSW),
+      D3DSIO_MIN, VDST(D3DSPR_TEMP, 8, WALL), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 13, VS_NOSW),
+      D3DSIO_MAX, VDST(D3DSPR_TEMP, 9, WALL), VSRC(D3DSPR_INPUT, 5, VS_NOSW), VSRC(D3DSPR_CONST, 13, VS_NOSW),
+      D3DSIO_MUL, VDST(D3DSPR_TEMP, 10, WALL), VSRC(D3DSPR_TEMP, 7, VS_NOSW), VSRC(D3DSPR_TEMP, 9, VS_NOSW),
+      D3DSIO_MAD, VDST(D3DSPR_ATTROUT, 0, WALL), VSRC(D3DSPR_TEMP, 6, VS_NOSW), VSRC(D3DSPR_TEMP, 8, VS_NOSW), VSRC(D3DSPR_TEMP, 10, VS_NOSW),
+      D3DVS_END()};
+    /* D: mov oT0, v7; mov oD0, c6 (white) -- the texture, modulated */
+    static const DWORD pd[] = {D3DVS_VERSION(1, 1), VPOS,
+      D3DSIO_MOV, VDST(D3DSPR_TEXCRDOUT, 0, WALL), VSRC(D3DSPR_INPUT, 7, VS_NOSW),
+      D3DSIO_MOV, VDST(D3DSPR_ATTROUT, 0, WALL), VSRC(D3DSPR_CONST, 6, VS_NOSW),
+      D3DVS_END()};
+    const DWORD *progs[4] = {pa, pb, pc, pd}; DWORD hs[4] = {0, 0, 0, 0}; HRESULT hr[4];
+    for (int k = 0; k < 4; k++) hr[k] = IDirect3DDevice8_CreateVertexShader(d, decl, progs[k], &hs[k], 0);
+    printf("vs_program create %08lx %08lx %08lx %08lx\n", (unsigned long)hr[0], (unsigned long)hr[1], (unsigned long)hr[2], (unsigned long)hr[3]);
+    static const float cst[14][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1},
+      {2.5f, 0.5f, 1.5f, 1}, {0.25f, -0.1f, 0.3f, 0}, {1, 1, 1, 1}, {0.3f, 0.6f, 0.1f, 0.5f}, {-4, 4, 0, 0},
+      {0.2f, 0.7f, 0.1f, 0}, {0.5f, 0.2f, 0.3f, 0}, {0.1f, 0.1f, 0.8f, 0}, {1.6f, 1.2f, 1.0f, 1}, {0.5f, 0.4f, 0.6f, 0.5f}};
+    HRESULT hc = IDirect3DDevice8_SetVertexShaderConstant(d, 0, cst, 14);
+    float back[4] = {0, 0, 0, 0}; IDirect3DDevice8_GetVertexShaderConstant(d, 7, back, 1);
+    printf("vs_program constants %08lx, c7 read back %s\n", (unsigned long)hc, back[1] == 0.6f ? "as set" : "differs");
+    IDirect3DTexture8 *tx = NULL;
+    IDirect3DDevice8_CreateTexture(d, 4, 4, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &tx);
+    if (tx) { D3DLOCKED_RECT lr; IDirect3DTexture8_LockRect(tx, 0, &lr, NULL, 0);
+      for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) ((DWORD *)((BYTE *)lr.pBits + y * lr.Pitch))[x] = 0xFF000000u | (x * 0x50u << 16) | (y * 0x50u << 8) | ((x ^ y) * 0x40u);
+      IDirect3DTexture8_UnlockRect(tx, 0); }
+    IDirect3DDevice8_SetRenderState(d, D3DRS_CULLMODE, D3DCULL_NONE); IDirect3DDevice8_SetRenderState(d, D3DRS_ZENABLE, FALSE);
+    IDirect3DDevice8_SetRenderState(d, D3DRS_LIGHTING, FALSE);
+    IDirect3DDevice8_SetTextureStageState(d, 0, D3DTSS_MAGFILTER, D3DTEXF_POINT); IDirect3DDevice8_SetTextureStageState(d, 0, D3DTSS_MINFILTER, D3DTEXF_POINT);
+    struct { float x, y, z; DWORD c; float u, v; } q[4];
+    static const float qx[4] = {-1, 0.03f, -1, 0.03f}, qy[4] = {1, 1, -0.03f, -0.03f};
+    static const DWORD qc[4] = {0xFFFF2010, 0xFF10FF80, 0xFF2040FF, 0xFFC0C0C0};
+    for (int k = 0; k < 4; k++) {
+      if (!hs[k]) continue;
+      IDirect3DDevice8_SetVertexShader(d, hs[k]);
+      IDirect3DDevice8_SetTexture(d, 0, k == 3 ? (IDirect3DBaseTexture8 *)tx : NULL);
+      for (int j = 0; j < 4; j++) { q[j].x = qx[k] + ((j & 1) ? 0.97f : 0); q[j].y = qy[k] - ((j & 2) ? 0.97f : 0); q[j].z = 0.5f;
+        q[j].c = qc[j]; q[j].u = (j & 1) ? 1.0f : 0.0f; q[j].v = (j & 2) ? 1.0f : 0.0f; }
+      IDirect3DDevice8_DrawPrimitiveUP(d, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
+    }
+    IDirect3DDevice8_SetTexture(d, 0, NULL);
+    IDirect3DDevice8_SetVertexShader(d, D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+    for (int k = 0; k < 4; k++) if (hs[k]) IDirect3DDevice8_DeleteVertexShader(d, hs[k]);
+    if (tx) IDirect3DTexture8_Release(tx);
+  }
+  end("vs_program");
+
+  /* (6.2, 15 Dec) pixel shader programs (ps.1.1 tokens, d3d8types.h): at the left the instruction forms the game's one
+     program uses (tex, texcoord, dp3_sat with _bx2, mad, mul_x2, mul_x4 to .a from .a; docs/FORMATS.md 9), at the right
+     the rest d3d8on11 translates (bias, complement, negation, bx2 negated, d2, lrp, _sat, constants, v1). Pre-transformed
+     vertices with a diffuse and a specular colour and four coordinate sets (sets 2 and 3 run past 1: texcoord clamps).
+     Compared with Wine's d3d8 like any scene */
+  reset_state(); begin(0xFF000000);
+  {
+#define PDST(ty, r, m) (0x80000000u | (DWORD)(ty) | (DWORD)(r) | (DWORD)(m))
+#define PSRC(ty, r, sw) (0x80000000u | (DWORD)(ty) | (DWORD)(r) | ((DWORD)(sw) << 16))
+#define PX2 (1u << D3DSP_DSTSHIFT_SHIFT)
+#define PX4 (2u << D3DSP_DSTSHIFT_SHIFT)
+#define PD2 (15u << D3DSP_DSTSHIFT_SHIFT)
+    static const DWORD pa[] = {D3DPS_VERSION(1, 1),
+      D3DSIO_TEX, PDST(D3DSPR_TEXTURE, 0, WALL), D3DSIO_TEX, PDST(D3DSPR_TEXTURE, 1, WALL),
+      D3DSIO_TEXCOORD, PDST(D3DSPR_TEXTURE, 2, WALL), D3DSIO_TEXCOORD, PDST(D3DSPR_TEXTURE, 3, WALL),
+      D3DSIO_DP3, PDST(D3DSPR_TEMP, 0, WALL) | D3DSPDM_SATURATE, PSRC(D3DSPR_TEXTURE, 2, VS_NOSW) | D3DSPSM_SIGN, PSRC(D3DSPR_INPUT, 0, VS_NOSW) | D3DSPSM_SIGN,
+      D3DSIO_MAD, PDST(D3DSPR_TEMP, 0, WALL), PSRC(D3DSPR_TEMP, 0, VS_NOSW), PSRC(D3DSPR_TEXTURE, 0, VS_NOSW), PSRC(D3DSPR_TEXTURE, 3, VS_NOSW),
+      D3DSIO_MUL, PDST(D3DSPR_TEMP, 0, WALL) | PX2, PSRC(D3DSPR_TEMP, 0, VS_NOSW), PSRC(D3DSPR_TEXTURE, 1, VS_NOSW),
+      D3DSIO_MUL, PDST(D3DSPR_TEMP, 0, D3DSP_WRITEMASK_3) | PX4, PSRC(D3DSPR_INPUT, 0, VS_W), PSRC(D3DSPR_TEXTURE, 0, VS_W),
+      D3DPS_END()};
+    static const DWORD pb[] = {D3DPS_VERSION(1, 1),
+      D3DSIO_TEX, PDST(D3DSPR_TEXTURE, 0, WALL), D3DSIO_TEX, PDST(D3DSPR_TEXTURE, 1, WALL),
+      D3DSIO_ADD, PDST(D3DSPR_TEMP, 0, WALL), PSRC(D3DSPR_INPUT, 0, VS_NOSW) | D3DSPSM_BIAS, PSRC(D3DSPR_CONST, 0, VS_NOSW),
+      D3DSIO_SUB, PDST(D3DSPR_TEMP, 1, WALL), PSRC(D3DSPR_TEXTURE, 0, VS_NOSW), PSRC(D3DSPR_CONST, 1, VS_NOSW) | D3DSPSM_NEG,
+      D3DSIO_LRP, PDST(D3DSPR_TEMP, 0, WALL), PSRC(D3DSPR_CONST, 2, VS_NOSW), PSRC(D3DSPR_TEMP, 0, VS_NOSW), PSRC(D3DSPR_TEMP, 1, VS_NOSW),
+      D3DSIO_MUL, PDST(D3DSPR_TEMP, 1, WALL) | PD2, PSRC(D3DSPR_INPUT, 1, VS_NOSW), PSRC(D3DSPR_TEXTURE, 1, VS_NOSW) | D3DSPSM_COMP,
+      D3DSIO_ADD, PDST(D3DSPR_TEMP, 0, WALL) | D3DSPDM_SATURATE, PSRC(D3DSPR_TEMP, 0, VS_NOSW), PSRC(D3DSPR_TEMP, 1, VS_NOSW) | D3DSPSM_SIGNNEG,
+      D3DSIO_MOV, PDST(D3DSPR_TEMP, 0, D3DSP_WRITEMASK_3), PSRC(D3DSPR_TEXTURE, 1, VS_W) | D3DSPSM_COMP,
+      D3DPS_END()};
+    DWORD ph[2] = {0, 0}; HRESULT hr[2];
+    hr[0] = IDirect3DDevice8_CreatePixelShader(d, pa, &ph[0]); hr[1] = IDirect3DDevice8_CreatePixelShader(d, pb, &ph[1]);
+    printf("ps_program create %08lx %08lx\n", (unsigned long)hr[0], (unsigned long)hr[1]);
+    static const float pcst[3][4] = {{0.2f, 0.1f, -0.1f, 0}, {0.1f, 0.3f, 0.2f, 0.5f}, {0.6f, 0.3f, 0.8f, 0.5f}};
+    IDirect3DDevice8_SetPixelShaderConstant(d, 0, pcst, 3);
+    IDirect3DTexture8 *tx[2] = {NULL, NULL};
+    for (int k = 0; k < 2; k++) {
+      IDirect3DDevice8_CreateTexture(d, 4, 4, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &tx[k]);
+      if (!tx[k]) continue;
+      D3DLOCKED_RECT lr; IDirect3DTexture8_LockRect(tx[k], 0, &lr, NULL, 0);
+      for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++)
+        ((DWORD *)((BYTE *)lr.pBits + y * lr.Pitch))[x] = k ? ((0x40u + 0x30u * (DWORD)y) << 24 | (0x20u + 0x38u * (DWORD)x) << 16 | 0x90u << 8 | (0xE0u - 0x30u * (DWORD)y))
+                                                             : ((0xF0u - 0x28u * (DWORD)x) << 24 | (0x30u * (DWORD)y) << 16 | (0x50u + 0x20u * (DWORD)x) << 8 | 0xC0u);
+      IDirect3DTexture8_UnlockRect(tx[k], 0);
+    }
+    for (int k = 0; k < 2; k++) {
+      IDirect3DDevice8_SetTexture(d, k, (IDirect3DBaseTexture8 *)tx[k]);
+      IDirect3DDevice8_SetTextureStageState(d, k, D3DTSS_MAGFILTER, D3DTEXF_POINT); IDirect3DDevice8_SetTextureStageState(d, k, D3DTSS_MINFILTER, D3DTEXF_POINT);
+    }
+    IDirect3DDevice8_SetVertexShader(d, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX4);
+    struct { float x, y, z, rhw; DWORD c, sp; float tc[4][2]; } q[4];
+    static const DWORD qc[4] = {0xC0FF4020, 0x8020C0FF, 0xFF808080, 0x40F0F040}, qs[4] = {0xFF102030, 0xFF603010, 0xFF20A060, 0xFF905070};
+    for (int k = 0; k < 2; k++) {
+      if (!ph[k]) continue;
+      IDirect3DDevice8_SetPixelShader(d, ph[k]);
+      for (int j = 0; j < 4; j++) {
+        float u = (j & 1) ? 1.0f : 0.0f, v = (j & 2) ? 1.0f : 0.0f;
+        q[j].x = (k ? 33.5f : 1.5f) + u * 29; q[j].y = 1.5f + v * 60; q[j].z = 0.5f; q[j].rhw = 1; q[j].c = qc[j]; q[j].sp = qs[j];
+        q[j].tc[0][0] = u; q[j].tc[0][1] = v; q[j].tc[1][0] = v; q[j].tc[1][1] = u;
+        q[j].tc[2][0] = u * 1.5f; q[j].tc[2][1] = v * 0.8f; q[j].tc[3][0] = 0.2f + v; q[j].tc[3][1] = u * 1.3f;
+      }
+      IDirect3DDevice8_DrawPrimitiveUP(d, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
+    }
+    DWORD gp = 99; IDirect3DDevice8_GetPixelShader(d, &gp);
+    printf("ps_program current %s\n", gp == ph[1] ? "the second" : "differs");
+    IDirect3DDevice8_SetPixelShader(d, 0);
+    for (int k = 0; k < 2; k++) { IDirect3DDevice8_SetTexture(d, k, NULL); if (tx[k]) IDirect3DTexture8_Release(tx[k]); if (ph[k]) IDirect3DDevice8_DeletePixelShader(d, ph[k]); }
+  }
+  end("ps_program");
+
+  /* (6.3, 14 Dec) block textures whose top level is not whole 4x4 blocks: a 6x6 DXT1 (two levels) and a 10x6 DXT5,
+     point filtered, at the left; at the right, 8x8 and 12x8 textures holding the same blocks, drawn with their
+     coordinates cut to the same texels (0.75 and 10/12 by 6/8). d3d8on11 holds the odd ones as A8R8G8B8 decoded on the
+     CPU (d8_res.cpp, TexCore::send): the halves must be equal (test_d3d8on11.py). Wine's d3d8 refuses the odd ones
+     (D3DERR_INVALIDCALL, seen 14 Dec: the line below), so this scene is not compared with Wine's */
+  reset_state(); begin(0xFF000000);
+  { IDirect3DTexture8 *t[4] = {NULL, NULL, NULL, NULL}; HRESULT hr[4];
+    static const UINT tw[4] = {6, 8, 10, 12}, th[4] = {6, 8, 6, 8}, tl[4] = {2, 2, 1, 1};
+    for (int k = 0; k < 4; k++) {
+      hr[k] = IDirect3DDevice8_CreateTexture(d, tw[k], th[k], tl[k], 0, k < 2 ? D3DFMT_DXT1 : D3DFMT_DXT5, D3DPOOL_MANAGED, &t[k]);
+      for (UINT l = 0; t[k] && l < tl[k]; l++) { D3DLOCKED_RECT lr; D3DSURFACE_DESC sd;
+        IDirect3DTexture8_GetLevelDesc(t[k], l, &sd); IDirect3DTexture8_LockRect(t[k], l, &lr, NULL, 0);
+        UINT bw = (sd.Width + 3) / 4, bh = (sd.Height + 3) / 4;
+        for (UINT y = 0; y < bh; y++) for (UINT x = 0; x < bw; x++) {
+          BYTE *p = (BYTE *)lr.pBits + y * lr.Pitch + x * (k < 2 ? 8 : 16);
+          if (k >= 2) { p[0] = 0xFF; p[1] = (BYTE)(0x20 + x * 0x40); p[2] = 0x24; p[3] = 0x49; p[4] = 0x92; p[5] = 0x24; p[6] = 0x49; p[7] = 0x92; p += 8; }
+          WORD *c = (WORD *)p;
+          if (k < 2) { c[0] = (WORD)(0xF800 | (x * 0x03E0) | (l ? 0x1F : 0)); c[1] = (WORD)(0x001F + y * 0x0400); c[2] = 0x1B4E; c[3] = 0xE4B1; }
+          else { c[0] = (WORD)(0x07E0 | (y * 0xF800)); c[1] = (WORD)(0x001F + x * 0x2000); c[2] = 0x4E1B; c[3] = 0xB1E4; } }
+        IDirect3DTexture8_UnlockRect(t[k], l); } }
+    printf("dxt_odd create %08lx %08lx %08lx %08lx\n", (unsigned long)hr[0], (unsigned long)hr[1], (unsigned long)hr[2], (unsigned long)hr[3]);
+    IDirect3DDevice8_SetTextureStageState(d, 0, D3DTSS_MAGFILTER, D3DTEXF_POINT); IDirect3DDevice8_SetTextureStageState(d, 0, D3DTSS_MINFILTER, D3DTEXF_POINT);
+    IDirect3DDevice8_SetTextureStageState(d, 0, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+    IDirect3DDevice8_SetTextureStageState(d, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1); IDirect3DDevice8_SetTextureStageState(d, 0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetRenderState(d, D3DRS_ALPHABLENDENABLE, TRUE);
+    IDirect3DDevice8_SetRenderState(d, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA); IDirect3DDevice8_SetRenderState(d, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    IDirect3DDevice8_SetVertexShader(d, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+    /* left x 2..26 / 2..32, right the same plus 32; the DXT1 pair 24x24 at y 2, the DXT5 pair 30x18 at y 32; half a
+       pixel in, so no pixel centre (whole coordinates in Direct3D 8) falls on a texel's edge, where rounding picks either */
+    static const float qx[4] = {2.5f, 34.5f, 2.5f, 34.5f}, qy[4] = {2.5f, 2.5f, 32.5f, 32.5f}, qw[4] = {24, 24, 30, 30}, qh[4] = {24, 24, 18, 18};
+    static const float mu[4] = {1, 0.75f, 1, 10.0f / 12}, mv[4] = {1, 0.75f, 1, 0.75f};
+    for (int k = 0; k < 4; k++) if (t[k]) {
+      IDirect3DDevice8_SetTexture(d, 0, (IDirect3DBaseTexture8 *)t[k]);
+      VRhwT v[4] = {{qx[k], qy[k], 0.5f, 1, 0xFFFFFFFF, 0, 0}, {qx[k] + qw[k], qy[k], 0.5f, 1, 0xFFFFFFFF, mu[k], 0},
+                    {qx[k], qy[k] + qh[k], 0.5f, 1, 0xFFFFFFFF, 0, mv[k]}, {qx[k] + qw[k], qy[k] + qh[k], 0.5f, 1, 0xFFFFFFFF, mu[k], mv[k]}};
+      IDirect3DDevice8_DrawPrimitiveUP(d, D3DPT_TRIANGLESTRIP, 2, v, sizeof *v); }
+    IDirect3DDevice8_SetTexture(d, 0, NULL);
+    for (int k = 0; k < 4; k++) if (t[k]) IDirect3DTexture8_Release(t[k]); }
+  end("dxt_odd");
+
   /* eight lights at once: point and spot lights around a grid, normals renormalized, ambient from the material */
   reset_state(); begin(0xFF000000);
   IDirect3DDevice8_SetTransform(d, D3DTS_PROJECTION, &proj); IDirect3DDevice8_SetTransform(d, D3DTS_VIEW, &view);
@@ -800,6 +1001,51 @@ static void scenes(void) {
       IDirect3DDevice8_DrawPrimitiveUP(d, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]); }
     IDirect3DDevice8_SetTexture(d, 0, NULL);
     end("depth_pass");
+    if (ts) IDirect3DSurface8_Release(ts); if (zs) IDirect3DSurface8_Release(zs); if (t) IDirect3DTexture8_Release(t);
+    if (bb) IDirect3DSurface8_Release(bb); if (bz) IDirect3DSurface8_Release(bz); }
+
+  /* (14 Dec, Prishe build plan 4.10) the depth-of-field mod's pass (sdk/examples/depth_of_field_hlsl.h) through
+     D8ON11_PassDepth: a 32x32 target of one-pixel columns, black and white in turn; the left half at depth 0.2, the
+     right half at 0.6. Constants: n 1, f 100 (distances 1.247 and 2.463), focus at the left's distance, range 0.5, the
+     most blur 3 px, no auto focus. Taken: the left half keeps its columns, the right half is blurred towards grey
+     (test_d3d8on11.py reads the pixels). Refused (no export, or depth_reads=0): the columns as drawn. */
+  reset_state();
+  { typedef unsigned (__stdcall *PFN_PSH)(const char *, unsigned);
+    typedef int (__stdcall *PFN_PASSZ)(unsigned, IDirect3DTexture8 *, IDirect3DSurface8 *, IDirect3DSurface8 *, const float *, unsigned);
+    HMODULE m8 = GetModuleHandleA("d3d8.dll");
+    PFN_PSH psh = (PFN_PSH)(void *)GetProcAddress(m8, "D8ON11_PassShader"); PFN_PASSZ pz = (PFN_PASSZ)(void *)GetProcAddress(m8, "D8ON11_PassDepth");
+    IDirect3DTexture8 *t = NULL; IDirect3DSurface8 *ts = NULL, *zs = NULL, *bb = NULL, *bz = NULL;
+    IDirect3DDevice8_CreateTexture(d, 32, 32, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &t);
+    if (t) IDirect3DTexture8_GetSurfaceLevel(t, 0, &ts);
+    IDirect3DDevice8_CreateDepthStencilSurface(d, 32, 32, D3DFMT_D24S8, D3DMULTISAMPLE_NONE, &zs);
+    IDirect3DDevice8_GetRenderTarget(d, &bb); IDirect3DDevice8_GetDepthStencilSurface(d, &bz);
+    unsigned sh = psh ? psh(k_dof_hlsl, (unsigned)strlen(k_dof_hlsl)) : 0;
+    int taken = 0;
+    if (ts && zs && SUCCEEDED(IDirect3DDevice8_SetRenderTarget(d, ts, zs))) {
+      IDirect3DDevice8_Clear(d, 0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xFF000000, 1.0f, 0);
+      IDirect3DDevice8_BeginScene(d);
+      IDirect3DDevice8_SetRenderState(d, D3DRS_ZENABLE, D3DZB_TRUE); IDirect3DDevice8_SetRenderState(d, D3DRS_ZWRITEENABLE, TRUE);
+      IDirect3DDevice8_SetRenderState(d, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+      IDirect3DDevice8_SetVertexShader(d, D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+      for (int x = 0; x < 32; x++) {
+        float z = x < 16 ? 0.2f : 0.6f; DWORD col = (x & 1) ? 0xFFFFFFFF : 0xFF000000;
+        VRhw a[4] = {{(float)x, 0, z, 1, col}, {(float)x + 1, 0, z, 1, col}, {(float)x, 32, z, 1, col}, {(float)x + 1, 32, z, 1, col}};
+        IDirect3DDevice8_DrawPrimitiveUP(d, D3DPT_TRIANGLESTRIP, 2, a, sizeof a[0]);
+      }
+      IDirect3DDevice8_EndScene(d);
+      { const float n = 1, f = 100, focus = n * f / (f - 0.2f * (f - n));
+        const float c[8] = { n, f, focus, 0.5f, 3, 0, 0, 0 };
+        taken = sh && pz ? pz(sh, t, zs, ts, c, 2) : 0; }
+      IDirect3DDevice8_SetRenderTarget(d, bb, bz);
+    }
+    printf("dof pass: %s\n", taken ? "the pass was taken" : sh ? "refused" : psh ? "not compiled" : "no export");
+    reset_state(); begin(0xFF000000);
+    IDirect3DDevice8_SetTexture(d, 0, (IDirect3DBaseTexture8 *)t);
+    IDirect3DDevice8_SetVertexShader(d, D3DFVF_XYZRHW | D3DFVF_TEX1);
+    { struct { float x, y, z, rhw, u, v; } q[4] = {{0, 0, 0.5f, 1, 0, 0}, {64, 0, 0.5f, 1, 1, 0}, {0, 64, 0.5f, 1, 0, 1}, {64, 64, 0.5f, 1, 1, 1}};
+      IDirect3DDevice8_DrawPrimitiveUP(d, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]); }
+    IDirect3DDevice8_SetTexture(d, 0, NULL);
+    end("dof_pass");
     if (ts) IDirect3DSurface8_Release(ts); if (zs) IDirect3DSurface8_Release(zs); if (t) IDirect3DTexture8_Release(t);
     if (bb) IDirect3DSurface8_Release(bb); if (bz) IDirect3DSurface8_Release(bz); }
 
@@ -1415,6 +1661,34 @@ int main(int argc, char **argv) {
   if (argc > 1 && !strcmp(argv[1], "kit") && !LoadLibraryA("FFXiMain.dll")) { printf("FAIL: no FFXiMain.dll next to t8\n"); return 2; }
   g_d3d = Direct3DCreate8(D3D_SDK_VERSION);
   if (!g_d3d) { printf("FAIL: Direct3DCreate8\n"); return 2; }
+  /* t8 fullscreen W H W2 H2 (15 Dec, build plan 6.3): a window as FFXiMain makes it in window mode 0 (App_CreateMainWindow
+     0x100165B0: WS_POPUP|WS_VISIBLE, WS_EX_TOPMOST, W x H at 0,0), a device with Windowed FALSE, then Reset to W2 x H2.
+     Prints the window's rectangle after each and where a WM_MOUSEMOVE at the window's far corner (its client size less
+     one) and at its middle arrives at the window procedure */
+  if (argc > 5 && !strcmp(argv[1], "fullscreen")) {
+    WNDCLASSA wc; memset(&wc, 0, sizeof wc); wc.lpfnWndProc = fs_wp; wc.hInstance = GetModuleHandleA(NULL); wc.lpszClassName = "t8fs"; RegisterClassA(&wc);
+    HWND fw = CreateWindowExA(WS_EX_TOPMOST, "t8fs", "t8fs", WS_POPUP | WS_VISIBLE | WS_CLIPCHILDREN, 0, 0, atoi(argv[2]), atoi(argv[3]), NULL, NULL, wc.hInstance, NULL);
+    D3DPRESENT_PARAMETERS fp; memset(&fp, 0, sizeof fp);
+    fp.Windowed = FALSE; fp.SwapEffect = D3DSWAPEFFECT_DISCARD; fp.BackBufferFormat = D3DFMT_X8R8G8B8; fp.BackBufferCount = 1;
+    fp.BackBufferWidth = atoi(argv[2]); fp.BackBufferHeight = atoi(argv[3]); fp.hDeviceWindow = fw;
+    fp.EnableAutoDepthStencil = TRUE; fp.AutoDepthStencilFormat = D3DFMT_D24S8; fp.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
+    HRESULT fh = IDirect3D8_CreateDevice(g_d3d, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, fw, D3DCREATE_HARDWARE_VERTEXPROCESSING, &fp, &d);
+    printf("fullscreen: CreateDevice 0x%08lX\n", (unsigned long)fh);
+    if (FAILED(fh)) return 2;
+    for (int k = 0; k < 2; k++) {
+      if (k) { fp.BackBufferWidth = atoi(argv[4]); fp.BackBufferHeight = atoi(argv[5]);
+               printf("fullscreen: Reset 0x%08lX\n", (unsigned long)IDirect3DDevice8_Reset(d, &fp)); }
+      MSG msg; while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) DispatchMessageA(&msg);
+      RECT wr, cr; GetWindowRect(fw, &wr); GetClientRect(fw, &cr);
+      IDirect3DDevice8_Clear(d, 0, NULL, D3DCLEAR_TARGET, 0xFF204060, 1.0f, 0); IDirect3DDevice8_Present(d, NULL, NULL, NULL, NULL);
+      SendMessageA(fw, WM_MOUSEMOVE, 0, MAKELPARAM(cr.right - 1, cr.bottom - 1)); int cx = g_fs_x, cy = g_fs_y;
+      SendMessageA(fw, WM_LBUTTONDOWN, 0, MAKELPARAM(cr.right / 2, cr.bottom / 2));
+      printf("fullscreen %s %lux%lu: window %ld,%ld %ldx%ld, screen %dx%d; mouse at %ld,%ld arrives at %d,%d; at %ld,%ld at %d,%d\n", k ? "reset" : "create",
+             (unsigned long)fp.BackBufferWidth, (unsigned long)fp.BackBufferHeight, (long)wr.left, (long)wr.top, (long)(wr.right - wr.left), (long)(wr.bottom - wr.top),
+             GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), (long)cr.right - 1, (long)cr.bottom - 1, cx, cy, (long)cr.right / 2, (long)cr.bottom / 2, g_fs_x, g_fs_y);
+    }
+    IDirect3DDevice8_Release(d); IDirect3D8_Release(g_d3d); DestroyWindow(fw); return 0;
+  }
   HWND w = window(); D3DPRESENT_PARAMETERS pp;
   HRESULT hr = make(w, &pp);
   if (FAILED(hr)) { printf("FAIL: CreateDevice 0x%08lX\n", (unsigned long)hr); return 2; }

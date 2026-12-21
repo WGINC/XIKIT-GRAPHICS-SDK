@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10038930
 // GATE: PASS -- 100 trials, 100 returned normally, 78 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a 256x256 render-target texture, and a second one when the env flag at g_pEnv+24 is set (stereo), storing them in globals. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API uint32_t * __cdecl Post_CreateScreenEffectTargets(void)
 {
   uint32_t *result;
@@ -28,6 +29,7 @@ XI_API uint32_t * __cdecl Post_CreateScreenEffectTargets(void)
 
 // FUNCTION: FFXIMAIN 0x100389C0
 // GATE: PASS -- 100 trials, 99 returned normally, 398 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Releases the scene capture textures and depth buffers. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl PostCapture_ReleaseTextures(void)
 {
   if (g_sceneCaptureTex_as_v0 != (int *)0x0) {
@@ -61,6 +63,7 @@ XI_API void __thiscall PostCapture_Init(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10038A80
 // GATE: PASS -- 100 trials, 100 returned normally, 1022 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the current scene texture into the 256x256 effect target with a tinted full quad (alpha blended unless tint alpha is 0x80), plus a second eye copy in stereo mode. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Post_CaptureSceneToTarget(void *self_)
 {
   int result;
@@ -142,6 +145,7 @@ XI_API int __thiscall Post_CaptureSceneToTarget(void *self_)
 
 // FUNCTION: FFXIMAIN 0x10038E10
 // GATE: PASS -- 100 trials, 100 returned normally, 10062 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the captured effect texture back over the screen multiple times, each pass offset on a circle (angle advancing with time, radius and color from a table), with the last pass alpha-tested and opaque. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall Post_DrawRotatingGhostLayers(void * self_)
 {
   long double f1;

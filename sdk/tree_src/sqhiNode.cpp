@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10291B70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a sqhiNode object. (naming round 221_sqhiNode, medium confidence)
 XI_API bits32 * __cdecl SqhiNode_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqhiNode_Create(void)
 
 // FUNCTION: FFXIMAIN 0x10291BA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqhiNode object and its transform matrix. (naming round 221_sqhiNode, medium confidence)
 XI_API void __cdecl SqhiNode_Init(bits32 * arg1)
 {
   *arg1 = 0xd0001;
@@ -55,6 +57,7 @@ XI_API void __cdecl SqhiNode_SetField64(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10291F10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a node to the end of a node's child list. (naming round 221_sqhiNode, medium confidence)
 XI_API void __cdecl SqhiNode_AppendChild(int arg1, int arg2)
 {
   int i1;

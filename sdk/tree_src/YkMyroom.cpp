@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x101D2F00
 // GATE: PASS -- 100 trials, 100 returned normally, 300 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys the Myroom object and releases its menus. (naming round 207_YkMyroom, medium confidence)
 void __thiscall YkMyroom::Destructor(void * self)
 {
   *(uint8_t ***)self = &ptr_to_YkMyroom_GetRuntimeClass_103384A4;
@@ -58,6 +59,7 @@ void __thiscall YkMyroom::ReleaseObject38(void * self)
 
 // FUNCTION: FFXIMAIN 0x101D31B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the resource chain held at +8. (naming round r2_190_unit_101D2FF0, medium confidence)
 void __thiscall YkMyroom::ReleaseResource8(void * self)
 {
   if (*(uint32_t **)((int)self + 8) != (uint32_t *)0x0) {

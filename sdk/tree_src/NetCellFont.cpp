@@ -20,6 +20,7 @@ XI_API bits32 __thiscall Game_HasInitCount(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100D9B00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Unit1018BA60_GetEntryMod(.., 0) of the object at DAT_1066268C, or 0. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_GetEntryMod1066268C(void)
 {
   int i1;
@@ -71,6 +72,7 @@ XI_API uint32_t __thiscall Game_InitSceneState(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100DB100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the dword at +0x98 (the mode or enabled field tested by GameMode_RequestState). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall GameMode_GetField98(void * self_)
 {
   return *(bits32 *)((int)self_ + 0x98);
@@ -78,6 +80,7 @@ XI_API bits32 __thiscall GameMode_GetField98(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100DB140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns 100 when no state change is pending (+0x90==100). Otherwise it returns 101 if the requested state (+0x8C) is negative, or copies the requested state into +0x14 and returns it. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall GameMode_PollPendingState(void * self_)
 {
   int i1;
@@ -96,6 +99,7 @@ XI_API int __thiscall GameMode_PollPendingState(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100DB170
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: State machine transition: validates request a2 against the current state (+0x88) using per-state allowed-predecessor sets. It records the new state and parameter a3 (+0x80 or +0x84), clears the pending marker (+0x90=100) and resets the +0xC timer. An invalid request recurses into error state 201. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall GameMode_RequestState(void * self_, bits32 arg2, bits32 arg3)
 {
   int i1;
@@ -255,12 +259,13 @@ code_100DB555:
     }
   }
   *(bits32 *)((int)self_ + 0x94) = 0xc9;
-  orig::GameMode_RequestState_as_v0(self_,0xc9,0);
+  orig::GameMode_RequestState_v1(self_,0xc9,0);
   return 1;
 }
 
 // FUNCTION: FFXIMAIN 0x100DB780
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards to Unit100D7420_GetRecordWord. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __stdcall NetCellFont_GetRecordWordFwd(bits32 arg1)
 {
   bits32 u1;
@@ -271,6 +276,7 @@ XI_API bits32 __stdcall NetCellFont_GetRecordWordFwd(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100DB790
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards to Unit100D7420_GetRecordDword. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __stdcall NetCellFont_GetRecordDwordFwd(bits32 arg1)
 {
   bits32 u1;
@@ -281,6 +287,7 @@ XI_API bits32 __stdcall NetCellFont_GetRecordDwordFwd(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100DB7B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up the name for a key when the object's kind at +0x98 is 3. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall NetCellFont_LookupNameIfKind3(void * self_, bits32 arg2)
 {
   char *p1;
@@ -311,6 +318,7 @@ XI_API bits32 __thiscall NetCellFont_GetField0xA4(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100DBB50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats a POL 'ffxi.tactics' web URL from 17 fields of record a2 (or a fixed URL when a2 is null) and hands it to sub_10017630 to open. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall GameMode_OpenTacticsUrl(void * self_, int arg2)
 {
   int i1;
@@ -375,6 +383,7 @@ XI_API bits32 __cdecl Game_IsFlag10492DB4(void)
 
 // FUNCTION: FFXIMAIN 0x100DBDE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true. (naming round r6_unit_prefix, high confidence)
 XI_API uint8_t __cdecl NetCellFont_ReturnTrue100DBDE0(void)
 {
   return 1;
@@ -382,6 +391,7 @@ XI_API uint8_t __cdecl NetCellFont_ReturnTrue100DBDE0(void)
 
 // FUNCTION: FFXIMAIN 0x100DBE00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the system time from timeGetTime. (naming round 016_unit_100D7420, high confidence)
 XI_API DWORD __stdcall Time_GetMilliseconds(void)
 {
   DWORD u1;
@@ -394,6 +404,7 @@ XI_API DWORD __stdcall Time_GetMilliseconds(void)
 
 // FUNCTION: FFXIMAIN 0x100DBE30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores sub_10314EF1(NULL) (time(NULL) shape) and 0 into the two outputs. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_GetTimeNow(bits32 * arg1, bits32 * arg2)
 {
   bits32 u1;
@@ -406,6 +417,7 @@ XI_API bits32 __cdecl NetCellFont_GetTimeNow(bits32 * arg1, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x100DBE50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the timer block at 0x10492DB8 from the system clock and resets its wrap counter. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_InitTimer(void)
 {
   DWORD u1;
@@ -446,6 +458,7 @@ XI_API bits32 __cdecl NetCellFont_Sync(void)
 
 // FUNCTION: FFXIMAIN 0x100DBF00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the difference between two times, wrapping at param_1. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_DiffWrapped(int arg1, uint32_t arg2, uint32_t arg3)
 {
   if (arg3 < arg2) {
@@ -456,6 +469,7 @@ XI_API int __cdecl NetCellFont_DiffWrapped(int arg1, uint32_t arg2, uint32_t arg
 
 // FUNCTION: FFXIMAIN 0x100DBF20
 // GATE: PASS -- 100 trials, 69 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 69
+// SUMMARY: Advances the timer's seconds and milliseconds from the system clock. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl NetCellFont_AdvanceClock(void)
 {
   uint32_t u1;
@@ -504,6 +518,7 @@ XI_API void __cdecl NetCellFont_AdvanceClock(void)
 
 // FUNCTION: FFXIMAIN 0x100DC060
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the timer's total time in milliseconds. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_GetTotalMilliseconds(void)
 {
   return *(int *)(g_10492E10 + 0x10) + *(int *)(g_10492E10 + 0xc) * 1000;
@@ -547,6 +562,7 @@ XI_API bits32 __cdecl NetCellFont_AdvanceAndGetSeconds(void)
 
 // FUNCTION: FFXIMAIN 0x100DC1F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the wrap counter and records the current tick count. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_Reset(void)
 {
   DWORD u1;
@@ -559,6 +575,7 @@ XI_API bits32 __cdecl NetCellFont_Reset(void)
 
 // FUNCTION: FFXIMAIN 0x100DC210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the last tick count and counts timer wraparounds. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_Update(void)
 {
   DWORD u1;
@@ -667,6 +684,7 @@ XI_API void __cdecl Name_Normalize(int arg1, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x100E0A50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks a name up with Entry_FindByNormalizedName: 1 found, 0 not found, 2 when DAT_104DFD98 is missing or its byte +0x1A698 is not 1 (then it calls fn_100E0AA0). (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_FindEntryByName(bits32 arg1)
 {
   int i1;
@@ -688,6 +706,7 @@ XI_API bits32 __cdecl NetCellFont_FindEntryByName(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100E0B10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl NetCellFont_NoOp100E0B10(void)
 {
   return;
@@ -1106,6 +1125,7 @@ code_100E1A9D:
 
 // FUNCTION: FFXIMAIN 0x100E1AD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates an entry from the table the global points to, or returns 0 when there is none. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_AllocEntryFromTable(void)
 {
   int i1;
@@ -1186,6 +1206,7 @@ XI_API bits32 __cdecl NetCellFont_RegisterHandler1369C(bits32 * arg1, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x100E2EE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Unit100D7420_RegisterHandler1369C with the last argument 1. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_RegisterHandler1369CFlag1(bits32 * arg1, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   bits32 u1;
@@ -1196,6 +1217,7 @@ XI_API bits32 __cdecl NetCellFont_RegisterHandler1369CFlag1(bits32 * arg1, bits3
 
 // FUNCTION: FFXIMAIN 0x100E3E30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards to Unit100D7420_GetEntryMod1066268C. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_GetEntryMod1066268CFwd(void)
 {
   return orig::NetCellFont_GetEntryMod1066268C();
@@ -1372,6 +1394,7 @@ code_100E6646:
 
 // FUNCTION: FFXIMAIN 0x100E6650
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the state's encryption context and sets its pending flag. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_InitEncrypt(bits32 arg1)
 {
   bits32 u1;
@@ -1605,6 +1628,7 @@ code_100E8CB6:
 
 // FUNCTION: FFXIMAIN 0x100EB490
 // GATE: PASS -- 100 trials, 83 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 83
+// SUMMARY: Returns the slot record for an index, claiming it when the second argument is 0 and the record is free. (naming round r6_unit_prefix, medium confidence)
 XI_API short * __cdecl NetCellFont_GetSlotPtr(int arg1, bits32 arg2)
 {
   short *p1;
@@ -1629,6 +1653,7 @@ XI_API short * __cdecl NetCellFont_GetSlotPtr(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x100EB8D0
 // GATE: PASS -- 100 trials, 89 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 89
+// SUMMARY: Counts the zero-valued entries of the given table group, or returns -1 when there is no state object. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_CountFreeEntries(int arg1)
 {
   bits32 u1;
@@ -1658,6 +1683,7 @@ XI_API int __cdecl NetCellFont_CountFreeEntries(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100EB940
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the number of entries in the given group. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_GetEntryCount(int arg1)
 {
   if (g_104DFD98 == 0) {
@@ -1669,6 +1695,7 @@ XI_API bits32 __cdecl NetCellFont_GetEntryCount(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100EBF80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds a keyed record, or removes it by moving the last record into its place. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_FindOrRemove(uint32_t arg1, bits32 arg2, bits32 arg3)
 {
   uint16_t u1;
@@ -1722,6 +1749,7 @@ XI_API int __cdecl NetCellFont_FindOrRemove(uint32_t arg1, bits32 arg2, bits32 a
 
 // FUNCTION: FFXIMAIN 0x100EC060
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes the keyed record from the pool. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl NetCellFont_RemoveRecord(uint32_t arg1, bits32 arg2)
 {
   orig::NetCellFont_FindOrRemove(arg1,arg2,1);
@@ -2459,6 +2487,7 @@ code_100EF58C:
 
 // FUNCTION: FFXIMAIN 0x100EF5B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls Unit100D7420_UpdateSession when DAT_104DF770 exists (returns 1), else -1. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_UpdateSessionIfReady(void)
 {
   if (g_104DF770 == 0) {
@@ -2470,6 +2499,7 @@ XI_API bits32 __cdecl NetCellFont_UpdateSessionIfReady(void)
 
 // FUNCTION: FFXIMAIN 0x100EF5BD
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls Unit100D7420_UpdateSession and returns 1 (the tail of fn_100EF5B0). (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_UpdateSessionReturn1(void)
 {
   orig::NetCellFont_UpdateSession();
@@ -2496,6 +2526,7 @@ XI_API int * __cdecl NetCellFont_DispatchByKindAndUpdate(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x100EF870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies status text 0x80 when flags 0x04 and 0x40 are both set. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_StatusText80IfFlags44(void)
 {
   bits32 u1;
@@ -2515,6 +2546,7 @@ XI_API bits32 __cdecl NetCellFont_StatusText80IfFlags44(void)
 
 // FUNCTION: FFXIMAIN 0x100EF8B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies status text 0x80 when flag 0x04 is set without 0x40. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_StatusText80IfFlag4Only(void)
 {
   bits32 u1;
@@ -2534,6 +2566,7 @@ XI_API bits32 __cdecl NetCellFont_StatusText80IfFlag4Only(void)
 
 // FUNCTION: FFXIMAIN 0x100EF8F0
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Returns field 0x13C of the object at DAT_104DF770+0x13690, or 0. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_GetSessionField13C(void)
 {
   bits32 u1;
@@ -2565,6 +2598,7 @@ XI_API bits32 __cdecl NetCellFont_GetRecordDword(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100EFCE0
 // GATE: PASS -- 100 trials, 59 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 59
+// SUMMARY: Returns the name stored for a key, or the unknown-name string. (naming round 017_unit_100D7420, medium confidence)
 XI_API char * __cdecl Name_LookupByKey(int arg1)
 {
   uint32_t u1;
@@ -2586,6 +2620,7 @@ XI_API char * __cdecl Name_LookupByKey(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100F0000
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a string into the global buffer at 0x104CA438. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_CopyToGlobalBuffer(char * arg1)
 {
   char c1;
@@ -2602,6 +2637,7 @@ XI_API bits32 __cdecl NetCellFont_CopyToGlobalBuffer(char * arg1)
 
 // FUNCTION: FFXIMAIN 0x100F00A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the block at DAT_104DFD98+0x2CF54 when its flag byte +0x2CFD4 is set, else null. (naming round r6_unit_prefix, high confidence)
 XI_API int __cdecl NetCellFont_GetBlock2CF54IfFlag(void)
 {
   if (g_104DFD98 == 0) {
@@ -2687,6 +2723,7 @@ XI_API bits32 __cdecl NetCellFont_GetWord40D82(void)
 
 // FUNCTION: FFXIMAIN 0x100F10C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears one 0x2C-byte pool record. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_ClearRecord(uint8_t * arg1)
 {
   *arg1 = 0;
@@ -2706,6 +2743,7 @@ XI_API bits32 __cdecl NetCellFont_ClearRecord(uint8_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x100F10F0
 // GATE: PASS -- 100 trials, 6 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 6
+// SUMMARY: Runs the callbacks of the active pool records and clears the finished ones. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_UpdateActive(void)
 {
   uint8_t *p1;
@@ -2829,6 +2867,7 @@ XI_API bits32 __cdecl NetCellFont_AcquireIfFree(bits32 arg1, bits32 arg2, bits32
 
 // FUNCTION: FFXIMAIN 0x100F1300
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Takes the first free 0x2C-byte record from the record table, marks it in use, stores the four arguments in it and returns it, or returns 0 when none is free. (naming round r6_unit_prefix, medium confidence)
 XI_API char * __cdecl NetCellFont_AllocRecord(bits32 arg1, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   char *p1;
@@ -2917,6 +2956,7 @@ XI_API uint32_t __cdecl NetCellFont_Query10310030(void)
 
 // FUNCTION: FFXIMAIN 0x100F1870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_10310067. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl NetCellFont_Call10310067(bits32 arg1)
 {
   orig::game_10310067(0xfffffffe,arg1,0xfffffffe,0xfffffffe,0xffffffff,0xfffffffe);
@@ -2925,6 +2965,7 @@ XI_API void __cdecl NetCellFont_Call10310067(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100F1900
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_10310072. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl NetCellFont_Call10310072(void)
 {
   orig::game_10310072();
@@ -2943,6 +2984,7 @@ XI_API bits32 __cdecl NetCellFont_GetLow16(void)
 
 // FUNCTION: FFXIMAIN 0x100F1B20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a free node from the list, allocating one when the list is not full. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall NetCellFont_AcquireNode(void * self_)
 {
   int i1;
@@ -2983,6 +3025,7 @@ XI_API int __thiscall NetCellFont_AcquireNode(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100F1BA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a pool object and creates its two working nodes. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_InitTwoNodes(void * self_)
 {
   bits32 u1;
@@ -3028,6 +3071,7 @@ XI_API bits32 __thiscall NetCellFont_InitTwoNodes(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100F1C40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tears down a pool object: finishes its pending requests and frees its nodes, clearing the global pointer if the object is the global. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall NetCellFont_Destroy(void * self_, bits32 arg2)
 {
   short i1;
@@ -3154,6 +3198,7 @@ code_100F1E61:
 
 // FUNCTION: FFXIMAIN 0x100F1E70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the pool object's pending state and completes its current request, as the first step of initialising or destroying it. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t __thiscall NetCellFont_ResetPending(void * self_)
 {
   void *p1;
@@ -3263,6 +3308,7 @@ XI_API bits32 __thiscall NetCellFont_BeginRequests(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x100F25F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a request on the slot at +0x20 with the next sequence number. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall NetCellFont_StartRequestSlot20(void * self_, bits32 * arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   bits32 u1;
@@ -3282,6 +3328,7 @@ XI_API bits32 __thiscall NetCellFont_StartRequestSlot20(void * self_, bits32 * a
 
 // FUNCTION: FFXIMAIN 0x100F2690
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a request on a newly acquired node through fn_100F3C20. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall NetCellFont_StartRequestOnNewNodeA(void * self_, bits32 * arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   void *obj1;
@@ -3299,6 +3346,7 @@ XI_API bits32 __thiscall NetCellFont_StartRequestOnNewNodeA(void * self_, bits32
 
 // FUNCTION: FFXIMAIN 0x100F2720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a request on a newly acquired node through fn_100F3C90. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall NetCellFont_StartRequestOnNewNodeB(void * self_, bits32 * arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   void *obj1;
@@ -3316,6 +3364,7 @@ XI_API bits32 __thiscall NetCellFont_StartRequestOnNewNodeB(void * self_, bits32
 
 // FUNCTION: FFXIMAIN 0x100F2760
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a request on the slot at +0x24 with the next sequence number. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall NetCellFont_StartRequestSlot24(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   bits32 u1;
@@ -3335,6 +3384,7 @@ XI_API bits32 __thiscall NetCellFont_StartRequestSlot24(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x100F29E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears a pool node to its initial state. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_ClearNode(void * self_)
 {
   *(bits32 *)((int)self_ + 4) = 0;
@@ -3357,6 +3407,7 @@ XI_API bits32 __thiscall NetCellFont_ClearNode(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100F2A40
 // GATE: PASS -- 100 trials, 58 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Destroys a pool node and the block it owns. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_DestroyNode(void * self_)
 {
   void *obj1;
@@ -3364,7 +3415,7 @@ XI_API void __thiscall NetCellFont_DestroyNode(void * self_)
   orig::game_100F2A70(self_);
   obj1 = *(void **)((int)self_ + 4);
   if (obj1 != (void *)0x0) {
-    orig::NetCellFont_DestroyNode_as_v0(obj1);
+    orig::NetCellFont_DestroyNode_v1(obj1);
     orig::operator_delete_v1(obj1);
   }
   return;
@@ -3422,6 +3473,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) NetCellFont_CallStateCallback
 
 // FUNCTION: FFXIMAIN 0x100F2C80
 // GATE: PASS -- 100 trials, 44 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 44
+// SUMMARY: Steps through the object's callback table, calling each callback until one does not ask to advance, then runs its completion callbacks. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_RunCallbacks(void * self_, bits32 arg2)
 {
   untyped_fn *p1;
@@ -3579,6 +3631,7 @@ code_100F2F3C:
 
 // FUNCTION: FFXIMAIN 0x100F3010
 // GATE: PASS -- 100 trials, 35 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 35
+// SUMMARY: Copies at most a fixed number of bytes and ends the string with NUL. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl NetCellFont_CopyBounded(bits32 * arg1, bits32 * arg2, uint32_t arg3)
 {
   uint32_t u1;
@@ -3605,6 +3658,7 @@ XI_API void __cdecl NetCellFont_CopyBounded(bits32 * arg1, bits32 * arg2, uint32
 
 // FUNCTION: FFXIMAIN 0x100F32B0
 // GATE: PASS -- 100 trials, 18 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 18
+// SUMMARY: Installs a callback table on a pool object and runs its first callback to start the request. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall NetCellFont_StartCallbacks(void * self_, bits32 * arg2)
 {
   int i1;
@@ -3650,6 +3704,7 @@ XI_API bits32 __thiscall NetCellFont_StartIfIdle(void * self_, bits32 arg2, bits
 
 // FUNCTION: FFXIMAIN 0x100F3BB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a request record (variant A) and starts its callbacks; 3 when the record is busy. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_InitRequestA(void * self_, bits32 arg2, bits32 arg3, bits32 * arg4, bits32 arg5, bits32 arg6, bits32 arg7)
 {
   int i1;
@@ -3673,6 +3728,7 @@ XI_API bits32 __thiscall NetCellFont_InitRequestA(void * self_, bits32 arg2, bit
 
 // FUNCTION: FFXIMAIN 0x100F3C20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a request record (variant B) and starts its callbacks; 3 when the record is busy. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_InitRequestB(void * self_, bits32 arg2, bits32 arg3, bits32 * arg4, bits32 arg5, bits32 arg6, bits32 arg7)
 {
   int i1;
@@ -3695,6 +3751,7 @@ XI_API bits32 __thiscall NetCellFont_InitRequestB(void * self_, bits32 arg2, bit
 
 // FUNCTION: FFXIMAIN 0x100F3C90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a request record (variant C) and starts its callbacks; 3 when the record is busy. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_InitRequestC(void * self_, bits32 arg2, bits32 arg3, bits32 * arg4, bits32 arg5, bits32 arg6, bits32 arg7)
 {
   int i1;
@@ -3718,6 +3775,7 @@ XI_API bits32 __thiscall NetCellFont_InitRequestC(void * self_, bits32 arg2, bit
 
 // FUNCTION: FFXIMAIN 0x100F3D00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a request record (variant D) and starts its callbacks; 3 when the record is busy. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_InitRequestD(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6)
 {
   int i1;
@@ -3739,6 +3797,7 @@ XI_API bits32 __thiscall NetCellFont_InitRequestD(void * self_, bits32 arg2, bit
 
 // FUNCTION: FFXIMAIN 0x100F7620
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a request on slot +0x24 of the global request object DAT_104DF908. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_StartGlobalRequestSlot24(bits32 arg1, bits32 arg2, bits32 arg3)
 {
   bits32 u1;
@@ -3752,6 +3811,7 @@ XI_API bits32 __cdecl NetCellFont_StartGlobalRequestSlot24(bits32 arg1, bits32 a
 
 // FUNCTION: FFXIMAIN 0x100F76B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the global pool object on first use. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_EnsureGlobal(void)
 {
   bits32 u1;
@@ -3780,6 +3840,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) NetCellFont_DestroyGlobal(bits3
 
 // FUNCTION: FFXIMAIN 0x100F7700
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs Unit100D7420_UpdateRequests on the global request object, if any. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_UpdateGlobalRequests(void)
 {
   uint32_t xi_entry_eax = 0;
@@ -3794,6 +3855,7 @@ XI_API bits32 __cdecl NetCellFont_UpdateGlobalRequests(void)
 
 // FUNCTION: FFXIMAIN 0x100F7740
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Ensures the global request object exists and starts its request sequence. (naming round r6_unit_prefix, high confidence)
 XI_API uint8_t __cdecl NetCellFont_BeginGlobalRequests(void)
 {
   orig::NetCellFont_EnsureGlobal();
@@ -3922,6 +3984,7 @@ XI_API bits32 __cdecl NetCellFont_IsReadyBy3C350(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100F9CC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Rolls the per-second counters over when a new second starts. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_TickSecondCounters(void)
 {
   uint32_t u1;
@@ -3972,6 +4035,7 @@ XI_API bits32 __cdecl NetCellFont_GetFlags(void)
 
 // FUNCTION: FFXIMAIN 0x100FC180
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds flags to the session and shows the status text for the combined flags. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_ApplyStatusText(uint32_t arg1)
 {
   uint32_t u1;
@@ -4161,6 +4225,7 @@ XI_API bits32 __cdecl NetCellFont_GetTableByteForTens(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x10101BF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the byte argument divided by ten, rounded up and capped at ten. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl NetCellFont_CeilDiv10Max10(uint32_t arg1)
 {
   uint32_t u1;
@@ -5297,6 +5362,7 @@ XI_API bits32 __cdecl NetCellFont_AllocFromPool0(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x101086C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a heap block node as an empty free-list head. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_InitBlock(void * self_, bits32 arg2, bits32 arg3)
 {
   *(bits32 *)((int)self_ + 0xc) = arg2;
@@ -5315,6 +5381,7 @@ XI_API void __thiscall NetCellFont_InitBlock(void * self_, bits32 arg2, bits32 a
 
 // FUNCTION: FFXIMAIN 0x10108700
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inserts a free block into the heap's size-ordered free list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_InsertBlock(void * self_, int arg2)
 {
   int i1;
@@ -5351,6 +5418,7 @@ XI_API void __thiscall NetCellFont_InsertBlock(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10108780
 // GATE: PASS -- 100 trials, 60 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 60
+// SUMMARY: Inserts a freed block into the heap, merging it with adjacent free blocks. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_InsertAndCoalesce(void * self_, int arg2)
 {
   int i1;
@@ -5393,6 +5461,7 @@ XI_API void __thiscall NetCellFont_InsertAndCoalesce(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10108870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the block that follows a heap block, or 0 at the end of the heap. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall NetCellFont_GetNextBlock(void * self_, int arg2)
 {
   uint32_t u1;
@@ -5403,6 +5472,7 @@ XI_API uint32_t __thiscall NetCellFont_GetNextBlock(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101088A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the block that precedes a heap block, or 0 at the start of the heap. (naming round r6_unit_prefix, medium confidence)
 XI_API int __stdcall NetCellFont_GetPrevBlock(int arg1)
 {
   if (*(uint16_t *)(arg1 + 4) != 0) {
@@ -5413,6 +5483,7 @@ XI_API int __stdcall NetCellFont_GetPrevBlock(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101088C0
 // GATE: PASS -- 100 trials, 98 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Re-sorts the heap's free list after a block changes size. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_RebalanceList(void * self_)
 {
   int i1;
@@ -5471,6 +5542,7 @@ XI_API void __thiscall NetCellFont_RebalanceList(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10108990
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Takes a free block of a size from the heap, splitting off the remainder. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 * __thiscall NetCellFont_TakeFreeBlock(void * self_, int arg2)
 {
   bits32 *p1;
@@ -5523,6 +5595,7 @@ XI_API bits32 * __thiscall NetCellFont_TakeFreeBlock(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10108A50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a block to the heap, merging it with adjacent free blocks. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_Free(void * self_, int * arg2)
 {
   uint16_t u1;
@@ -5564,6 +5637,7 @@ XI_API void __thiscall NetCellFont_Free(void * self_, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x10108D80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes a block from the heap's linked list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_UnlinkBlock(void * self_, int arg2)
 {
   int i1;
@@ -5630,6 +5704,7 @@ XI_API void __thiscall NetCellFont_UnlinkBlock(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10108E80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Links a heap block after another block in the list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_LinkAfter(void * self_, int arg2, int arg3)
 {
   short i1;
@@ -5681,6 +5756,7 @@ XI_API void __thiscall NetCellFont_LinkAfter(void * self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10108F40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Links a heap block before another block in the list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_LinkBefore(void * self_, int arg2, int arg3)
 {
   short i1;
@@ -5730,6 +5806,7 @@ XI_API void __thiscall NetCellFont_LinkBefore(void * self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10109000
 // GATE: PASS -- 100 trials, 96 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 96
+// SUMMARY: Allocates a buffer from the pool and copies the given bytes into it. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 * __thiscall NetCellFont_AllocCopy(void * self_, bits32 arg2, bits32 * arg3, uint32_t arg4)
 {
   uint32_t u1;
@@ -5767,6 +5844,7 @@ XI_API bits32 * __thiscall NetCellFont_AllocCopy(void * self_, bits32 arg2, bits
 
 // FUNCTION: FFXIMAIN 0x101090A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases a reference-counted buffer and frees it when its count reaches zero. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_Release(void * self_)
 {
   short *p1;
@@ -6155,6 +6233,7 @@ XI_API void __cdecl NetCellFont_ClearTable1710(void)
 
 // FUNCTION: FFXIMAIN 0x10113CA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts the global request on slot 0x24 with a completion routine that will call the given callback with its context; once at a time. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_StartRequestSlot24WithCallback(bits32 arg1, bits32 arg2, bits32 arg3)
 {
   bits32 *p1;
@@ -6284,6 +6363,7 @@ XI_API bits32 * __thiscall NetCellFont_ErrorLogPop(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10114250
 // GATE: PASS -- 100 trials, 33 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 33
+// SUMMARY: Under the object's mutex, stores a record in its 16-slot ring buffer, overwriting the oldest when full. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_PushRingEntryLocked(void * self_, bits32 * arg2)
 {
   bits32 *p1;
@@ -6422,6 +6502,7 @@ XI_API void __thiscall NetCellFont_ErrorLogFlush(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10114620
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes a 16-bit folded sum of a buffer's words. (naming round r6_unit_prefix, medium confidence)
 XI_API int __stdcall NetCellFont_SumWords16(uint16_t * arg1, bits32 arg2)
 {
   uint16_t u1;
@@ -6597,6 +6678,7 @@ code_101151C9:
 
 // FUNCTION: FFXIMAIN 0x101152D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns 1. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_ReturnOneA(void)
 {
   return 1;
@@ -6604,6 +6686,7 @@ XI_API bits32 __cdecl NetCellFont_ReturnOneA(void)
 
 // FUNCTION: FFXIMAIN 0x101152E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns 1. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_ReturnOneB(void)
 {
   return 1;
@@ -6844,6 +6927,7 @@ code_101174B9:
 
 // FUNCTION: FFXIMAIN 0x101177D0
 // GATE: PASS -- 100 trials, 73 returned normally, 8 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 73
+// SUMMARY: Draws one menu window: its items (the focused one highlighted), its cursor and its progress bar, inside its viewport when it has one. (naming round r4_006_unit_100D7420, medium confidence)
 XI_API void __thiscall Menu_DrawWindowItems(void * self_)
 {
   uint16_t u1;
@@ -7205,6 +7289,7 @@ XI_API void __thiscall NetCellFont_InvokeChild34(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10117F40
 // GATE: PASS -- 100 trials, 44 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 44
+// SUMMARY: Rebuilds a menu's layouts from its source entries. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_Rebuild(void * self_, void * arg2)
 {
   int *p1;
@@ -7516,6 +7601,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) NetCellFont_MenuMoveSelection
 
 // FUNCTION: FFXIMAIN 0x10118520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl NetCellFont_NoOpB(void)
 {
   return;
@@ -7610,6 +7696,7 @@ XI_API int __thiscall NetCellFont_GetFocusedValueB(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101186A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the help and title windows for the focused menu's current entry. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_MenuUpdateFocusedHelp(void * self_)
 {
   char c1;
@@ -7734,6 +7821,7 @@ XI_API bits32 __thiscall NetCellFont_SelectFirstVisible(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10118B60
 // GATE: PASS -- 100 trials, 41 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 41
+// SUMMARY: Sets the state of the layout entry with a given index. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_SetStateByIndex(void * self_, bits32 arg2, int arg3)
 {
   short *obj1;
@@ -7785,6 +7873,7 @@ XI_API bits32 __thiscall NetCellFont_FindEntryValueById(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10118C10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether a point lies inside the layout's rectangle. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall NetCellFont_HitTest(void * self_, uint32_t * arg2)
 {
   uint32_t u1;
@@ -7801,6 +7890,7 @@ XI_API uint32_t __thiscall NetCellFont_HitTest(void * self_, uint32_t * arg2)
 
 // FUNCTION: FFXIMAIN 0x10118CB0
 // GATE: PASS -- 100 trials, 88 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 88
+// SUMMARY: Returns the layout entry under a point. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_PickEntry(void * self_, int * arg2, int arg3)
 {
   short *p1;
@@ -7977,6 +8067,7 @@ XI_API void __thiscall NetCellFont_FreeChild(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10118F70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a layout entry's on-screen rectangle. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall NetCellFont_GetRect(void * self_, bits32 * arg2)
 {
   bits32 u1;
@@ -8168,6 +8259,7 @@ XI_API bits32 __thiscall NetCellFont_SetSource(void * self_, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x101193F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes a layout's on-screen rectangle from its source record. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_ComputeRect(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   char c1;
@@ -8401,6 +8493,7 @@ code_1011979C:
 
 // FUNCTION: FFXIMAIN 0x10119870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Maps a kind value (0,1,3,5,7,9) to an index 0..5, 6 for anything else. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_MapKind119870(bits32 arg1)
 {
   switch(xi_sw(arg1)) {
@@ -8462,6 +8555,7 @@ XI_API void * __thiscall NetCellFont_LayoutCtor(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10119970
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a layout's state and its timer by a state code. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_SetState(void * self_, bits32 arg2)
 {
   switch(xi_sw(arg2)) {
@@ -8502,6 +8596,7 @@ XI_API void __thiscall NetCellFont_SetState(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10119A50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a layout's source and its two text strings. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_SetNames(void * self_, int * arg2)
 {
   char c1;
@@ -8605,6 +8700,7 @@ XI_API bits32 __thiscall NetCellFont_ComputeOffsets(void * self_, bits32 arg2, b
 
 // FUNCTION: FFXIMAIN 0x10119BC0
 // NOT VERIFIED -- FAIL
+// SUMMARY: Tests whether the point the argument points to lies inside the rectangle (x, y, width, height words at +0x2A..+0x30). (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall NetCellFont_ContainsPoint(void * self_, int * arg2)
 {
   uint32_t xi_entry_eax = 0;
@@ -8714,6 +8810,7 @@ XI_API void __thiscall NetCellFont_UpdateState(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10119DA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a layout object's fields to their defaults. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall NetCellFont_InitDefaults(void * self_)
 {
   bits32 *p1;
@@ -8868,6 +8965,7 @@ XI_API bits32 __thiscall NetCellFont_InvokeCallback7C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1011A490
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Shows the help text and title of the current menu item. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_ApplyHelpAndTitle(void * self_)
 {
   char c1;
@@ -9015,6 +9113,7 @@ XI_API uint64_t __thiscall NetCellFont_GetPos42(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1011AA40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the render viewport to a layout's rectangle. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall NetCellFont_SetViewport(short *self_)
 {
   DWORD u1;
@@ -9035,6 +9134,7 @@ XI_API int __thiscall NetCellFont_SetViewport(short *self_)
 
 // FUNCTION: FFXIMAIN 0x1011AAC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies the saved viewport g_viewport_1B70 through CDx_SetViewport. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_ApplyViewport1B70(void)
 {
   return orig::CDx_SetViewport(g_pCDx, &g_viewport_1B70);
@@ -9042,6 +9142,7 @@ XI_API int __cdecl Gfx_ApplyViewport1B70(void)
 
 // FUNCTION: FFXIMAIN 0x1011ABF0
 // GATE: PASS -- 100 trials, 42 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 42
+// SUMMARY: Returns the centre of the matching layout item. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_GetCenter(void * self_, int * arg2)
 {
   short i1;
@@ -9211,6 +9312,7 @@ XI_API bits32 __thiscall NetCellFont_InitColors(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1011BAE0
 // GATE: PASS -- 100 trials, 100 returned normally, 93 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Lazily looks up the 'FontMoji' font texture into +0x74 (and the high-res variant at +0x78 via sub_1011C720 when +0x80==1), then binds the active one to texture stage 0. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API char __thiscall Font_BindGlyphTexture(int self_)
 {
   int i1;
@@ -9259,6 +9361,7 @@ XI_API bits32 __thiscall Font_DrawGlyphQuadGrey(void * self_, bits32 arg2, int *
 
 // FUNCTION: FFXIMAIN 0x1011BBD0
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a 4-vertex screen quad for glyph code a2 from a 64x128 glyph grid (UV steps 1/64, 1/128), sized 16*a5 by 16*a6 at position a3 and tinted by colour a4. It draws the quad as a 2-triangle strip and then restores the vertex colours. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall Font_DrawGlyphQuad(float *self_, short arg2, int *arg3, unsigned int arg4, float arg5, float arg6)
 {
   double f1;
@@ -9327,6 +9430,7 @@ XI_API int __thiscall Font_DrawGlyphQuad(float *self_, short arg2, int *arg3, un
 
 // FUNCTION: FFXIMAIN 0x1011BDC0
 // GATE: PASS -- 100 trials, 100 returned normally, 300 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Enables additive alpha blending (ONE, ONE). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_SetAdditiveBlend(void)
 {
   (g_pCDx->pDevice)->lpVtbl->SetRenderState((g_pCDx->pDevice), D3DRS_ALPHABLENDENABLE, TRUE);
@@ -9336,6 +9440,7 @@ XI_API int __cdecl Gfx_SetAdditiveBlend(void)
 
 // FUNCTION: FFXIMAIN 0x1011BF40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the vertex colour of the shared font quad. Codes >= 0x2115 (8469..8515) are drawn as icon sprites from table dword_10621934 (sub_1011FB60), after which additive blend and the glyph texture are restored. Other codes are drawn as glyph quads at the cursor dword_104E1B88/8C. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl Font_DrawChar(bits32 arg1, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   void *p1;
@@ -9363,6 +9468,7 @@ XI_API bits32 __cdecl Font_DrawChar(bits32 arg1, bits32 arg2, bits32 arg3, bits3
 
 // FUNCTION: FFXIMAIN 0x1011BFD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Measures the width of a Shift-JIS string at a scale. (naming round 081_unit_100D7420, medium confidence)
 XI_API int __stdcall Font_MeasureString(char * arg1, bits32 xi_s2)
 {
   char c1;
@@ -9401,6 +9507,7 @@ XI_API int __stdcall Font_MeasureString(char * arg1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x1011C1F0
 // GATE: PASS -- 100 trials, 100 returned normally, 370 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the alpha-blend state for a 'cell' compositing mode chosen by three 2-bit selectors (zero/frame/texture combos). It programs SRCBLEND/DESTBLEND/BLENDOP and logs unsupported combos by name. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_SetCellBlendMode(int arg1, int arg2, int arg3, int arg4)
 {
   if ( arg1 == 0 )
@@ -9596,6 +9703,7 @@ L3:
 
 // FUNCTION: FFXIMAIN 0x1011C5D0
 // GATE: PASS -- 100 trials, 45 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 45
+// SUMMARY: Allocates and zeroes a 61-byte image header plus a2*a3*4 bytes of 32-bit pixels, named 'FontHigh'. It fills in the dimensions and format fields, stores the result in *a1 and returns 32. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __stdcall Font_AllocHighResImage(bits32 * arg1, int arg2, int arg3)
 {
   bits32 *p1;
@@ -9640,6 +9748,7 @@ XI_API void __stdcall Font_AllocHighResImage(bits32 * arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1011C670
 // GATE: PASS -- 100 trials, 20 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 20
+// SUMMARY: Gets level-0 surface of the texture held by a1 (+64/+68), reads archive file a2 from the file system dword_10662DCC into a temporary buffer, and loads it into that surface with D3DXLoadSurfaceFromFileInMemory. Returns true on success. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API unsigned char __stdcall Tex_LoadSurfaceFromDatFile(int arg1, bits32 xi_s2)
 {
   int *p1;
@@ -9672,6 +9781,7 @@ XI_API unsigned char __stdcall Tex_LoadSurfaceFromDatFile(int arg1, bits32 xi_s2
 
 // FUNCTION: FFXIMAIN 0x1011C720
 // GATE: PASS -- 100 trials, 87 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 87
+// SUMMARY: Picks a font-texture tier from a config value and device max texture size, builds a 'font high' texture header, creates the texture object and fills its surface from a DAT file; releases everything on failure. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Font_LoadHighResTexture(int *self_)
 {
   int i1;
@@ -9721,6 +9831,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x1011C810
 // GATE: PASS -- 100 trials, 100 returned normally, 72 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys the texture object at +0x78 through its virtual deleting dtor, frees the header buffer at +0x7C and clears the loaded flag at +0x80. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Font_ReleaseHighResTexture(void * self_)
 {
   int *obj1;
@@ -9740,6 +9851,7 @@ XI_API void __thiscall Font_ReleaseHighResTexture(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1011C850
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true when flag +0x80 is 1 and the texture object at +0x78 has a surface at +8. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API uint32_t __thiscall Font_IsHighResTextureLoaded(void * self_)
 {
   uint32_t xi_entry_eax = 0;
@@ -9913,6 +10025,7 @@ XI_API uint64_t __cdecl Sjis_ToJisIndex(uint8_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x1011CE80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads one character from a string cursor: a single-byte char advances 1 and returns ch-32; otherwise it advances 2 and maps the double-byte code through sub_1011C940. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Font_DecodeNextChar(int * arg1)
 {
   uint8_t *p1;
@@ -9932,6 +10045,7 @@ XI_API int __cdecl Font_DecodeNextChar(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x1011CEC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the advance width of one character. (naming round 081_unit_100D7420, medium confidence)
 XI_API int __cdecl Font_GetCharWidth(uint32_t arg1)
 {
   int i1;
@@ -9969,6 +10083,7 @@ XI_API int __cdecl Font_GetCharWidth(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x1011CF70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the total width of a text string, up to a length limit. (naming round 081_unit_100D7420, medium confidence)
 XI_API int __cdecl Font_MeasureText(char * arg1, uint32_t arg2)
 {
   uint8_t *p1;
@@ -10009,6 +10124,7 @@ XI_API int __cdecl Font_MeasureText(char * arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x1011D000
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Measures the width of a whole text string. (naming round r2_067_unit_100D7420, medium confidence)
 XI_API void __cdecl Font_MeasureTextAll(char * arg1)
 {
   orig::Font_MeasureText_1011CF70(arg1,0);
@@ -10025,6 +10141,7 @@ XI_API void __cdecl Font_MeasureTextAll2(char * arg1)
 
 // FUNCTION: FFXIMAIN 0x1011D290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether a typed character is not one of the listed control codes (backspace, tab and escape are not listed). (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t __cdecl NetCellFont_IsNotControlChar(bits32 arg1)
 {
   char c1;
@@ -10052,6 +10169,7 @@ XI_API uint8_t __cdecl NetCellFont_IsNotControlChar(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x1011D380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the pixel width of a text (or of its first n bytes). (naming round r7_005_NetCellFont, medium confidence)
 XI_API uint32_t __cdecl NetCellFont_MeasureTextWidth(char * arg1, uint32_t arg2, bits32 arg3)
 {
   uint8_t *p1;
@@ -10102,6 +10220,7 @@ XI_API uint32_t __cdecl NetCellFont_MeasureTextWidth(char * arg1, uint32_t arg2,
 
 // FUNCTION: FFXIMAIN 0x1011D440
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the pixel width of a whole text. (naming round r7_005_NetCellFont, medium confidence)
 XI_API void __cdecl NetCellFont_MeasureTextWidthAll(char * arg1, bits32 arg2)
 {
   orig::NetCellFont_MeasureTextWidth(arg1,0,arg2);
@@ -10134,6 +10253,7 @@ XI_API uint32_t __attribute__((cdecl, regparm(1))) Font_AddGlyphAdvance(bits32 x
 
 // FUNCTION: FFXIMAIN 0x1011D8B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether a character code is printable ASCII. (naming round 081_unit_100D7420, medium confidence)
 XI_API bits32 __cdecl Font_IsPrintableAscii(int arg1)
 {
   uint32_t u1;
@@ -10172,6 +10292,7 @@ XI_API bits32 __attribute__((cdecl, regparm(2))) Font_GetCharWidthAt(uint32_t xi
 
 // FUNCTION: FFXIMAIN 0x1011DA30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether a byte is a Shift-JIS lead byte. (naming round 081_unit_100D7420, medium confidence)
 XI_API bits32 __cdecl Sjis_IsLeadByte(uint32_t arg1)
 {
   if ((0x80 < arg1) && (arg1 < 0xa0)) {
@@ -10188,6 +10309,7 @@ XI_API bits32 __cdecl Sjis_IsLeadByte(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x1011DA80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns sub_1011DA30(first byte)+1, which gives the byte length of the character at a1 (1 or 2). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl Sjis_GetCharByteLen(uint8_t * arg1)
 {
   int i1;
@@ -10292,6 +10414,7 @@ XI_API void __cdecl NetCellFont_LowercaseCharThen1011DAE0(uint8_t * arg1, void *
 
 // FUNCTION: FFXIMAIN 0x1011DE80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the longest prefix of a Shift-JIS string that fits in a byte count. (naming round 081_unit_100D7420, medium confidence)
 XI_API size_t __cdecl Sjis_CopyPrefix(char * arg1, int arg2, char * arg3)
 {
   char *p1;
@@ -10349,6 +10472,7 @@ XI_API void __thiscall Cell_ResolveSubCells(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1011E6D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up the cell's texture by name and computes its UV scale and offsets. (naming round 008_unit_100D7420, medium confidence)
 XI_API bits32 __thiscall Cell_ResolveTextureUV(void * self_)
 {
   uint16_t u1;
@@ -10410,6 +10534,7 @@ XI_API bits32 __thiscall Cell_ResolveTextureUV(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1011E800
 // GATE: PASS -- 100 trials, 100 returned normally, 69 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Binds the cell's texture (lazily looked up by its lowercased 16-char name at +50 in g_pTextureMng), writes the 4 quad vertex positions as the cell rect (shorts +192..+206) offset by (x,y) minus 0.5, then draws with the cell's stored blend parameters. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Cell_DrawAt(void *self_, int arg2, int arg3)
 {
   int i1;
@@ -10491,6 +10616,7 @@ XI_API int __thiscall Cell_DrawAt(void *self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1011E980
 // GATE: PASS -- 100 trials, 100 returned normally, 473 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Binds the cell's texture and draws a four-vertex quad with modulated colour. (naming round 008_unit_100D7420, medium confidence)
 XI_API int __thiscall Cell_DrawTexturedQuad(void *self_, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7)
 {
   int i1;
@@ -10696,6 +10822,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x1011EDE0
 // GATE: PASS -- 100 trials, 100 returned normally, 79 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a cell with each vertex's color modulated by a20 and its position transformed by a matrix argument plus (x,y). The blend mode comes from packed a21 or the cell's defaults, and the original vertex colors are restored afterwards. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Cell_DrawTransformed(int self_, int arg2, int arg3, float arg4, int arg5, int arg6, int arg7, int arg8, int arg9, int arg10, int arg11, int arg12, int arg13, int arg14, int arg15, int arg16, int arg17, int arg18, int arg19, unsigned int arg20, int arg21)
 {
   int i1;
@@ -10780,6 +10907,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x1011EF60
 // GATE: PASS -- 100 trials, 100 returned normally, 471 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets texture addressing to WRAP, then draws the cell stretched to a given size and scale. UVs come from the texture dimensions with flip flags in byte +28, colors are modulated by a10, and addressing is restored to CLAMP afterwards. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Cell_DrawStretchedWrapped(int self_, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, float arg8, float arg9, unsigned int arg10, unsigned int arg11, char arg12)
 {
   int i1;
@@ -10951,6 +11079,7 @@ XI_API int __thiscall Cell_DrawStretchedWrapped(int self_, int arg2, int arg3, i
 
 // FUNCTION: FFXIMAIN 0x1011F2D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_1011F300 with the cell's vertex array (+80) and its stored blend bytes +45..+48. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Cell_DrawWithDefaultBlend(void * self_)
 {
   orig::Cell_DrawQuadBlended_v1
@@ -10962,6 +11091,7 @@ XI_API void __thiscall Cell_DrawWithDefaultBlend(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1011F300
 // GATE: PASS -- 100 trials, 100 returned normally, 377 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the cell's 4-vertex quad as a triangle strip after mapping three PS2-GS-style alpha operands (texture/frame/zero) onto D3D SRCBLEND/DESTBLEND/BLENDOP. Unsupported combinations only log a 'cell ...' debug string. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall Cell_DrawQuadBlended(void *self_, int arg2, int arg3, int arg4, int arg5, int arg6)
 {
   char c1;
@@ -11345,6 +11475,7 @@ XI_API int __thiscall Cell_GetFrameBounds(void * self_, int arg2, short * arg3)
 
 // FUNCTION: FFXIMAIN 0x1011FB00
 // GATE: PASS -- 100 trials, 40 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 40
+// SUMMARY: Returns a pair of bytes (+0x1D+i, +0x29+i) of the n-th entry of the list at +4. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_GetNthEntryBytePair(void * self_, int arg2, int arg3)
 {
   int i1;
@@ -11390,6 +11521,7 @@ XI_API uint64_t __thiscall Cell_DrawFirstStretched(void * self_, uint32_t arg2, 
 
 // FUNCTION: FFXIMAIN 0x10120070
 // GATE: PASS -- 100 trials, 65 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 65
+// SUMMARY: Resolves the texture of each item in the cell's list. (naming round 008_unit_100D7420, medium confidence)
 XI_API void __thiscall Cell_ResolveTextureList(void * self_)
 {
   int i1;
@@ -11416,6 +11548,7 @@ XI_API void __thiscall Cell_ResolveTextureList(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101200B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies two ARGB colors per channel as (a*b)>>7, the PS2 convention where 128 means 1.0, and clamps each channel to 255. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API uint32_t __cdecl Color_ModulateArgb128(uint32_t arg1, uint32_t arg2)
 {
   uint32_t u1;
@@ -11444,6 +11577,7 @@ XI_API uint32_t __cdecl Color_ModulateArgb128(uint32_t arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10120450
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Searches the manager's list for an entry whose 16-char name at +36 matches (case-insensitive) and returns its data via sub_1011E290, or NULL. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __thiscall ShapeMng_FindShape(void * self_, char * id)
 {
   int i1;
@@ -11506,6 +11640,7 @@ XI_API bits32 __thiscall Cell_FindEntryByName(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x10120510
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up and caches the 'font fontshp' shape, takes the cell for character a2 (index a2-32), returns its width/height (+32/+36) and passes it to sub_1011FA80. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall ShapeMng_GetFontGlyph(void * self_, uint32_t arg2, bits32 arg3, short * arg4, uint16_t * arg5, uint16_t * arg6)
 {
   void *obj1;
@@ -11535,6 +11670,7 @@ XI_API bits32 __thiscall ShapeMng_GetFontGlyph(void * self_, uint32_t arg2, bits
 
 // FUNCTION: FFXIMAIN 0x10120660
 // GATE: PASS -- 100 trials, 68 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 68
+// SUMMARY: Walks the 'font fontshp' cells in order and records up to 2 distinct texture names (looked up in g_pTextureMng) together with the first glyph code (starting at 32) that uses each. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall ShapeMng_LoadFontTextures(void * self_)
 {
   char *_Str1;
@@ -11721,6 +11857,7 @@ code_10120FD6:
 
 // FUNCTION: FFXIMAIN 0x101210F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Queries the state words at +0x238/+0x228 of the object dword_104E1D44 by selector; selector 2 tests bit 0x100. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl NetCellFont_QueryState1D44Mask100(uint32_t arg1)
 {
   uint32_t *p1;
@@ -11776,6 +11913,7 @@ XI_API uint32_t __cdecl NetCellFont_QueryState1D44Mask100(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x10121420
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Queries the state words at +0x238/+0x228 of the object dword_104E1D44 by selector; selector 2 tests bit 0x1000. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl NetCellFont_QueryState1D44Mask1000(uint32_t arg1)
 {
   uint32_t *p1;
@@ -11831,6 +11969,7 @@ XI_API uint32_t __cdecl NetCellFont_QueryState1D44Mask1000(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x10121640
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Queries the state words at +0x238/+0x228 of the object dword_104E1D44 by selector; selector 2 tests bit 0x4000. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl NetCellFont_QueryState1D44Mask4000(uint32_t arg1)
 {
   uint32_t *p1;
@@ -11886,6 +12025,7 @@ XI_API uint32_t __cdecl NetCellFont_QueryState1D44Mask4000(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x10121DB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Queries the state words of dword_104E1D44 by selector; selector 2 also clears the word at +0x22C. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl NetCellFont_QueryState1D44Clear22C(uint32_t arg1)
 {
   uint32_t *p1;
@@ -11933,6 +12073,7 @@ XI_API uint32_t __cdecl NetCellFont_QueryState1D44Clear22C(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x10122E20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: sub_10122E30(1). (naming round r6_unit_prefix, high confidence)
 XI_API long double __cdecl NetCellFont_Call10122E30With1(void)
 {
   long double f1;
@@ -12385,6 +12526,7 @@ code_10123C9F:
 
 // FUNCTION: FFXIMAIN 0x10123DC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests the flag table at DAT_104E1C40 for ids 0x1D or 0x9D, bit 2. (naming round r2_007_unit_100D7420, medium confidence)
 XI_API bits32 __cdecl Cursor_TestAny1DOr9D(void)
 {
   bits32 u1;
@@ -12401,6 +12543,7 @@ XI_API bits32 __cdecl Cursor_TestAny1DOr9D(void)
 
 // FUNCTION: FFXIMAIN 0x10123DF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests the flag table at DAT_104E1C40 for ids 0xB8 or 0x38, bit 2. (naming round r2_007_unit_100D7420, medium confidence)
 XI_API bits32 __cdecl Cursor_TestAnyB8Or38(void)
 {
   bits32 u1;
@@ -12417,6 +12560,7 @@ XI_API bits32 __cdecl Cursor_TestAnyB8Or38(void)
 
 // FUNCTION: FFXIMAIN 0x10123E20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests the flag kind for ids 0x2A or 0x36 with kind 4. (naming round r2_007_unit_100D7420, medium confidence)
 XI_API bits32 __cdecl Cell_TestFlagAny2AOr36Kind4(void)
 {
   bits32 u1;
@@ -12606,6 +12750,7 @@ XI_API bits32 __thiscall Cell_TestFlagBit0(void * self_, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x101240F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the cursor's flag byte had its bit set, and clears that bit. (naming round 038_unit_100D7420, medium confidence)
 XI_API bits32 __thiscall Cursor_TakeEventFlag(void * self_, uint32_t arg2)
 {
   uint8_t u1;
@@ -12663,6 +12808,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) NetCellFont_IsHalfWidthKana(bit
 
 // FUNCTION: FFXIMAIN 0x10124440
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the menu cursor: clears state, centers its position on the screen rect, looks up the 'anc ancscro' shape and the cursor animation shape table, hides the hardware cursor, and sets the initial position. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Cursor_Init(int self_)
 {
   int i1; // kr00_4
@@ -12738,6 +12884,7 @@ XI_API int __thiscall Cursor_Init(int self_)
 
 // FUNCTION: FFXIMAIN 0x101245C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the word at +0xA6. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall Cursor_GetHwCursorSlot(void * self_)
 {
   bits32 xi_entry_eax = 0;
@@ -12747,6 +12894,7 @@ XI_API bits32 __thiscall Cursor_GetHwCursorSlot(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101245D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Passes a mouse move to the cursor's mouse handler, first updating the menu when the cursor is active. (naming round 038_unit_100D7420, medium confidence)
 XI_API void __thiscall Cursor_HandleMouseMove(void * self_, int * arg2, bits32 arg3, bits32 xi_s3)
 {
   bits32 u1;
@@ -12866,6 +13014,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) Cursor_SetPosition(bits32 xi_
 
 // FUNCTION: FFXIMAIN 0x101248A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Counts the cursor timer down by the frame scale and, when it expires, sets the pending flags. (naming round 038_unit_100D7420, medium confidence)
 XI_API void __thiscall Cursor_UpdateTimer(void * self_)
 {
   bits32 xi_entry_eax = 0;
@@ -13086,6 +13235,7 @@ XI_API bits32 __thiscall Cursor_ResetPositionToMenu(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10124BC0
 // GATE: PASS -- 100 trials, 59 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 59
+// SUMMARY: Works out from the cursor's position whether it is at a screen edge on each axis (-1, 0, 1) and stores that, with settings-controlled inversion. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_CursorUpdateEdgeAxes(void * self_)
 {
   uint16_t u1;
@@ -13412,6 +13562,7 @@ XI_API bits32 __thiscall Cursor_SetModeFromMenuActive(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101252F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the cursor visible flag at +78. In hardware-cursor mode it shows or hides the device cursor and selects the cursor shape when becoming visible; otherwise it keeps the device cursor hidden. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API unsigned char __thiscall Cursor_SetVisible(unsigned char *self_, unsigned char arg2)
 {
   unsigned char result;
@@ -13441,6 +13592,7 @@ XI_API unsigned char __thiscall Cursor_SetVisible(unsigned char *self_, unsigned
 
 // FUNCTION: FFXIMAIN 0x10125F70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Shows or hides the cursor according to its current mode. (naming round 038_unit_100D7420, medium confidence)
 XI_API uint64_t __thiscall Cursor_UpdateVisibilityForMode(void * self_, bits32 arg2)
 {
   uint64_t u1;
@@ -13524,6 +13676,7 @@ XI_API bits32 __cdecl unknown_libname_89(void)
 
 // FUNCTION: FFXIMAIN 0x101262A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores half the screen-rect width and height in fields +0x38/+0x3C. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Cursor_StoreScreenCenter(void * self_)
 {
   *(int *)((int)self_ + 0x38) =
@@ -13548,6 +13701,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) NetCellFont_IsCursorMode2NoEv
 
 // FUNCTION: FFXIMAIN 0x10126300
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises an empty linked list head. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_Init(void * self_)
 {
   *(uint8_t *)((int)self_ + 0x14) = 1;
@@ -13561,6 +13715,7 @@ XI_API bits32 __thiscall NetCellFont_Init(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10126320
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the first two words of an object. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_ClearWords(void * self_)
 {
   *(uint16_t *)((int)self_ + 2) = 0;
@@ -13570,6 +13725,7 @@ XI_API bits32 __thiscall NetCellFont_ClearWords(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10126330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl NetCellFont_NoOp(void)
 {
   return;
@@ -13591,6 +13747,7 @@ XI_API void __thiscall NetCellFont_Clear(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10126370
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees all nodes of the object's two linked lists. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_FreeBothLists(void * self_)
 {
   bits32 *p1;
@@ -13615,6 +13772,7 @@ XI_API bits32 __thiscall NetCellFont_FreeBothLists(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101263B0
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Takes a list node from the free pool, or allocates a new one. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 * __thiscall NetCellFont_Alloc(void * self_)
 {
   int i1;
@@ -13647,6 +13805,7 @@ code_101263CF:
 
 // FUNCTION: FFXIMAIN 0x10126460
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the number of entries in a list, or 0 for a null list. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall NetCellFont_GetCount(int arg1)
 {
   if (arg1 == 0) {
@@ -13657,6 +13816,7 @@ XI_API bits32 __stdcall NetCellFont_GetCount(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10126480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a value to the end of the list. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall NetCellFont_PushBack(void * self_, bits32 arg2)
 {
   bits32 *p1;
@@ -13677,6 +13837,7 @@ XI_API uint64_t __thiscall NetCellFont_PushBack(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101264C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a value to the front of the list. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall NetCellFont_PushFront(void * self_, bits32 arg2)
 {
   bits32 *p1;
@@ -13700,6 +13861,7 @@ XI_API uint64_t __thiscall NetCellFont_PushFront(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10126500
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the head node of the list. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_GetHead(void * self_)
 {
   return *(bits32 *)self_;
@@ -13707,6 +13869,7 @@ XI_API bits32 __thiscall NetCellFont_GetHead(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10126510
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the tail node of the list. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_GetTail(void * self_)
 {
   return *(bits32 *)((int)self_ + 4);
@@ -13714,6 +13877,7 @@ XI_API bits32 __thiscall NetCellFont_GetTail(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10126550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: List iterator: returns the value of the next node not flagged at +0x14 and advances the cursor past it. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall NetCellFont_NextActiveValue(int * arg1)
 {
   char c1;
@@ -13737,6 +13901,7 @@ XI_API bits32 __stdcall NetCellFont_NextActiveValue(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x10126580
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes a node from the list and returns it to the pool. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_Remove(void * self_, int * arg2)
 {
   int i1;
@@ -13767,6 +13932,7 @@ XI_API void __thiscall NetCellFont_Remove(void * self_, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x101265D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees all nodes of the object's two linked lists and resets its list fields. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall NetCellFont_FreeListsAndReset(void * self_)
 {
   bits32 *p1;
@@ -13798,6 +13964,7 @@ XI_API bits32 __thiscall NetCellFont_FreeListsAndReset(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101266B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inserts a new value before the given node. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_InsertBefore(void * self_, int arg2, int arg3)
 {
   bits32 *p1;
@@ -13825,6 +13992,7 @@ XI_API void __thiscall NetCellFont_InsertBefore(void * self_, int arg2, int arg3
 
 // FUNCTION: FFXIMAIN 0x10126700
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inserts a new value after the given node. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall NetCellFont_InsertAfter(void * self_, int * arg2, int arg3)
 {
   int *p1;
@@ -14357,6 +14525,7 @@ XI_API void __thiscall NetCellFont_MsgWinDataReset(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10127250
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the ring of 100 entries and its indices. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall NetCellFont_ResetEntryRing(void * self_)
 {
   int i1;
@@ -14422,6 +14591,7 @@ XI_API int __thiscall NetCellFont_PushSlot(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x10127320
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Takes the next 2 KB entry of a 100-entry ring, dropping the oldest when it is full, and returns it cleared. (naming round r7_057_NetCellFont, medium confidence)
 XI_API int __thiscall NetCellFont_NewRingEntry(void * self_, bits32 xi_s1)
 {
   int i1;
@@ -14722,6 +14892,7 @@ XI_API uint32_t __cdecl NetCellFont_FindByKeyByte(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x101278B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a pointer to the first matching character in a string. (naming round r6_unit_prefix, medium confidence)
 XI_API char * __cdecl NetCellFont_FindChar(char * arg1, bits32 arg2)
 {
   char c1;
@@ -14740,6 +14911,7 @@ XI_API char * __cdecl NetCellFont_FindChar(char * arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101278D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Searches a string for a pattern and returns the match result. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl NetCellFont_FindSubstringIndex(char * arg1, char * arg2, int arg3)
 {
   char *p1;
@@ -14772,6 +14944,7 @@ XI_API bits32 __cdecl NetCellFont_FindSubstringIndex(char * arg1, char * arg2, i
 
 // FUNCTION: FFXIMAIN 0x10127930
 // GATE: PASS -- 100 trials, 75 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 75
+// SUMMARY: Copies at most a given number of characters and terminates the result. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl NetCellFont_CopyLimited(int arg1, char * arg2, int arg3)
 {
   char *p1;
@@ -14797,6 +14970,7 @@ XI_API void __cdecl NetCellFont_CopyLimited(int arg1, char * arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10127970
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Converts an ASCII string to lower case in place. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl NetCellFont_ToLowerInPlace(char * arg1)
 {
   char *p1;
@@ -14976,6 +15150,7 @@ XI_API bits32 __cdecl NetCellFont_IsNearNamedActor(uint32_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x10127C00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a text message to the chat log: applies a message filter, optional text conversion and a sound cue, then forwards the line to the chat windows dword_1062193C/dword_10621940 (or special handlers for modes 0x96/0x97). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall ChatLog_AddMessage(void * self_, char * arg2, uint8_t * arg3, bits32 arg4, bits32 arg5, int arg6)
 {
   char c1;
@@ -15186,6 +15361,7 @@ XI_API uint32_t __thiscall NetCellFont_IsInRow30(void * self_, int arg2, int arg
 
 // FUNCTION: FFXIMAIN 0x10127FA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes a record's fields as a comma-separated hex line. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_FormatHexRecord(char * arg1, bits32 xi_s2, bits32 xi_s3, bits32 xi_s4, bits32 xi_s5, bits32 xi_s6, bits32 xi_s7, bits32 xi_s8, bits32 xi_s9, bits32 xi_s10, bits32 xi_s11, bits32 xi_s12, bits32 xi_s13, bits32 xi_s14, bits32 xi_s15, bits32 xi_s16, bits32 xi_s17)
 {
   char c1;
@@ -15207,6 +15383,7 @@ XI_API int __cdecl NetCellFont_FormatHexRecord(char * arg1, bits32 xi_s2, bits32
 
 // FUNCTION: FFXIMAIN 0x10128060
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads a record written as comma-separated hex numbers into its fields. (naming round r7_057_NetCellFont, medium confidence)
 XI_API char * __cdecl NetCellFont_ParseHexRecord(uint8_t * arg1, bits32 arg2, char * arg3)
 {
   char c1;
@@ -15396,6 +15573,7 @@ XI_API void __thiscall NetCellFont_AddByType(void * self_, bits32 arg2, bits32 a
 
 // FUNCTION: FFXIMAIN 0x10128680
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Counts the characters of a message string, counting each 0x7F/0x1E/0x1F control sequence and each Shift-JIS character as one. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_CountTextChars(char * arg1)
 {
   char c1;
@@ -15445,6 +15623,7 @@ XI_API int __cdecl NetCellFont_CountTextChars(char * arg1)
 
 // FUNCTION: FFXIMAIN 0x10128830
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Counts the characters and bytes of a message string, treating control sequences and Shift-JIS characters as one character. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl NetCellFont_CountTextCharsAndBytes(int * arg1, int * arg2, char * arg3)
 {
   char c1;
@@ -15504,6 +15683,7 @@ XI_API void __cdecl NetCellFont_CountTextCharsAndBytes(int * arg1, int * arg2, c
 
 // FUNCTION: FFXIMAIN 0x10128950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a per-character index (offsets and escape bytes) and a per-byte class map of a message string. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __cdecl NetCellFont_BuildTextCharIndex(int * arg1, uint8_t * arg2, char * arg3)
 {
   int *_Source;
@@ -15591,6 +15771,7 @@ code_10128A52:
 
 // FUNCTION: FFXIMAIN 0x10128AE0
 // GATE: PASS -- 100 trials, 94 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 94
+// SUMMARY: Rebuilds a message string from a class map and the escape entries saved by fn_10128950. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl NetCellFont_CopyTextFromIndex(uint8_t * arg1, char * arg2, uint8_t * arg3)
 {
   char c1;
@@ -15835,6 +16016,7 @@ XI_API uint64_t __stdcall NetCellFont_IsKindEnabledInSettings(bits32 arg1, bits3
 
 // FUNCTION: FFXIMAIN 0x10129C20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the ring index after the given one (wrapping after 99). (naming round r7_057_NetCellFont, medium confidence)
 XI_API short __thiscall NetCellFont_NextRingIndex(void * self_, bits32 arg2, bits32 xi_s2)
 {
   short i1;
@@ -15861,6 +16043,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) NetCellFont_GetRingHead14(bit
 
 // FUNCTION: FFXIMAIN 0x10129CD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the record for an id in the table at 0x1036E888. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 * __cdecl NetCellFont_FindKindRecord(bits32 arg1)
 {
   uint16_t u1;
@@ -15904,6 +16087,7 @@ XI_API bits32 __cdecl NetCellFont_MapCode(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10129D90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds message (7, table[index]) to the chat log with the table entry's code. (naming round r4_015_unit_100D7420, medium confidence)
 XI_API uint32_t __thiscall ChatLog_AddTableMessage7(void * self_, uint32_t arg2)
 {
   char *p1;
@@ -15922,6 +16106,7 @@ XI_API uint32_t __thiscall ChatLog_AddTableMessage7(void * self_, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10129DE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds game message (9, index) to the chat log with code 0x379. (naming round r4_015_unit_100D7420, medium confidence)
 XI_API uint32_t __thiscall ChatLog_AddMessage9Code379(void * self_, uint32_t arg2)
 {
   char *p1;
@@ -15947,6 +16132,7 @@ XI_API uint32_t __thiscall ChatLog_AddMessage9Code379(void * self_, uint32_t arg
 
 // FUNCTION: FFXIMAIN 0x10129E30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds game message (7, index) to the chat log with code 0x37B. (naming round r4_015_unit_100D7420, medium confidence)
 XI_API uint32_t __thiscall ChatLog_AddMessage7Code37B(void * self_, uint32_t arg2)
 {
   char *p1;
@@ -15972,6 +16158,7 @@ XI_API uint32_t __thiscall ChatLog_AddMessage7Code37B(void * self_, uint32_t arg
 
 // FUNCTION: FFXIMAIN 0x10129E80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a text to the chat log with code 0x379. (naming round r4_015_unit_100D7420, medium confidence)
 XI_API void __thiscall ChatLog_AddTextCode379(void * self_, char * arg2)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -15987,6 +16174,7 @@ XI_API void __thiscall ChatLog_AddTextCode379(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x10129EB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a text to the chat log with code 0x37B. (naming round r4_015_unit_100D7420, medium confidence)
 XI_API void __thiscall ChatLog_AddTextCode37B(void * self_, char * arg2)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -16024,6 +16212,7 @@ XI_API uint64_t __cdecl Font_DrawStringFlags44(int arg1, bits32 arg2, char * arg
 
 // FUNCTION: FFXIMAIN 0x10129F80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Maps codes 0x1B.. to codes 0x54.. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_MapCode1BTo54(int arg1)
 {
   uint32_t u1;
@@ -16093,6 +16282,7 @@ XI_API bits32 __cdecl NetCellFont_MapCode1BTo54(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1012A120
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Maps codes 0x54.. to setting indices. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl NetCellFont_MapCode54ToIndex(bits32 arg1)
 {
   switch(xi_sw(arg1)) {
@@ -16191,6 +16381,7 @@ XI_API bits32 * __attribute__((stdcall, regparm(3))) NetCellFont_InitTextLayout(
 
 // FUNCTION: FFXIMAIN 0x1012A3B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees a text object's buffers and resets its fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_ClearBuffers(void * self_)
 {
   if (*(LPVOID *)((int)self_ + 0xc) != (LPVOID)0x0) {

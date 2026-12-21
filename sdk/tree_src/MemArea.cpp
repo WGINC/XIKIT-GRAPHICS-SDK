@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10028FD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a block from one of the named memory areas (upper, lower, elem, work, load, menu, ex), tags its 32-byte header with the area class vtable and returns the payload. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 * __cdecl Mem_AllocFromArea(int arg1, bits32 arg2)
 {
   bits32 *p1;

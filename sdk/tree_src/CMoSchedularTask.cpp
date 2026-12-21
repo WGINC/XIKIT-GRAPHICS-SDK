@@ -23,6 +23,7 @@ void * CMoSchedularTask::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x10057270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a schedular task and initialises its members. (naming round 083_CMoSchedularTask, medium confidence)
 void * __thiscall CMoSchedularTask::Construct(void * self, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   uint32_t *p1;
@@ -98,6 +99,7 @@ code_1005742F:
 
 // FUNCTION: FFXIMAIN 0x100574A0
 // GATE: PASS -- 100 trials, 28 returned normally, 144 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 28
+// SUMMARY: Destructor of CMoSchedularTask: notifies attached objects, clears back-references in other 'Ms' tasks, frees owned data, invokes an end callback and destroys 16 sub-entries. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoSchedularTask::Destructor(void * self)
 {
   uint32_t *obj1;
@@ -163,6 +165,7 @@ void __thiscall CMoSchedularTask::SetSharedRef(void * self, short * arg2)
 
 // FUNCTION: FFXIMAIN 0x10057E10
 // GATE: PASS -- 100 trials, 100 returned normally, 55 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Advances the scheduler task by one frame step, running its commands whenever their wait has run out. (naming round r7_009_CMoSchedularTask, medium confidence)
 bits32 __thiscall CMoSchedularTask::Update(void * self)
 {
   uint32_t u1;

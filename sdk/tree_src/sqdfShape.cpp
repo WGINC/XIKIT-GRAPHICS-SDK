@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102AEE90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a sqdfShape object. (naming round 217_sqdfShape, medium confidence)
 XI_API bits32 * __cdecl SqdfShape_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqdfShape_Create(void)
 
 // FUNCTION: FFXIMAIN 0x102AEEB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqdfShape object's vtable and fields. (naming round 217_sqdfShape, medium confidence)
 XI_API void __cdecl SqdfShape_Init(bits32 * arg1)
 {
   *arg1 = 0x30009;

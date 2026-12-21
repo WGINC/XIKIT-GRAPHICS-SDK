@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x10017810
 // GATE: PASS -- 100 trials, 100 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a Direct3D vertex shader from the object's declaration and function. (naming round 256_unit_100177E0, high confidence)
 XI_API int __thiscall Shader_CreateVertexShader(void *self_, int arg2)
 {
   IDirect3DDevice8 *pDevice;

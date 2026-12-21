@@ -64,6 +64,14 @@ Read from build 6AE818B4 with Ghidra 11.4.2's decompiler and capstone; addresses
   else draws a window, so hiding one window is skipping `Menu_DrawWindowItems` for it, found by its name ([+4]+0x46,
   section 4; ui_layout's `ui_list=1` logs the names in the game). Its hit rectangle still takes clicks while hidden
   (section 3): a hidden window should also be moved off the screen, or its clicks refused.
+  - (18 Dec, Prishe TODO 4.45; disassembly of 6A995428) **The hit tests.** `NetCellFont_HitTest` (0x10118C10,
+    thiscall (window, const POINT *), pops 4: purges.json; a hook slot in xikit_game.hpp) returns 1 when the point
+    lies in +0x3A..+0x3E by +0x3C..+0x40, bounds included (0x10118C15..0x10118C38), else 0. It has 33 direct callers
+    (0x101254C5 to 0x102418B8). The next function, 0x10118C50 (thiscall (window, const POINT *, four shorts added
+    to the rectangle's sides), pops 8), is the same test with margins, and has one caller (0x10137D1F); it has no
+    hook slot. A hook that returns 0 for a hidden window's name refuses its clicks to those 33 callers. Not read:
+    whether every click on a window passes through one of these two tests (item picking, `NetCellFont_PickEntry`,
+    after the window is chosen).
 - **The target arrow** is one of those windows: `TargetMenu_UpdateTargetMarker` (0x10150090 / 0x10151660) places it
   over the target each frame from `Target_GetPosShortsMainOrSub` (its +0xBC/+0xBE, and +0xC0/+0xC2 for a sub-target),
   and with no target fades it out with `TargetMenu_MenuInitAndFadeItem` on the window at its +8. So it hides as a

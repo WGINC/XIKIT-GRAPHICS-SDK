@@ -95,6 +95,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) CXiAtelActor_UnlinkTargetAtta
 
 // FUNCTION: FFXIMAIN 0x10086210
 // GATE: PASS -- 100 trials, 100 returned normally, 216 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a text string at a 3D position. It sets the world transform from matrix a1, projects the point, culls it if it falls more than 100px off-screen, scales by viewport/426.7*a3, expands special glyph codes 0xC8-0xCD, measures the glyphs through the font (sub_10120510 on dword_104E1BF8) and draws the quads with DrawPrimitiveUP. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Actor_DrawWorldText(uint32_t *arg1, const char *arg2, float arg3, unsigned int arg4, int arg5)
 {
   short i1; // fps
@@ -434,6 +435,7 @@ L5:
 
 // FUNCTION: FFXIMAIN 0x10086E90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a 4-component block into the actor's +0xC4 slot and wraps three angle fields into the [-pi, pi] range. (naming round 003_unit_10086E90, medium confidence)
 bits32 __thiscall CXiAtelActor::CopyAndWrapAngles(void * self)
 {
   float *p1;

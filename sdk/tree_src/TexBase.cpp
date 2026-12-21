@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100397A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a string into a 16-byte name field, truncating at 16 and padding with zeros. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TexBase_CopyName16(void * self_, char * arg2)
 {
   char c1;
@@ -64,6 +65,7 @@ XI_API bits32 __thiscall TexBase_CopyName16(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x10039810
 // GATE: PASS -- 100 trials, 53 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 53
+// SUMMARY: Copies 16 bytes from a2 to this. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Util_Copy16Bytes(void * self_, int arg2)
 {
   int i1;

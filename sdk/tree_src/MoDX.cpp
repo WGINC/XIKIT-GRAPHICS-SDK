@@ -31,6 +31,7 @@ XI_API void __thiscall MoDX_ClearByteTables(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10069F90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the frame timer from the system clock. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MoDX_Update(void * self_)
 {
   int i1;
@@ -57,6 +58,7 @@ XI_API void __thiscall MoDX_Update(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1006A020
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a Direct3D vertex buffer for the given FVF and vertex count. (naming round 043_unit_10069DD0, high confidence)
 XI_API unsigned int __stdcall Gfx_CreateVertexBuffer(unsigned int arg1, int arg2, int arg3, int arg4)
 {
   unsigned int FVF;
@@ -145,6 +147,7 @@ XI_API void __thiscall Dx_GetCachedTransform2(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1006A560
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes the vertex size in bytes for a D3D FVF code. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_CalcFVFStride(uint32_t arg1)
 {
   int i1;
@@ -183,6 +186,7 @@ XI_API int __cdecl Gfx_CalcFVFStride(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x1006AA30
 // GATE: PASS -- 100 trials, 16 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 16
+// SUMMARY: Draws the batch's primitive lists through Direct3D. (naming round 043_unit_10069DD0, medium confidence)
 XI_API int __thiscall Batch_DrawPrimitives(uint32_t *self_, int arg0)
 {
   int i1;
@@ -292,6 +296,7 @@ XI_API int __thiscall StateBlockHolder_ApplyRenderStates(uint32_t *self_, int *a
 
 // FUNCTION: FFXIMAIN 0x1006AF90
 // GATE: PASS -- 100 trials, 86 returned normally, 61466 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 86
+// SUMMARY: Applies a cached D3D state block, recording it first from a texture-stage-state list if the token is -1. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall StateBlock_ApplyTSS(void *self_, int arg2)
 {
   int i1;

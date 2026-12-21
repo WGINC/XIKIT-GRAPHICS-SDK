@@ -9,3 +9,4 @@ EXPORTS
   D8ON11_PassShader
   D8ON11_Pass
   D8ON11_PassDepth
+  D8ON11_Mode

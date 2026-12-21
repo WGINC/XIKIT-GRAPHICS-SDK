@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100AB320
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys and frees the acter held at +0x70 of the argument and clears its slot in the acter table. (naming round r5_003_frame, medium confidence)
 XI_API bits32 __cdecl Acter_DestroyAndClearSlot(int arg1)
 {
   uint16_t u1;

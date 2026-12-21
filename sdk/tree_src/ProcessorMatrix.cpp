@@ -42,6 +42,7 @@ XI_API bits32 __attribute__((stdcall, regparm(1))) CMoProcessorX87_SetIdentity(b
 
 // FUNCTION: FFXIMAIN 0x1006D190
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inverts the 4x4 float matrix at its argument in place (Gauss-Jordan, no row exchange; a zero pivot is replaced by a small constant). (naming round r7_059_ProcessorMatrix, medium confidence)
 XI_API void __stdcall ProcessorMatrix_InvertMat4InPlace(float * arg1)
 {
   float f1;
@@ -116,6 +117,7 @@ XI_API void __stdcall ProcessorMatrix_InvertMat4InPlace(float * arg1)
 
 // FUNCTION: FFXIMAIN 0x1006D270
 // GATE: PASS -- 100 trials, 45 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 45
+// SUMMARY: Multiplies two 4x4 matrices and writes the product to the output. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall ProcessorMatrix_MultiplyTo(float * arg1, int arg2, float * arg3)
 {
   float f1;

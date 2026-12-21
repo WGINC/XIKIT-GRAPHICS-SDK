@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x1028AA70
 // GATE: PASS -- 100 trials, 71 returned normally, 42 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 71
+// SUMMARY: Lazily creates a 3072-entry dynamic 16-bit index buffer (or malloc in software mode), sets it as indices and locks it with DISCARD, resetting the write count. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int * __cdecl sqgxShapeIndexBufferBegin(void)
 {
   int *result;
@@ -42,6 +43,7 @@ XI_API int * __cdecl sqgxShapeIndexBufferBegin(void)
 
 // FUNCTION: FFXIMAIN 0x1028AB50
 // GATE: PASS -- 100 trials, 29 returned normally, 11 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 29
+// SUMMARY: Locks each shape buffer, fills it from the context arrays and unlocks it. (naming round 219_sqgxShape, medium confidence)
 XI_API int __cdecl SqgxShape_FillBuffers(void)
 {
   int result;

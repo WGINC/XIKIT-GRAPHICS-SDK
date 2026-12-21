@@ -40,23 +40,24 @@ bits32 __thiscall CMoOs2Res::CheckVersionAndInit(void * self)
 
 // FUNCTION: FFXIMAIN 0x1002D880
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Turns the Os2 data's fixed-up pointers back into word offsets. (naming round r9_011_CMoOs2Res, medium confidence)
 int CMoOs2Res::Slot4PointersToWordOffsets(int arg1)
 {
   unsigned int u1;
-  unsigned int u2;
+  unsigned int vertexCounts;
   unsigned int u3;
-  unsigned int u4;
+  unsigned int srcVertices;
   unsigned int u5;
-  u1 = (this->field_3C - (unsigned int)this - 48) >> 1;
-  this->field_36 = (this->field_36 - (unsigned int)this - 48) >> 1;
-  u2 = this->field_42;
-  this->field_3C = u1;
-  u3 = (this->field_48 - (unsigned int)this - 48) >> 1;
-  this->field_42 = (u2 - (unsigned int)this - 48) >> 1;
-  u4 = this->field_4E;
-  this->field_48 = u3;
+  u1 = (this->boneList - (unsigned int)this - 48) >> 1;
+  this->drawCmdStream = (this->drawCmdStream - (unsigned int)this - 48) >> 1;
+  vertexCounts = this->vertexCounts;
+  this->boneList = u1;
+  u3 = (this->boneWords - (unsigned int)this - 48) >> 1;
+  this->vertexCounts = (vertexCounts - (unsigned int)this - 48) >> 1;
+  srcVertices = this->srcVertices;
+  this->boneWords = u3;
   u5 = (this->field_54 - (unsigned int)this - 48) >> 1;
-  this->field_4E = (u4 - (unsigned int)this - 48) >> 1;
+  this->srcVertices = (srcVertices - (unsigned int)this - 48) >> 1;
   this->field_54 = u5;
   *(uint32_t *)(*(unsigned int *)((char *)this + 0x14)) = arg1;
   return arg1;

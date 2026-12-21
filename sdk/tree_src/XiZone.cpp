@@ -677,12 +677,13 @@ int __cdecl XiZone::FindSubArea(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101889E0
 // GATE: PASS -- 100 trials, 56 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 56
+// SUMMARY: Updates the zone's child and each entry of its list. (naming round 064_XiZone, medium confidence)
 void __thiscall XiZone::UpdateTree(void * self)
 {
   void *obj1;
   
   if (*(void **)((int)self + 4) != (void *)0x0) {
-    orig::XiZone_UpdateTree_as_v0(*(void **)((int)self + 4));
+    orig::XiZone_UpdateTree_v1(*(void **)((int)self + 4));
   }
   for (obj1 = *(void **)((int)self + 0x10); obj1 != (void *)0x0;
       obj1 = *(void **)((int)obj1 + 8)) {
@@ -693,13 +694,14 @@ void __thiscall XiZone::UpdateTree(void * self)
 
 // FUNCTION: FFXIMAIN 0x10188A10
 // GATE: PASS -- 100 trials, 56 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 56
+// SUMMARY: Destroys the zone's child and every node in its list. (naming round 064_XiZone, medium confidence)
 void __thiscall XiZone::DestroyChildList(void * self)
 {
   void *p1;
   void *obj1;
   
   if (*(void **)((int)self + 4) != (void *)0x0) {
-    orig::XiZone_DestroyChildList_as_v0(*(void **)((int)self + 4));
+    orig::XiZone_DestroyChildList_v1(*(void **)((int)self + 4));
   }
   obj1 = *(void **)((int)self + 0x10);
   while (obj1 != (void *)0x0) {
@@ -877,7 +879,7 @@ void * __thiscall XiZone::Constructor(void * self)
   g_1065CB08 = 0;
   *(uint32_t *)((int)self + 0x1c4) = 0;
   *(uint8_t *)((int)self + 0x1ce) = 0;
-  orig::Time_Normalize_as_v0((void *)((int)self + 0x1c8),-1,xi_eax);
+  orig::Time_Normalize((void *)((int)self + 0x1c8),-1,xi_eax);
   *(uint16_t *)((int)self + 0x1cc) = 0;
   *(uint32_t *)((int)self + 0x1d0) = 0x422c0000;
   *(uint32_t *)((int)self + 0x1d4) = 0;
@@ -970,6 +972,7 @@ void __thiscall XiZone::SetTreeState1BC(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1018B620
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the zone's state and the camera and zone-map values it uses. (naming round 064_XiZone, medium confidence)
 void __thiscall XiZone::ResetState(void * self)
 {
   int i1;
@@ -979,7 +982,7 @@ void __thiscall XiZone::ResetState(void * self)
   orig::ZoneMap_ReleaseChain(self);
   orig::ZoneMap_ClearSlots(g_pZoneMap);
   xi_eax = orig::XiZone_DestroyChildList(self);
-  orig::Time_Normalize_as_v0((void *)((int)self + 0x1c8),-1,xi_eax);
+  orig::Time_Normalize((void *)((int)self + 0x1c8),-1,xi_eax);
   *(uint16_t *)((int)self + 0x1cc) = 0;
   orig::ZoneMap_Reset(g_pZoneMap);
   *(uint32_t *)((int)self + 0x1ac) = 0;
@@ -1027,6 +1030,7 @@ void __stdcall XiZone::Call10036170(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1018B8F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes the zone's fog distance and clamps it to its limit. (naming round 064_XiZone, medium confidence)
 long double __thiscall XiZone::ComputeFogDistance(void * self, bits32 arg2)
 {
   uint8_t u1;
@@ -1055,6 +1059,7 @@ long double __thiscall XiZone::ComputeFogDistance(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1018B960
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Gets the directional lights of the zone or of the sub-area for the given argument. (naming round 064_XiZone, medium confidence)
 void __thiscall XiZone::GetDirLightsForArea(void * self, bits32 * arg2, bits32 * arg3, int arg4)
 {
   void *obj1;
@@ -1117,7 +1122,7 @@ void __thiscall XiZone::GetFog(void * self, uint32_t * arg2, float * arg3, float
       obj1 = self;
     }
   }
-  orig::Env_ComputeFog_as_v0(obj1,arg2,arg3,arg4,arg5);
+  orig::Env_ComputeFog(obj1,arg2,arg3,arg4,arg5);
   return;
 }
 
