@@ -51,6 +51,7 @@ XI_API void * __thiscall WeatherRes_InitKeyDefaults(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10189490
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Interpolates one environment key towards another. (naming round r2_069_unit_10189400, medium confidence)
 XI_API void __thiscall Env_BlendKeys(void * self_, uint32_t * arg2, uint32_t * arg3, float arg4)
 {
   int64_t i1;
@@ -118,6 +119,7 @@ XI_API void __thiscall Env_BlendKeys(void * self_, uint32_t * arg2, uint32_t * a
 
 // FUNCTION: FFXIMAIN 0x10189810
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Linearly interpolates between two floats by a factor and stores the result. (naming round 048_unit_10189400, medium confidence)
 XI_API bits32 __cdecl Env_LerpFloat(float * arg1, float arg2, float arg3, float arg4)
 {
   *arg1 = (float)((arg2 - arg3) * arg4 + arg3);
@@ -204,6 +206,7 @@ XI_API void __stdcall Zone_GetClock(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x10189CA0
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Finds the weather key at or before the current zone time. (naming round r2_069_unit_10189400, medium confidence)
 XI_API void __thiscall Env_FindPrevKey(void * self_, bits32 * arg2, bits32 xi_s2)
 {
   void *p1;
@@ -228,7 +231,7 @@ XI_API void __thiscall Env_FindPrevKey(void * self_, bits32 * arg2, bits32 xi_s2
   } frame;
   
   frame.p6 = self_;
-  orig::Zone_GetClock_as_v0(&frame.i3);
+  orig::Zone_GetClock(&frame.i3);
   p1 = orig::Time_SetNormalized(&frame.i4,0x6f3c9000);
   p3 = *(void **)((int)self_ + 0xc);
   i2 = 0;
@@ -264,13 +267,13 @@ XI_API void __thiscall Env_FindPrevKey(void * self_, bits32 * arg2, bits32 xi_s2
           u1 = orig::WeatherRes_IsTimeKeyName((int)p3);
           i1 = frame.i3;
           if (((char)u1 != '\0') &&
-             (p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u2), p4 = p3, *p2 < i1)) {
-            p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u3);
+             (p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u2), p4 = p3, *p2 < i1)) {
+            p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u3);
             orig::Time_SetNormalized(&frame.i5,frame.i3 - *p2);
             if (frame.i5 < frame.i4) {
-              p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u4);
+              p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u4);
               p1 = orig::Time_SetNormalized(&frame.i6,frame.i3 - *p2);
-              orig::Time_Normalize_as_v0(&frame.i4,frame.i6,p1);
+              orig::Time_Normalize(&frame.i4,frame.i6,p1);
               frame.p5 = p3;
             }
           }
@@ -312,7 +315,7 @@ XI_API void * __thiscall WeatherRes_FindAtOrBefore(void * self_, bits32 xi_s1)
     struct __attribute__((packed)) { unsigned char pad_8[0x1C]; uint8_t u4[28]; };   // at 0x1C
   } frame;
   
-  orig::Zone_GetClock_as_v0(&frame.i2);
+  orig::Zone_GetClock(&frame.i2);
   orig::Time_SetNormalized(&frame.i3,0x6f3c9000);
   i1 = *(int *)((int)self_ + 0xc);
   obj1 = (void *)0x0;
@@ -324,14 +327,14 @@ XI_API void * __thiscall WeatherRes_FindAtOrBefore(void * self_, bits32 xi_s1)
     do {
       obj1 = p1;
       i1 = frame.i2;
-      p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u1);
+      p2 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u1);
       if (*p2 <= i1) {
-        p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u2);
+        p2 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u2);
         orig::Time_SetNormalized(&frame.i4,frame.i2 - *p2);
         if (frame.i4 < frame.i3) {
-          p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u3);
+          p2 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u3);
           p3 = orig::Time_SetNormalized(&frame.i5,frame.i2 - *p2);
-          orig::Time_Normalize_as_v0(&frame.i3,frame.i5,p3);
+          orig::Time_Normalize(&frame.i3,frame.i5,p3);
           p3 = obj1;
         }
       }
@@ -346,6 +349,7 @@ XI_API void * __thiscall WeatherRes_FindAtOrBefore(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x10189F20
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Finds the next weather key after the current zone time. (naming round r2_069_unit_10189400, medium confidence)
 XI_API void __thiscall Env_FindNextKey(void * self_, bits32 * arg2, bits32 xi_s2)
 {
   void *p1;
@@ -373,7 +377,7 @@ XI_API void __thiscall Env_FindNextKey(void * self_, bits32 * arg2, bits32 xi_s2
   } frame;
   
   frame.p6 = self_;
-  orig::Zone_GetClock_as_v0(&frame.i3);
+  orig::Zone_GetClock(&frame.i3);
   orig::Time_SetNormalized(&frame.i5,0x6f3c9000);
   p1 = orig::Time_SetNormalized(&frame.i4,0x6f3c9000);
   p3 = *(void **)((int)self_ + 0xc);
@@ -410,22 +414,22 @@ XI_API void __thiscall Env_FindNextKey(void * self_, bits32 * arg2, bits32 xi_s2
           u1 = orig::WeatherRes_IsTimeKeyName((int)p3);
           i1 = frame.i4;
           if ((char)u1 != '\0') {
-            p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u2);
+            p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u2);
             if (*p2 < i1) {
-              p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u3);
-              orig::Time_Normalize_as_v0(&frame.i4,*p2,*p2);
+              p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u3);
+              orig::Time_Normalize(&frame.i4,*p2,*p2);
             }
             i1 = frame.i3;
-            p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u4);
+            p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u4);
             p4 = p3;
             if (i1 < *p2) {
-              p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u5);
+              p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u5);
               orig::Time_SetNormalized(&frame.i6,*p2 - frame.i3);
               i1 = frame.i3;
               if (frame.i6 < frame.i5) {
-                p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u6);
+                p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u6);
                 p1 = orig::Time_SetNormalized(&frame.i7,*p2 - i1);
-                orig::Time_Normalize_as_v0(&frame.i5,frame.i7,p1);
+                orig::Time_Normalize(&frame.i5,frame.i7,p1);
                 frame.p5 = p3;
               }
             }
@@ -471,7 +475,7 @@ XI_API void * __thiscall WeatherRes_FindNeighbor(void * self_, bits32 xi_s1)
     struct __attribute__((packed)) { unsigned char pad_11[0x28]; uint8_t u6[28]; };   // at 0x28
   } frame;
   
-  orig::Zone_GetClock_as_v0(&frame.i2);
+  orig::Zone_GetClock(&frame.i2);
   orig::Time_SetNormalized(&frame.i4,0x6f3c9000);
   orig::Time_SetNormalized(&frame.i3,0x6f3c9000);
   i1 = *(int *)((int)self_ + 0xc);
@@ -483,22 +487,22 @@ XI_API void * __thiscall WeatherRes_FindNeighbor(void * self_, bits32 xi_s1)
   if (obj1 != (void *)0x0) {
     do {
       i1 = frame.i3;
-      p1 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u1);
+      p1 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u1);
       if (*p1 < i1) {
-        p1 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u2);
-        orig::Time_Normalize_as_v0(&frame.i3,*p1,*p1);
+        p1 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u2);
+        orig::Time_Normalize(&frame.i3,*p1,*p1);
         p3 = obj1;
       }
       i1 = frame.i2;
-      p1 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u3);
+      p1 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u3);
       if (i1 < *p1) {
-        p1 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u4);
+        p1 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u4);
         orig::Time_SetNormalized(&frame.i5,*p1 - frame.i2);
         i1 = frame.i2;
         if (frame.i5 < frame.i4) {
-          p1 = (int *)orig::WeatherRes_GetTimeKey_as_v0(obj1,&frame.u5);
+          p1 = (int *)orig::WeatherRes_GetTimeKey(obj1,&frame.u5);
           orig::Time_SetNormalized(&frame.i6,*p1 - i1);
-          orig::Time_Normalize_as_v0(&frame.i4,frame.i6,frame.i6);
+          orig::Time_Normalize(&frame.i4,frame.i6,frame.i6);
           p2 = obj1;
         }
       }
@@ -513,6 +517,7 @@ XI_API void * __thiscall WeatherRes_FindNeighbor(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x1018A220
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the key at or before the current time and stores it as the previous key. (naming round 048_unit_10189400, medium confidence)
 XI_API void __thiscall Env_UpdatePrevKey(void * self_)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -532,6 +537,7 @@ XI_API void __thiscall Env_UpdatePrevKey(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018A260
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the next key for the current time and stores it. (naming round 048_unit_10189400, medium confidence)
 XI_API void __thiscall Env_UpdateNextKey(void * self_)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -551,11 +557,12 @@ XI_API void __thiscall Env_UpdateNextKey(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018A2A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up the weather key at or before the current time and stores it at +0x24. (naming round 048_unit_10189400, medium confidence)
 XI_API void __thiscall Env_UpdateKeyAtOrBefore(void * self_)
 {
   void *p1;
   
-  p1 = orig::WeatherRes_FindAtOrBefore_as_v0(self_,*(uint32_t *)((int)self_ + 0x10));
+  p1 = orig::WeatherRes_FindAtOrBefore(self_,*(uint32_t *)((int)self_ + 0x10));
   if (p1 != (void *)0x0) {
     orig::Env_SetKeyField24(self_,p1);
   }
@@ -564,12 +571,13 @@ XI_API void __thiscall Env_UpdateKeyAtOrBefore(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018A2C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up the neighbouring weather key for the current time and stores it at +0x28. (naming round 048_unit_10189400, medium confidence)
 XI_API bits32 __thiscall Env_UpdateKeyNeighbor(void * self_)
 {
   void *p1;
   uint32_t u1;
   
-  p1 = orig::WeatherRes_FindNeighbor_as_v0(self_,*(uint32_t *)((int)self_ + 0x10));
+  p1 = orig::WeatherRes_FindNeighbor(self_,*(uint32_t *)((int)self_ + 0x10));
   u1 = 0;
   if (p1 != (void *)0x0) {
     u1 = orig::Env_SetKeyField28(self_,p1);
@@ -611,6 +619,7 @@ XI_API bits32 __thiscall Env_SetKeyField28(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1018A320
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Refreshes the previous, next and neighbouring weather keys for the current time. (naming round 048_unit_10189400, medium confidence)
 XI_API bits32 __thiscall Env_UpdateTimeKeys(void * self_)
 {
   uint32_t u1;
@@ -644,7 +653,7 @@ XI_API void __thiscall Env_BlendTimeOfDay(void * self_)
     struct __attribute__((packed)) { unsigned char pad_8[0x1C]; uint32_t u2; };   // at 0x1C
   } frame;
   
-  orig::Zone_GetClock_as_v0(&frame.i4);
+  orig::Zone_GetClock(&frame.i4);
   if ((*(int *)((int)self_ + 0x2c) == 0) && (*(char *)((int)self_ + 0x35) == '\0')) {
     orig::Env_UpdatePrevKey(self_);
   }
@@ -655,22 +664,22 @@ XI_API void __thiscall Env_BlendTimeOfDay(void * self_)
   if ((((p2 != (int *)0x0) && (*p2 != 0)) &&
       (p1 = *(int **)((int)self_ + 0x2c), p1 != (int *)0x0)) &&
      ((*p1 != 0 && (p2 != p1)))) {
-    orig::Zone_GetClock_as_v0(&frame.i3);
+    orig::Zone_GetClock(&frame.i3);
     orig::unknown_libname_158(&frame.f1);
     orig::unknown_libname_158(&frame.i2);
-    p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0((void *)**(uint32_t **)((int)self_ + 0x2c),&frame.p7);
-    orig::Time_Normalize_as_v0(&frame.f1,*p2,*p2);
-    p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0((void *)**(uint32_t **)((int)self_ + 0x30),&frame.p7);
-    u1 = orig::Time_Normalize_as_v0(&frame.i2,*p2,*p2);
-    orig::Time_Normalize_as_v0(&frame.i3,frame.i3 - bit_cast<int>(frame.f1),u1);
-    orig::Time_Normalize_as_v0(&frame.i2,frame.i2 - bit_cast<int>(frame.f1),frame.i2 - bit_cast<int>(frame.f1));
+    p2 = (int *)orig::WeatherRes_GetTimeKey((void *)**(uint32_t **)((int)self_ + 0x2c),&frame.p7);
+    orig::Time_Normalize(&frame.f1,*p2,*p2);
+    p2 = (int *)orig::WeatherRes_GetTimeKey((void *)**(uint32_t **)((int)self_ + 0x30),&frame.p7);
+    u1 = orig::Time_Normalize(&frame.i2,*p2,*p2);
+    orig::Time_Normalize(&frame.i3,frame.i3 - bit_cast<int>(frame.f1),u1);
+    orig::Time_Normalize(&frame.i2,frame.i2 - bit_cast<int>(frame.f1),frame.i2 - bit_cast<int>(frame.f1));
     if (frame.i2 < 0) {
       p3 = orig::Time_SetNormalized(&frame.p5,0x4f1a00);
-      orig::Time_Normalize_as_v0(&frame.i2,(int)frame.p5 + frame.i2,p3);
+      orig::Time_Normalize(&frame.i2,(int)frame.p5 + frame.i2,p3);
     }
     if (frame.i3 < 0) {
       orig::Time_SetNormalized(&frame.p5,0x4f1a00);
-      orig::Time_Normalize_as_v0(&frame.i3,(int)frame.p5 + frame.i3,frame.i3);
+      orig::Time_Normalize(&frame.i3,(int)frame.p5 + frame.i3,frame.i3);
     }
     if (frame.i2 < frame.i3) {
       orig::Env_UpdatePrevKey(self_);
@@ -679,22 +688,22 @@ XI_API void __thiscall Env_BlendTimeOfDay(void * self_)
   }
   if (*(int *)((int)self_ + 0x24) != 0) {
     if (*(int *)((int)self_ + 0x28) == *(int *)((int)self_ + 0x24)) goto code_1018A595;
-    orig::Zone_GetClock_as_v0(&frame.i3);
+    orig::Zone_GetClock(&frame.i3);
     orig::unknown_libname_158(&frame.f1);
     orig::unknown_libname_158(&frame.i2);
-    p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(*(void **)((int)self_ + 0x24),&frame.p7);
-    orig::Time_Normalize_as_v0(&frame.f1,*p2,*p2);
-    p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(*(void **)((int)self_ + 0x28),&frame.p7);
-    u1 = orig::Time_Normalize_as_v0(&frame.i2,*p2,*p2);
-    u1 = orig::Time_Normalize_as_v0(&frame.i3,frame.i3 - bit_cast<int>(frame.f1),u1);
-    orig::Time_Normalize_as_v0(&frame.i2,frame.i2 - bit_cast<int>(frame.f1),u1);
+    p2 = (int *)orig::WeatherRes_GetTimeKey(*(void **)((int)self_ + 0x24),&frame.p7);
+    orig::Time_Normalize(&frame.f1,*p2,*p2);
+    p2 = (int *)orig::WeatherRes_GetTimeKey(*(void **)((int)self_ + 0x28),&frame.p7);
+    u1 = orig::Time_Normalize(&frame.i2,*p2,*p2);
+    u1 = orig::Time_Normalize(&frame.i3,frame.i3 - bit_cast<int>(frame.f1),u1);
+    orig::Time_Normalize(&frame.i2,frame.i2 - bit_cast<int>(frame.f1),u1);
     if (frame.i2 < 0) {
       orig::Time_SetNormalized(&frame.p5,0x4f1a00);
-      orig::Time_Normalize_as_v0(&frame.i2,(int)frame.p5 + frame.i2,frame.i2);
+      orig::Time_Normalize(&frame.i2,(int)frame.p5 + frame.i2,frame.i2);
     }
     if (frame.i3 < 0) {
       orig::Time_SetNormalized(&frame.p5,0x4f1a00);
-      orig::Time_Normalize_as_v0(&frame.i3,(int)frame.p5 + frame.i3,(int)frame.p5 + frame.i3);
+      orig::Time_Normalize(&frame.i3,(int)frame.p5 + frame.i3,(int)frame.p5 + frame.i3);
     }
     if (frame.i3 <= frame.i2) goto code_1018A595;
   }
@@ -712,36 +721,36 @@ code_1018A595:
       *(uint32_t *)((int)self_ + 0x20) = u1;
       orig::unknown_libname_158(&frame.i3);
       orig::unknown_libname_158(&frame.i2);
-      p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.p5);
+      p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.p5);
       i1 = *p2;
-      p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p4,&frame.f1);
+      p2 = (int *)orig::WeatherRes_GetTimeKey(p4,&frame.f1);
       if (*p2 < i1) {
         orig::Time_SetNormalized(&frame.f1,0x4f1a00);
-        p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.p5);
-        orig::Time_Normalize_as_v0(&frame.f1,bit_cast<int>(frame.f1) - *p2,*p2);
-        p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p4,&frame.u2);
+        p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.p5);
+        orig::Time_Normalize(&frame.f1,bit_cast<int>(frame.f1) - *p2,*p2);
+        p2 = (int *)orig::WeatherRes_GetTimeKey(p4,&frame.u2);
         p4 = orig::Time_SetNormalized(&frame.p5,*p2 + bit_cast<int>(frame.f1));
       }
       else {
-        p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u2);
+        p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u2);
         i1 = *p2;
-        p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p4,&frame.f1);
+        p2 = (int *)orig::WeatherRes_GetTimeKey(p4,&frame.f1);
         orig::Time_SetNormalized(&frame.p5,*p2 - i1);
         p4 = frame.p5;
       }
-      orig::Time_Normalize_as_v0(&frame.i3,(int)frame.p5,p4);
-      p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u2);
+      orig::Time_Normalize(&frame.i3,(int)frame.p5,p4);
+      p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u2);
       if (frame.i4 < *p2) {
         orig::Time_SetNormalized(&frame.f1,0x4f1a00);
-        p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u2);
-        orig::Time_Normalize_as_v0(&frame.f1,bit_cast<int>(frame.f1) - *p2,*p2);
+        p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u2);
+        orig::Time_Normalize(&frame.f1,bit_cast<int>(frame.f1) - *p2,*p2);
         p3 = orig::Time_SetNormalized(&frame.p5,bit_cast<int>(frame.f1) + frame.i4);
       }
       else {
-        p2 = (int *)orig::WeatherRes_GetTimeKey_as_v0(p3,&frame.u2);
+        p2 = (int *)orig::WeatherRes_GetTimeKey(p3,&frame.u2);
         p3 = orig::Time_SetNormalized(&frame.p5,frame.i4 - *p2);
       }
-      orig::Time_Normalize_as_v0(&frame.i2,(int)frame.p5,p3);
+      orig::Time_Normalize(&frame.i2,(int)frame.p5,p3);
       if (frame.i3 == 0) {
         frame.f1 = 0.0f;
       }

@@ -288,6 +288,7 @@ char ** __cdecl CMoTask::GetRuntimeClass_variant11()
 
 // FUNCTION: FFXIMAIN 0x10070F40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the base task and sets the variant-12 CMoTask vtable with its field at 0x3C cleared. (naming round 294_unit_10070E70, medium confidence)
 void * __thiscall CMoTask::InitVariant12(void * self)
 {
   orig::CMoTask_Constructor_v1(self);
@@ -317,6 +318,7 @@ char ** __cdecl CMoTask::GetRuntimeClass_variant12()
 
 // FUNCTION: FFXIMAIN 0x10074740
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the CMoTask vtable, then (unless byte_1047D13D is set) resets the fields and registers the task, and returns this. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void * __thiscall CMoTask::Constructor(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CMoTask_GetRuntimeClass_variant12_1032C978;
@@ -339,6 +341,7 @@ uint32_t * CMoTask::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x100747C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Restores the CMoTask vtable and calls sub_10074AD0(this,1), which unlinks the task. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CMoTask::Destructor(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CMoTask_GetRuntimeClass_variant12_1032C978;
@@ -348,10 +351,11 @@ void __thiscall CMoTask::Destructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x10074890
 // GATE: PASS -- 100 trials, 48 returned normally, 95 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 48
+// SUMMARY: Destroys a task and every task chained after it. (naming round 106_unit_10074790, medium confidence)
 void __thiscall CMoTask::DestroyChain(void * self)
 {
   if (*(void **)((int)self + 0x28) != (void *)0x0) {
-    orig::CMoTask_DestroyChain_as_v0(*(void **)((int)self + 0x28));
+    orig::CMoTask_DestroyChain_v1(*(void **)((int)self + 0x28));
   }
   *(uint32_t *)((int)self + 0x10) = 0;
   ((int (__thiscall *)(void *, XI_ANY))((**(untyped_fn **)(*(int *)self + 0x18))))((void *)(self),1);
@@ -360,6 +364,7 @@ void __thiscall CMoTask::DestroyChain(void * self)
 
 // FUNCTION: FFXIMAIN 0x100748F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Zeroes the CMoTask fields at +4..+0x28 and copies the one-shot global flag byte_1047D13C into +0x20, then clears that global. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __thiscall CMoTask::ResetFields(void * self)
 {
   *(uint32_t *)((int)self + 0xc) = 0;
@@ -379,6 +384,7 @@ bits32 __thiscall CMoTask::ResetFields(void * self)
 
 // FUNCTION: FFXIMAIN 0x10074920
 // GATE: PASS -- 100 trials, 17 returned normally, 17 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 17
+// SUMMARY: Allocates a copy of a task of the given size and links it into the task system. (naming round 106_unit_10074790, medium confidence)
 bits32 * __thiscall CMoTask::Clone(void * self, uint32_t arg2)
 {
   bits32 *p1;
@@ -423,6 +429,7 @@ bits32 * __thiscall CMoTask::Clone(void * self, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10074AB0
 // GATE: PASS -- 100 trials, 100 returned normally, 81 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases a task, deleting it when its owner flag is set. (naming round 106_unit_10074790, medium confidence)
 void __thiscall CMoTask::Release(void * self)
 {
   if (*(char *)((int)self + 0x20) != '\0') {

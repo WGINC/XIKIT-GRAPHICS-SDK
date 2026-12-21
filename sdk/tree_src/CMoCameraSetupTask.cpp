@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006B480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets up the camera matrices one tick after the task starts. (naming round r9_003_CMoCameraSetupTask, medium confidence)
 uint32_t __thiscall CMoCameraSetupTask::Slot8SetupCameraAfterOneTick(void * self)
 {
   uint32_t u1;

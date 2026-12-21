@@ -15,6 +15,7 @@ uint32_t * CMoTaskMng::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x10074A10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_10075120 on the task manager singleton dword_1047D140 with a1. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __stdcall CMoTaskMng::Forward10075120(bits32 xi_s1)
 {
   int i1;
@@ -32,6 +33,7 @@ char ** __cdecl CMoTaskMng::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10074BA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the task manager's node pool, free list and sixteen buckets. (naming round 180_CMoTaskMng, medium confidence)
 void __thiscall CMoTaskMng::InitPool(void * self)
 {
   void *obj1;
@@ -95,6 +97,7 @@ bits32 __thiscall CMoTaskMng::DrawAll(void * self)
 
 // FUNCTION: FFXIMAIN 0x10074CF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the task whose two keys match the arguments and removes it. (naming round 020_unit_10074CA0, medium confidence)
 void __thiscall CMoTaskMng::RemoveByKey(void * self, int arg2, int arg3)
 {
   void *obj1;
@@ -118,6 +121,7 @@ void __thiscall CMoTaskMng::RemoveByKey(void * self, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10074DF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Takes a task node from the free list, resets it and appends it to the task list. (naming round 020_unit_10074CA0, medium confidence)
 int __thiscall CMoTaskMng::AllocTask(void * self, bits32 arg2)
 {
   void *obj1;
@@ -145,6 +149,7 @@ int __thiscall CMoTaskMng::AllocTask(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10074F80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Links a task node into one of sixteen buckets. (naming round 020_unit_10074CA0, medium confidence)
 uint64_t __thiscall CMoTaskMng::InsertIntoBucket(void * self, int arg2, int arg3)
 {
   int i1;
@@ -176,6 +181,7 @@ uint64_t __thiscall CMoTaskMng::InsertIntoBucket(void * self, int arg2, int arg3
 
 // FUNCTION: FFXIMAIN 0x100750B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a task to the queue at +0xD4C, or to bucket 9 when the queue is empty. (naming round 020_unit_10074CA0, medium confidence)
 uint64_t __thiscall CMoTaskMng::EnqueueTask(void * self, int arg2)
 {
   int i1;
@@ -239,6 +245,7 @@ int __thiscall CMoTaskMng::InsertAfterCursor(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x100751B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes a task node from the doubly linked lists and repairs their head and tail pointers. (naming round 020_unit_10074CA0, medium confidence)
 void __thiscall CMoTaskMng::UnlinkTask(void * self, int arg2)
 {
   if (arg2 == *(int *)((int)self + 0xd4c)) {

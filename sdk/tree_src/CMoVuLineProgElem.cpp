@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10052BC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a CMoVuLineProgElem on top of its CMoElem base. (naming round 185_CMoVuLineProgElem, medium confidence)
 uint64_t __thiscall CMoVuLineProgElem::Constructor(void * self)
 {
   uint64_t u1;
@@ -20,6 +21,7 @@ uint64_t __thiscall CMoVuLineProgElem::Constructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x10052BF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 9, the kind this element class answers to. (naming round r7_039_CMoVuLineProgElem, medium confidence)
 BOOL CMoVuLineProgElem::IsKind9(int arg1)
 {
   return arg1 == 9;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102A3390
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqrdMaterial object's header, callbacks and default material values. (naming round 238_sqrdMaterial, medium confidence)
 XI_API void __cdecl SqrdMaterial_Init(bits32 * arg1)
 {
   arg1[5] = 0x3f000000;

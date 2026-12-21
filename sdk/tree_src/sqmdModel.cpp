@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10277A50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Checks that a model is loaded and linked (flags 1 and 2 at +0xA8); prints the error and returns false otherwise. (naming round r3_034_sqmdModel, high confidence)
 XI_API uint32_t __cdecl SqmdModel_Validate(int arg1)
 {
   uint32_t u1;
@@ -25,6 +26,7 @@ XI_API uint32_t __cdecl SqmdModel_Validate(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10277AB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases a sqmdModel and its buffers, checking its DMB header when it has one. (naming round 226_sqmdModel, medium confidence)
 XI_API void __cdecl SqmdModel_Free(int * arg1)
 {
   int i1;
@@ -60,6 +62,7 @@ XI_API void __cdecl SqmdModel_Free(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x10277B70
 // GATE: PASS -- 100 trials, 29 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 29
+// SUMMARY: Frees a model's buffers and clears their counts, keeping flag 0x200. (naming round r2_125_sqmdModel, medium confidence)
 XI_API void __cdecl SqmdModel_FreeBuffers(int arg1)
 {
   int i1;
@@ -252,6 +255,7 @@ code_10277C2C:
 
 // FUNCTION: FFXIMAIN 0x10278490
 // GATE: PASS -- 100 trials, 86 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 86
+// SUMMARY: sqmdModelUpdate: runs a shown model's updaters. (naming round r3_034_sqmdModel, high confidence)
 XI_API void __cdecl SqmdModel_Update(int arg1)
 {
   uint32_t u1;
@@ -383,6 +387,7 @@ code_10278576:
 
 // FUNCTION: FFXIMAIN 0x10278710
 // GATE: PASS -- 100 trials, 88 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 88
+// SUMMARY: Links each of a model's shapes into the scene through fn_102787F0, treating shapes named eyelash* separately. (naming round r3_034_sqmdModel, medium confidence)
 XI_API void __cdecl SqmdModel_Link(int arg1, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   char *p1;
@@ -432,6 +437,7 @@ XI_API void __cdecl SqmdModel_Link(int arg1, bits32 arg2, bits32 arg3, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x102787F0
 // GATE: PASS -- 100 trials, 95 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 95
+// SUMMARY: Links one shape of a model into the scene and records the entry in the model's arrays at +0x9C/+0xA0. (naming round r3_034_sqmdModel, medium confidence)
 XI_API void __cdecl SqmdModel_LinkShape(int arg1, int arg2, int arg3, bits32 arg4, bits32 arg5)
 {
   uint32_t u1;
@@ -494,6 +500,7 @@ XI_API void __cdecl SqmdModel_LinkShape(int arg1, int arg2, int arg3, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10278990
 // GATE: PASS -- 100 trials, 71 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 71
+// SUMMARY: sqmdModelAddIllumLight: adds a light to every scene entry of the model. (naming round r3_034_sqmdModel, high confidence)
 XI_API void __cdecl SqmdModel_AddIllumLight(int arg1, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   uint32_t u1;
@@ -521,6 +528,7 @@ XI_API void __cdecl SqmdModel_AddIllumLight(int arg1, bits32 arg2, bits32 arg3, 
 
 // FUNCTION: FFXIMAIN 0x10278B50
 // GATE: PASS -- 100 trials, 61 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 61
+// SUMMARY: sqmdModelAddShadowLightInLayer: adds a shadow light to the model's scene entries in one layer. (naming round r3_034_sqmdModel, high confidence)
 XI_API void __cdecl SqmdModel_AddShadowLightInLayer(int arg1, bits32 arg2, int arg3, bits32 arg4, bits32 arg5)
 {
   uint32_t u1;
@@ -550,6 +558,7 @@ XI_API void __cdecl SqmdModel_AddShadowLightInLayer(int arg1, bits32 arg2, int a
 
 // FUNCTION: FFXIMAIN 0x10278BF0
 // GATE: PASS -- 100 trials, 60 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 60
+// SUMMARY: sqmdModelShow: marks the model's scene entries visible and sets its shown flag. (naming round r3_034_sqmdModel, high confidence)
 XI_API void __cdecl SqmdModel_Show(int arg1, bits32 arg2)
 {
   uint32_t u1;
@@ -577,6 +586,7 @@ XI_API void __cdecl SqmdModel_Show(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10278E10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: sqmdModelSetLayerSort: sets, clears or toggles the model's layer-sort flag (0x8000 at +0xA8). (naming round r3_034_sqmdModel, high confidence)
 XI_API void __cdecl SqmdModel_SetLayerSort(int arg1, int arg2)
 {
   uint32_t u1;
@@ -602,6 +612,7 @@ XI_API void __cdecl SqmdModel_SetLayerSort(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10278E90
 // GATE: PASS -- 100 trials, 58 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Aims a model item at a target, clamping the angle to the given limit. (naming round 226_sqmdModel, medium confidence)
 XI_API void __cdecl SqmdModel_LookAt(int arg1, int arg2, int arg3, float * arg4, float arg5)
 {
   int i1;
@@ -741,6 +752,7 @@ XI_API void __cdecl SqmdModel_AppendPair68(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10279710
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns item param_3 of kind param_2 (texture, shader, updater, shape, ...) of a model, or 0 when out of range. (naming round r3_034_sqmdModel, high confidence)
 XI_API bits32 __cdecl SqmdModel_GetItem(int arg1, bits32 arg2, int arg3)
 {
   char *p1;
@@ -875,6 +887,7 @@ XI_API bits32 __cdecl SqmdModel_GetItemNameKind3(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10279BA0
 // GATE: PASS -- 100 trials, 60 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 60
+// SUMMARY: Returns the name of the item with the given id and type, or 'untitled' when none matches. (naming round 226_sqmdModel, medium confidence)
 XI_API char * __cdecl SqmdModel_FindItemName(int arg1, int arg2, int arg3)
 {
   int i1;
@@ -894,6 +907,7 @@ XI_API char * __cdecl SqmdModel_FindItemName(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10279BF0
 // GATE: PASS -- 100 trials, 85 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 85
+// SUMMARY: Looks up a model item by kind and name, returning the item and storing its index. (naming round r3_034_sqmdModel, medium confidence)
 XI_API bits32 __cdecl SqmdModel_FindItemByName(int arg1, int arg2, int arg3, bits32 * arg4)
 {
   int i1;
@@ -957,6 +971,7 @@ XI_API bits32 __cdecl SqmdModel_LookupKind2(bits32 arg1, bits32 arg2, int * arg3
 
 // FUNCTION: FFXIMAIN 0x1027A1C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the name of an item kind for messages. (naming round r3_034_sqmdModel, high confidence)
 XI_API char * __cdecl SqmdModel_ItemKindName(bits32 arg1)
 {
   switch(xi_sw(arg1)) {
@@ -991,6 +1006,7 @@ XI_API bits32 __cdecl SqmdModel_AppendPair68Flag100(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1027A250
 // GATE: PASS -- 100 trials, 70 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 70
+// SUMMARY: Releases the model's item entries that it owns. (naming round 226_sqmdModel, medium confidence)
 XI_API void __cdecl SqmdModel_FreeItems(int * arg1)
 {
   int i1;

@@ -154,7 +154,7 @@ Why the file has this name (data/unit_names.json): Yk_* (the window lists), YkWn
 | `YkWindows_CtorVt1033B3A0` | 0x10209B90 | 38 | yes | - | Constructs the Yk object with vtable 0x1033B3A0. | low |
 | `YkWindows_CtorVt1033B948` | 0x1020B500 | 1071 | yes | - | Constructs the Yk object with vtable 0x1033B948. | low |
 | `YkWindows_RecordInit` | 0x1020BA40 | 53 | yes | - | Initialises a record with its id. | low |
-| `Yk_LoadIndexedTables` | 0x1020BE90 | 252 | no | - | Fills the object's tables from the indexed records of the loaded data. | medium |
+| `Yk_LoadIndexedTables_GameOnly` | 0x1020BE90 | 252 | yes | - | Fills the object's tables from the indexed records of the loaded data. (reviewed as game_1020BE90) | medium |
 | `YkWindows_CtorVt1033B9D8` | 0x1020C470 | 152 | yes | - | Constructs the Yk object with vtable 0x1033B9D8. | low |
 | `YkWindows_CtorVt1033BA20` | 0x1020CC30 | 38 | yes | - | Constructs the Yk object with vtable 0x1033BA20. | low |
 | `YkWindows_CtorVt1033BA68` | 0x1020ED00 | 50 | yes | - | Constructs the Yk object with vtable 0x1033BA68. | low |
@@ -316,9 +316,9 @@ Read from the game's code (call/jmp rel32 to a function start).
 - `YkWindows_CtorVt1033B28C` calls nothing directly
 - `YkWindows_CtorVt1033B340` calls `NetCellFont_ClearWords`, `Allocator_Generic`
 - `YkWindows_CtorVt1033B3A0` calls `Yk_InitBase`
-- `YkWindows_CtorVt1033B948` calls `Yk_InitBase`, `Allocator_Generic`, `YkWindows_CtorVt1033B9D8`, `YkWindows_CtorVt1033BA20`, `NetCellFont_ClearWords`, `TargetMenu_Construct`, `YkWindows_CtorVt1033BA68`, `YkWindows_RecordInit`, `Yk_LoadIndexedTables`
+- `YkWindows_CtorVt1033B948` calls `Yk_InitBase`, `Allocator_Generic`, `YkWindows_CtorVt1033B9D8`, `YkWindows_CtorVt1033BA20`, `NetCellFont_ClearWords`, `TargetMenu_Construct`, `YkWindows_CtorVt1033BA68`, `YkWindows_RecordInit`, `Yk_LoadIndexedTables_GameOnly`
 - `YkWindows_RecordInit` calls nothing directly
-- `Yk_LoadIndexedTables` calls `YkCommon_GetIndexed`
+- `Yk_LoadIndexedTables_GameOnly` calls `YkCommon_GetIndexed`
 - `YkWindows_CtorVt1033B9D8` calls `NetCellFont_ClearWords`, `YkCommon_GetIndexed`
 - `YkWindows_CtorVt1033BA20` calls `NetCellFont_ClearWords`
 - `YkWindows_CtorVt1033BA68` calls `Yk_InitBase`

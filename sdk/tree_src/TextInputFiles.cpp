@@ -12,9 +12,10 @@ XI_API bits32 __thiscall unknown_libname_158(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018BBC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the normalized time value in the object and returns the object. (naming round r2_008_unit_1018BA60, medium confidence)
 XI_API void * __thiscall Time_SetNormalized(void * self_, bits32 arg2)
 {
-  orig::Time_Normalize_as_v0(self_,arg2,arg2);
+  orig::Time_Normalize(self_,arg2,arg2);
   return self_;
 }
 
@@ -84,7 +85,7 @@ XI_API int __cdecl TextInputFiles_GetGameTimeValue(void)
   }
   orig::game_1018C180(&frame.i2);
   orig::Time_SetNormalized(&frame.i3,0x278d00);
-  orig::Time_Normalize_as_v0(&frame.i2,frame.i3 + frame.i2,frame.i3 + frame.i2);
+  orig::Time_Normalize(&frame.i2,frame.i3 + frame.i2,frame.i3 + frame.i2);
   i1 = orig::Time_GetDiv5184000(&frame.i2);
   return (i1 / 7) % 0xc;
 }
@@ -93,7 +94,7 @@ XI_API int __cdecl TextInputFiles_GetGameTimeValue(void)
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 XI_API void __thiscall Time_SetModulo60(void * self_, int arg2)
 {
-  orig::Time_Normalize_as_v0(self_,arg2 + (*(int *)self_ / 0x3c) * 0x3c,arg2);
+  orig::Time_Normalize(self_,arg2 + (*(int *)self_ / 0x3c) * 0x3c,arg2);
   return;
 }
 
@@ -104,7 +105,7 @@ XI_API void __thiscall Time_SetModulo3600Div60(void * self_, int arg2)
   int i1;
   
   i1 = *(int *)self_;
-  orig::Time_Normalize_as_v0(self_,i1 % 0x3c + (arg2 + (i1 / 0xe10) * 0x3c) * 0x3c,i1 / 0x3c);
+  orig::Time_Normalize(self_,i1 % 0x3c + (arg2 + (i1 / 0xe10) * 0x3c) * 0x3c,i1 / 0x3c);
   return;
 }
 
@@ -115,7 +116,7 @@ XI_API void __thiscall Time_SetModulo216000Div3600(void * self_, int arg2)
   int i1;
   
   i1 = *(int *)self_;
-  orig::Time_Normalize_as_v0(self_,(arg2 + (i1 / 0x34bc0) * 0x3c) * 0xe10 + i1 % 0xe10,i1 / 0xe10);
+  orig::Time_Normalize(self_,(arg2 + (i1 / 0x34bc0) * 0x3c) * 0xe10 + i1 % 0xe10,i1 / 0xe10);
   return;
 }
 
@@ -126,33 +127,36 @@ XI_API void __thiscall Time_FromHours(void * self_, int arg2)
   int i1;
   
   i1 = *(int *)self_;
-  orig::Time_Normalize_as_v0(self_,(arg2 + (i1 / 0x4f1a00) * 0x18) * 0x34bc0 + i1 % 0x34bc0,
+  orig::Time_Normalize(self_,(arg2 + (i1 / 0x4f1a00) * 0x18) * 0x34bc0 + i1 % 0x34bc0,
                i1 / 0x34bc0);
   return;
 }
 
 // FUNCTION: FFXIMAIN 0x1018BFA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the count of 5184000-second units within each 155520000-second block to the argument, keeping the rest of the time. (naming round r2_008_unit_1018BA60, medium confidence)
 XI_API void __thiscall Time_SetModulo155520000Div5184000(void * self_, int arg2)
 {
   int i1;
   
   i1 = *(int *)self_;
-  orig::Time_Normalize_as_v0(self_,(arg2 + (i1 / 0x9450c00) * 0x1e) * 0x4f1a00 + i1 % 0x4f1a00,
+  orig::Time_Normalize(self_,(arg2 + (i1 / 0x9450c00) * 0x1e) * 0x4f1a00 + i1 % 0x4f1a00,
                i1 / 0x4f1a00);
   return;
 }
 
 // FUNCTION: FFXIMAIN 0x1018C020
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the number of 155520000-second blocks in the time to the argument, keeping the remainder. (naming round r2_008_unit_1018BA60, medium confidence)
 XI_API void __thiscall Time_SetDiv155520000(void * self_, int arg2)
 {
-  orig::Time_Normalize_as_v0(self_,*(int *)self_ % 0x9450c00 + arg2 * 0x9450c00,arg2 * 0x9450c00);
+  orig::Time_Normalize(self_,*(int *)self_ % 0x9450c00 + arg2 * 0x9450c00,arg2 * 0x9450c00);
   return;
 }
 
 // FUNCTION: FFXIMAIN 0x1018C1B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes the time at DAT_1065CB1C rounded down to a multiple of 5184000 through the pointer argument. (naming round r2_008_unit_1018BA60, medium confidence)
 XI_API void __cdecl Time_GetDiv5184000Mul5184000(bits32 * arg1)
 {
   int i1;
@@ -170,6 +174,7 @@ XI_API void __cdecl Time_GetDiv5184000Mul5184000(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1018C270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Advances the time value by the frame scale times 25. (naming round 010_unit_1018BA60, medium confidence)
 XI_API void __thiscall Time_AddFrameScale(void * self_)
 {
   uint32_t xi_entry_eax = 0;
@@ -184,6 +189,7 @@ XI_API void __thiscall Time_AddFrameScale(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018C290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Moves the time value back by the frame scale times 25, and reports whether it went below zero. (naming round 010_unit_1018BA60, medium confidence)
 XI_API bits32 __thiscall Time_SubtractFrameScale(void * self_)
 {
   uint32_t xi_entry_eax = 0;
@@ -222,6 +228,7 @@ XI_API void __thiscall fn_1018D170(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1018D230
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the capacity to grow a string buffer to for a requested size. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl TextInputFiles_GrowCapacity(bits32 arg1, uint32_t arg2)
 {
   if (arg2 < 0x40) {
@@ -232,6 +239,7 @@ XI_API uint32_t __cdecl TextInputFiles_GrowCapacity(bits32 arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x1018D250
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees a string buffer's data and empties it. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_Free(void * self_)
 {
   uint32_t u1;
@@ -250,6 +258,7 @@ XI_API bits32 __thiscall TextInputFiles_Free(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018D280
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Gives a string buffer a 0x40-byte empty allocation. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_InitEmpty(void * self_)
 {
   uint64_t u1;
@@ -264,6 +273,7 @@ XI_API void __thiscall TextInputFiles_InitEmpty(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018D2B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a string buffer to an empty string. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_Init(void * self_)
 {
   *(uint32_t *)((int)self_ + 4) = 0;
@@ -274,6 +284,7 @@ XI_API void * __thiscall TextInputFiles_Init(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018D2D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Replaces the buffer's contents with a NUL-terminated string. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_AssignCStr(void * self_, char * arg2)
 {
   char c1;
@@ -310,6 +321,7 @@ XI_API void * __thiscall TextInputFiles_AssignCStr(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1018D430
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Replaces the buffer's contents with a whole NUL-terminated string. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_AssignWhole(void * self_, char * arg2)
 {
   orig::TextInputFiles_AssignN(self_,arg2,-1);
@@ -318,6 +330,7 @@ XI_API void __thiscall TextInputFiles_AssignWhole(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1018D440
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a NUL-terminated string to the buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_Append(void * self_, char * arg2)
 {
   orig::TextInputFiles_AppendN(self_,arg2,0xffffffff);
@@ -326,6 +339,7 @@ XI_API void __thiscall TextInputFiles_Append(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1018D450
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends the contents of another string buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_AppendBuf(void * self_, void * arg2)
 {
   char *p1;
@@ -339,6 +353,7 @@ XI_API void __thiscall TextInputFiles_AppendBuf(void * self_, void * arg2)
 
 // FUNCTION: FFXIMAIN 0x1018D470
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the buffer's contents as a C string. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __thiscall TextInputFiles_GetCStr(void * self_)
 {
   uint8_t *p1;
@@ -352,6 +367,7 @@ XI_API uint8_t * __thiscall TextInputFiles_GetCStr(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018D480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the length of the string in the buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_GetLength(void * self_)
 {
   return *(uint32_t *)((int)self_ + 4);
@@ -359,6 +375,7 @@ XI_API bits32 __thiscall TextInputFiles_GetLength(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018D490
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the dword at +4. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall TextInputFiles_GetField4_1018D490(void * self_)
 {
   return *(uint32_t *)((int)self_ + 4);
@@ -366,6 +383,7 @@ XI_API bits32 __thiscall TextInputFiles_GetField4_1018D490(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018D4A0
 // GATE: PASS -- 100 trials, 86 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 86
+// SUMMARY: Replaces the buffer's contents with the first n characters of a string, or the whole string when n is -1. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_AssignN(void * self_, char * arg2, int arg3)
 {
   char c1;
@@ -428,6 +446,7 @@ XI_API void * __thiscall TextInputFiles_AssignN(void * self_, char * arg2, int a
 
 // FUNCTION: FFXIMAIN 0x1018D580
 // GATE: PASS -- 100 trials, 96 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 96
+// SUMMARY: Appends the first n characters of a string to the buffer, or the whole string when n is 0xFFFFFFFF. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_AppendN(void * self_, char * arg2, size_t arg3)
 {
   char c1;
@@ -484,6 +503,7 @@ XI_API void * __thiscall TextInputFiles_AppendN(void * self_, char * arg2, size_
 
 // FUNCTION: FFXIMAIN 0x1018D640
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the object's vtable and fields, registers the acq.dat entry with the DAT manager, and clears its entries. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_InitAcqDat(void * self_)
 {
   uint8_t *p1;
@@ -578,6 +598,7 @@ XI_API int __thiscall TextInputFiles_FillCompletionWords(void * self_, int * arg
 
 // FUNCTION: FFXIMAIN 0x1018D980
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the pending block at +8 to +0x8C once when the pending flag is set. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall TextInputFiles_CommitPending8C(void * self_)
 {
   int i1;
@@ -721,6 +742,7 @@ XI_API bits32 __stdcall TextInputFiles_AppendCompletionWord(int * arg1, int arg2
 
 // FUNCTION: FFXIMAIN 0x1018DC70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry at the argument modulo the entry count, or null when there is none. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_GetEntryMod(void * self_, uint32_t arg2)
 {
   char c1;
@@ -739,6 +761,7 @@ XI_API int __thiscall TextInputFiles_GetEntryMod(void * self_, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x1018DCB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the first byte of each of the object's eight entries and sets the entry count to zero. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_ClearEntries(void * self_)
 {
   uint8_t *p1;
@@ -757,6 +780,7 @@ XI_API void __thiscall TextInputFiles_ClearEntries(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018DCD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the object's vtable, zeroes its 0x500-byte table, and registers the pec.dat entry with the DAT manager. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_InitPecDat(void * self_)
 {
   int i1;
@@ -849,6 +873,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x1018E0A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the argument at +0xDC and clears the page's buffer fields. (naming round r2_008_unit_1018BA60, medium confidence)
 XI_API bits32 __thiscall FsLogPage_InitPage(void * self_, bits32 arg2)
 {
   *(uint32_t *)((int)self_ + 0xdc) = arg2;
@@ -863,6 +888,7 @@ XI_API bits32 __thiscall FsLogPage_InitPage(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1018E0E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the log page and passes each of its log file names (N.log / N_M.log) to Unit1018BA60_FileMngFwd101C1820, sleeping while the file manager is busy; what that call does to the files is not established. (naming round r3_008_unit_1018BA60, medium confidence)
 XI_API void __thiscall FsLogPage_ClearAndVisitFiles(void * self_)
 {
   uint32_t u1;
@@ -901,6 +927,7 @@ XI_API void __thiscall FsLogPage_ClearAndVisitFiles(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018E170
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats a log file name: N.log or N_M.log. (naming round r3_008_unit_1018BA60, high confidence)
 XI_API void __cdecl FsLogPage_FormatFileName(uint8_t * arg1, int arg2, bits32 xi_s3)
 {
   if (arg2 == 0) {
@@ -913,6 +940,7 @@ XI_API void __cdecl FsLogPage_FormatFileName(uint8_t * arg1, int arg2, bits32 xi
 
 // FUNCTION: FFXIMAIN 0x1018E1A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the log page's buffer and allocates a new 0xC80-byte buffer for it. (naming round r2_008_unit_1018BA60, medium confidence)
 XI_API bits32 __thiscall FsLogPage_AllocBuffer(void * self_)
 {
   uint64_t u1;
@@ -1092,6 +1120,7 @@ code_1018E48A:
 
 // FUNCTION: FFXIMAIN 0x1018E4D0
 // GATE: PASS -- 100 trials, 78 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 78
+// SUMMARY: Appends a string to the log page's buffer and records its offset. (naming round 033_unit_1018BA60, medium confidence)
 XI_API bits32 __thiscall FsLogPage_AddString(void * self_, char * arg2)
 {
   char c1;
@@ -1174,6 +1203,7 @@ XI_API bits32 __thiscall FsLogPage_AddString(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1018E620
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the text of a line of a log page, or 0. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API int __thiscall TextInputFiles_GetPageLine(void * self_, int arg2)
 {
   int i1;
@@ -1188,6 +1218,7 @@ XI_API int __thiscall TextInputFiles_GetPageLine(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1018E660
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the log page's string buffer and resets it. (naming round 033_unit_1018BA60, medium confidence)
 XI_API void __thiscall FsLogPage_ClearBuffer(void * self_)
 {
   if (*(LPVOID *)((int)self_ + 0xcc) != (LPVOID)0x0) {
@@ -1202,6 +1233,7 @@ XI_API void __thiscall FsLogPage_ClearBuffer(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018E6A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Invalidates the log page offsets that no longer point at a string. (naming round 033_unit_1018BA60, medium confidence)
 XI_API void __thiscall FsLogPage_PruneOffsets(void * self_)
 {
   int i1;
@@ -1225,6 +1257,7 @@ XI_API void __thiscall FsLogPage_PruneOffsets(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018E6F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a log page object with the argument at +0x5C and an empty state. (naming round r2_008_unit_1018BA60, medium confidence)
 XI_API void * __thiscall FsLogPage_Init(void * self_, bits32 arg2)
 {
   int i1;
@@ -1244,6 +1277,7 @@ XI_API void * __thiscall FsLogPage_Init(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1018E780
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees every loaded page of the log and marks it unloaded. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FreeAllLogPages(void * self_)
 {
   void *obj1;
@@ -1270,6 +1304,7 @@ XI_API bits32 __thiscall TextInputFiles_FreeAllLogPages(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018E7D0
 // GATE: PASS -- 100 trials, 84 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 84
+// SUMMARY: Returns a line of a given log page. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API int __thiscall TextInputFiles_GetLineOfPage(void * self_, int arg2, int arg3)
 {
   void *obj1;
@@ -1285,6 +1320,7 @@ XI_API int __thiscall TextInputFiles_GetLineOfPage(void * self_, int arg2, int a
 
 // FUNCTION: FFXIMAIN 0x1018E7F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether a log page slot holds a page. (naming round 033_unit_1018BA60, medium confidence)
 XI_API bits32 __thiscall FsLogPage_HasPage(void * self_, int arg2)
 {
   return ((uint32_t)(((uint32_t)(xi_strunc24(((uint32_t)arg2 >> 8))) << 8) | (uint8_t)(*(int *)((int)self_ + arg2 * 4 + 4) != 0)));
@@ -1292,6 +1328,7 @@ XI_API bits32 __thiscall FsLogPage_HasPage(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1018E800
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates and loads the log page in a slot when it is empty. (naming round 033_unit_1018BA60, medium confidence)
 XI_API int __thiscall FsLogPage_EnsurePage(void * self_, int arg2)
 {
   void *obj1;
@@ -1321,6 +1358,7 @@ XI_API int __thiscall FsLogPage_EnsurePage(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1018E890
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees one page of the log. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FreeLogPage(void * self_, int arg2)
 {
   void *obj1;
@@ -1336,6 +1374,7 @@ XI_API bits32 __thiscall TextInputFiles_FreeLogPage(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1018E8D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes a full log page to the next of 20 rotating log files. (naming round r3_008_unit_1018BA60, medium confidence)
 XI_API bits32 __thiscall FsLogPage_Rotate(void * self_, void * arg2)
 {
   void *obj1;
@@ -1401,6 +1440,7 @@ XI_API void __thiscall TextInputFiles_InitFields(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1018EB00
 // GATE: PASS -- 100 trials, 100 returned normally, 79 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees and recreates the two member objects and the data buffer, then resets the related globals. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_RecreateMembers(void * self_)
 {
   uint32_t *obj1;
@@ -1453,6 +1493,7 @@ XI_API bits32 __thiscall TextInputFiles_RecreateMembers(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018EBF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the log's pages if they are loaded. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FreeLogPagesIfLoaded(void * self_)
 {
   uint32_t u1;
@@ -1466,6 +1507,7 @@ XI_API bits32 __thiscall TextInputFiles_FreeLogPagesIfLoaded(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018EC10
 // GATE: PASS -- 100 trials, 86 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 86
+// SUMMARY: Returns the text of the log's current line (50 lines a page). (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_GetCurrentLogLine(void * self_)
 {
   void *obj1;
@@ -1488,6 +1530,7 @@ XI_API bits32 __thiscall TextInputFiles_GetCurrentLogLine(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018EC50
 // GATE: PASS -- 100 trials, 87 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 87
+// SUMMARY: Moves the log's current line back one, loading the page it enters and freeing one two pages ahead. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_LogLineBack(void * self_)
 {
   uint8_t u1;
@@ -1525,6 +1568,7 @@ XI_API bits32 __thiscall TextInputFiles_LogLineBack(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018ECE0
 // GATE: PASS -- 100 trials, 83 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 83
+// SUMMARY: Moves the log's current line forward one, loading the page it enters and freeing one two pages behind. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_LogLineForward(void * self_)
 {
   void *obj1;
@@ -1652,6 +1696,7 @@ XI_API bits32 __cdecl Text_ClassifyChar(bits32 arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1018FA80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the byte length of the text character at a position, given its lead byte and the next byte. (naming round r2_030_unit_1018BA60, medium confidence)
 XI_API bits32 __cdecl Text_GetCharLength(bits32 arg1, bits32 arg2)
 {
   int i1;
@@ -1807,6 +1852,7 @@ XI_API int __cdecl Text_EncodeQuotes(char * arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x101907A0
 // GATE: PASS -- 100 trials, 47 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 47
+// SUMMARY: Allocates a zeroed block and stores its pointer. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl TextInputFiles_AllocZeroed(bits32 * arg1, uint32_t arg2)
 {
   uint32_t *p1;
@@ -1845,6 +1891,7 @@ XI_API void __cdecl TextInputFiles_Nop(void)
 
 // FUNCTION: FFXIMAIN 0x10190900
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x10336950 (state 0xE). (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall TextInputFiles_CtorVt10336950(void * self_)
 {
   *(uint8_t ***)self_ = &g_10336950;
@@ -1862,6 +1909,7 @@ XI_API bits32 __thiscall TextInputFiles_CtorVt10336950(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10190950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the object to state 0xE with a new owner at +0x18 and updates it. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall TextInputFiles_Reset10336950(void * self_, bits32 arg2)
 {
   *(uint32_t *)((int)self_ + 4) = 0xe;
@@ -1953,6 +2001,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x101911A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the keypad state from whether the keypad menu is open. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall TextInputFiles_UpdateFromMenu(void * self_)
 {
   uint32_t u1;
@@ -1972,6 +2021,7 @@ XI_API uint32_t __thiscall TextInputFiles_UpdateFromMenu(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10191AB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x10336958. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall TextInputFiles_CtorVt10336958(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -2001,6 +2051,7 @@ XI_API int __thiscall TextInputFiles_FindTopShape(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10192380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores its argument and looks up the 'key2top' menu shape, keeping the result at +0x14. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_FindShapeKey2Top(void * self_, bits32 arg2)
 {
   uint64_t u1;
@@ -2014,6 +2065,7 @@ XI_API int __thiscall TextInputFiles_FindShapeKey2Top(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10192E50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x103369A0, which holds the 'key2top' menu shape. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall TextInputFiles_CtorVt103369A0(void * self_, bits32 arg2)
 {
   uint64_t u1;
@@ -2056,6 +2108,7 @@ XI_API bits32 __cdecl SetConfig(bits32 configKey, bits32 configValue)
 
 // FUNCTION: FFXIMAIN 0x10193850
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads an in-game setting by index from the settings object, returning -1 when the object does not exist. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __cdecl Settings_GetValue(bits32 arg1)
 {
   uint32_t u1;
@@ -2069,6 +2122,7 @@ XI_API bits32 __cdecl Settings_GetValue(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10193890
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the setting with key 0x99, passed through fn_101938B0 with the caller's argument. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl TextInputFiles_GetSetting99(bits32 arg1)
 {
   uint32_t u1;
@@ -2079,6 +2133,7 @@ XI_API bits32 __cdecl TextInputFiles_GetSetting99(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x101938B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads a setting and maps it through sub_101938D0. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl TextInputFiles_GetSettingMapped(bits32 arg1, bits32 xi_s2)
 {
   uint32_t u1;
@@ -2116,6 +2171,7 @@ XI_API uint64_t __cdecl TextInputFiles_TestBit64(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10193B00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a pair node: next pointer null, first and second values stored at +8 and +0xC. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_InitPairNode(void * self_, bits32 arg2, bits32 arg3)
 {
   *(uint8_t ***)self_ = &g_10336A00;
@@ -2155,6 +2211,7 @@ XI_API void __thiscall TextInputFiles_FindOrAdd(void * self_, int arg2, int arg3
 
 // FUNCTION: FFXIMAIN 0x10193BC0
 // GATE: PASS -- 100 trials, 94 returned normally, 424 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 94
+// SUMMARY: Calls a callback for every pair in the list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_ForEach(void * self_, bits32 arg2, bits32 arg3)
 {
   do {
@@ -2474,6 +2531,7 @@ code_10194C25:
 
 // FUNCTION: FFXIMAIN 0x10195220
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the configuration to defaults (mode 0) and clears two flags. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall TextInputFiles_ResetConfigReturn1(void * self_)
 {
   orig::TextInputFiles_ResetConfigToDefaults(self_,0);
@@ -2484,6 +2542,7 @@ XI_API bits32 __thiscall TextInputFiles_ResetConfigReturn1(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10195240
 // GATE: PASS -- 100 trials, 97 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: Adds a pair to an entry's list when its second argument is nonzero, then calls the list's callbacks with the entry's two values. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_AddPairAndCall(void * self_, bits32 arg2, int arg3, bits32 arg4)
 {
   int i1;
@@ -2519,6 +2578,7 @@ XI_API bits32 __thiscall TextInputFiles_AddPairAndCall(void * self_, bits32 arg2
 
 // FUNCTION: FFXIMAIN 0x101952C0
 // GATE: PASS -- 100 trials, 87 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 87
+// SUMMARY: Stores a new value in a config entry when it differs from the current one, and marks the table dirty for types 1 and 2. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_SetEntryValue(void * self_, int arg2, int arg3)
 {
   int i1;
@@ -2548,6 +2608,7 @@ XI_API bits32 __thiscall TextInputFiles_SetEntryValue(void * self_, int arg2, in
 
 // FUNCTION: FFXIMAIN 0x10195330
 // GATE: PASS -- 100 trials, 93 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 93
+// SUMMARY: Returns the value stored in the entry at the given index, or -1 when the entry is missing. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall TextInputFiles_GetEntryValue(void * self_, bits32 arg2)
 {
   uint32_t u1;
@@ -2563,6 +2624,7 @@ XI_API uint64_t __thiscall TextInputFiles_GetEntryValue(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10195350
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reloads the configuration from cnf.dat and the external config, defaults on failure. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_ReloadConfig(void * self_)
 {
   uint32_t xi_entry_eax = 0;
@@ -2610,6 +2672,7 @@ XI_API bits32 __thiscall TextInputFiles_UpdateIfFlag9(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10195460
 // GATE: PASS -- 100 trials, 87 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 87
+// SUMMARY: Fills in the entry at the given index of the entry array with its default, type and value fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_DefineEntry(void * self_, int arg2, bits32 arg3, int arg4, bits32 * arg5, bits32 arg6, bits32 arg7, bits32 arg8, bits32 arg9)
 {
   int i1;
@@ -2643,6 +2706,7 @@ XI_API int __thiscall TextInputFiles_GetEntry2C(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101954F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Collects the values of the type-6 entries and writes them to tig.dat. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_WriteTigDat(void * self_)
 {
   uint32_t *p1;
@@ -2676,6 +2740,7 @@ XI_API bits32 __thiscall TextInputFiles_WriteTigDat(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10195570
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads tig.dat and applies its stored values to the type-6 entries. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_ReadTigDat(void * self_)
 {
   int i1;
@@ -2945,6 +3010,7 @@ XI_API int __stdcall TextInputFiles_IsExternalKind2Key(char * arg1, bits32 xi_s2
 
 // FUNCTION: FFXIMAIN 0x10195900
 // GATE: PASS -- 100 trials, 51 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 51
+// SUMMARY: Saves the kind-4 config values to cnf.dat. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_SaveCnfDat(void * self_)
 {
   int i1;
@@ -2980,6 +3046,7 @@ XI_API bits32 __thiscall TextInputFiles_SaveCnfDat(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101959A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads cnf.dat (version 5) and applies its configuration values. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall TextInputFiles_LoadCnfDat(void * self_)
 {
   int *p1;
@@ -3349,6 +3416,7 @@ code_10195EF2:
 
 // FUNCTION: FFXIMAIN 0x10196040
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a config entry's value within its range and notifies its listeners. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall TextInputFiles_SetConfigEntryValue(int arg1, int arg2)
 {
   if ((*(int *)(arg1 + 8) == arg2) && ((*(uint8_t *)(arg1 + 0x28) & 1) == 0)) {
@@ -3430,6 +3498,7 @@ XI_API void * __thiscall TextInputFiles_WindowItemCtor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10196BE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns 0. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl TextInputFiles_ReturnZero(void)
 {
   return 0;
@@ -3918,6 +3987,7 @@ XI_API void * __thiscall TextInputFiles_ByteTableDefaultCtor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1019CE70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the default config table for the scene and writes its entries with SetConfig. (naming round 050_unit_1018BA60, medium confidence)
 XI_API void __thiscall Config_LoadDefaultTable(void * self_)
 {
   uint32_t xi_eax;
@@ -4025,6 +4095,7 @@ XI_API void * __thiscall TextInputFiles_ByteTableAltCtor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1019D1C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the alternate config table for the scene and writes its entries with SetConfig. (naming round 050_unit_1018BA60, medium confidence)
 XI_API void __thiscall Config_LoadAltTable(void * self_)
 {
   uint32_t xi_eax;
@@ -4114,6 +4185,7 @@ XI_API void * __thiscall TextInputFiles_CtorCachingSettings(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1019D8B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Caches several settings values in the object's fields. (naming round 050_unit_1018BA60, medium confidence)
 XI_API void __thiscall Settings_CacheValues(void * self_)
 {
   uint32_t u1;
@@ -4140,6 +4212,7 @@ XI_API void __thiscall Settings_CacheValues(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1019EBB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the object's text block, and stops drawing it once a draw reports failure. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_DrawTextBlockOnce(void * self_)
 {
   int i1;
@@ -4197,6 +4270,7 @@ XI_API int64_t __thiscall TextInputFiles_GetScaleTimes180(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1019ED70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a pointer to the start of the next line in a text buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API char * __stdcall TextInputFiles_NextLine(char * arg1)
 {
   char c1;
@@ -4220,6 +4294,7 @@ code_1019ED9B:
 
 // FUNCTION: FFXIMAIN 0x1019EDB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a text line by line (CR/LF separated, tab-led lines indented), up to a number of lines. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_DrawTextLines(void * self_, uint32_t arg2, int arg3, char * arg4, bits32 arg5, int arg6)
 {
   char c1;
@@ -4315,6 +4390,7 @@ code_1019EEDA:
 
 // FUNCTION: FFXIMAIN 0x1019F160
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs an object with vtable 0x103371B8 holding the shape named "menu fep". (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_CtorWithMenuFepShape(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   uint64_t u1;
@@ -4337,6 +4413,7 @@ XI_API void * __thiscall TextInputFiles_CtorWithMenuFepShape(void * self_, bits3
 
 // FUNCTION: FFXIMAIN 0x1019F8B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Pushes a record, retrying with an event signal and a 1-second wait until it fits or 100 seconds pass. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_PushWithRetry(void * self_, bits32 arg2)
 {
   int i1;
@@ -4379,6 +4456,7 @@ XI_API bits32 __thiscall TextInputFiles_FindMatchAt8(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x1019F960
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Waits on an event, hands a copied file request to the file thread manager, then calls 0x101B9530 on that event object. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall TextInputFiles_WaitThenHandleFileEvent(void * self_, int arg2)
 {
   int i1;
@@ -4445,6 +4523,7 @@ XI_API int __thiscall TextInputFiles_WaitEvent18At8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1019FAB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Signals the object at +8 (fn_101A0970); 1 on success, -1 on failure. (naming round r6_unit_prefix, high confidence)
 XI_API int __thiscall TextInputFiles_SignalMember8(void * self_)
 {
   uint64_t u1;
@@ -4455,6 +4534,7 @@ XI_API int __thiscall TextInputFiles_SignalMember8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A0710
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_101BE510 on a 4-byte argument; -1 for any other size. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl TextInputFiles_Call101BE510IfSize4(bits32 arg1, int arg2, bits32 xi_s3)
 {
   uint32_t u1;
@@ -4468,6 +4548,7 @@ XI_API bits32 __cdecl TextInputFiles_Call101BE510IfSize4(bits32 arg1, int arg2, 
 
 // FUNCTION: FFXIMAIN 0x101A0730
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards to Unit1018BA60_FillSizeAndThreeDates with its stacked arguments. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl TextInputFiles_FillSizeAndDatesFwd(bits32 xi_s1, bits32 xi_s2, bits32 xi_s3, bits32 xi_s4, bits32 xi_s5, bits32 xi_s6, bits32 xi_s7, bits32 xi_s8, bits32 xi_s9, bits32 xi_s10, bits32 xi_s11, bits32 xi_s12, bits32 xi_s13, bits32 xi_s14, bits32 xi_s15, bits32 xi_s16, bits32 xi_s17, bits32 xi_s18, bits32 xi_s19, bits32 xi_s20, bits32 xi_s21, bits32 xi_s22, bits32 xi_s23, bits32 xi_s24, bits32 xi_s25, bits32 xi_s26, bits32 xi_s27, bits32 xi_s28, bits32 xi_s29, bits32 xi_s30, bits32 xi_s31, bits32 xi_s32, bits32 xi_s33, bits32 xi_s34, bits32 xi_s35, bits32 xi_s36, bits32 xi_s37, bits32 xi_s38, bits32 xi_s39, bits32 xi_s40, bits32 xi_s41, bits32 xi_s42, bits32 xi_s43, bits32 xi_s44, bits32 xi_s45, bits32 xi_s46, bits32 xi_s47, bits32 xi_s48, bits32 xi_s49, bits32 xi_s50, bits32 xi_s51, bits32 xi_s52, bits32 xi_s53, bits32 xi_s54, bits32 xi_s55, bits32 xi_s56, bits32 xi_s57, bits32 xi_s58, bits32 xi_s59, bits32 xi_s60, bits32 xi_s61, bits32 xi_s62, bits32 xi_s63, bits32 xi_s64, bits32 xi_s65, bits32 xi_s66, bits32 xi_s67, bits32 * xi_s68)
 {
   uint32_t u1;
@@ -4478,6 +4559,7 @@ XI_API bits32 __cdecl TextInputFiles_FillSizeAndDatesFwd(bits32 xi_s1, bits32 xi
 
 // FUNCTION: FFXIMAIN 0x101A0750
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_101BE670 with the string stored in its arguments. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl TextInputFiles_Call101BE670(bits32 xi_s1, bits32 xi_s2, bits32 xi_s3)
 {
   int i1;
@@ -4488,6 +4570,7 @@ XI_API bits32 __cdecl TextInputFiles_Call101BE670(bits32 xi_s1, bits32 xi_s2, bi
 
 // FUNCTION: FFXIMAIN 0x101A0760
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_101BE690 with the address of its third argument. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl TextInputFiles_Call101BE690(bits32 xi_s1, bits32 xi_s2, bits32 xi_s3)
 {
   uint32_t u1;
@@ -4515,6 +4598,7 @@ XI_API int __cdecl TextInputFiles_RunKind8WithCallback(bits32 arg1, int arg2, bi
 
 // FUNCTION: FFXIMAIN 0x101A0910
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Signals the event at +0x10. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SignalEvent10(void * self_)
 {
   int i1;
@@ -4525,6 +4609,7 @@ XI_API int __thiscall TextInputFiles_SignalEvent10(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A0930
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets and waits on the event at +0x14 for up to the given milliseconds. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_ResetAndWaitEvent14(void * self_, bits32 arg2)
 {
   int i1;
@@ -4535,6 +4620,7 @@ XI_API int __thiscall TextInputFiles_ResetAndWaitEvent14(void * self_, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x101A0950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Waits without timeout on the event at +0x18. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall TextInputFiles_WaitEvent18(void * self_)
 {
   uint64_t u1;
@@ -4545,6 +4631,7 @@ XI_API uint64_t __thiscall TextInputFiles_WaitEvent18(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A0970
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the semaphore object at +0x18; 1 on success, -1 on failure. (naming round r6_unit_prefix, high confidence)
 XI_API uint64_t __thiscall TextInputFiles_SignalMember18(void * self_)
 {
   uint64_t u1;
@@ -4555,6 +4642,7 @@ XI_API uint64_t __thiscall TextInputFiles_SignalMember18(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A0BE0
 // GATE: PASS -- 100 trials, 91 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 91
+// SUMMARY: Appends a record to the ring buffer, replacing the oldest slot when it is full. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_Push(void * self_, int arg2)
 {
   char c1;
@@ -4595,6 +4683,7 @@ XI_API bits32 __thiscall TextInputFiles_Push(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101A0D30
 // GATE: PASS -- 100 trials, 30 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 30
+// SUMMARY: Searches the ring for a record matching the given name and values. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FindMatch(void * self_, int arg2)
 {
   int i1;
@@ -4687,6 +4776,7 @@ XI_API unsigned char __thiscall TextInputFiles_IsField84PositiveAfterWait(void *
 
 // FUNCTION: FFXIMAIN 0x101A1390
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes and returns the oldest dword from a 32-entry ring, or 0 when it is empty. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_Pop(void * self_)
 {
   uint32_t u1;
@@ -4731,6 +4821,7 @@ XI_API void * __thiscall TextInputFiles_StringListCtor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A1460
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the vtable to 0x10337210 (destructor body). (naming round r6_unit_prefix, high confidence)
 XI_API void __thiscall TextInputFiles_SetVtable10337210(void * self_)
 {
   *(uint8_t ***)self_ = &g_10337210;
@@ -4739,6 +4830,7 @@ XI_API void __thiscall TextInputFiles_SetVtable10337210(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A1470
 // GATE: PASS -- 100 trials, 87 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 87
+// SUMMARY: Inserts a string at the front of a list of fixed-size entries, shifting the others down. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_PushFrontString(void * self_, bits32 * arg2, uint32_t arg3)
 {
   uint32_t u1;
@@ -4905,6 +4997,7 @@ XI_API void * __thiscall TextInputFiles_McrEntryCtor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A1740
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies an entry's title and its six lines from another entry. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_CopyMcrEntry(void * self_, int arg2)
 {
   char c1;
@@ -5028,6 +5121,7 @@ XI_API uint32_t __thiscall TextInputFiles_ValidateRecord6x3D(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A1910
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a pointer to one of an entry's six lines. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_GetMcrEntryLine(void * self_, int arg2)
 {
   if ((-1 < arg2) && (arg2 < 6)) {
@@ -5056,6 +5150,7 @@ XI_API int __cdecl TextInputFiles_Create(void)
 
 // FUNCTION: FFXIMAIN 0x101A1A20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the manager of the mcr entries and registers its mcr.sys and mcr.ttl files. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_McrManagerCtor(void * self_)
 {
   uint8_t *p1;
@@ -5176,6 +5271,7 @@ XI_API bits32 __thiscall TextInputFiles_StepScript(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101A1E20
 // GATE: PASS -- 100 trials, 56 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 56
+// SUMMARY: Handles a loaded macro data file: copies and checks its records and reports the set and page in the chat log. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __cdecl TextInputFiles_OnMacroFileLoaded(int arg1, bits32 * arg2, int arg3, int arg4)
 {
   int i1;
@@ -5255,6 +5351,7 @@ XI_API bits32 __cdecl TextInputFiles_OnMacroFileLoaded(int arg1, bits32 * arg2, 
 
 // FUNCTION: FFXIMAIN 0x101A23D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the macro data file for the object's current index. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API void __cdecl TextInputFiles_LoadCurrentMacroDat(bits32 arg1, int arg2)
 {
   int xi_s1;
@@ -5308,6 +5405,7 @@ XI_API void __cdecl TextInputFiles_ResetNames20To39(int arg1, void * arg2)
 
 // FUNCTION: FFXIMAIN 0x101A2480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Recognises a /wait or <wait N> command in a script line and sets up the wait. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall TextInputFiles_ParseWaitCommand(char * arg1, bits32 * arg2, int * arg3)
 {
   char c1;
@@ -5387,6 +5485,7 @@ XI_API bits32 __stdcall TextInputFiles_ParseWaitCommand(char * arg1, bits32 * ar
 
 // FUNCTION: FFXIMAIN 0x101A2610
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats a .dat file name with an optional number. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall TextInputFiles_FormatNumberedDatName(uint8_t * arg1, int arg2, bits32 xi_s3)
 {
   if (arg2 == 0) {
@@ -5399,6 +5498,7 @@ XI_API void __stdcall TextInputFiles_FormatNumberedDatName(uint8_t * arg1, int a
 
 // FUNCTION: FFXIMAIN 0x101A2660
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the numbered .dat file the arguments name into the object's 0x1DB0-byte buffer at +4. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_LoadNumberedDatIntoBuffer(void * self_, bits32 arg2, bits32 arg3)
 {
   uint32_t u1;
@@ -5417,6 +5517,7 @@ XI_API bits32 __thiscall TextInputFiles_LoadNumberedDatIntoBuffer(void * self_, 
 
 // FUNCTION: FFXIMAIN 0x101A26C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads a macro .dat file (FsMacroContainer_loadCallback for book 0). (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_LoadMacroDat(void * self_, int arg2, bits32 xi_s2)
 {
   untyped_fn *p1;
@@ -6367,6 +6468,7 @@ XI_API void __cdecl TextInputFiles_CreateDatManager(void)
 
 // FUNCTION: FFXIMAIN 0x101A8D60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the configuration object and its item objects and registers the handler of each configuration id. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl TextInputFiles_CreateConfigObjects(void)
 {
   int i1;
@@ -6868,6 +6970,7 @@ XI_API void __cdecl TextInputFiles_RegisterMenuHandlers(void)
 
 // FUNCTION: FFXIMAIN 0x101AA650
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies one configuration setting (gamma, sound, aspect, shadows and other display options) to the game. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __cdecl TextInputFiles_ApplyConfigSetting(bits32 arg1, uint32_t arg2)
 {
   long double f1;
@@ -6893,21 +6996,21 @@ XI_API bits32 __cdecl TextInputFiles_ApplyConfigSetting(bits32 arg1, uint32_t ar
     orig::game_100372E0(0x3f800000);
     return 1;
   case 0x37:
-    u1 = orig::Gfx_IsGammaSupported_as_v0();
+    u1 = orig::Gfx_IsGammaSupported();
     if ((char)u1 == '\x01') {
       orig::Gfx_SetGammaR((float)(((long double)f3 - (long double)0.5f) + (long double)1.5f));
       return 1;
     }
     break;
   case 0x38:
-    u1 = orig::Gfx_IsGammaSupported_as_v0();
+    u1 = orig::Gfx_IsGammaSupported();
     if ((char)u1 == '\x01') {
       orig::Gfx_SetGammaG((float)(((long double)f3 - (long double)0.5f) + (long double)1.5f));
       return 1;
     }
     break;
   case 0x39:
-    u1 = orig::Gfx_IsGammaSupported_as_v0();
+    u1 = orig::Gfx_IsGammaSupported();
     if ((char)u1 == '\x01') {
       orig::Gfx_SetGammaB((float)(((long double)f3 - (long double)0.5f) + (long double)1.5f));
       return 1;
@@ -6955,6 +7058,7 @@ XI_API bits32 __cdecl TextInputFiles_ApplyConfigSetting(bits32 arg1, uint32_t ar
 
 // FUNCTION: FFXIMAIN 0x101AAA90
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Applies one interface setting: the target window and the chat log windows' lines and sizes. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __cdecl TextInputFiles_ApplyUiSetting(bits32 arg1, int arg2)
 {
   int i1;
@@ -7355,6 +7459,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) TextInputFiles_LoadAllAndTimest
 
 // FUNCTION: FFXIMAIN 0x101AB810
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns this. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_ReturnThis(void * self_)
 {
   return self_;
@@ -7572,6 +7677,7 @@ XI_API void __thiscall TextInputFiles_SetModeAndReset(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101ABBF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the input line's text, buffers and cursor state. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API void __thiscall TextInputFiles_ResetLineState(void * self_)
 {
   int i1;
@@ -8226,7 +8332,7 @@ code_101AC6FE:
             i1 = i1 + 1;
           }
           else {
-            u4 = orig::FsTextInput_ExpandMarkedPhrase_as_v0(self_,frame.i2 + arg2,arg3 - frame.i2,
+            u4 = orig::FsTextInput_ExpandMarkedPhrase_v1(self_,frame.i2 + arg2,arg3 - frame.i2,
                                  (uint32_t *)(frame.val1 + u5),0x1c2 - u5,&frame.i3,0,0);
             if (u4 == 0) {
               XI_PIECE(frame.u6, 0, 2) = ((uint16_t)(((uint16_t)(uint8_t)(frame.val2[i1 + 2]) << 8) | (uint8_t)(frame.val2[i1 + 1])));
@@ -8732,6 +8838,7 @@ code_101AD13D:
 
 // FUNCTION: FFXIMAIN 0x101AD1B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests for the 0xFD marker byte at a position. (naming round r2_047_unit_1018BA60, medium confidence)
 XI_API bits32 __stdcall FsTextInput_IsMarkerAt(int arg1, int arg2)
 {
   uint32_t u1;
@@ -9052,6 +9159,7 @@ XI_API int __thiscall FsTextInput_GetDataPtr8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101ADBC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether a character is a forward slash. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall TextInputFiles_IsSlashChar(char * arg1)
 {
   return ((uint32_t)(((uint32_t)(xi_strunc24(((uint32_t)arg1 >> 8))) << 8) | (uint8_t)(*arg1 == '/')));
@@ -9429,6 +9537,7 @@ XI_API bits32 __thiscall TextInputFiles_InitKeyTopShape(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101AEB80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the on-screen keypad menu (one of its two variants by the scene state). (naming round r7_071_TextInputFiles, high confidence)
 XI_API void __cdecl TextInputFiles_CloseKeypadMenu(void)
 {
   if (*(int *)(g_pSceneState + 8) == 0) {
@@ -9441,6 +9550,7 @@ XI_API void __cdecl TextInputFiles_CloseKeypadMenu(void)
 
 // FUNCTION: FFXIMAIN 0x101AFF30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl TextInputFiles_NoOpC(void)
 {
   return;
@@ -9448,6 +9558,7 @@ XI_API void __cdecl TextInputFiles_NoOpC(void)
 
 // FUNCTION: FFXIMAIN 0x101AFF40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl TextInputFiles_NoOpD(void)
 {
   return;
@@ -9455,6 +9566,7 @@ XI_API void __cdecl TextInputFiles_NoOpD(void)
 
 // FUNCTION: FFXIMAIN 0x101AFF50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Gets the IME context of a window. (naming round r7_071_TextInputFiles, high confidence)
 XI_API HIMC __stdcall TextInputFiles_ImmGetContext(HWND arg1)
 {
   return orig::LinkedLibraries_JmpImmGetContext(arg1);
@@ -9462,6 +9574,7 @@ XI_API HIMC __stdcall TextInputFiles_ImmGetContext(HWND arg1)
 
 // FUNCTION: FFXIMAIN 0x101AFF60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases a window's IME context. (naming round r7_071_TextInputFiles, high confidence)
 XI_API BOOL __stdcall TextInputFiles_ImmReleaseContext(HWND arg1, HIMC arg2)
 {
   return orig::LinkedLibraries_JmpImmReleaseContext(arg1, arg2);
@@ -9469,6 +9582,7 @@ XI_API BOOL __stdcall TextInputFiles_ImmReleaseContext(HWND arg1, HIMC arg2)
 
 // FUNCTION: FFXIMAIN 0x101AFF70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the text input and places the IME's composition and candidate windows off-screen. (naming round r4_017_unit_1018BA60, high confidence)
 XI_API void __thiscall FsTextInput_InitWithImeOffscreen(void * self_)
 {
   HIMC val1;
@@ -9529,6 +9643,7 @@ code_101B00A3:
 
 // FUNCTION: FFXIMAIN 0x101B2710
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Handles an IME message by clearing the composition and opening the input menu. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_OnMessage(void * self_, int arg2, bits32 xi_s2)
 {
   int *xi_entry_eax = 0;
@@ -9577,6 +9692,7 @@ code_101B27BD:
 
 // FUNCTION: FFXIMAIN 0x101B27F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall TextInputFiles_NoOp2ArgsA(bits32 xi_s1, bits32 xi_s2)
 {
   return;
@@ -9584,6 +9700,7 @@ XI_API void __stdcall TextInputFiles_NoOp2ArgsA(bits32 xi_s1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x101B2800
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall TextInputFiles_NoOp2ArgsB(bits32 xi_s1, bits32 xi_s2)
 {
   return;
@@ -9591,6 +9708,7 @@ XI_API void __stdcall TextInputFiles_NoOp2ArgsB(bits32 xi_s1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x101B29F0
 // GATE: PASS -- 100 trials, 91 returned normally, 161 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 91
+// SUMMARY: Handles a key press for the text input while managing the IME context, passing editing keys on to 0x101B5D10. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_HandleKeyDownWithIme(void * self_, UINT arg2, bits32 xi_s2)
 {
   char c1;
@@ -10009,6 +10127,7 @@ code_101B3599:
 
 // FUNCTION: FFXIMAIN 0x101B36F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Handles a typed character in the text input, using the IME state. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_OnChar(void * self_, uint32_t arg2)
 {
   uint32_t u1;
@@ -10086,6 +10205,7 @@ XI_API void __thiscall TextInputFiles_OnChar(void * self_, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x101B3B50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the IME composition and the input state. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_ResetComposition(void * self_, bits32 arg2)
 {
   HIMC xi_eax;
@@ -10118,6 +10238,7 @@ XI_API void __thiscall TextInputFiles_ResetComposition(void * self_, bits32 arg2
 
 // FUNCTION: FFXIMAIN 0x101B3F00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the IME has composition text or the input has something pending. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_HasCompositionOrPending(void * self_)
 {
   HIMC val1;
@@ -10142,6 +10263,7 @@ XI_API bits32 __thiscall TextInputFiles_HasCompositionOrPending(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101B3F70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reports whether the IME has a composition string. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl TextInputFiles_HasComposition(void)
 {
   HIMC val1;
@@ -10159,6 +10281,7 @@ XI_API bits32 __cdecl TextInputFiles_HasComposition(void)
 
 // FUNCTION: FFXIMAIN 0x101B3FC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the IME composition and opens the inline input and palette menus. (naming round r7_071_TextInputFiles, high confidence)
 XI_API void __cdecl TextInputFiles_OpenInlineMenus(void)
 {
   HIMC val1;
@@ -10177,6 +10300,7 @@ XI_API void __cdecl TextInputFiles_OpenInlineMenus(void)
 
 // FUNCTION: FFXIMAIN 0x101B4030
 // GATE: PASS -- 100 trials, 100 returned normally, 70 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the inline input and palette menus, remembering whether the IME was on. (naming round r7_071_TextInputFiles, high confidence)
 XI_API void __thiscall TextInputFiles_CloseInlineMenusKeepIme(void * self_)
 {
   HIMC val1;
@@ -10226,6 +10350,7 @@ XI_API bits32 __stdcall TextInputFiles_IsOemSlash(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101B4270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Classifies a Windows virtual-key code (letters, digits, OEM punctuation keys). (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall TextInputFiles_ClassifyVirtualKey(uint32_t arg1)
 {
   uint32_t u1;
@@ -10269,6 +10394,7 @@ XI_API bits32 __cdecl Scene_IsState70(void)
 
 // FUNCTION: FFXIMAIN 0x101B4360
 // GATE: PASS -- 100 trials, 98 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Starts text input, putting the IME back into the state it was in. (naming round r7_071_TextInputFiles, medium confidence)
 XI_API void __thiscall TextInputFiles_BeginInputWithIme(void * self_, bits32 arg2, int arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7, bits32 arg8, bits32 arg9)
 {
   HIMC val1;
@@ -10461,6 +10587,7 @@ XI_API void * __thiscall TextInputFiles_Reset(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101B4C20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inserts a byte at the cursor of the input buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_AppendByte(void * self_, bits32 arg2)
 {
   int i1;
@@ -10489,6 +10616,7 @@ XI_API bits32 __thiscall TextInputFiles_AppendByte(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101B4D30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the character before the cursor in the input buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_DeleteLast(void * self_)
 {
   int i1;
@@ -10552,6 +10680,7 @@ code_101B4E57:
 
 // FUNCTION: FFXIMAIN 0x101B4E70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the character at the cursor in the input buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_DeleteForward(void * self_)
 {
   int i1;
@@ -10609,6 +10738,7 @@ XI_API void __thiscall TextInputFiles_ClearAll(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101B4FC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Moves the input cursor back one character. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_MoveBack(void * self_)
 {
   int i1;
@@ -10637,6 +10767,7 @@ XI_API void __thiscall TextInputFiles_MoveBack(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101B5020
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Moves the edit position forward by one character, two bytes for a Shift-JIS double-byte character. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_MoveForward(void * self_)
 {
   int i1;
@@ -10835,6 +10966,7 @@ XI_API bits32 __thiscall TextInputFiles_BeginInput(void * self_, bits32 arg2, in
 
 // FUNCTION: FFXIMAIN 0x101B5A80
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the inline input menu. (naming round r7_072_TextInputFiles, high confidence)
 XI_API void __thiscall TextInputFiles_CloseInlineMenu(void * self_)
 {
   ((int (__thiscall *)(void *))((**(untyped_fn **)(*(int *)self_ + 0x34))))((void *)(self_));
@@ -10844,6 +10976,7 @@ XI_API void __thiscall TextInputFiles_CloseInlineMenu(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101B5AA0
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the menus text input opened: the keypad or CSK, and the palette menu. (naming round r7_072_TextInputFiles, high confidence)
 XI_API void __thiscall TextInputFiles_CloseInputMenus(void * self_)
 {
   int i1;
@@ -10947,6 +11080,7 @@ XI_API bits32 __thiscall TextInputFiles_EndMode4Or5(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101B5D10
 // GATE: PASS -- 100 trials, 100 returned normally, 17 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Carries out a text-input editing key: delete, completion, submit, cancel, paging, cursor moves and history. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_HandleEditKey(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   void *p1;
@@ -10973,7 +11107,7 @@ XI_API bits32 __thiscall TextInputFiles_HandleEditKey(void * self_, bits32 arg2,
     u3 = orig::TextInputFiles_GetFlag8C81(self_,i1);
     if ((char)u3 != '\0') {
 code_101B6044:
-      orig::TextInputFiles_HandleEditKey_as_v0(self_,0x1b,arg3,arg4);
+      orig::TextInputFiles_HandleEditKey_v1(self_,0x1b,arg3,arg4);
       return 1;
     }
     u3 = ((int (__thiscall *)(void *))((**(untyped_fn **)(*(int *)self_ + 0x20))))((void *)(self_));
@@ -11353,6 +11487,7 @@ code_101B674C:
 
 // FUNCTION: FFXIMAIN 0x101B6810
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a typed character to the text input. (naming round r3_008_unit_1018BA60, medium confidence)
 XI_API int __thiscall FsTextInput_OnChar(void * self_, bits32 arg2)
 {
   char c1;
@@ -11951,6 +12086,7 @@ code_101B7CD8:
 
 // FUNCTION: FFXIMAIN 0x101B7E90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs an entered line as a command, unless the first argument says it was handled. (naming round r7_072_TextInputFiles, medium confidence)
 XI_API bits32 __cdecl TextInputFiles_DefaultRunLine(int arg1, bits32 arg2)
 {
   if (arg1 == 0) {
@@ -12088,6 +12224,7 @@ XI_API void __attribute__((cdecl, regparm(1))) TextInputFiles_DestroyInputGlobal
 
 // FUNCTION: FFXIMAIN 0x101B94A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Ends the calling thread with exit code 0x1234. (naming round r7_072_TextInputFiles, high confidence)
 XI_API void __stdcall TextInputFiles_ExitThread1234(void)
 {
                     /* WARNING: Subroutine does not return */
@@ -12096,6 +12233,7 @@ XI_API void __stdcall TextInputFiles_ExitThread1234(void)
 
 // FUNCTION: FFXIMAIN 0x101B9530
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the semaphore handle at +4 once; 1 on success, -1 on failure. (naming round r6_unit_prefix, high confidence)
 XI_API int __thiscall TextInputFiles_ReleaseSemaphoreAt4(void * self_)
 {
   int i1;
@@ -12106,6 +12244,7 @@ XI_API int __thiscall TextInputFiles_ReleaseSemaphoreAt4(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101B9550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Waits on the event handle, returning a success or failure code. (naming round 114_unit_1018BA60, medium confidence)
 XI_API uint64_t __thiscall Event_Wait(void * self_, DWORD arg2)
 {
   int i1;
@@ -12117,6 +12256,7 @@ XI_API uint64_t __thiscall Event_Wait(void * self_, DWORD arg2)
 
 // FUNCTION: FFXIMAIN 0x101B95D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the event and then waits on it. (naming round 114_unit_1018BA60, medium confidence)
 XI_API int __thiscall Event_ResetAndWait(void * self_, DWORD arg2)
 {
   int i1;
@@ -12131,6 +12271,7 @@ XI_API int __thiscall Event_ResetAndWait(void * self_, DWORD arg2)
 
 // FUNCTION: FFXIMAIN 0x101B9610
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Signals the event handle, returning a success or failure code. (naming round 114_unit_1018BA60, medium confidence)
 XI_API int __thiscall Event_Signal(void * self_)
 {
   int i1;
@@ -12253,6 +12394,7 @@ XI_API void * __thiscall TextInputFiles_InitCopy(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101B9E60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the singleton object at 0x10662DB4 once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl TextInputFiles_CreateGlobal10662DB4(void)
 {
   uint64_t u1;
@@ -12271,6 +12413,7 @@ XI_API int __cdecl TextInputFiles_CreateGlobal10662DB4(void)
 
 // FUNCTION: FFXIMAIN 0x101B9EC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a DAT entry node to the end of the list. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_AppendToList(void * self_, bits32 arg2)
 {
   int i1;
@@ -12299,6 +12442,7 @@ XI_API bits32 __thiscall TextInputFiles_AppendToList(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101B9F20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Registers a DAT entry with the DAT manager. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_Register(void * self_, bits32 arg2, bits32 arg3, char * arg4, bits32 arg5, bits32 arg6, bits32 arg7, bits32 arg8, bits32 arg9)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -12314,6 +12458,7 @@ XI_API void __thiscall TextInputFiles_Register(void * self_, bits32 arg2, bits32
 
 // FUNCTION: FFXIMAIN 0x101B9F90
 // GATE: PASS -- 100 trials, 100 returned normally, 12 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes the DAT entry with the given id from the list. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_RemoveById(void * self_, int arg2)
 {
   uint32_t *obj1;
@@ -13959,6 +14104,7 @@ XI_API bits32 __thiscall TextInputFiles_Store101BB070At8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101BC720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the buffer owned by this object. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FreeBuffer(void * self_)
 {
   uint32_t u1;
@@ -14045,6 +14191,7 @@ XI_API int __thiscall Entry_CompareKey(void * self_, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x101BC9B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns how many bytes of the buffer are in use. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_GetUsed(void * self_)
 {
   return *(uint32_t *)((int)self_ + 8);
@@ -14080,6 +14227,7 @@ XI_API void * __thiscall FsMemory_Constructor(void * self_, uint32_t size)
 
 // FUNCTION: FFXIMAIN 0x101BCA40
 // GATE: PASS -- 100 trials, 70 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 70
+// SUMMARY: Appends bytes to the buffer, padded to 32-byte alignment. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 * __thiscall TextInputFiles_AppendPadded(void * self_, bits32 * arg2, uint32_t arg3)
 {
   uint32_t u1;
@@ -14125,6 +14273,7 @@ XI_API bits32 * __thiscall TextInputFiles_AppendPadded(void * self_, bits32 * ar
 
 // FUNCTION: FFXIMAIN 0x101BCAC0
 // GATE: PASS -- 100 trials, 98 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Reserves a zeroed, 32-byte aligned block at the end of the buffer. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_ReserveZeroed(void * self_, uint32_t arg2)
 {
   uint32_t u1;
@@ -14159,6 +14308,7 @@ XI_API int __thiscall TextInputFiles_ReserveZeroed(void * self_, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x101BCB30
 // GATE: PASS -- 100 trials, 49 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 49
+// SUMMARY: Empties the buffer and zeroes its contents. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_Clear(void * self_)
 {
   uint32_t u1;
@@ -14194,6 +14344,7 @@ XI_API bits32 __thiscall TextInputFiles_CtorVt10337C3C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101BCE30
 // GATE: PASS -- 100 trials, 2 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 2
+// SUMMARY: Watches the gamepad configuration window and clears the input state when it closes. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_WatchConfigWindow(void * self_)
 {
   int i1;
@@ -14277,6 +14428,7 @@ XI_API void * __thiscall TextInputFiles_CtorVt10337C60(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101BE2A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the vtable to 0x10337C60. (naming round r6_unit_prefix, high confidence)
 XI_API void __thiscall TextInputFiles_SetVtable10337C60(void * self_)
 {
   *(uint8_t ***)self_ = &g_10337C60;
@@ -14293,6 +14445,7 @@ XI_API void __thiscall TextInputFiles_SetField4(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101BE2C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a time value as a calendar date in the fields at +9. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_SetDateAt9(void * self_, bits32 xi_s1)
 {
   int *p1;
@@ -14318,6 +14471,7 @@ XI_API void __thiscall TextInputFiles_SetDateAt9(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x101BE330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a time value as a calendar date in the fields at +0x11. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_SetDateAt11(void * self_, bits32 xi_s1)
 {
   int *p1;
@@ -14343,6 +14497,7 @@ XI_API void __thiscall TextInputFiles_SetDateAt11(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x101BE3A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a time value as a calendar date in the fields at +0x19. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_SetDateAt19(void * self_, bits32 xi_s1)
 {
   int *p1;
@@ -14368,6 +14523,7 @@ XI_API void __thiscall TextInputFiles_SetDateAt19(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x101BE410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the vtable to 0x10337C64. (naming round r6_unit_prefix, high confidence)
 XI_API void __thiscall TextInputFiles_SetVtable10337C64(void * self_)
 {
   *(uint8_t ***)self_ = &g_10337C64;
@@ -14414,6 +14570,7 @@ code_101BE4E1:
 
 // FUNCTION: FFXIMAIN 0x101BE500
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_10311F30. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __stdcall TextInputFiles_Call10311F30(bits32 arg1)
 {
   uint32_t u1;
@@ -14424,6 +14581,7 @@ XI_API bits32 __stdcall TextInputFiles_Call10311F30(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x101BE540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Seeks with origin 0, 1 or 2 through sub_10313CF0; -1 for any other origin. (naming round r6_unit_prefix, medium confidence)
 XI_API int __stdcall TextInputFiles_SeekWhence012(bits32 arg1, bits32 arg2, int arg3)
 {
   uint32_t u1;
@@ -14447,6 +14605,7 @@ XI_API int __stdcall TextInputFiles_SeekWhence012(bits32 arg1, bits32 arg2, int 
 
 // FUNCTION: FFXIMAIN 0x101BE590
 // GATE: PASS -- 100 trials, 93 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 93
+// SUMMARY: Writes a large block in 256 KB chunks, yielding between them. (naming round 053_unit_1018BA60, medium confidence)
 XI_API int __stdcall File_WriteChunked(int arg1, int arg2, uint32_t arg3)
 {
   int i1;
@@ -14486,6 +14645,7 @@ XI_API int __stdcall File_WriteChunked(int arg1, int arg2, uint32_t arg3)
 
 // FUNCTION: FFXIMAIN 0x101BE650
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_10312296(buffer, 1, count, handle). (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __stdcall TextInputFiles_Call10312296(bits32 arg1, bits32 arg2, bits32 arg3)
 {
   uint32_t u1;
@@ -14496,6 +14656,7 @@ XI_API bits32 __stdcall TextInputFiles_Call10312296(bits32 arg1, bits32 arg2, bi
 
 // FUNCTION: FFXIMAIN 0x101BE670
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the named file, returning 1 on success and -1 on failure. (naming round r6_unit_prefix, high confidence)
 XI_API int __stdcall TextInputFiles_DeleteFile(LPCSTR arg1)
 {
   int i1;
@@ -14535,6 +14696,7 @@ XI_API bits32 __stdcall TextInputFiles_FillSizeAndThreeDates(bits32 arg1, bits32
 
 // FUNCTION: FFXIMAIN 0x101BE730
 // GATE: PASS -- 100 trials, 58 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Creates each parent directory of a file path. (naming round 053_unit_1018BA60, medium confidence)
 XI_API bits32 __stdcall File_CreateParentDirs(int arg1)
 {
   char *p1;
@@ -14609,6 +14771,7 @@ XI_API int __thiscall XiFileImpl_QueueLoad(void * self_, bits32 arg2, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101BF280
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-1 file request from a file number and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitFileNumKind1(void * self_, uint32_t arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   int i1;
@@ -14658,6 +14821,7 @@ XI_API int __thiscall TextInputFiles_SubmitFileNumKind1(void * self_, uint32_t a
 
 // FUNCTION: FFXIMAIN 0x101BF370
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-1 file request from a formatted path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPathKind1(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6)
 {
   int i1;
@@ -14707,6 +14871,7 @@ XI_API int __thiscall TextInputFiles_SubmitPathKind1(void * self_, bits32 arg2, 
 
 // FUNCTION: FFXIMAIN 0x101BF460
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-1 file request under the +0x2F4 base path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPath2F4Kind1(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   int i1;
@@ -14756,6 +14921,7 @@ XI_API int __thiscall TextInputFiles_SubmitPath2F4Kind1(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101BF550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-1 file request under the +0x3F4 base path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPath3F4Kind1(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   int i1;
@@ -14805,6 +14971,7 @@ XI_API int __thiscall TextInputFiles_SubmitPath3F4Kind1(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101BF710
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads the named file into a buffer through the file thread and returns the result. (naming round r7_072_TextInputFiles, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_ReadFileByName(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7)
 {
   int i1;
@@ -14851,6 +15018,7 @@ XI_API bits32 __thiscall TextInputFiles_ReadFileByName(void * self_, bits32 arg2
 
 // FUNCTION: FFXIMAIN 0x101BF7F0
 // GATE: PASS -- 100 trials, 78 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 78
+// SUMMARY: Reads a text file for the caller, or gives the text "NO DATA!-0" when it cannot. (naming round r7_072_TextInputFiles, medium confidence)
 XI_API int __thiscall TextInputFiles_ReadTextOrNoData(void * self_, bits32 arg2, int arg3, bits32 arg4, bits32 arg5)
 {
   char c1;
@@ -14893,6 +15061,7 @@ XI_API int __thiscall TextInputFiles_ReadTextOrNoData(void * self_, bits32 arg2,
 
 // FUNCTION: FFXIMAIN 0x101BF970
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-2 file request from a file number and queues it. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_QueueFileNumKind2(void * self_, uint32_t arg2, bits32 arg3, bits32 arg4, bits32 arg5, int arg6, int arg7)
 {
   int i1;
@@ -14945,6 +15114,7 @@ XI_API int __thiscall TextInputFiles_QueueFileNumKind2(void * self_, uint32_t ar
 
 // FUNCTION: FFXIMAIN 0x101C0050
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-3 file request from a formatted path and queues it. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_QueuePathKind3(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, int arg6)
 {
   int i1;
@@ -14993,6 +15163,7 @@ XI_API int __thiscall TextInputFiles_QueuePathKind3(void * self_, bits32 arg2, b
 
 // FUNCTION: FFXIMAIN 0x101C0160
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-3 file request under the +0x2F4 base path and queues it. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_QueuePath2F4Kind3(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, int arg5)
 {
   int i1;
@@ -15041,6 +15212,7 @@ XI_API int __thiscall TextInputFiles_QueuePath2F4Kind3(void * self_, bits32 arg2
 
 // FUNCTION: FFXIMAIN 0x101C0260
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-3 file request under the +0x3F4 base path and queues it. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_QueuePath3F4Kind3(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, int arg5)
 {
   int i1;
@@ -15090,6 +15262,7 @@ XI_API int __thiscall TextInputFiles_QueuePath3F4Kind3(void * self_, bits32 arg2
 
 // FUNCTION: FFXIMAIN 0x101C0440
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-3 file request from a formatted path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPathKind3(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, int arg5, int arg6)
 {
   int i1;
@@ -15139,6 +15312,7 @@ XI_API int __thiscall TextInputFiles_SubmitPathKind3(void * self_, bits32 arg2, 
 
 // FUNCTION: FFXIMAIN 0x101C0540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-3 file request under the +0x2F4 base path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPath2F4Kind3(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, int arg5)
 {
   int i1;
@@ -15188,6 +15362,7 @@ XI_API int __thiscall TextInputFiles_SubmitPath2F4Kind3(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101C0630
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-3 file request under the +0x3F4 base path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall TextInputFiles_SubmitPath3F4Kind3(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, int arg5)
 {
   int i1;
@@ -15243,6 +15418,7 @@ XI_API uint64_t __thiscall TextInputFiles_SubmitPath3F4Kind3(void * self_, bits3
 
 // FUNCTION: FFXIMAIN 0x101C0760
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-3 file request under the +0x4F4 base path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPath4F4Kind3(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, int arg5)
 {
   char c1;
@@ -15413,6 +15589,7 @@ XI_API bits32 __thiscall TextInputFiles_CreateDirAndHandleFile(void * self_, bit
 
 // FUNCTION: FFXIMAIN 0x101C0FC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-6 file request from a formatted path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPathKind6(void * self_, bits32 arg2, int arg3)
 {
   int i1;
@@ -15459,6 +15636,7 @@ XI_API int __thiscall TextInputFiles_SubmitPathKind6(void * self_, bits32 arg2, 
 
 // FUNCTION: FFXIMAIN 0x101C1090
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a kind-6 file request under the +0x3F4 base path and has it handled at once. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TextInputFiles_SubmitPath3F4Kind6(void * self_, bits32 arg2)
 {
   int i1;
@@ -15505,6 +15683,7 @@ XI_API int __thiscall TextInputFiles_SubmitPath3F4Kind6(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101C11F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks for a pending kind-1 request for a file number. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall TextInputFiles_FindFileNumKind1(void * self_, uint32_t arg2, bits32 arg3, bits32 arg4)
 {
   uint32_t u1;
@@ -15553,6 +15732,7 @@ XI_API uint32_t __thiscall TextInputFiles_FindFileNumKind1(void * self_, uint32_
 
 // FUNCTION: FFXIMAIN 0x101C13A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks for a pending kind-2 request for a file number. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall TextInputFiles_FindFileNumKind2(void * self_, uint32_t arg2)
 {
   uint32_t u1;
@@ -15599,6 +15779,7 @@ XI_API uint32_t __thiscall TextInputFiles_FindFileNumKind2(void * self_, uint32_
 
 // FUNCTION: FFXIMAIN 0x101C1750
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks for a pending kind-3 request for a formatted path. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall TextInputFiles_FindPathKind3(void * self_, bits32 arg2, int arg3)
 {
   uint32_t u1;
@@ -15922,6 +16103,7 @@ XI_API int __thiscall TextInputFiles_SubmitPath2F4Kind4(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101C1F80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Asks the file thread for the size of the named file. (naming round r7_072_TextInputFiles, medium confidence)
 XI_API int __thiscall TextInputFiles_GetFileSizeByName(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   int i1;
@@ -16121,6 +16303,7 @@ XI_API bits32 __thiscall TextInputFiles_GetValueAt1F0(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101C3D00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats a file path under the base directory, with a hex id directory from the game mode when there is one. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FormatUserPath(void * self_, bits32 arg2, uint8_t * arg3, int arg4)
 {
   if ((*(int *)(g_pAppSettings + 0x28) == 0) || (*(char *)(g_pCamera_as_s32 + 9) == '\0')) {
@@ -16179,6 +16362,7 @@ XI_API bits32 __stdcall TextInputFiles_FormatWithBase(bits32 arg1, bits32 arg2, 
 
 // FUNCTION: FFXIMAIN 0x101C3E90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Formats a path into a caller buffer by the object's kind at +8: kind 3 joins the directory at +0xD0 and the name with '/', kind 4 copies the name. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FormatPathByKind(void * self_, uint8_t * arg2, uint32_t arg3, char * arg4)
 {
   char *p1;
@@ -16308,6 +16492,7 @@ XI_API bits32 __attribute__((stdcall, regparm(1))) TextInputFiles_CreateDirector
 
 // FUNCTION: FFXIMAIN 0x101C4170
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes the current game time to timestamp.dat. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_WriteTimestamp(void * self_, bits32 xi_s1)
 {
   int i1;
@@ -16355,6 +16540,7 @@ XI_API void __thiscall TextInputFiles_WriteTimestamp(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x101C4260
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads the game time stored in timestamp.dat. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall TextInputFiles_ReadTimestamp(void * self_, bits32 xi_s1)
 {
   int i1;
@@ -16401,6 +16587,7 @@ XI_API uint32_t __thiscall TextInputFiles_ReadTimestamp(void * self_, bits32 xi_
 
 // FUNCTION: FFXIMAIN 0x101C46E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Has the file manager queue a load. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TextInputFiles_FileMngQueueLoad(void * self_, bits32 xi_s1, bits32 xi_s2, bits32 xi_s3, bits32 xi_s4, bits32 xi_s5, bits32 xi_s6)
 {
   int i1;
@@ -16456,6 +16643,7 @@ XI_API bits32 __thiscall TextInputFiles_FileMngSubmitPath3F4Kind1(void * self_, 
 
 // FUNCTION: FFXIMAIN 0x101C4800
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads a text file through the file manager, or gives "NO DATA!-0". (naming round r7_072_TextInputFiles, medium confidence)
 XI_API void __thiscall TextInputFiles_FileMngReadText(void * self_, bits32 arg2, int arg3, bits32 arg4, bits32 arg5)
 {
   orig::TextInputFiles_ReadTextOrNoData(*(void **)((int)self_ + 4),arg2,arg3,arg4,arg5);
@@ -16775,6 +16963,7 @@ XI_API void * __thiscall TextInputFiles_EntriesCtor(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101C59B0
 // GATE: PASS -- 100 trials, 55 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 55
+// SUMMARY: Allocates a zeroed array of 16-byte entries. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TextInputFiles_AllocEntries(void * self_, int arg2)
 {
   int i1;
@@ -16824,6 +17013,7 @@ XI_API unsigned char __thiscall TextInputFiles_SubmitFileOrExit(void * self_, bi
 
 // FUNCTION: FFXIMAIN 0x101C5BE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x10337C90: stores the kind, the label string and the callback/position arguments, and sets its flag bytes per kind. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TextInputFiles_CtorVt10337C90(void * self_, bits32 arg2, int arg3, bits32 arg4, bits32 arg5, char * arg6, bits32 arg7, bits32 arg8, int arg9)
 {
   char c1;

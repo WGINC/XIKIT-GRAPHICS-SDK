@@ -19,6 +19,7 @@ char ** __cdecl CYyTexBase::GetRuntimeClass_variant1()
 
 // FUNCTION: FFXIMAIN 0x10039830
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a texture base and gives it a numbered name. (naming round 277_unit_100397A0, medium confidence)
 void * __thiscall CYyTexBase::Constructor(void * self)
 {
   int i1;
@@ -55,6 +56,7 @@ uint32_t * CYyTexBase::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x100398E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a 16-byte name/key from a2 into this+12. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CYyTexBase::SetName(void * self, bits32 * arg2)
 {
   *(uint32_t *)((int)self + 0xc) = *arg2;

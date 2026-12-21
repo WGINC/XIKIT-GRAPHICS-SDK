@@ -14,7 +14,7 @@ public:
 
     void **vftable;  // +0x0
     uint8_t _pad_4[0x9C];
-    uint8_t field_A0;  // +0xA0
+    uint8_t worldMatrix;  // +0xA0 the element's 4x4 world matrix (0x40 bytes); the header's uint8 field_A0 is its first byte
     uint8_t _pad_A1[0xF7];
     uint8_t field_198;  // +0x198
     uint8_t _pad_199[0xC];
@@ -26,7 +26,7 @@ public:
 };
 #pragma pack(pop)
 static_assert(sizeof(CMoDistRingElem) == 0x1BA, "CMoDistRingElem: sizeof");
-static_assert(XI_OFFSETOF(CMoDistRingElem, field_A0) == 0xA0, "CMoDistRingElem: layout");
+static_assert(XI_OFFSETOF(CMoDistRingElem, worldMatrix) == 0xA0, "CMoDistRingElem: layout");
 static_assert(XI_OFFSETOF(CMoDistRingElem, field_198) == 0x198, "CMoDistRingElem: layout");
 static_assert(XI_OFFSETOF(CMoDistRingElem, field_1A5) == 0x1A5, "CMoDistRingElem: layout");
 static_assert(XI_OFFSETOF(CMoDistRingElem, segmentCount) == 0x1B4, "CMoDistRingElem: layout");

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10025330
 // GATE: PASS -- 100 trials, 100 returned normally, 1778 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets up an additive projected-texture pass: binds the helper's texture, saves the material textures and colour, and generates stage-0 coords from camera-space position through the supplied matrix. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall ProjTex_BeginPass(uint32_t *self_, int *arg2, int arg3, uint32_t *arg4)
 {
   uint32_t matrix[16];
@@ -51,6 +52,7 @@ XI_API char __thiscall ProjTex_BeginPass(uint32_t *self_, int *arg2, int arg3, u
 
 // FUNCTION: FFXIMAIN 0x100255C0
 // GATE: PASS -- 100 trials, 53 returned normally, 498 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 53
+// SUMMARY: Restores the normal material pass after the projected-texture pass: rebinds the saved base textures to stages 0/1 and resets blend, Z write, addressing, texgen and the stage-1 combiner. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall ProjTex_EndPass(void *self_, int arg2)
 {
   int result;
@@ -124,6 +126,7 @@ XI_API int __thiscall ProjTex_EndPass(void *self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10025870
 // GATE: PASS -- 100 trials, 100 returned normally, 1278 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the projection parameters in globals and copies a source texture into the helper's own render target with a full-target screen quad. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall ProjTex_CaptureToTarget(void *self_, int arg2, int arg3, int arg4, int arg5)
 {
   long long i1; // rcx
@@ -246,6 +249,7 @@ XI_API void __thiscall EnvMapProjTex_ClearCounter(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10025C40
 // GATE: PASS -- 100 trials, 100 returned normally, 2471 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets up an additive environment-map pass: binds the global env texture, saves base textures, and generates stage-0 coords from camera-space normals through a 2D texture matrix. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __stdcall EnvMap_BeginPass(int *arg1, int arg2, float *arg3)
 {
   float matrix[16];
@@ -301,6 +305,7 @@ XI_API char __stdcall EnvMap_BeginPass(int *arg1, int arg2, float *arg3)
 
 // FUNCTION: FFXIMAIN 0x10025F70
 // GATE: PASS -- 100 trials, 41 returned normally, 671 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 41
+// SUMMARY: Restores the normal material pass after the environment-map pass: rebinds saved textures, re-enables lighting and Z write, clears WRAP0, blend and texgen. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __stdcall EnvMap_EndPass(int arg1)
 {
   int result;
@@ -374,6 +379,7 @@ XI_API int __stdcall EnvMap_EndPass(int arg1)
 
 // FUNCTION: FFXIMAIN 0x100263F0
 // GATE: PASS -- 100 trials, 100 returned normally, 1100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws red/green/blue X/Y/Z axis lines placed 4 units in front of the camera using the inverted view matrix, then restores the world matrix. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl Dbg_DrawViewAxisGizmo(void)
 {
   union __attribute__((aligned(16))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -445,6 +451,7 @@ XI_API void __cdecl Dbg_DrawViewAxisGizmo(void)
 
 // FUNCTION: FFXIMAIN 0x100266C0
 // GATE: PASS -- 100 trials, 100 returned normally, 300 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws red/green/blue unit X/Y/Z axis lines at the given world position, then restores the world matrix. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __stdcall Dbg_DrawAxesAt(int arg1)
 {
   union __attribute__((aligned(16))) {   // the locals whose addresses the code takes, at their offsets in the original's frame

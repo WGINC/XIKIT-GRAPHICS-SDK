@@ -42,7 +42,7 @@ XI_API bits32 __thiscall WeatherRes_GetTimeKey(void * self_, bits32 * arg2)
   u1 = *(uint32_t *)((int)self_ + 0x20);
   frame.u3 = u1;
   orig::unknown_libname_158(&frame.u2);
-  orig::Time_FromHours_as_v0(&frame.u2,((u1 >> 8 & 0xff) - 0x210) + (u1 & 0xff) * 10);
+  orig::Time_FromHours(&frame.u2,((u1 >> 8 & 0xff) - 0x210) + (u1 & 0xff) * 10);
   orig::Time_SetModulo216000Div3600(&frame.u2,((u1 >> 0x18) - 0x210) + (frame.u3 >> 0x10 & 0xff) * 10);
   *arg2 = frame.u2;
   return arg2;
@@ -71,6 +71,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) CMoResource_Destroy(bits32 xi
 
 // FUNCTION: FFXIMAIN 0x10072240
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Follows the chain at +0x28 to the node that links to itself (its root). (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall Resource_FindSelfLinkedNode(void * self_)
 {
   void *p1;

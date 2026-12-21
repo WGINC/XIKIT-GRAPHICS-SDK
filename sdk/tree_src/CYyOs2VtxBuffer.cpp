@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x1002CCB0
 // GATE: PASS -- 100 trials, 90 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 90
+// SUMMARY: Incremental state machine (state at this+60) that allocates a 0xFFFF-filled index shadow, creates a D3D INDEX16 index buffer, then acquires a pooled vertex buffer; on failure frees everything. Returns 1 when finished. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 uint32_t __thiscall CYyOs2VtxBuffer::CreateBuffersStep(void * self, bits32 xi_s1)
 {
   int *p1;
@@ -89,6 +90,7 @@ code_1002CD75:
 
 // FUNCTION: FFXIMAIN 0x1002D660
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the vertex buffer object's destructor and frees it when bit 0 of the argument is set. (naming round r5_002_frame, high confidence)
 XI_API void * __thiscall CYyOs2VtxBuffer_ScalarDeletingDtor(void * self_, bits32 arg2)
 {
   orig::CYyOs2VtxBuffer_CYyOs2VtxBuffer_Destructor(self_);
@@ -100,36 +102,37 @@ XI_API void * __thiscall CYyOs2VtxBuffer_ScalarDeletingDtor(void * self_, bits32
 
 // FUNCTION: FFXIMAIN 0x1002D680
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls base ctor, stores CYyOs2VtxBuffer_vtbl, zeroes buffer fields and creates the vertex shader from g_vsDecl_1628. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 int CYyOs2VtxBuffer::Constructor(uint32_t **arg1)
 {
   int self = reinterpret_cast<int>(this);  // byte-exact view for the rest
   uint32_t *p1;
   orig::CMoTask_Constructor((uint32_t *)self);
   at<uint32_t>(this, 0x0) = &CYyOs2VtxBuffer_vtbl;
-  this->field_38 = 0;
-  this->field_34 = arg1;
+  this->buildState = 0;
+  this->os2ResHandle = arg1;
   if ( arg1 != nullptr )
     p1 = *arg1;
   else
     p1 = nullptr;
   orig::game_10071F50(p1);
   this->pIndices = 0;
-  this->field_60 = 0;
+  this->dupVertexCount = 0;
   this->indexBuffer = 0;
-  this->field_44 = 0;
-  this->field_48 = 0;
+  this->positionBuffer = 0;
+  this->normalBuffer = 0;
   this->vertexBuffer = 0;
-  this->field_50 = 0;
-  this->field_54 = 0;
+  this->mirrorPositionBuffer = 0;
+  this->mirrorNormalBuffer = 0;
   this->indexCount = 0;
   (g_pCDx->pDevice)->lpVtbl->CreateVertexShader((g_pCDx->pDevice), &g_vsDecl_1628, nullptr, (void *)(self + 100), 0);
-  this->field_68 = 0;
-  this->field_69 = 0;
+  this->isBuilt = 0;
+  this->hasHideKindMaterial = 0;
   this->field_6A = 0;
-  this->field_6E = 0;
-  this->field_72 = 0;
-  this->field_76 = 0;
-  this->field_7A = 0;
+  this->srcVertices = 0;
+  this->mirrorSrcAlloc = 0;
+  this->mirrorSrcVertices = 0;
+  this->uvShadow = 0;
   return self;
 }
 
@@ -141,7 +144,7 @@ char CYyOs2VtxBuffer::CYyOs2VtxBuffer_Destructor()
   unsigned int indexBuffer;
   unsigned int u3;
   unsigned int u4;
-  unsigned int u5;
+  unsigned int mirrorSrcAlloc;
   int i;
   pIndices = this->pIndices;
   (*(CMoTask_vtbl * *)&this->vftable) = (CMoTask_vtbl *)&CYyOs2VtxBuffer_vtbl;
@@ -151,7 +154,7 @@ char CYyOs2VtxBuffer::CYyOs2VtxBuffer_Destructor()
     this->pIndices = 0;
   }
   indexBuffer = this->indexBuffer;
-  this->field_60 = 0;
+  this->dupVertexCount = 0;
   if ( indexBuffer != 0 )
   {
     (*(void (__stdcall **)(unsigned int))(*(uint32_t *)indexBuffer + 8))(indexBuffer);
@@ -163,10 +166,10 @@ char CYyOs2VtxBuffer::CYyOs2VtxBuffer_Destructor()
     this->vertexBuffer = 0;
   }
   u3 = this->vertexShader;
-  this->field_44 = 0;
-  this->field_48 = 0;
-  this->field_50 = 0;
-  this->field_54 = 0;
+  this->positionBuffer = 0;
+  this->normalBuffer = 0;
+  this->mirrorPositionBuffer = 0;
+  this->mirrorNormalBuffer = 0;
   this->indexCount = 0;
   if ( u3 != 0 )
   {
@@ -174,21 +177,21 @@ char CYyOs2VtxBuffer::CYyOs2VtxBuffer_Destructor()
     this->vertexShader = 0;
   }
   u4 = this->field_6A;
-  this->field_68 = 0;
-  this->field_69 = 0;
+  this->isBuilt = 0;
+  this->hasHideKindMaterial = 0;
   if ( u4 != 0 )
   {
     orig::Mem_FreeObject(u4);
     this->field_6A = 0;
   }
-  u5 = this->field_72;
-  this->field_6E = 0;
-  if ( u5 != 0 )
+  mirrorSrcAlloc = this->mirrorSrcAlloc;
+  this->srcVertices = 0;
+  if ( mirrorSrcAlloc != 0 )
   {
-    orig::Mem_FreeObject(u5);
-    this->field_72 = 0;
+    orig::Mem_FreeObject(mirrorSrcAlloc);
+    this->mirrorSrcAlloc = 0;
   }
-  this->field_76 = 0;
+  this->mirrorSrcVertices = 0;
   for ( i = 0; i < 16; ++i )
   {
     if ( (CYyOs2VtxBuffer *)g_os2VtxBufferSlots[i] == this )
@@ -196,10 +199,10 @@ char CYyOs2VtxBuffer::CYyOs2VtxBuffer_Destructor()
   }
   if ( i != 16 )
     g_os2VtxBufferSlots[i] = 0;
-  if ( this->field_7A != 0 )
+  if ( this->uvShadow != 0 )
   {
-    orig::Mem_FreeObject(this->field_7A);
-    this->field_7A = 0;
+    orig::Mem_FreeObject(this->uvShadow);
+    this->uvShadow = 0;
   }
   return orig::CMoTask_Destructor(this);
 }

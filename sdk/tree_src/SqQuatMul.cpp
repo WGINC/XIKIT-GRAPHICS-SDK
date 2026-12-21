@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1027B060
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Negates a three-float vector in place. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuatMul_NegateInPlace(float * arg1)
 {
   *arg1 = (float)-*arg1;
@@ -52,6 +53,7 @@ XI_API void __cdecl SqQuatMul_RotateVec(float * arg1, float * arg2, float * arg3
 
 // FUNCTION: FFXIMAIN 0x1027B170
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies two four-float quaternions into a destination. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuatMul_Mul(float * arg1, float * arg2, float * arg3)
 {
   *arg1 = (float)((arg3[3] * *arg2 +
@@ -75,6 +77,7 @@ XI_API void __cdecl SqQuatMul_Mul(float * arg1, float * arg2, float * arg3)
 
 // FUNCTION: FFXIMAIN 0x1027B480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Debug-prints four floats on one line after an indent of arg3 spaces. (naming round r4_022_unit_1027B060, high confidence)
 XI_API void __cdecl Sq_PrintFloat4Indented(float * xi_s1, bits32 xi_s2, bits32 xi_s3)
 {
   orig::Sq_PrintIndent(xi_s3,xi_s3);

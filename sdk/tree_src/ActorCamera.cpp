@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1001E760
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the argument as the camera's position at +0x44. (naming round 068_unit_1001E6D0, medium confidence)
 XI_API bits32 __thiscall Camera_SetPosition(void * self_, bits32 * arg2)
 {
   uint32_t u1;
@@ -14,6 +15,7 @@ XI_API bits32 __thiscall Camera_SetPosition(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1001E780
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores the argument as the camera's target at +0x50 when it differs from the position. (naming round 068_unit_1001E6D0, medium confidence)
 XI_API bits32 __thiscall Camera_SetTargetIfMoved(void * self_, float * arg2)
 {
   uint16_t u1;
@@ -40,6 +42,7 @@ XI_API bits32 __thiscall Camera_SetTargetIfMoved(void * self_, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10021680
 // GATE: PASS -- 100 trials, 100 returned normally, 500 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Places the camera at an offset in the actor's frame looking at the actor, or at the actor's position in first-person view, and snapshots its state. (naming round r5_003_frame, medium confidence)
 XI_API bits32 __thiscall Camera_PlaceRelativeToActor(void * self_, float * arg2, int * arg3)
 {
   float *p1;
@@ -124,6 +127,7 @@ XI_API bits32 __thiscall Camera_PlaceRelativeToActor(void * self_, float * arg2,
 
 // FUNCTION: FFXIMAIN 0x10021AE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tells whether the camera's state differs from its saved copy. (naming round r2_079_unit_1001E6D0, medium confidence)
 XI_API bits32 __thiscall Camera_DiffersFromSaved(void * self_)
 {
   long double f1;
@@ -216,6 +220,7 @@ XI_API int __thiscall Camera_SnapshotState(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10021C10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the camera's view matrix with D3DXMatrixLookAtRH and stores it when valid. (naming round r2_079_unit_1001E6D0, high confidence)
 XI_API int __thiscall Camera_BuildLookAtView(void * self_)
 {
   float *p1;
@@ -290,6 +295,7 @@ XI_API void __thiscall Actor_ClearIndexTable(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10022120
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns byte this[10+idx] (idx<4, else asserts and uses 0) as a percentage scale factor: 0xFF means 1.0, otherwise value*0.01. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API long double __thiscall Actor_GetPercentScaleByIndex(void * self_, int no)
 {
   uint8_t u1;
@@ -323,6 +329,7 @@ XI_API bits32 __cdecl Actor_MapPercentScaleIndex(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10022190
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up an entry via sub_10022170 and returns its signed byte at +10 times 0.01, or 1.0 if not found. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API long double __thiscall Actor_LookupPercentScaleA(void * self_, int arg2)
 {
   int i1;
@@ -340,6 +347,7 @@ XI_API long double __thiscall Actor_LookupPercentScaleA(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x100221E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up an entry via sub_10022170 and returns its signed byte at +11 times 0.01, or 1.0 if not found. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API long double __thiscall Actor_LookupPercentScaleB(void * self_, int arg2)
 {
   int i1;
@@ -357,6 +365,7 @@ XI_API long double __thiscall Actor_LookupPercentScaleB(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10022230
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs base init sub_100220E0 then fills byte slots +16..+19, +20..+35 and +36..+37 with 0xFF (unset) and returns this. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void * __thiscall Actor_InitIndexTable(void * self_)
 {
   uint8_t *p1;

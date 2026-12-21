@@ -92,6 +92,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x101CD900
 // GATE: PASS -- 100 trials, 100 returned normally, 147 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys a furniture object and releases the actors and objects it holds. (naming round r2_110_YkFurniture, medium confidence)
 void __thiscall YkFurniture::Destructor(void * self)
 {
   int *p1;

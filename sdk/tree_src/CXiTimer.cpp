@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10019210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a CXiTimer and sets its two scale fields to 1.0. (naming round 189_CXiTimer, medium confidence)
 XI_API void __thiscall CXiTimer_Constructor(void * self_)
 {
   *(uint8_t ***)self_ = &ptr_to_CXiTimer_GetRuntimeClass_variant0_1032A08C;

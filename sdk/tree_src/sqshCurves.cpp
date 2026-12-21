@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102ACF20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates and initialises a new sqshCurves object. (naming round 246_sqshCurves, medium confidence)
 XI_API bits32 * __cdecl SqshCurves_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqshCurves_Create(void)
 
 // FUNCTION: FFXIMAIN 0x102ACF40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqshCurves object's header, callbacks and default fields. (naming round 246_sqshCurves, medium confidence)
 XI_API void __cdecl SqshCurves_Init(bits32 * arg1)
 {
   *arg1 = 0xa0002;
@@ -42,6 +44,7 @@ XI_API void __cdecl SqshCurves_Init(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x102AD1D0
 // GATE: PASS -- 100 trials, 79 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 79
+// SUMMARY: Computes a curve shape's normals. (naming round r3_039_sqshCurves, high confidence)
 XI_API void __cdecl SqshCurves_ComputeNormals(int arg1, bits32 xi_s2)
 {
   int i1;
@@ -98,6 +101,7 @@ XI_API void __cdecl SqshCurves_ComputeNormals(int arg1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x102AD770
 // GATE: PASS -- 100 trials, 73 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 73
+// SUMMARY: Computes each curve's per-point tangents from its control vertices. (naming round r5_002_frame, high confidence)
 XI_API bits32 __cdecl SqshCurves_ComputeTangents(int arg1, bits32 xi_s2)
 {
   uint32_t *p1;
@@ -185,6 +189,7 @@ XI_API bits32 __cdecl SqshCurves_ComputeTangents(int arg1, bits32 xi_s2)
 
 // FUNCTION: FFXIMAIN 0x102AD990
 // GATE: PASS -- 100 trials, 85 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 85
+// SUMMARY: Rebuilds the curve index array from the largest value in its source array. (naming round 246_sqshCurves, medium confidence)
 XI_API void __cdecl SqshCurves_RebuildIndex(int arg1)
 {
   bits32 *p1;

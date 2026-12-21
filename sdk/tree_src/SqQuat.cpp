@@ -12,6 +12,7 @@ XI_API void __cdecl SqQuat_SetIdentityFwd(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1027A700
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a quaternion of four floats. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl SqQuat_Copy(bits32 * arg1, bits32 * arg2)
 {
   uint32_t u1;
@@ -26,6 +27,7 @@ XI_API bits32 __cdecl SqQuat_Copy(bits32 * arg1, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1027A720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the four components of a quaternion. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_Set(float * arg1, float arg2, float arg3, float arg4, float arg5)
 {
   arg1[1] = arg3;
@@ -37,6 +39,7 @@ XI_API void __cdecl SqQuat_Set(float * arg1, float arg2, float arg3, float arg4,
 
 // FUNCTION: FFXIMAIN 0x1027A9D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Converts a quaternion to a 3 by 3 rotation matrix. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_ToMatrix3(float * arg1, float * arg2)
 {
   long double f1;
@@ -86,6 +89,7 @@ XI_API void __cdecl SqQuat_ToMatrix3(float * arg1, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x1027AAE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a unit quaternion from three rotation angles about X, Y and Z. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl SqQuat_QuatFromEuler(float * arg1, float arg2, float arg3, float arg4)
 {
   long double f1;
@@ -118,6 +122,7 @@ XI_API bits32 __cdecl SqQuat_QuatFromEuler(float * arg1, float arg2, float arg3,
 
 // FUNCTION: FFXIMAIN 0x1027ABA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a quaternion for a rotation about the X axis. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_FromRotationX(float * arg1, float arg2)
 {
   long double f1;
@@ -133,6 +138,7 @@ XI_API void __cdecl SqQuat_FromRotationX(float * arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x1027ABD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a quaternion for a rotation about the Y axis. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_FromRotationY(bits32 * arg1, float arg2)
 {
   long double f1;
@@ -148,6 +154,7 @@ XI_API void __cdecl SqQuat_FromRotationY(bits32 * arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x1027AC00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a quaternion for a rotation about the Z axis. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_FromRotationZ(bits32 * arg1, float arg2)
 {
   long double f1;
@@ -163,6 +170,7 @@ XI_API void __cdecl SqQuat_FromRotationZ(bits32 * arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x1027AC30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a quaternion from an axis vector and an angle. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_FromAxisAngle(float * arg1, float * arg2, float arg3)
 {
   long double f1;
@@ -178,6 +186,7 @@ XI_API void __cdecl SqQuat_FromAxisAngle(float * arg1, float * arg2, float arg3)
 
 // FUNCTION: FFXIMAIN 0x1027AE50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a quaternion to the identity rotation. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_SetIdentity(bits32 * arg1)
 {
   *arg1 = 0;
@@ -189,6 +198,7 @@ XI_API void __cdecl SqQuat_SetIdentity(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1027AEF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Negates a quaternion's four components. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqQuat_Negate(float * arg1)
 {
   *arg1 = (float)-*arg1;
@@ -200,6 +210,7 @@ XI_API void __cdecl SqQuat_Negate(float * arg1)
 
 // FUNCTION: FFXIMAIN 0x1027AF20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Normalises a four-float vector to unit length, falling back to (1,1,1)/sqrt(3) with w 0 for a zero vector. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl SqQuat_NormalizeVec4(float * arg1)
 {
   uint16_t u1;

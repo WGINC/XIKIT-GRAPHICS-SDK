@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102851C0
 // GATE: PASS -- 100 trials, 95 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 95
+// SUMMARY: Reads a frame channel from a motion stream. (naming round 229_sqmoBuild, medium confidence)
 XI_API int __cdecl SqmoBuild_ReadFrameChannel(bits32 * arg1, int arg2)
 {
   int *p1;
@@ -51,6 +52,7 @@ XI_API int __cdecl SqmoBuild_ReadFrameChannel(bits32 * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x102852E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads a key channel from a motion stream. (naming round 229_sqmoBuild, medium confidence)
 XI_API int __cdecl SqmoBuild_ReadKeyChannel(bits32 * arg1, int arg2)
 {
   int *p1;

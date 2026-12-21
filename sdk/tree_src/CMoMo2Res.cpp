@@ -4,14 +4,16 @@
 
 // FUNCTION: FFXIMAIN 0x10019A30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a value in the slot the object's handle points to. (naming round r9_010_CMoMo2Res, high confidence)
 int CMoMo2Res::Slot4StoreInHandle(int arg1)
 {
-  *this->field_14 = arg1;
+  *this->selfHandle = arg1;
   return arg1;
 }
 
 // FUNCTION: FFXIMAIN 0x10019A40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r9_010_CMoMo2Res, high confidence)
 void CMoMo2Res::Slot5Nop(int arg1)
 {
   ;
@@ -19,6 +21,7 @@ void CMoMo2Res::Slot5Nop(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10071A00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r9_010_CMoMo2Res, high confidence)
 void CMoMo2Res::Slot9Nop()
 {
   ;

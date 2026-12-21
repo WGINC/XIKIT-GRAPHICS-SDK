@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10029CD0
 // GATE: PASS -- 100 trials, 100 returned normally, 81 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Base destructor in the CYyModelDt hierarchy: sets base vtable, releases the resource at +8, deletes the owned object at +4 and destroys the member at +16. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall CYyModelDtBase_Destructor(void * self_)
 {
   int *obj1;

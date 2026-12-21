@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102915B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a three-value vector into the object's field at 0x5C. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqSkelNode_CopyVec3At5C(int arg1, bits32 * arg2)
 {
   orig::SqVec_CopyVec3((uint32_t *)(arg1 + 0x5c),arg2);
@@ -20,6 +21,7 @@ XI_API void __cdecl SqSkelNode_CopyQuatAt68(int arg1, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x102915F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a three-value vector into the object's field at 0x78. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqSkelNode_CopyVec3At78(int arg1, bits32 * arg2)
 {
   orig::SqVec_CopyVec3((uint32_t *)(arg1 + 0x78),arg2);
@@ -39,6 +41,7 @@ XI_API void __cdecl SqSkelNode_SetTripleAt84(int arg1, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x10291780
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the float field at 0x94. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqSkelNode_SetFloatAt94(int arg1, float arg2)
 {
   *(float *)(arg1 + 0x94) = (float)arg2;
@@ -47,6 +50,7 @@ XI_API void __cdecl SqSkelNode_SetFloatAt94(int arg1, float arg2)
 
 // FUNCTION: FFXIMAIN 0x10291790
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the float field at 0x98. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqSkelNode_SetFloatAt98(int arg1, float arg2)
 {
   *(float *)(arg1 + 0x98) = (float)arg2;

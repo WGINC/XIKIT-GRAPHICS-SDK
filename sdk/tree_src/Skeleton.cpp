@@ -386,7 +386,7 @@ XI_API void __thiscall Skel_MarkChain(void * self_, int arg2, bits32 arg3, uint3
   u1 = (uint32_t)*(uint8_t *)(arg2 + 0x34 + arg4 * 0x1e);
   *(uint8_t *)(u1 + *(int *)((int)self_ + 0x14)) = 0x80;
   if (u1 != arg4) {
-    orig::Skel_MarkChain_as_v0(self_,arg2,arg3,u1);
+    orig::Skel_MarkChain_v1(self_,arg2,arg3,u1);
   }
   (&g_10462438)[u1] = 0x80;
   return;

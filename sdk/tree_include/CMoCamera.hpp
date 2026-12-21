@@ -15,13 +15,13 @@ public:
     uint8_t _pad_4[0x30];
     uint32_t field_34;  // +0x34
     uint32_t field_38;  // +0x38
-    uint32_t field_3C;  // +0x3C
-    uint32_t field_40;  // +0x40
+    uint32_t attachFirstActor;  // +0x3C the CMoAttachments sub-object's first actor pointer (attachments at +0x30)
+    uint32_t attachSecondActor;  // +0x40 the CMoAttachments sub-object's second actor pointer
     uint8_t _pad_44[0x6C];
 };
 #pragma pack(pop)
 static_assert(sizeof(CMoCamera) == 0xB0, "CMoCamera: sizeof");
 static_assert(XI_OFFSETOF(CMoCamera, field_34) == 0x34, "CMoCamera: layout");
 static_assert(XI_OFFSETOF(CMoCamera, field_38) == 0x38, "CMoCamera: layout");
-static_assert(XI_OFFSETOF(CMoCamera, field_3C) == 0x3C, "CMoCamera: layout");
-static_assert(XI_OFFSETOF(CMoCamera, field_40) == 0x40, "CMoCamera: layout");
+static_assert(XI_OFFSETOF(CMoCamera, attachFirstActor) == 0x3C, "CMoCamera: layout");
+static_assert(XI_OFFSETOF(CMoCamera, attachSecondActor) == 0x40, "CMoCamera: layout");

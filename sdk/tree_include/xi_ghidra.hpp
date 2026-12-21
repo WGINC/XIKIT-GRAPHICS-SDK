@@ -84,3 +84,12 @@ template<> struct xi_spiece_t<8> { typedef int64_t t; }; template<> struct xi_sp
 // a floating constant by its encoding (GfxExport `/*XI_K:size:bits*/`): the float or double the code loads
 static inline float xi_k4(unsigned long long b) { uint32_t u = (uint32_t)b; float f; __builtin_memcpy(&f, &u, 4); return f; }
 static inline double xi_k8(unsigned long long b) { double d; __builtin_memcpy(&d, &b, 8); return d; }
+
+// ---- the decompilers' names still in use (sdk/public_clean: each entry goes once nothing uses its name;
+// ---- the functions that use them kept their old text because the same code did not come out otherwise)
+// compat: word
+typedef unsigned short word;
+// compat: code
+typedef int code(...);
+// compat: undefined4
+typedef bits32 undefined4;

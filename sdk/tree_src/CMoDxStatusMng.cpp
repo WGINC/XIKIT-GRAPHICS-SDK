@@ -12,6 +12,7 @@ char ** __cdecl CMoDxStatusMng::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x1006B050
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of CMoDxStatusMng: initializes its embedded state-block member and stores the vtable. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 bits32 * __thiscall CMoDxStatusMng::Constructor(void * self)
 {
   orig::MoDX_SetInvalid((void *)((int)self + 4));

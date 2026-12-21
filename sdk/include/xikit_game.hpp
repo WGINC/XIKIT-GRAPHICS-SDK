@@ -6780,6 +6780,7 @@ constexpr unsigned NetCellFont_NoOpB = 4, NetCellFont_NoOpB_TRAMP = 0;  // "NetC
 constexpr unsigned NetCellFont_PlaceCursorObject = 4, NetCellFont_PlaceCursorObject_TRAMP = 1;  // "NetCellFont_PlaceCursorObject" 0x10118530
 constexpr unsigned NetCellFont_GetFocusedValueA = 4, NetCellFont_GetFocusedValueA_TRAMP = 1;  // "NetCellFont_GetFocusedValueA" 0x101185E0
 constexpr unsigned NetCellFont_GetFocusedValueB = 4, NetCellFont_GetFocusedValueB_TRAMP = 1;  // "NetCellFont_GetFocusedValueB" 0x10118640
+constexpr unsigned NetCellFont_MenuUpdateFocusedHelp = 76, NetCellFont_MenuUpdateFocusedHelp_TRAMP = 1;  // "NetCellFont_MenuUpdateFocusedHelp_GameOnly" 0x101186A0
 constexpr unsigned NetCellFont_MenuStartFade = 4, NetCellFont_MenuStartFade_TRAMP = 1;  // "NetCellFont_MenuStartFade" 0x101187F0
 constexpr unsigned NetCellFont_SelectFirstVisible = 4, NetCellFont_SelectFirstVisible_TRAMP = 1;  // "NetCellFont_SelectFirstVisible" 0x10118870
 constexpr unsigned NetCellFont_SetStateByIndex = 4, NetCellFont_SetStateByIndex_TRAMP = 1;  // "NetCellFont_SetStateByIndex" 0x10118B60
@@ -6809,6 +6810,7 @@ constexpr unsigned NetCellFont_LayoutCtor = 4, NetCellFont_LayoutCtor_TRAMP = 1;
 constexpr unsigned NetCellFont_SetState = 4, NetCellFont_SetState_TRAMP = 1;  // "NetCellFont_SetState" 0x10119970
 constexpr unsigned NetCellFont_SetNames = 4, NetCellFont_SetNames_TRAMP = 1;  // "NetCellFont_SetNames" 0x10119A50
 constexpr unsigned NetCellFont_ComputeOffsets = 4, NetCellFont_ComputeOffsets_TRAMP = 1;  // "NetCellFont_ComputeOffsets" 0x10119AD0
+constexpr unsigned NetCellFont_ContainsPoint = 76, NetCellFont_ContainsPoint_TRAMP = 1;  // "NetCellFont_ContainsPoint_GameOnly" 0x10119BC0
 constexpr unsigned NetCellFont_UpdateState = 4, NetCellFont_UpdateState_TRAMP = 1;  // "NetCellFont_UpdateState" 0x10119C00
 constexpr unsigned NetCellFont_InitDefaults = 4, NetCellFont_InitDefaults_TRAMP = 1;  // "NetCellFont_InitDefaults" 0x10119DA0
 constexpr unsigned NetCellFont_SetShape = 4, NetCellFont_SetShape_TRAMP = 1;  // "NetCellFont_SetShape" 0x10119E20
@@ -8482,6 +8484,7 @@ constexpr unsigned YkWindows_CtorVt1033B340 = 4, YkWindows_CtorVt1033B340_TRAMP 
 constexpr unsigned YkWindows_CtorVt1033B3A0 = 4, YkWindows_CtorVt1033B3A0_TRAMP = 1;  // "YkWindows_CtorVt1033B3A0" 0x10209B90
 constexpr unsigned YkWindows_CtorVt1033B948 = 4, YkWindows_CtorVt1033B948_TRAMP = 1;  // "YkWindows_CtorVt1033B948" 0x1020B500
 constexpr unsigned YkWindows_RecordInit = 4, YkWindows_RecordInit_TRAMP = 1;  // "YkWindows_RecordInit" 0x1020BA40
+constexpr unsigned Yk_LoadIndexedTables = 76, Yk_LoadIndexedTables_TRAMP = 1;  // "Yk_LoadIndexedTables_GameOnly" 0x1020BE90
 constexpr unsigned YkWindows_CtorVt1033B9D8 = 4, YkWindows_CtorVt1033B9D8_TRAMP = 1;  // "YkWindows_CtorVt1033B9D8" 0x1020C470
 constexpr unsigned YkWindows_CtorVt1033BA20 = 4, YkWindows_CtorVt1033BA20_TRAMP = 1;  // "YkWindows_CtorVt1033BA20" 0x1020CC30
 constexpr unsigned YkWindows_CtorVt1033BA68 = 4, YkWindows_CtorVt1033BA68_TRAMP = 1;  // "YkWindows_CtorVt1033BA68" 0x1020ED00
@@ -8510,6 +8513,7 @@ constexpr unsigned FaqHelp_IsSpecialKey = 4, FaqHelp_IsSpecialKey_TRAMP = 1;  //
 constexpr unsigned FaqHelp_AssignItem = 4, FaqHelp_AssignItem_TRAMP = 1;  // "FaqHelp_AssignItem" 0x1021C210
 constexpr unsigned FaqHelp_ClearAndAssign = 4, FaqHelp_ClearAndAssign_TRAMP = 1;  // "FaqHelp_ClearAndAssign" 0x1021C2E0
 constexpr unsigned FaqHelp_ResetSlot = 4, FaqHelp_ResetSlot_TRAMP = 1;  // "FaqHelp_ResetSlot" 0x1021C350
+constexpr unsigned FaqHelp_SyncSlots = 76, FaqHelp_SyncSlots_TRAMP = 1;  // "FaqHelp_SyncSlots_GameOnly" 0x1021C380
 constexpr unsigned FaqHelp_Update = 20, FaqHelp_Update_TRAMP = 1;  // "FaqHelp_Update" 0x1021C4C0
 constexpr unsigned FaqHelp_AppendEntry = 4, FaqHelp_AppendEntry_TRAMP = 1;  // "FaqHelp_AppendEntry" 0x1021C5B0
 constexpr unsigned FaqHelp_RemoveByKey = 4, FaqHelp_RemoveByKey_TRAMP = 1;  // "FaqHelp_RemoveByKey" 0x1021C680
@@ -8609,6 +8613,7 @@ constexpr unsigned MenuPanels_Ctor102239A0 = 4, MenuPanels_Ctor102239A0_TRAMP = 
 constexpr unsigned MenuPanels_LoadFromFile = 4, MenuPanels_LoadFromFile_TRAMP = 1;  // "MenuPanels_LoadFromFile" 0x102239C0
 constexpr unsigned MenuPanels_InitAndRegister = 4, MenuPanels_InitAndRegister_TRAMP = 1;  // "MenuPanels_InitAndRegister" 0x10223BB0
 constexpr unsigned MenuPanels_ClearRecordIfAskedOrFull = 4, MenuPanels_ClearRecordIfAskedOrFull_TRAMP = 1;  // "MenuPanels_ClearRecordIfAskedOrFull" 0x10223C00
+constexpr unsigned MenuPanels_Refresh = 76, MenuPanels_Refresh_TRAMP = 1;  // "MenuPanels_Refresh_GameOnly" 0x10223C90
 constexpr unsigned MenuPanels_ConstructFillMinus1 = 4, MenuPanels_ConstructFillMinus1_TRAMP = 1;  // "MenuPanels_ConstructFillMinus1" 0x10223E60
 constexpr unsigned MenuPanels_GetEntryId = 4, MenuPanels_GetEntryId_TRAMP = 1;  // "MenuPanels_GetEntryId" 0x10224120
 constexpr unsigned MenuPanels_GetRecord = 4, MenuPanels_GetRecord_TRAMP = 1;  // "MenuPanels_GetRecord" 0x10224160
@@ -8926,6 +8931,7 @@ constexpr unsigned FontGlyphCache_DecayCounter = 5, FontGlyphCache_DecayCounter_
 constexpr unsigned FitFont_BaseCtor = 5, FitFont_BaseCtor_TRAMP = 1;  // "FitFont_BaseCtor" 0x1025E260
 constexpr unsigned FitFont_BaseDtor = 5, FitFont_BaseDtor_TRAMP = 1;  // "FitFont_BaseDtor" 0x1025E380
 constexpr unsigned FitFont_ReleaseField6C = 5, FitFont_ReleaseField6C_TRAMP = 1;  // "FitFont_ReleaseField6C" 0x1025F2F0
+constexpr unsigned FitFont_EndTimerPeriodIfActive = 77, FitFont_EndTimerPeriodIfActive_TRAMP = 1;  // "FitFont_EndTimerPeriodIfActive_GameOnly" 0x1025F640
 constexpr unsigned FitFont_DerivedCtor = 5, FitFont_DerivedCtor_TRAMP = 1;  // "FitFont_DerivedCtor" 0x1025FD50
 constexpr unsigned FitFont_ResetState = 4, FitFont_ResetState_TRAMP = 1;  // "FitFont_ResetState" 0x1025FE40
 constexpr unsigned FontGlyphCache_StoreElapsed158 = 4, FontGlyphCache_StoreElapsed158_TRAMP = 1;  // "FontGlyphCache_StoreElapsed158" 0x1025FF10

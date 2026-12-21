@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102A2000
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and initialises a display-list shape record. (naming round 247_sqshDispList, medium confidence)
 XI_API bits32 * __cdecl SqshDispList_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqshDispList_Create(void)
 
 // FUNCTION: FFXIMAIN 0x102A2020
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a display-list shape record and its function table. (naming round 247_sqshDispList, medium confidence)
 XI_API void __cdecl SqshDispList_Init(bits32 * arg1)
 {
   *arg1 = 0xa000b;

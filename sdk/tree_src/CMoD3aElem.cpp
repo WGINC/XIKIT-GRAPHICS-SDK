@@ -12,6 +12,7 @@ char ** __cdecl CMoD3aElem::GetRuntimeClass_variant0()
 
 // FUNCTION: FFXIMAIN 0x1003EB30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the element's D3A segment when it has a draw handle. (naming round r7_006_CMoD3aElem, medium confidence)
 int * CMoD3aElem::DrawSegment()
 {
   int ** self = reinterpret_cast<int **>(this);  // byte-exact view for the rest
@@ -38,6 +39,7 @@ char ** __cdecl CMoD3aElem::GetRuntimeClass_variant2()
 
 // FUNCTION: FFXIMAIN 0x10052C90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the base element and sets the CMoD3aElem vtable. (naming round 098_unit_10052C90, medium confidence)
 uint64_t __thiscall CMoD3aElem::Init(void * self)
 {
   uint64_t u1;

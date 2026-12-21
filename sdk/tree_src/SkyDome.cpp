@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1003D9A0
 // GATE: PASS -- 100 trials, 100 returned normally, 240 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If the zone environment has more than 2 sky bands, sets the sky shader and view, converts 8 sky colors, draws the gradient dome with radius far-near-1, then restores render states. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Sky_DrawDome(void)
 {
   int result;
@@ -71,6 +72,7 @@ XI_API int __cdecl Sky_DrawDome(void)
 
 // FUNCTION: FFXIMAIN 0x1003DB60
 // GATE: PASS -- 100 trials, 76 returned normally, 105 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 76
+// SUMMARY: Variant of the sky draw that builds a view matrix with translation removed (camera-centered), draws the gradient dome at 0.8*(far-near), then restores render states and the scratch matrix stack. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Sky_DrawDomeViewCentered(void)
 {
   int result;
@@ -231,6 +233,7 @@ XI_API bits32 __thiscall SkyDome_ScaleColorBytes(void * self_, uint32_t * arg2, 
 
 // FUNCTION: FFXIMAIN 0x1003E0D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Scales four colour bytes by a float vector and returns the packed dword. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall SkyDome_ScaleBytesByVec4(void * self_, bits32 * arg2, float * arg3)
 {
   uint8_t u1;
@@ -286,6 +289,7 @@ XI_API bits32 __thiscall SkyDome_ScaleBytesByVec4(void * self_, bits32 * arg2, f
 
 // FUNCTION: FFXIMAIN 0x1003E1D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a four-byte colour to the object's bytes. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall SkyDome_AddBytes(void * self_, char * arg2)
 {
   *(char *)((int)self_ + 2) = *(char *)((int)self_ + 2) + arg2[2];
@@ -297,6 +301,7 @@ XI_API void __thiscall SkyDome_AddBytes(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1003E280
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a 32-bit color into 4 bytes with red and blue swapped (ARGB <-> ABGR byte order). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall Color_SetFromU32SwapRB(void * self_, bits32 arg2)
 {
   *(char *)((int)self_ + 2) = (char)arg2;
@@ -308,6 +313,7 @@ XI_API void __thiscall Color_SetFromU32SwapRB(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1003E330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Scales the top byte of a colour by a float and returns the dword. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t * __thiscall SkyDome_ScaleAlpha(void * self_, uint32_t * arg2, float arg3)
 {
   uint32_t u1;

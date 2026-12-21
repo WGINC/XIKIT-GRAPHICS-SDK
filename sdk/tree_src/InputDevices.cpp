@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10003890
 // GATE: PASS -- 100 trials, 3 returned normally, 9441 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz INCONCLUSIVE 0, town PASS 3, town2 PASS 3, combat PASS 3, zonetoinn PASS 3
+// SUMMARY: Draws debug axes and lines for the actors in the list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall InputDevices_DrawActorAxes(uint32_t *self_)
 {
   int i1;
@@ -522,6 +523,7 @@ XI_API char __thiscall DirectInput_InstallMouse(uint32_t **self_)
 
 // FUNCTION: FFXIMAIN 0x10008020
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Jumps to the imported GetKeyboardLayout. (naming round r7_048_InputDevices, high confidence)
 XI_API void __thiscall InputDevices_JmpGetKeyboardLayout(void * self_)
 {
   char c1;
@@ -1024,6 +1026,7 @@ code_10008959:
 
 // FUNCTION: FFXIMAIN 0x100089D0
 // GATE: PASS -- 100 trials, 100 returned normally, 46 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads buffered mouse events and recovers the device when it is lost. (naming round 087_unit_10003890_DirectInput, medium confidence)
 XI_API void __thiscall DirectInput_PollMouse(void * self_)
 {
   uint32_t *p1;
@@ -1075,6 +1078,7 @@ XI_API void __thiscall DirectInput_PollMouse(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10008D90
 // GATE: PASS -- 100 trials, 54 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 54
+// SUMMARY: Checks whether the XInput DLL can be loaded. (naming round 087_unit_10003890_DirectInput, medium confidence)
 XI_API bits32 __thiscall XInput_ProbeDll(void * self_)
 {
   char *p1;

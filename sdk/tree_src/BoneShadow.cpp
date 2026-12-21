@@ -12,6 +12,7 @@ XI_API void * __thiscall Quat_SetIdentityChained(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10032A50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a quaternion to the identity. (naming round r3_042_unit_100310A0, medium confidence)
 XI_API void __thiscall Quat_SetIdentityB(void * self_)
 {
   *(uint32_t *)((int)self_ + 0xc) = 0x3f800000;
@@ -30,6 +31,7 @@ XI_API void __cdecl BoneShadow_Nop(void)
 
 // FUNCTION: FFXIMAIN 0x10032B50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies two quaternions into an output quaternion. (naming round 019_unit_100310A0, medium confidence)
 XI_API bits32 __thiscall Quat_Multiply(void * self_, float * arg2, float * arg3)
 {
   float f1;
@@ -103,6 +105,7 @@ XI_API bits32 __thiscall Quat_Multiply(void * self_, float * arg2, float * arg3)
 
 // FUNCTION: FFXIMAIN 0x10032DA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Normalises a quaternion in place. (naming round 019_unit_100310A0, medium confidence)
 XI_API void __thiscall Quat_NormalizeInPlace(void * self_)
 {
   long double f1;
@@ -126,6 +129,7 @@ XI_API void __thiscall Quat_NormalizeInPlace(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10032FE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a 4x4 rotation matrix from a quaternion. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall BoneShadow_FromQuat(void * self_, float * arg2)
 {
   long double f1;
@@ -300,6 +304,7 @@ XI_API uint32_t * __thiscall BoneShadow_Construct(uint32_t *self_)
 
 // FUNCTION: FFXIMAIN 0x10033800
 // GATE: PASS -- 100 trials, 100 returned normally, 36 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: When the effect mode is active and a render target exists, saves two texture pointers and a texture factor, pushes this+8 as render target (clearing on first use), sets flat constant-color unlit/no-Z state and a narrow 11.25-degree perspective projection plus view/world transforms. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall Model_BeginOffscreenPass(int self_, int *arg2, int arg3)
 {
   union __attribute__((aligned(16))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -355,6 +360,7 @@ XI_API char __thiscall Model_BeginOffscreenPass(int self_, int *arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10033A70
 // GATE: PASS -- 100 trials, 100 returned normally, 50 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets stage 0/1 blend ops (variant chosen by a2 in 1..2), restores the saved texture factor and, in the offscreen mode, the scene transforms and Z/fog/lighting states, then binds the two textures saved by the begin call to stages 0 and 1. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall Model_EndOffscreenPassBindTextures(uint32_t *self_, int arg2)
 {
   IDirect3DBaseTexture8 *p1;
@@ -429,6 +435,7 @@ XI_API char __thiscall Model_EndOffscreenPassBindTextures(uint32_t *self_, int a
 
 // FUNCTION: FFXIMAIN 0x10033DA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the actor's shadow according to the current shadow mode. (naming round 019_unit_100310A0, medium confidence)
 XI_API bits32 __thiscall Shadow_DrawByMode(void * self_, float * arg2)
 {
   uint32_t xi_entry_eax = 0;
@@ -475,6 +482,7 @@ XI_API bits32 __thiscall Shadow_DrawByMode(void * self_, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10033EA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frame-rate-scaled lerp of a stored direction (this+8) toward a2 (defaulting to (0.45,-0.9,0) if a2 points up), clamps its elevation to at least 60 degrees below horizontal, then lerps a second vector (this+5) toward it and normalizes. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Shadow_SmoothLightDirection(void * self_, float * arg2)
 {
   float *p1;

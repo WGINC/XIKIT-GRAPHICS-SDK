@@ -93,6 +93,7 @@ XI_API bits32 __cdecl SetMusicTrackVolume_B(void)
 
 // FUNCTION: FFXIMAIN 0x10037C50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the level of the type-0x3D resource tagged '0004' from the value at 0x10351700, as DancingMad's SetMusicTrackVolume_A does for its tag. (naming round r5_003_frame, medium confidence)
 XI_API void __cdecl SetMusicTrackVolume_Tag0004(void)
 {
   void *self_;
@@ -265,6 +266,7 @@ XI_API void __cdecl MusicTrack_SetVolumeId0016(void)
 
 // FUNCTION: FFXIMAIN 0x100380F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the music track task for a resource and sets its volume. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MusicFont_Create(uint32_t arg1, bits32 arg2, bits32 arg3)
 {
   void *self_;
@@ -313,6 +315,7 @@ XI_API void __attribute__((cdecl, regparm(1))) Music_LoadTrackIfRunning(bits32 x
 
 // FUNCTION: FFXIMAIN 0x10038330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Queues a sound command with a clamped 0..127 value when fewer channels than the limit are active; -1 otherwise. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl MusicFont_QueueSoundCmdIfChannelsBelowLimit(int arg1, float * arg2, int arg3)
 {
   uint32_t u1;
@@ -384,6 +387,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) Music_SetTrackVolume(bits32 xi_
 
 // FUNCTION: FFXIMAIN 0x100384B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a text command (optional scale opcode 3, x, y, zero-terminated string) to the global text queue later drawn by Font_DrawPass. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API bits32 __cdecl Font_QueueText(char * arg1, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   char c1;
@@ -419,6 +423,7 @@ XI_API bits32 __cdecl Font_QueueText(char * arg1, bits32 arg2, bits32 arg3, bits
 
 // FUNCTION: FFXIMAIN 0x10038520
 // GATE: PASS -- 100 trials, 12 returned normally, 1336 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 12
+// SUMMARY: Sets 2D alpha-blended, no-Z/fog/lighting state, draws every queued text string via Font_DrawString, clears the queue and restores blend/Z. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Font_DrawPass(void)
 {
   int *p1;
@@ -472,6 +477,7 @@ XI_API int __cdecl Font_DrawPass(void)
 
 // FUNCTION: FFXIMAIN 0x10038720
 // GATE: PASS -- 100 trials, 24 returned normally, 174795 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 24
+// SUMMARY: Draws a string glyph by glyph as textured quads from a 64x128-cell font atlas, advancing x by glyph width and handling newline (16px*scale line height). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API unsigned char * __cdecl Font_DrawString(unsigned char *arg1, float arg2, float arg8, float arg4)
 {
   unsigned char *p1;

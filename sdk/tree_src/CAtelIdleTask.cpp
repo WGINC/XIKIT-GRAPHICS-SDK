@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x100106C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the per-frame update for the idle task when the camera's flag is set. (naming round 088_unit_10010370_App, medium confidence)
 uint32_t __cdecl CAtelIdleTask::UpdateFrame()
 {
   uint32_t u1;
@@ -25,6 +26,7 @@ uint32_t __cdecl CAtelIdleTask::UpdateFrame()
 
 // FUNCTION: FFXIMAIN 0x100142B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the idle task and registers it with the task manager. (naming round 119_CAtelIdleTask, medium confidence)
 bits32 __cdecl CAtelIdleTask::Create()
 {
   bits32 *self;
@@ -51,6 +53,7 @@ bits32 __cdecl CAtelIdleTask::Create()
 
 // FUNCTION: FFXIMAIN 0x10014330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys the idle task and frees its memory when bit 0 of the flags is set. (naming round r7_020_CAtelIdleTask, high confidence)
 XI_API void * __thiscall CAtelIdleTask_ScalarDeletingDtor(void * self_, bits32 arg2)
 {
   orig::CMoTask_Destructor_v1(self_);

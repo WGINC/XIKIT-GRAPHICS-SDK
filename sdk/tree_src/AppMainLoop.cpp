@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100014A0
 // GATE: PASS -- 100 trials, 94 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 94
+// SUMMARY: Forces the game window to the foreground: attaches thread input, reads the foreground lock timeout (SPI 0x2000) and sets it to 0 (SPI 0x2001), calls SetForegroundWindow, then sets the timeout to the address of the buffer it read into (`lea ecx,[esp+0x10]` / `push ecx` at 0x10001500), not to the value read; skipped unless window mode [0x10456A7C] is 0, its default (Config_SetDefaults). The main loop calls it every frame (CApp::RunMainLoop, LABEL_9). (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl App_ForceForegroundWindow(HWND arg1)
 {
   HWND hWnd;
@@ -32,6 +33,7 @@ XI_API void __cdecl App_ForceForegroundWindow(HWND arg1)
 
 // FUNCTION: FFXIMAIN 0x10001B50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Masks all FPU exceptions, calls Frame_Render(g_pCamera), restores the FPU control word, and on success runs an update on off_103601BC; returns success. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl App_RenderFrameMaskedFPU(void)
 {
   uint32_t u1;
@@ -53,6 +55,7 @@ XI_API bits32 __cdecl App_RenderFrameMaskedFPU(void)
 
 // FUNCTION: FFXIMAIN 0x10001BB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a 0xDC4-byte input object into dword_10455C20, constructs it and initialises it with the HINSTANCE. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __stdcall App_CreateInputSystem(bits32 arg1)
 {
   uint32_t u1;
@@ -99,6 +102,7 @@ XI_API void __cdecl AppMainLoop_ForwardMouseMove(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10001E70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a space and a string to the global string. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl AppMainLoop_AppendWithSpace(char * arg1)
 {
   char c1;
@@ -280,6 +284,7 @@ code_10002023:
 
 // FUNCTION: FFXIMAIN 0x10002040
 // GATE: PASS -- 100 trials, 100 returned normally, 263 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a texture the size of a rect (falling back to 512x512), copies a source-surface region into level 0 with D3DXLoadSurfaceFromSurface, passes the surface to a follow-up routine, then releases everything. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __cdecl Gfx_CopySurfaceRectToTexture(struct IDirect3DSurface8 *arg1, const struct tagRECT *arg2, unsigned int *arg3, int arg4)
 {
   unsigned short height;
@@ -508,6 +513,7 @@ L4:
 
 // FUNCTION: FFXIMAIN 0x10002440
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Swaps the red and blue channels of a packed 32-bit colour. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl AppMainLoop_SwapRedBlue(uint32_t arg1)
 {
   return arg1 & 0xff00ff00 | arg1 >> 0x10 & 0xff | (arg1 & 0xff) << 0x10;
@@ -515,6 +521,7 @@ XI_API uint32_t __cdecl AppMainLoop_SwapRedBlue(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x10002BE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns CDx byte +0x915 (0 if there is no CDx); the flag that gates gamma-ramp save and restore. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl Gfx_IsGammaSupported(void)
 {
   if (g_pCDx_as_s32 != 0) {
@@ -525,6 +532,7 @@ XI_API bits32 __cdecl Gfx_IsGammaSupported(void)
 
 // FUNCTION: FFXIMAIN 0x10002C00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the R/G/B gamma values of the CDx gamma-ramp object. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API CDx * __cdecl Gfx_SetGammaRGB(int arg1, int arg2, int arg3)
 {
   CDx *result;
@@ -536,6 +544,7 @@ XI_API CDx * __cdecl Gfx_SetGammaRGB(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10002C30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets only the red gamma component, keeping green and blue. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API CDx * __cdecl Gfx_SetGammaR(int arg1)
 {
   CDx *result;
@@ -558,6 +567,7 @@ XI_API CDx * __cdecl Gfx_SetGammaR(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10002C80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets only the green gamma component, keeping red and blue. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API CDx * __cdecl Gfx_SetGammaG(int arg1)
 {
   CDx *result;
@@ -580,6 +590,7 @@ XI_API CDx * __cdecl Gfx_SetGammaG(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10002CD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets only the blue gamma component, keeping red and green. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API CDx * __cdecl Gfx_SetGammaB(int arg1)
 {
   CDx *result;
@@ -602,6 +613,7 @@ XI_API CDx * __cdecl Gfx_SetGammaB(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10002D20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads the three gamma components into the caller's out-pointers. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_GetGammaRGB(int arg1, int arg2, int arg3)
 {
   int result;
@@ -613,6 +625,7 @@ XI_API int __cdecl Gfx_GetGammaRGB(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10002D50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores its argument in g_shadowSetting. (naming round r7_017_AppMainLoop, medium confidence)
 XI_API void __cdecl AppMainLoop_SetShadowSetting(bits32 arg1)
 {
   g_shadowSetting_as_v0 = arg1;
@@ -621,6 +634,7 @@ XI_API void __cdecl AppMainLoop_SetShadowSetting(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10002D70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores its argument in the global at 0x10456A68. (naming round r7_017_AppMainLoop, medium confidence)
 XI_API void __cdecl AppMainLoop_SetFloat10456A68(bits32 arg1)
 {
   g_10456A68_as_v0 = arg1;
@@ -682,6 +696,7 @@ XI_API void __cdecl AppMainLoop_SetGlobal10456A70(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10002E40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores its argument in g_cfg0020. (naming round r7_017_AppMainLoop, medium confidence)
 XI_API void __cdecl AppMainLoop_SetCfg0020(bits32 arg1)
 {
   g_cfg0020_as_v0 = arg1;
@@ -699,6 +714,7 @@ XI_API void __cdecl Gfx_SetAspectIndex(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10002E80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the camera scale from the aspect-ratio table entry for an index. (naming round 254_unit_100014A0_Gfx, medium confidence)
 XI_API void __cdecl Gfx_ApplyAspectScale(bits32 arg1)
 {
   long double f1;
@@ -788,6 +804,7 @@ XI_API char __cdecl Gfx_CreateD3DHolder(int arg1, int arg2, int arg3, char arg4,
 
 // FUNCTION: FFXIMAIN 0x10003040
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases and deletes g_pD3DHolder through its virtual deleting destructor and clears it. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_DestroyD3DHolder(void)
 {
   int result;
@@ -828,7 +845,7 @@ XI_API char __thiscall Gfx_D3DBootstrap(int self_, int arg2, int arg3, int arg4,
   *(uint32_t *)(self_ + 4) = i1;
   if ( i1 != 0 )
   {
-    i2 = (*(int (__stdcall **)(int, uint32_t))(*(uint32_t *)i1 + 24))(i1, 0);
+    i2 = ((IDirect3D8 *)i1)->GetAdapterModeCount(0);
     *(uint32_t *)(self_ + 64) = i2;
     if ( i2 != 0 )
     {
@@ -1009,6 +1026,7 @@ XI_API char __thiscall Gfx_CreateDevice(uint32_t *self_, int arg2, int arg3, int
 
 // FUNCTION: FFXIMAIN 0x100035F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the graphics helper object and its sub-object. (naming round 254_unit_100014A0_Gfx, medium confidence)
 XI_API void * __thiscall Gfx_InitObject(void * self_)
 {
   orig::Debug_Construct((void *)((int)self_ + 4));

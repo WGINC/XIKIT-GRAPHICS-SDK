@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10071A20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Setup: checks the version and fixes up the two data offsets into pointers. (naming round r9_004_CMoAfbRes, high confidence)
 char CMoAfbRes::Setup()
 {
   char * self = reinterpret_cast<char *>(this);  // byte-exact view for the rest
@@ -32,6 +33,7 @@ char CMoAfbRes::Setup()
 
 // FUNCTION: FFXIMAIN 0x10071A30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Turns the fixed-up pointers back into offsets. (naming round r9_004_CMoAfbRes, medium confidence)
 char CMoAfbRes::Slot9UnfixPointers()
 {
   char * self = reinterpret_cast<char *>(this);  // byte-exact view for the rest

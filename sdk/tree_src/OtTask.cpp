@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100555D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the CMoOt object and registers its update callback. (naming round 073_unit_10055570, medium confidence)
 XI_API void __cdecl CMoOt_InitSystem(void)
 {
   void *self_;
@@ -22,6 +23,7 @@ XI_API void __cdecl CMoOt_InitSystem(void)
 
 // FUNCTION: FFXIMAIN 0x10055620
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Per-frame update of the CMoOt object and the zone fog and ambient. (naming round 073_unit_10055570, medium confidence)
 XI_API void __cdecl CMoOt_Update(void)
 {
   orig::Zone_UpdateFogAmbient();

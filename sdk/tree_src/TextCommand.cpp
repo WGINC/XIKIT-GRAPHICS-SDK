@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10079170
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns 1 for the argument "on", 2 for "off", and 0 for anything else. (naming round r7_070_TextCommand, high confidence)
 XI_API int __cdecl TextCommand_ParseOnOff(uint8_t * arg1)
 {
   int i1;
@@ -57,6 +58,7 @@ XI_API int __cdecl TextCommand_ParseOnOff(uint8_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x10079A00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Parses an integer from a string in decimal, hexadecimal or binary form. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl TextCommand_ParseNumber(char * arg1)
 {
   char c1;
@@ -370,6 +372,7 @@ code_1007A41E:
 
 // FUNCTION: FFXIMAIN 0x1007A440
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Returns the first actor in an index range that passes a test. (naming round 045_unit_10078260, medium confidence)
 XI_API int __cdecl Actor_FindInRange(int arg1, int arg2, int arg3)
 {
   int i1;
@@ -394,6 +397,7 @@ XI_API int __cdecl Actor_FindInRange(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1007A4C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds an actor by name within an index range. (naming round 045_unit_10078260, medium confidence)
 XI_API int __cdecl Actor_FindByName(char * arg1, uint32_t arg2, int arg3, int arg4, bits32 arg5)
 {
   void *self_;
@@ -814,6 +818,7 @@ XI_API uint32_t __cdecl Actor_IsInTable(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10080DC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs a typed chat or slash-command line. (naming round r3_024_unit_10078260, medium confidence)
 XI_API int __cdecl Command_RunLine(char * arg1, bits32 arg2)
 {
   int *p1;
@@ -1127,6 +1132,7 @@ XI_API bits32 __cdecl TextCommand_TestBit1047D499(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100814A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initializes a small handle object: stores vtable off_1032CF5C, clears +4, keeps the top byte of +8 and sets byte +11 to 4. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall ActorHandle_Constructor(void * self_)
 {
   *(uint8_t *)((int)self_ + 0xb) = 4;
@@ -1138,6 +1144,7 @@ XI_API void __thiscall ActorHandle_Constructor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100814E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Restores the off_1032CF5C vtable (an empty destructor body). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall ActorHandle_Destructor(void * self_)
 {
   *(uint8_t ***)self_ = &g_1032CF5C;
@@ -1155,6 +1162,7 @@ XI_API bits32 __thiscall ActorHandle_SetFields(void * self_, bits32 arg2, bits32
 
 // FUNCTION: FFXIMAIN 0x10081600
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resolves an actor handle to its actor's object, re-finding the actor when needed. (naming round 045_unit_10078260, medium confidence)
 XI_API bits32 __thiscall ActorHandle_ResolveObject(void * self_)
 {
   int i1;

@@ -19,6 +19,7 @@ char ** __cdecl CMoDist::GetRuntimeClass_variant1()
 
 // FUNCTION: FFXIMAIN 0x10052D40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the base element and sets the CMoDist vtable and its field at 0x176. (naming round 282_unit_10052D20, medium confidence)
 uint64_t __thiscall CMoDist::Init(void * self)
 {
   uint64_t u1;
@@ -31,6 +32,7 @@ uint64_t __thiscall CMoDist::Init(void * self)
 
 // FUNCTION: FFXIMAIN 0x10052D60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 1, the kind this class answers to. (naming round r7_026_CMoDist, medium confidence)
 BOOL CMoDist::IsKind1(int arg1)
 {
   return arg1 == 1;

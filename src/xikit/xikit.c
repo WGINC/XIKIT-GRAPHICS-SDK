@@ -247,7 +247,9 @@ static const char DEFAULT_INI[] =
   ";    xikit_safe_mode_once.txt, for one start). guard_hooks=1: a fault inside a mod's hook while the game calls it\r\n"
   ";    turns that mod off and the game's call goes on without it. crash_report=1: an unhandled exception writes\r\n"
   ";    crash\\xikit_crash_<time>.txt and, crash_dump=1, a small minidump beside it (2: with data sections; 0: none)\r\n"
-  "safe_mode=0\r\nguard_hooks=1\r\ncrash_report=1\r\ncrash_dump=1\r\n"
+  ";    (14 Dec) freeze_report_seconds=15: no frame for that long writes crash\\xikit_freeze_<time>.txt the same way\r\n"
+  ";    (the game is let go again; 0: off)\r\n"
+  "safe_mode=0\r\nguard_hooks=1\r\ncrash_report=1\r\ncrash_dump=1\r\nfreeze_report_seconds=15\r\n"
   "; record real calls for the gate (docs/KIT.md): manifest names, comma-separated; each writes an .xcap\r\n"
   "; capture_follow: for the call's own pointers (registers, the first 8 arguments), also the pages after each, up\r\n"
   ";    to this many (an object or list longer than a page)\r\n"
@@ -1298,13 +1300,14 @@ static void watch_frame(void) {            /* on the render thread, each frame, 
 }
 
 static void measure_frame(double frame_ms, double present_ms, double kit_ms, LARGE_INTEGER t0);   /* (measure.c) */
+static void freeze_tick(void);                  /* (safety.c, 14 Dec: the freeze watchdog's frame mark) */
 static HRESULT __stdcall kit_present(void *dev, const RECT *a, const RECT *b, HWND w, const void *r) {
   if (!g_render_thread) { g_render_thread = GetCurrentThreadId(); g_render_teb = NtCurrentTeb(); }
   if (g_sampling == 2 && !g_native_started) start_native_sampler();
   LARGE_INTEGER t0, t1, t2; int mine = GetCurrentThreadId() == g_render_thread;
   QueryPerformanceCounter(&t0);
   if (mine) {
-    g_frame++;
+    g_frame++; freeze_tick();
     if (g_tr_state == 5 && g_tr_pictures > 0) {     /* the frame that just ended (before the trace moves on) */
       int fr = 0; d3dprof_trace_frames(&fr); fr -= 1;
       if (fr >= 0 && fr < 32 && fr >= TR_ALT_FRAMES / 2 - 2 * g_tr_pictures && fr <= TR_ALT_FRAMES / 2 + 2 * g_tr_pictures) pic_capture(dev, fr, g_tr_labels[fr]);
@@ -1587,7 +1590,7 @@ static void *build_tramp(Fn *f) {
    other mod's previous stays valid. jmp [mem] leaves every register and flag as it found them (Intel SDM, JMP). */
 typedef struct { uint8_t thunk[6]; uint8_t pad[2]; void *volatile slot; void *repl; int mod; int used;
                  uint8_t guard[20]; volatile LONG off; } Link;   /* (10 Dec, plan 0.7) guard: the stub the entry goes to (safety.c); off: past the hook */
-#define MAXLINK 1024
+#define MAXLINK 4096   /* (16 Dec, the owner) 1,024 until the self tracer (docs/SELF_TRACE.md): it hooks about 1,690 functions in one session */
 static Link *g_link; static int g_nlink;
 static int g_guard_hooks = 1;                  /* (10 Dec, build plan 0.7) guard_hooks= of xikit.ini, read before the mods load */
 static void guard_build(Link *l, int idx);     /* (safety.c) */
@@ -1790,20 +1793,38 @@ static void front_install(void **dev) {
    if it has one; set_int writes a value (what an in-game command would call). Values out of range read as the
    nearest end of it. */
 #define MAXSET 256
-typedef struct { int mod; char key[48]; int def, lo, hi; volatile int val; char help[160]; } ModSet;
+/* (14 Dec, API 6) type 0 an int (def, lo, hi, val), 1 a float (fdef, flo, fhi, fval), 2 text (sdef, sval, max; sval
+   read and written under g_set_cs, the text being copied whole) */
+typedef struct { int mod, type; char key[48]; int def, lo, hi; volatile int val; double fdef, flo, fhi; volatile double fval;
+                 int max; char sdef[256], sval[256]; char help[160]; volatile int unwritten; int filed; } ModSet;   /* filed: the int as last read from or written to the file */
 static ModSet g_set[MAXSET]; static int g_nset; static FILETIME g_set_ft; static char g_set_ini[MAX_PATH];
 static void mod_section(int i, char *buf, size_t n) { snprintf(buf, n, "%s", g_mods[i].name); char *d = strrchr(buf, '.'); if (d && !_stricmp(d, ".dll")) *d = 0; }
+static CRITICAL_SECTION g_set_cs; static volatile LONG g_set_cs_ready;
+static void set_cs(void) { if (InterlockedCompareExchange(&g_set_cs_ready, 1, 0) == 0) { InitializeCriticalSection(&g_set_cs); g_set_cs_ready = 2; } while (g_set_cs_ready != 2) Sleep(0); }
 static int set_read(const ModSet *e) {
   char sec[64]; mod_section(e->mod, sec, sizeof sec);
   int v = (int)GetPrivateProfileIntA(sec, e->key, e->def, g_set_ini);
   return v < e->lo ? e->lo : v > e->hi ? e->hi : v;
 }
+static double set_read_f(const ModSet *e) {
+  char sec[64], b[64]; mod_section(e->mod, sec, sizeof sec);
+  if (!GetPrivateProfileStringA(sec, e->key, "", b, sizeof b, g_set_ini)) return e->fdef;
+  char *end; double v = strtod(b, &end); if (end == b || v != v) return e->fdef;
+  return v < e->flo ? e->flo : v > e->fhi ? e->fhi : v;
+}
+static void set_read_s(const ModSet *e, char *out, size_t n) {   /* (cut at max) */
+  char sec[64]; mod_section(e->mod, sec, sizeof sec);
+  GetPrivateProfileStringA(sec, e->key, e->sdef, out, (DWORD)n, g_set_ini);
+  if ((int)strlen(out) > e->max) out[e->max] = 0;
+}
 static void set_list(void) {
   char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\xikit_settings.txt", g_dir);
   FILE *f = fopen(p, "w"); if (!f) return;
   fprintf(f, "# the settings mods declared (xikit_mods.ini holds the values; the kit reads it again when it changes)\n");
-  for (int i = 0; i < g_nset; i++) { char sec[64]; mod_section(g_set[i].mod, sec, sizeof sec);
-    fprintf(f, "[%s] %s = %d (default %d, %d..%d): %s\n", sec, g_set[i].key, g_set[i].val, g_set[i].def, g_set[i].lo, g_set[i].hi, g_set[i].help); }
+  for (int i = 0; i < g_nset; i++) { char sec[64]; mod_section(g_set[i].mod, sec, sizeof sec); const ModSet *e = &g_set[i];
+    if (e->type == 1) fprintf(f, "[%s] %s = %g (default %g, %g..%g): %s\n", sec, e->key, e->fval, e->fdef, e->flo, e->fhi, e->help);
+    else if (e->type == 2) { set_cs(); EnterCriticalSection(&g_set_cs); fprintf(f, "[%s] %s = \"%s\" (default \"%s\", text up to %d bytes): %s\n", sec, e->key, e->sval, e->sdef, e->max, e->help); LeaveCriticalSection(&g_set_cs); }
+    else fprintf(f, "[%s] %s = %d (default %d, %d..%d): %s\n", sec, e->key, e->val, e->def, e->lo, e->hi, e->help); }
   fclose(f);
 }
 static ModSet *set_find(int mod, const char *key) {
@@ -1821,33 +1842,211 @@ static int __cdecl host_declare_int(const char *key, int def, int lo, int hi, co
   e->def = def; e->lo = lo; e->hi = hi; snprintf(e->help, sizeof e->help, "%s", help ? help : "");
   { char sec[64], cur[32], dv[16]; mod_section(who, sec, sizeof sec);   /* a key the file lacks: its default written, to be edited */
     if (!GetPrivateProfileStringA(sec, key, "", cur, sizeof cur, g_set_ini)) { snprintf(dv, sizeof dv, "%d", def); WritePrivateProfileStringA(sec, key, dv, g_set_ini); } }
-  e->val = set_read(e);
+  e->val = set_read(e); e->filed = e->val;
   WIN32_FILE_ATTRIBUTE_DATA d; if (GetFileAttributesExA(g_set_ini, GetFileExInfoStandard, &d)) g_set_ft = d.ftLastWriteTime;
   set_list();
   return e->val;
 }
 static int __cdecl host_setting_int(const char *key, int def) {
   ModSet *e = key ? set_find(caller_mod(__builtin_return_address(0)), key) : NULL;
-  return e ? e->val : def;
+  return e && e->type == 0 ? e->val : def;
+}
+/* (14 Dec, API 6) float and text settings: declared, read and written as the ints above; a key declared with another
+   type is refused (the first declaration's type stays) */
+static ModSet *set_declare(int who, const char *key, int type, const char *what) {
+  ModSet *e = set_find(who, key);
+  if (e && e->type != type) { klog("mod %s: %s(%s): the key is already declared with another type; not changed", g_mods[who].name, what, key); return NULL; }
+  if (!e) { if (g_nset >= MAXSET) { klog("mod %s: %s(%s): more than %d settings declared; not kept", g_mods[who].name, what, key, MAXSET); return NULL; }
+            e = &g_set[g_nset++]; memset(e, 0, sizeof *e); e->mod = who; e->type = type; snprintf(e->key, sizeof e->key, "%s", key); }
+  return e;
+}
+static void set_default_in_file(int who, const char *key, const char *dv) {
+  char sec[64], cur[8]; mod_section(who, sec, sizeof sec);
+  if (!GetPrivateProfileStringA(sec, key, "", cur, sizeof cur, g_set_ini)) WritePrivateProfileStringA(sec, key, dv, g_set_ini);
+}
+static void set_declared(void) { WIN32_FILE_ATTRIBUTE_DATA d; if (GetFileAttributesExA(g_set_ini, GetFileExInfoStandard, &d)) g_set_ft = d.ftLastWriteTime; set_list(); }
+static double __cdecl host_declare_float(const char *key, double def, double lo, double hi, const char *help) {
+  int who = g_mods_open ? g_mod_cur : -1;
+  if (who < 0 || !key || !key[0] || strlen(key) >= sizeof g_set[0].key || !(lo <= def && def <= hi)) {
+    klog("mod %s: declare_float(%s): only in xikit_mod_init, with a key under 48 characters and lo <= default <= hi", who >= 0 ? g_mods[who].name : "?", key ? key : "NULL");
+    return def; }
+  ModSet *e = set_declare(who, key, 1, "declare_float"); if (!e) return def;
+  e->fdef = def; e->flo = lo; e->fhi = hi; snprintf(e->help, sizeof e->help, "%s", help ? help : "");
+  { char dv[32]; snprintf(dv, sizeof dv, "%g", def); set_default_in_file(who, key, dv); }
+  e->fval = set_read_f(e); set_declared();
+  return e->fval;
+}
+static double __cdecl host_setting_float(const char *key, double def) {
+  ModSet *e = key ? set_find(caller_mod(__builtin_return_address(0)), key) : NULL;
+  return e && e->type == 1 ? e->fval : def;
+}
+static int __cdecl host_set_float(const char *key, double v) {
+  int who = caller_mod(__builtin_return_address(0));
+  ModSet *e = key && who >= 0 ? set_find(who, key) : NULL;
+  if (!e || e->type != 1 || !(v >= e->flo && v <= e->fhi)) return 0;
+  char sec[64], val[32]; mod_section(who, sec, sizeof sec); snprintf(val, sizeof val, "%g", v);
+  return WritePrivateProfileStringA(sec, e->key, val, g_set_ini) ? 1 : 0;
+}
+static int text_ok(const char *s, int max) { if (!s || (int)strlen(s) > max) return 0; for (; *s; s++) if (*s == '\r' || *s == '\n' || *s == ';') return 0; return 1; }
+static int __cdecl host_declare_string(const char *key, const char *def, int max_len, const char *help) {
+  int who = g_mods_open ? g_mod_cur : -1;
+  if (who < 0 || !key || !key[0] || strlen(key) >= sizeof g_set[0].key || max_len < 1 || max_len > 255 || !text_ok(def ? def : "", max_len)) {
+    klog("mod %s: declare_string(%s): only in xikit_mod_init, with a key under 48 characters, a length of 1..255 and a default within it (one line, no ';')", who >= 0 ? g_mods[who].name : "?", key ? key : "NULL");
+    return 0; }
+  ModSet *e = set_declare(who, key, 2, "declare_string"); if (!e) return 0;
+  set_cs(); EnterCriticalSection(&g_set_cs);
+  e->max = max_len; snprintf(e->sdef, sizeof e->sdef, "%s", def ? def : ""); snprintf(e->help, sizeof e->help, "%s", help ? help : "");
+  LeaveCriticalSection(&g_set_cs);
+  set_default_in_file(who, key, e->sdef);
+  { char b[256]; set_read_s(e, b, sizeof b); EnterCriticalSection(&g_set_cs); memcpy(e->sval, b, sizeof b); LeaveCriticalSection(&g_set_cs); }
+  set_declared();
+  return 1;
+}
+static int __cdecl host_setting_string(const char *key, const char *def, char *out, int n) {
+  if (!out || n <= 0) return 0;
+  ModSet *e = key ? set_find(caller_mod(__builtin_return_address(0)), key) : NULL;
+  if (!e || e->type != 2) { snprintf(out, (size_t)n, "%s", def ? def : ""); return (int)strlen(out); }
+  set_cs(); EnterCriticalSection(&g_set_cs); snprintf(out, (size_t)n, "%s", e->sval); LeaveCriticalSection(&g_set_cs);
+  return (int)strlen(out);
+}
+static int __cdecl host_set_string(const char *key, const char *v) {
+  int who = caller_mod(__builtin_return_address(0));
+  ModSet *e = key && who >= 0 ? set_find(who, key) : NULL;
+  if (!e || e->type != 2 || !text_ok(v, e->max)) return 0;
+  char sec[64]; mod_section(who, sec, sizeof sec);
+  return WritePrivateProfileStringA(sec, e->key, v, g_set_ini) ? 1 : 0;
+}
+static volatile int g_set_told[MAXMODS];       /* (18 Dec) a mod whose value was set in memory: told on the next frame */
+static volatile int g_set_unwritten;           /* values set in memory and not yet in the file */
+static int set_now(ModSet *e, int v) {
+  if (e->val != v) { e->val = v; g_set_told[e->mod] = 1; }
+  e->unwritten = 1; g_set_unwritten = 1;
+  return 1;
 }
 static int __cdecl host_set_int(const char *key, int v) {
   int who = caller_mod(__builtin_return_address(0));
   ModSet *e = key && who >= 0 ? set_find(who, key) : NULL;
-  if (!e || v < e->lo || v > e->hi) return 0;
-  char sec[64], val[16]; mod_section(who, sec, sizeof sec); snprintf(val, sizeof val, "%d", v);
-  if (!WritePrivateProfileStringA(sec, e->key, val, g_set_ini)) return 0;
-  return 1;                                     /* (the watch sees the file change, reads it, and tells the mod) */
+  if (!e || e->type != 0 || v < e->lo || v > e->hi) return 0;
+  return set_now(e, v);
 }
+/* (18 Dec, API 7) another mod's declared int, by its section name (the mod's file without .dll): read from the kit's
+   memory, and set there at once (xikit_mod_settings is called on the next frame); the file is written later
+   (settings_watch). The owner, 18 Dec: Prishe's panel wrote photo_mode's and world_light's values into
+   xikit_mods.ini every frame of a slider drag, and the kit read the file only every 30 frames, so each change came
+   0.25 to 0.5 s late, in steps. */
+static ModSet *set_find_section(const char *section, const char *key) {
+  if (!section || !key) return NULL;
+  for (int i = 0; i < g_nset; i++) { char sec[64]; mod_section(g_set[i].mod, sec, sizeof sec);
+    if (!_stricmp(sec, section) && !strcmp(g_set[i].key, key)) return &g_set[i]; }
+  return NULL;
+}
+static int __cdecl host_mod_setting_int(const char *section, const char *key, int def) {
+  ModSet *e = set_find_section(section, key);
+  return e && e->type == 0 ? e->val : def;
+}
+static int __cdecl host_set_mod_int(const char *section, const char *key, int v) {
+  ModSet *e = set_find_section(section, key);
+  if (!e || e->type != 0 || v < e->lo || v > e->hi) return 0;
+  return set_now(e, v);
+}
+
+/* (19 Dec, API 8; Prishe TODO 4.42) keys taken from the game, one owner for every mod. The game reads the keyboard only
+   through its DirectInput device ([g_pAppInputState 0x10455C20] + 0x88; GetDeviceState, slot +0x24, and GetDeviceData,
+   slot +0x28, in its poll 0x10005A40: docs/INPUT.md 2, 3 and 8 (b)). Until now each mod's xiui::take_keys gave the device
+   a copy of its method table of its own: two mods taking keys wrapped each other's copy, and the second wrap's previous
+   was the first's wrapper, whose previous was the second's again (an endless call) once the first wrapped again. Here the
+   kit wraps the device once, with a mask per mod; a key reads as up (GetDeviceState) and its buffered events are dropped
+   (GetDeviceData) while any mod's mask has it. The wrappers live in the kit, which is never unloaded; a mod's mask is
+   dropped when it is reloaded or turned off. A table whose GetDeviceState is inside a loaded mod (an older mod's own
+   wrap, from an SDK before this) is not wrapped over: logged once. With no key taken the device's own table is put
+   back. IDirectInputDevice8A has 32 methods (IUnknown's 3 and its 29: MinGW's dinput.h). */
+static uint8_t g_keys[MAXMODS][256], g_keys_all[256];
+static void **g_kb_ours, **g_kb_game; static void *g_kb_copy[32]; static HMODULE g_kb_mod; static int g_kb_said;
+typedef long (__stdcall *KbState)(void *, unsigned long, void *);
+typedef long (__stdcall *KbData)(void *, unsigned long, void *, unsigned long *, unsigned long);
+static long __stdcall kb_state(void *dev, unsigned long cb, void *data) {
+  long r = ((KbState)g_kb_game[9])(dev, cb, data);
+  if (r >= 0 && data && cb >= 256) { uint8_t *k = (uint8_t *)data; for (int i = 0; i < 256; i++) if (g_keys_all[i]) k[i] = 0; }
+  return r;
+}
+static long __stdcall kb_data(void *dev, unsigned long cb, void *rgdod, unsigned long *inout, unsigned long flags) {
+  long r = ((KbData)g_kb_game[10])(dev, cb, rgdod, inout, flags);
+  if (r >= 0 && rgdod && inout && cb >= 8) {                     /* DIDEVICEOBJECTDATA: dwOfs (the key) first */
+    uint8_t *b = (uint8_t *)rgdod; unsigned long n = *inout, w = 0;
+    for (unsigned long i = 0; i < n; i++) { uint32_t ofs = *(uint32_t *)(b + i * cb); if (ofs < 256 && g_keys_all[ofs]) continue; if (w != i) memmove(b + w * cb, b + i * cb, cb); w++; }
+    *inout = w;
+  }
+  return r;
+}
+static void **kb_device(void) {
+  uint8_t *st = *(uint8_t **)(uintptr_t)live_of(0x10455C20u); if (!st) return NULL;
+  return *(void ***)(st + 0x88);
+}
+static HMODULE kb_module(void *p) {
+  HMODULE h = NULL; GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)p, &h); return h;
+}
+/* the union made again and the device wrapped or put back: after a mask changes and every frame (a device the game made
+   again is wrapped again). 1: as asked (wrapped, or nothing to take); 0: no device, or a table not wrapped over */
+static int keys_apply(void) {
+  int any = 0;
+  for (int k = 0; k < 256; k++) { uint8_t v = 0; for (int i = 0; i < g_nmods; i++) if (!g_mods[i].off) v |= g_keys[i][k]; g_keys_all[k] = v; any |= v; }
+  void **dev = kb_device(); if (!dev) return 0;
+  void **vt = *(void ***)dev;
+  if (vt == g_kb_ours) { if (!any && g_kb_game) *(void ***)dev = g_kb_game; return 1; }
+  if (!any) return 1;
+  HMODULE hm = kb_module(vt[9]);
+  int foreign = g_kb_mod ? hm != g_kb_mod : 0;
+  for (int i = 0; i < g_nmods && !foreign; i++) if (g_mods[i].h && hm == g_mods[i].h) foreign = 1;
+  if (foreign) { if (!g_kb_said++) klog("take_keys: the keyboard device's GetDeviceState is in another module (%p), a wrap of its own (a mod from an SDK before kit API 8?): not wrapped over, no key taken", (void *)hm); return 0; }
+  if (!g_kb_mod) g_kb_mod = hm;
+  memcpy(g_kb_copy, vt, sizeof g_kb_copy);
+  g_kb_game = vt; g_kb_copy[9] = (void *)&kb_state; g_kb_copy[10] = (void *)&kb_data; g_kb_ours = g_kb_copy;
+  *(void ***)dev = g_kb_ours;
+  return 1;
+}
+static int __cdecl host_take_keys(const uint8_t *dik_mask) {
+  int who = caller_mod(__builtin_return_address(0));
+  if (who < 0 || who >= g_nmods) { klog("take_keys: called from outside a mod: refused"); return 0; }
+  if (dik_mask) memcpy(g_keys[who], dik_mask, 256); else memset(g_keys[who], 0, 256);
+  return keys_apply();
+}
+static void keys_drop(int i) { if (i >= 0 && i < MAXMODS) { memset(g_keys[i], 0, 256); keys_apply(); } }
+static void keys_frame(void) { if (g_kb_ours || g_kb_game) keys_apply(); }
+
 /* every 30 frames: xikit_mods.ini changed since it was last read: every declared value read again; the mods whose
    values changed are told (xikit_mod_settings), on the render thread */
+static void settings_flush(void) {               /* (18 Dec) the values set in memory, into the file */
+  if (!g_set_unwritten) return;
+  g_set_unwritten = 0;
+  for (int i = 0; i < g_nset; i++) { ModSet *e = &g_set[i]; if (!e->unwritten || e->type != 0) continue;
+    e->unwritten = 0; e->filed = e->val; char sec[64], val[16]; mod_section(e->mod, sec, sizeof sec); snprintf(val, sizeof val, "%d", e->val);
+    if (!WritePrivateProfileStringA(sec, e->key, val, g_set_ini)) klog("settings: [%s] %s = %d could not be written (error %lu)", sec, e->key, e->val, GetLastError()); }
+  WIN32_FILE_ATTRIBUTE_DATA d; if (GetFileAttributesExA(g_set_ini, GetFileExInfoStandard, &d)) g_set_ft = d.ftLastWriteTime;
+  set_list();
+}
 static void settings_watch(void) {
-  if (!g_nset || g_frame % 30) return;
+  if (!g_nset) return;
+  { int any = 0;                                  /* (18 Dec) every frame: the mods whose values were set in memory */
+    for (int i = 0; i < g_nmods; i++) if (g_set_told[i]) { g_set_told[i] = 0; any = 1;
+      if (g_mods[i].settings) { g_mod_cur = i; MOD_GUARDED(i, "settings callback (xikit_mod_settings)", g_mods[i].settings()); } }
+    if (any) g_mod_cur = -1; }
+  if (g_frame % 30) return;
+  /* (18 Dec) the file is read before the values set in memory are written: a key edited in the file since it was last
+     read or written (by hand, by another program) takes the file's value, and a value set in memory for it is dropped;
+     the other keys set in memory are then written. Writing first lost such an edit (the kit suite's phomod). */
   WIN32_FILE_ATTRIBUTE_DATA d;
-  if (!GetFileAttributesExA(g_set_ini, GetFileExInfoStandard, &d) || !CompareFileTime(&d.ftLastWriteTime, &g_set_ft)) return;
+  if (!GetFileAttributesExA(g_set_ini, GetFileExInfoStandard, &d) || !CompareFileTime(&d.ftLastWriteTime, &g_set_ft)) { settings_flush(); return; }
   g_set_ft = d.ftLastWriteTime;
   int changed[MAXMODS] = {0}, n = 0;
-  for (int i = 0; i < g_nset; i++) { int v = set_read(&g_set[i]); if (v != g_set[i].val) { g_set[i].val = v; changed[g_set[i].mod] = 1; n++;
-    char sec[64]; mod_section(g_set[i].mod, sec, sizeof sec); klog("settings: [%s] %s = %d", sec, g_set[i].key, v); } }
+  for (int i = 0; i < g_nset; i++) {
+    ModSet *e = &g_set[i]; char sec[64]; mod_section(e->mod, sec, sizeof sec);
+    if (e->type == 1) { double v = set_read_f(e); if (v != e->fval) { e->fval = v; changed[e->mod] = 1; n++; klog("settings: [%s] %s = %g", sec, e->key, v); } }
+    else if (e->type == 2) { char b[256]; set_read_s(e, b, sizeof b); set_cs(); EnterCriticalSection(&g_set_cs); int diff = strcmp(b, e->sval) != 0; if (diff) memcpy(e->sval, b, sizeof b); LeaveCriticalSection(&g_set_cs);
+                             if (diff) { changed[e->mod] = 1; n++; klog("settings: [%s] %s = \"%s\"", sec, e->key, b); } }
+    else { int v = set_read(e); if (v == e->filed) continue;   /* not edited in the file: memory's value stands */
+           e->filed = v; e->unwritten = 0;
+           if (v != e->val) { e->val = v; changed[e->mod] = 1; n++; klog("settings: [%s] %s = %d", sec, e->key, v); } } }
+  settings_flush();
   if (!n) return;
   set_list();
   for (int i = 0; i < g_nmods; i++) if (changed[i] && g_mods[i].settings) { g_mod_cur = i; MOD_GUARDED(i, "settings callback (xikit_mod_settings)", g_mods[i].settings()); }
@@ -1918,6 +2117,10 @@ static void load_mods(void *dev, HMODULE rec) {
   g_host.game_base = g_game_lo; g_host.rel = (intptr_t)g_rel; g_host.device = dev; g_host.recon = rec; g_host.dir = g_dir;
   g_host.log = host_log; g_host.hook = host_hook; g_host.reconstruction = host_recon; g_host.device_hook = host_device_hook; g_host.hook_keeping_registers = host_hook_regs;
   g_host.declare_int = host_declare_int; g_host.setting_int = host_setting_int; g_host.set_int = host_set_int;
+  g_host.declare_float = host_declare_float; g_host.setting_float = host_setting_float; g_host.set_float = host_set_float;   /* (API 6) */
+  g_host.declare_string = host_declare_string; g_host.setting_string = host_setting_string; g_host.set_string = host_set_string;
+  g_host.mod_setting_int = host_mod_setting_int; g_host.set_mod_int = host_set_mod_int;   /* (API 7) */
+  g_host.take_keys = host_take_keys;                                                        /* (API 8) */
   snprintf(g_set_ini, sizeof g_set_ini, "%s\\xikit_mods.ini", g_dir);
   for (char *p = list; *p;) {
     char nm[64]; int n = 0;
@@ -1950,6 +2153,7 @@ static void mod_off(int i, const char *cb, ModGuard *g) {
   for (int k = 0; k < g_ndh; k++) nd += g_dh[k].live && g_dh[k].mod == i + 1;
   dh_remove_mod(i + 1);
   m->frame = NULL; m->unload = NULL; m->settings = NULL; m->off = 1; g_dirty = 1;
+  keys_drop(i);                                   /* (API 8) its keys given back to the game */
   klog("mod %s turned off: exception 0x%08lX at %p (+0x%lX in the mod) in its %s; %d function hooks and %d device hooks taken off. "
        "The game goes on without it; it starts again at the next game start (fix it, or take it out of mods=)",
        m->name, g->code, (void *)(uintptr_t)g->eip, (unsigned long)(g->eip - (uint32_t)(uintptr_t)m->h), cb, nf, nd);
@@ -1970,6 +2174,7 @@ static void reload_mod(int i) {
   for (int k = 0; k < g_ndh; k++) nd += g_dh[k].live && g_dh[k].mod == i + 1;
   dh_remove_mod(i + 1);
   m->frame = NULL; m->unload = NULL; m->settings = NULL;
+  keys_drop(i);                                   /* (API 8) the old build's keys: the new one takes its own */
   klog("mod %s: build %d: %d function hooks and %d device hooks of the old build taken off", m->name, m->gen, nf, nd);
   start_mod(i, h, loaded);
 }
@@ -1990,6 +2195,7 @@ static void mods_watch(void) {
 
 static void mods_frame(void *dev) {
   hook_faults_frame();                  /* (0.7) a mod whose hook faulted since the last frame goes off */
+  keys_frame();                         /* (API 8) a keyboard device the game made again: wrapped again */
   for (int i = 0; i < g_nmods; i++) if (g_mods[i].frame) {
     LARGE_INTEGER t0, t1; QueryPerformanceCounter(&t0);
     g_mod_cur = i; MOD_GUARDED(i, "frame callback (xikit_mod_frame)", g_mods[i].frame(dev));

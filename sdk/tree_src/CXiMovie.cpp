@@ -73,6 +73,7 @@ int CXiMovie::Draw(int arg1, int arg2, int arg3, int arg4, int arg5)
 
 // FUNCTION: FFXIMAIN 0x1021D3D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the movie object for a file and stores it as the current movie. (naming round 188_CXiMovie, medium confidence)
 bits32 __cdecl CXiMovie::Create(bits32 arg1)
 {
   int i1;
@@ -151,6 +152,7 @@ long double __cdecl CXiMovie::GetDoubleField8()
 
 // FUNCTION: FFXIMAIN 0x1021D4C0
 // GATE: PASS -- 100 trials, 25 returned normally, 51 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 25
+// SUMMARY: Draws the current movie frame texture as a screen-space textured quad (no Z, fog, lighting or blending), with the rectangle scaled from the surface description. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int __cdecl CXiMovie::DrawFrame(int rcLeft, int rcTop, int rcRight, int rcBottom, float * scale)
 {
   int result;
@@ -264,6 +266,7 @@ int __cdecl CXiMovie::DrawFrame(int rcLeft, int rcTop, int rcRight, int rcBottom
 
 // FUNCTION: FFXIMAIN 0x1021D7F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the movie object, clearing its fields and releasing the four held objects. (naming round 188_CXiMovie, medium confidence)
 void * __thiscall CXiMovie::Construct(void * self)
 {
   int *p1;

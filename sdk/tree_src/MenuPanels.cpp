@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1021D930
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the movie object through sub_1021D9B0 and sets its ready flag at +4 on success. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall MenuPanels_InitAndMarkReady(void * self_, bits32 arg2)
 {
   uint32_t u1;
@@ -40,6 +41,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) MenuPanels_ReleaseReturnTrue(bi
 
 // FUNCTION: FFXIMAIN 0x1021DD20
 // GATE: PASS -- 100 trials, 99 returned normally, 177 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Assigns a reference-counted pointer, releasing the old value and adding a reference to the new one. (naming round r6_unit_prefix, medium confidence)
 XI_API int * __stdcall MenuPanels_Assign(int * arg1, int * arg2)
 {
   int *p1;
@@ -57,6 +59,7 @@ XI_API int * __stdcall MenuPanels_Assign(int * arg1, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x1021DDC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl MenuPanels_NoOp(void)
 {
   return;
@@ -64,6 +67,7 @@ XI_API void __cdecl MenuPanels_NoOp(void)
 
 // FUNCTION: FFXIMAIN 0x1021DDF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the texture for the current frame from the movie's ring of textures. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall Movie_GetCurrentTexture(void * self_)
 {
   return *(uint32_t *)
@@ -73,6 +77,7 @@ XI_API bits32 __thiscall Movie_GetCurrentTexture(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1021DE10
 // GATE: PASS -- 100 trials, 100 returned normally, 78 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the reference-counted pointer held at the start of the object. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_Release(void * self_)
 {
   int *p1;
@@ -86,6 +91,7 @@ XI_API void __thiscall MenuPanels_Release(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1021DE20
 // GATE: PASS -- 100 trials, 100 returned normally, 78 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the COM interface held at *self, if any. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_ReleaseComPtr(void * self_)
 {
   int *p1;
@@ -99,6 +105,7 @@ XI_API void __thiscall MenuPanels_ReleaseComPtr(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1021DE30
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: QueryInterface on *self for the interface id stored at 0x10385E80. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_QueryInterface10385E80(void * self_, bits32 arg2)
 {
   ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)**(uint32_t **)self_)))(*(uint32_t **)self_,&g_10385E80,arg2);
@@ -107,6 +114,7 @@ XI_API void __thiscall MenuPanels_QueryInterface10385E80(void * self_, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x1021DE50
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: QueryInterface on *self for the interface id stored at 0x10385E90. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_QueryInterface10385E90(void * self_, bits32 arg2)
 {
   ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)**(uint32_t **)self_)))(*(uint32_t **)self_,&g_10385E90,arg2);
@@ -115,6 +123,7 @@ XI_API void __thiscall MenuPanels_QueryInterface10385E90(void * self_, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x1021DE70
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: QueryInterface on *self for the interface id stored at 0x10385EA0. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_QueryInterface10385EA0(void * self_, bits32 arg2)
 {
   ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)**(uint32_t **)self_)))(*(uint32_t **)self_,&g_10385EA0,arg2);
@@ -123,6 +132,7 @@ XI_API void __thiscall MenuPanels_QueryInterface10385EA0(void * self_, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x1021DE90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initializes the object: base initializer, vtable pointers and zeroed fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall MenuPanels_ConstructWithBase(void * self_, bits32 arg2, bits32 * arg3)
 {
   orig::FitFont_DerivedCtor(self_,&g_10385EB0,0,arg2,arg3);
@@ -143,6 +153,7 @@ XI_API void * __thiscall MenuPanels_ConstructWithBase(void * self_, bits32 arg2,
 
 // FUNCTION: FFXIMAIN 0x1021E060
 // GATE: PASS -- 100 trials, 100 returned normally, 55 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Records the video frame dimensions from the stream format and creates 4 managed 512x512 A8R8G8B8 textures for frames, then checks that the texture format is A8R8G8B8 or A1R5G5B5. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall Movie_CreateFrameTextures(Vt_1033BE90 *self_, int arg2)
 {
   int i1;
@@ -155,11 +166,11 @@ XI_API int __thiscall Movie_CreateFrameTextures(Vt_1033BE90 *self_, int arg2)
   uint32_t buf1[8];
   i1 = *(uint32_t *)(arg2 + 68);
   u1 = *(uint32_t *)(i1 + 52);
-  self_->field_160 = u1;
+  self_->videoWidth = u1;
   p1 = (IDirect3DTexture8 **)(self_ + 1);
-  self_->field_164 = ((int32_t)(*(uint32_t *)(i1 + 56)) < 0 ? -(int32_t)(*(uint32_t *)(i1 + 56)) : (int32_t)(*(uint32_t *)(i1 + 56)));
+  self_->videoHeight = ((int32_t)(*(uint32_t *)(i1 + 56)) < 0 ? -(int32_t)(*(uint32_t *)(i1 + 56)) : (int32_t)(*(uint32_t *)(i1 + 56)));
   i2 = 0;
-  self_->field_168 = (3 * (u1 + 1)) & 0xFFFFFFFC;
+  self_->rowPitch = (3 * (u1 + 1)) & 0xFFFFFFFC;
   while ( 1 )
   {
     result = orig::fn_102D2FB9((g_pCDx->pDevice), 0x200u, 0x200u, 1u, 0, D3DFMT_A8R8G8B8, 1, p1);
@@ -177,7 +188,7 @@ XI_API int __thiscall Movie_CreateFrameTextures(Vt_1033BE90 *self_, int arg2)
       {
         i3 = buf1[0];
         b1 = buf1[0] == 21;
-        self_->field_16C = buf1[0];
+        self_->textureFormat = buf1[0];
         if ( b1 || i3 == 25 )
           return 0;
         else
@@ -191,6 +202,7 @@ XI_API int __thiscall Movie_CreateFrameTextures(Vt_1033BE90 *self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1021E3B0
 // GATE: PASS -- 100 trials, 9 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 9
+// SUMMARY: Finds a mesh resource by its name. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl MenuPanels_FindByName(uint8_t * arg1, int arg2)
 {
   uint8_t u1;
@@ -235,6 +247,7 @@ code_1021E40B:
 
 // FUNCTION: FFXIMAIN 0x1021E480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up the mesh resource for each id in a list and counts the ones found. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl MenuPanels_FindForIds(short * arg1, int * arg2, int arg3)
 {
   short *p1;
@@ -263,6 +276,7 @@ XI_API int __cdecl MenuPanels_FindForIds(short * arg1, int * arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1021E4D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up the shape for each id in a zero-ended list. (naming round 034_unit_1021D930, medium confidence)
 XI_API void __cdecl ShapeMng_FindShapes(int * arg1, bits32 * arg2)
 {
   int id;
@@ -386,6 +400,7 @@ code_1021E637:
 
 // FUNCTION: FFXIMAIN 0x1021E670
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether an id is in the 32-entry short table at 0x10485A30. (naming round r6_unit_prefix, high confidence)
 XI_API uint32_t __cdecl MenuPanels_IsIdInTable10485A30(bits32 arg1)
 {
   short *p1;
@@ -416,6 +431,7 @@ XI_API void __thiscall MenuPanels_ResetFields(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1021E760
 // GATE: PASS -- 100 trials, 44 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 44
+// SUMMARY: Allocates and initialises the index tables for a fixed number of entries. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_Init(void * self_, bits32 arg2, int arg3, uint32_t arg4, bits32 arg5)
 {
   uint32_t u1;
@@ -462,6 +478,7 @@ XI_API void __thiscall MenuPanels_Init(void * self_, bits32 arg2, int arg3, uint
 
 // FUNCTION: FFXIMAIN 0x1021E870
 // GATE: PASS -- 100 trials, 69 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 69
+// SUMMARY: Rotates a record's bytes in place (except indices 2, 11, 12) by an amount (0..4 selects the rotation) taken from the bits of bytes 2, 11 and 12. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MenuPanels_RotateBytesByBitCount(int arg1, int arg2)
 {
   uint8_t u1;
@@ -596,6 +613,7 @@ XI_API void __cdecl Menu_SetPanelWord2A(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x1021EE70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the menu panel's width, half-width, height and flag. (naming round 034_unit_1021D930, medium confidence)
 XI_API void __cdecl Menu_SetPanelMetrics(float arg1, float arg2, bits32 arg3)
 {
   int i1;
@@ -654,6 +672,7 @@ XI_API bits32 __thiscall MenuPanels_SetFlagDAndField1C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1021EF60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the menu panel metrics (36-unit rows scaled 0.8 or 1.0) and a flag from two kind bytes. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall MenuPanels_SetPanelMetricsByKind(bits32 arg1, bits32 arg2, bits32 arg3)
 {
   uint32_t u1;
@@ -700,6 +719,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x1021F030
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the nearest eligible acter to the reference acter and returns its distance. (naming round 034_unit_1021D930, medium confidence)
 XI_API long double __stdcall ActerBuff_FindNearest(float * arg1, int * arg2)
 {
   float f1;
@@ -750,6 +770,7 @@ XI_API long double __stdcall ActerBuff_FindNearest(float * arg1, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x1021F140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Collects up to three acters near the reference acter that match a class filter. (naming round 034_unit_1021D930, medium confidence)
 XI_API int __stdcall ActerBuff_CollectNearby(int arg1, bits32 arg2)
 {
   long double f1;
@@ -807,6 +828,7 @@ code_1021F20B:
 
 // FUNCTION: FFXIMAIN 0x1021F360
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes the menu's window rectangle, offset by the draw window. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall MenuPanels_GetWindowRect(short * arg1)
 {
   uint8_t **p1;
@@ -1126,6 +1148,7 @@ XI_API void __thiscall MenuPanels_DrawEntryRows(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x1021FA90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a row: a label, a smoothed value, a second label and a smaller (0.7) smoothed value. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall MenuPanels_DrawLabelledRow(int arg1, int arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7, uint8_t * arg8)
 {
   uint32_t u1;
@@ -1139,6 +1162,7 @@ XI_API bits32 __stdcall MenuPanels_DrawLabelledRow(int arg1, int arg2, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x1021FB10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a label and a two-digit value. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall MenuPanels_DrawTwoDigitValue(int arg1, bits32 arg2, bits32 xi_s3)
 {
   char xi_frame[36] __attribute__((aligned(4)));
@@ -1158,6 +1182,7 @@ XI_API void __stdcall MenuPanels_DrawTwoDigitValue(int arg1, bits32 arg2, bits32
 
 // FUNCTION: FFXIMAIN 0x1021FB80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws an eased percent bar with a label on each side. (naming round r6_unit_prefix, high confidence)
 XI_API void __stdcall MenuPanels_DrawBarRow(int arg1, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, uint8_t * arg6)
 {
   orig::YkCommon_DrawEasedPercentItem1A(arg1 + 0x10,arg2 + 7,arg5,arg6);
@@ -1224,6 +1249,7 @@ XI_API void __stdcall MenuPanels_DrawNameRows(bits32 arg1, bits32 arg2, int arg3
 
 // FUNCTION: FFXIMAIN 0x1021FCE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Collects the nearby acters for each of two filters and draws each group. (naming round r2_025_unit_1021D930, medium confidence)
 XI_API void __thiscall ActerBuff_DrawNearby(void * self_)
 {
   int i1;
@@ -1418,6 +1444,7 @@ XI_API void __thiscall MenuPanels_DrawStrongholdPanel(void * self_)
 
 // FUNCTION: FFXIMAIN 0x102201A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a text label with a bar at the given fraction. (naming round r6_unit_prefix, medium confidence)
 XI_API void __stdcall MenuPanels_DrawLabelBar(int arg1, bits32 arg2, void * arg3, float arg4, bits32 arg5)
 {
   orig::game_1011FB60(arg3,arg1,arg2,0x80808080,0,0);
@@ -1428,6 +1455,7 @@ XI_API void __stdcall MenuPanels_DrawLabelBar(int arg1, bits32 arg2, void * arg3
 
 // FUNCTION: FFXIMAIN 0x102201F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the game time as '%d:%02d' followed by a text label. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_DrawGameTime(void * self_, int arg2, int arg3)
 {
   void *p1;
@@ -1477,6 +1505,7 @@ XI_API void __thiscall MenuPanels_DrawGameTime(void * self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10220350
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the cached map-grid text of the target, refreshing it from Unit101D7020_FormatTargetMapGrid on a frame-scaled timer. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall MenuPanels_RefreshTargetGridText(void * self_)
 {
   char c1;
@@ -1529,6 +1558,7 @@ XI_API long double __cdecl Camera_GetWrappedYaw(void)
 
 // FUNCTION: FFXIMAIN 0x10220C80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills the menu's shape table by looking up each shape id. (naming round 034_unit_1021D930, medium confidence)
 XI_API void __cdecl ShapeMng_FillMenuShapes(void)
 {
   uint8_t *id;
@@ -1599,6 +1629,7 @@ XI_API void * __thiscall MenuPanels_InitPanelState(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10221030
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a text in one of the panel's lines, unless it is already there. (naming round r7_052_MenuPanels, medium confidence)
 XI_API bits32 __thiscall MenuPanels_SetEntryText(void * self_, uint8_t * arg2, int arg3)
 {
   char c1;
@@ -1880,6 +1911,7 @@ XI_API uint32_t __thiscall MenuPanels_IsDone(void * self_)
 
 // FUNCTION: FFXIMAIN 0x102217A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills the menu shapes and runs two more menu initialisers at scene start. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MenuPanels_InitMenuShapes(void)
 {
   orig::ShapeMng_FillMenuShapes();
@@ -2191,6 +2223,7 @@ code_1022213F:
 
 // FUNCTION: FFXIMAIN 0x10222960
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and constructs the UI subsystem objects. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MenuPanels_CreateSubsystems(void)
 {
   bits32 *p1;
@@ -2341,6 +2374,7 @@ XI_API int __cdecl MenuPanels_GetSlotInfo(bits32 arg1, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10222E20
 // NOT VERIFIED -- UNRESOLVED
+// SUMMARY: Finds the record whose text matches the given string and returns its id (-1 when none). (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl MenuPanels_FindRecordIdByText(char * arg1, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   uint16_t u1;
@@ -2573,6 +2607,7 @@ XI_API bits32 __cdecl MenuPanels_HasBitIdPlus200(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10223390
 // GATE: PASS -- 100 trials, 94 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 94
+// SUMMARY: Returns bit n of a byte array. (naming round r7_052_MenuPanels, medium confidence)
 XI_API bits32 __cdecl MenuPanels_TestBit(int arg1, uint32_t arg2)
 {
   uint32_t u1;
@@ -2677,6 +2712,7 @@ XI_API void __cdecl MenuPanels_SetTargetValuesWithCallback(int arg1)
 
 // FUNCTION: FFXIMAIN 0x102238E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object and initialises its index tables from the scene table value 0x38 with 0x400 entries. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall MenuPanels_ConstructFromScene(void * self_)
 {
   uint32_t u1;
@@ -2696,6 +2732,7 @@ XI_API void * __thiscall MenuPanels_ConstructFromScene(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10223930
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the static object at DAT_10667050, constructing it on the first call. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __cdecl MenuPanels_GetObjectOnce(void)
 {
   if ((g_10666EA8 & 1) == 0) {
@@ -2708,6 +2745,7 @@ XI_API uint8_t * __cdecl MenuPanels_GetObjectOnce(void)
 
 // FUNCTION: FFXIMAIN 0x102239A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object at 0x10667050: base init and clears the member at +0x10. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall MenuPanels_Ctor102239A0(void * self_)
 {
   orig::game_10257860(self_);
@@ -2993,6 +3031,7 @@ XI_API void * __thiscall MenuPanels_InitIndexMap128(void * self_)
 
 // FUNCTION: FFXIMAIN 0x102260C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a 128-entry short array with 0 to 127. (naming round r7_052_MenuPanels, medium confidence)
 XI_API void __cdecl MenuPanels_FillIdentity128(int arg1, int arg2)
 {
   int i1;
@@ -3009,6 +3048,7 @@ XI_API void __cdecl MenuPanels_FillIdentity128(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10226180
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the static object at 0x106670C8, constructing it on first use. (naming round r6_unit_prefix, high confidence)
 XI_API uint8_t * __cdecl MenuPanels_GetObject106670C8Once(void)
 {
   if ((g_10667140 & 1) == 0) {
@@ -3021,6 +3061,7 @@ XI_API uint8_t * __cdecl MenuPanels_GetObject106670C8Once(void)
 
 // FUNCTION: FFXIMAIN 0x102261F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object at 0x106670C8: base init and clears the member at +0x10. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall MenuPanels_Ctor102261F0(void * self_)
 {
   orig::game_10257860(self_);
@@ -3030,6 +3071,7 @@ XI_API void * __thiscall MenuPanels_Ctor102261F0(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10226210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the file whose id is scene table entry 0x61 and processes it with the table from Unit10253A20_GetDMsgTable (callee string "d_msg"). (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_LoadDMsgTable(void * self_)
 {
   uint8_t u1;
@@ -3271,6 +3313,7 @@ XI_API void * __thiscall MenuPanels_ConstructBuffersAt68(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10227F70
 // GATE: PASS -- 100 trials, 51 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 51
+// SUMMARY: Draws a movie at a position offset by one pixel, with a scale and tint that depend on the game timer. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MenuPanels_DrawMovie(int arg1, bits32 arg2, int arg3, bits32 arg4, int arg5)
 {
   int i1;
@@ -3313,6 +3356,7 @@ XI_API void __cdecl MenuPanels_DrawMovie(int arg1, bits32 arg2, int arg3, bits32
 
 // FUNCTION: FFXIMAIN 0x10228080
 // GATE: PASS -- 100 trials, 66 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 66
+// SUMMARY: Draws, when setting 0xC3 is on, the time left until an entry's stored time as a number, minutes ('%dm') or hours ('%dh'). (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl MenuPanels_DrawTimeLeftText(int arg1, bits32 arg2, int arg3, int arg4, int arg5)
 {
   int i1;
@@ -3653,6 +3697,7 @@ code_1022855B:
 
 // FUNCTION: FFXIMAIN 0x10229430
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the UI's global objects and builds their lookup table. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MenuPanels_InitGlobals(void)
 {
   bits32 *self_;
@@ -3752,6 +3797,7 @@ XI_API bits32 __cdecl MenuPanels_IsBitSetForId(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x1022B080
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the UI's subsystem objects and clears their tables. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MenuPanels_InitSubsystems(void)
 {
   bits32 *p1;
@@ -3826,6 +3872,7 @@ XI_API void __cdecl MenuPanels_ClearCounters(void)
 
 // FUNCTION: FFXIMAIN 0x1022B290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Counts the UI's timers down each frame and updates the timer length when it changes. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl MenuPanels_TickCounters(void)
 {
   uint32_t u1;
@@ -3875,6 +3922,7 @@ XI_API void __cdecl MenuPanels_SetTimerSeconds(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x1022B430
 // GATE: PASS -- 100 trials, 71 returned normally, 15 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 71
+// SUMMARY: Finds the table row whose text matches the given string and returns its id, -2 when unavailable, -1 when none. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl MenuPanels_FindTableIdByText(char * arg1, int arg2, bits32 arg3)
 {
   int i1;
@@ -4230,6 +4278,7 @@ XI_API void * __thiscall MenuPanels_CtorVt1033C50C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1022BDA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the UI singleton, initialising it on first use. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __cdecl MenuPanels_GetSingleton(void)
 {
   if ((g_10667A64 & 1) == 0) {
@@ -4318,6 +4367,7 @@ XI_API bits32 __thiscall MenuPanels_GetRowFirstCell(void * self_, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x1022BFB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object saved as mix.dat and registers it with the DAT manager. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall MenuPanels_MixDatCtor(void * self_)
 {
   orig::MenuPanels_ClearArrays(self_,(uint32_t *)((int)self_ + 0x80),0x400);
@@ -4657,6 +4707,7 @@ XI_API void __thiscall MenuPanels_Clear(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1022ED30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates the storage for a UI string list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_Alloc(void * self_, int arg2, int arg3)
 {
   int i1;
@@ -4676,6 +4727,7 @@ XI_API void __thiscall MenuPanels_Alloc(void * self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1022ED70
 // GATE: PASS -- 100 trials, 93 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 93
+// SUMMARY: Appends a string to a UI string list, returning 1 on success. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall MenuPanels_Append(void * self_, char * arg2)
 {
   char c1;
@@ -4944,6 +4996,7 @@ XI_API void * __thiscall MenuPanels_CtorVt1033C718(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10230410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets a UI object's counters and its five table entries. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_Reset(void * self_)
 {
   int i1;
@@ -4989,6 +5042,7 @@ XI_API void * __thiscall MenuPanels_PanelCtorVt1033C788(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10234610
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a draw rectangle record: position, size, grey colour, unit scales. (naming round r8_015_MenuPanels, medium confidence)
 XI_API bits32 __thiscall MenuPanels_InitDrawRect(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6)
 {
   *(uint32_t *)((int)self_ + 4) = arg3;
@@ -5007,6 +5061,7 @@ XI_API bits32 __thiscall MenuPanels_InitDrawRect(void * self_, bits32 arg2, bits
 
 // FUNCTION: FFXIMAIN 0x10234660
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a progress bar and its segments from the object's values. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall MenuPanels_DrawProgressBar(void * self_)
 {
   int i1;

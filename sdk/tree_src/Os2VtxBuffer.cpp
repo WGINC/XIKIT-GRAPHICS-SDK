@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1002D8F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Turns the resource's six word offsets into pointers and creates its CYyOs2VtxBuffer once. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall Os2VtxBuffer_FixOffsetsAndCreateVtxBuffer(void * self_)
 {
   int i1;

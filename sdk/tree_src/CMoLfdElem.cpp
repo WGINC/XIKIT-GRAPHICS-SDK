@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10053030
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a CMoLfdElem on top of its CMoElem base and sets its type field. (naming round 157_CMoLfdElem, medium confidence)
 uint64_t __thiscall CMoLfdElem::Constructor(void * self)
 {
   uint64_t u1;
@@ -17,6 +18,7 @@ uint64_t __thiscall CMoLfdElem::Constructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x10053050
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 12, the kind this element class answers to. (naming round r7_030_CMoLfdElem, medium confidence)
 BOOL CMoLfdElem::IsKind12(int arg1)
 {
   return arg1 == 12;

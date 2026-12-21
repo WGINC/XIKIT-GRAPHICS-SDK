@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10287FB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: sqmdDMBResolve: checks a loaded 'DMB' model image and fixes up its pointers in place. (naming round r3_033_sqmdDMB, high confidence)
 XI_API int __cdecl SqmdDMB_Resolve(char * arg1, bits32 arg2)
 {
   int i1;
@@ -281,7 +282,7 @@ XI_API int __cdecl SqmdDMB_Resolve(char * arg1, bits32 arg2)
     orig::SqmdDMB_ClearTables(u1);
     orig::SqmdDMB_ResetCounts(u1);
     i1 = orig::SqTimer_GetMicroseconds_v1();
-    p2 = orig::sqmdDMBBuildShapes_as_v0(u1,arg2);
+    p2 = orig::sqmdDMBBuildShapes(u1,arg2);
     i2 = orig::SqTimer_GetMicroseconds_v1();
     g_109A2750 = i2 - i1;
     i1 = orig::SqTimer_GetMicroseconds_v1();
@@ -309,6 +310,7 @@ XI_API int __cdecl SqmdDMB_TraceDelta(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10288680
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Rounds a memory offset up to 16 bytes, logging the padding when tracing. (naming round 225_sqmdDMB, medium confidence)
 XI_API uint32_t __cdecl SqmdDMB_AlignMem(uint32_t arg1)
 {
   int i1;
@@ -331,6 +333,7 @@ XI_API uint32_t __cdecl SqmdDMB_AlignMem(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x102886D0
 // GATE: PASS -- 100 trials, 46 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 46
+// SUMMARY: sqmdDMBResolveTextures: fixes up and registers each texture of a DMB model. (naming round r3_033_sqmdDMB, high confidence)
 XI_API uint32_t __cdecl SqmdDMB_ResolveTextures(int arg1, uint32_t arg2)
 {
   int *p1;
@@ -454,6 +457,7 @@ code_102888C7:
 
 // FUNCTION: FFXIMAIN 0x10288950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: sqmdDMBResolveShaders: fixes up each shader of a DMB model and links its textures. (naming round r3_033_sqmdDMB, high confidence)
 XI_API int * __cdecl SqmdDMB_ResolveShaders(int arg1, uint32_t arg2)
 {
   int i1;
@@ -547,6 +551,7 @@ XI_API int * __cdecl SqmdDMB_ResolveShaders(int arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10288B70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: sqmdDMBTextureLink: turns a texture index into the texture pointer, 0 for the unset marker or an invalid index. (naming round r3_033_sqmdDMB, high confidence)
 XI_API bits32 __cdecl SqmdDMB_TextureLink(int arg1, uint32_t arg2)
 {
   if (arg2 != 0xefbeddba) {
@@ -561,6 +566,7 @@ XI_API bits32 __cdecl SqmdDMB_TextureLink(int arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10288BB0
 // GATE: PASS -- 100 trials, 40 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 40
+// SUMMARY: Assigns memory slots to the matrices of a deform block. (naming round 225_sqmdDMB, medium confidence)
 XI_API bits32 __cdecl SqmdDMB_ResolveMatrices(int arg1, uint32_t arg2)
 {
   int i1;
@@ -592,6 +598,7 @@ XI_API bits32 __cdecl SqmdDMB_ResolveMatrices(int arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10288C20
 // GATE: PASS -- 100 trials, 12 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 12
+// SUMMARY: Copies a deform block's tag and file strings into its buffer. (naming round 225_sqmdDMB, medium confidence)
 XI_API char * __cdecl SqmdDMB_ResolveStrings(int arg1, uint32_t arg2)
 {
   char c1;

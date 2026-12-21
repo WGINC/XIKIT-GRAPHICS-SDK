@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1027AFB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inverts a quaternion (the identity for a zero one). (naming round r3_031_sqQuat, high confidence)
 XI_API bits32 __cdecl SqQuat_Invert(float * arg1)
 {
   long double f1;

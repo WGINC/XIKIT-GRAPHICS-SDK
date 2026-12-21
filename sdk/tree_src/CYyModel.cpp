@@ -12,6 +12,7 @@ char ** __cdecl CYyModel::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x1002B4B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: CYyModel constructor: constructs members, sets the CYyModel vtable and zeroes/initialises fields. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CYyModel::Constructor(void * self)
 {
   *(uint8_t ***)self = &CYyObject_vtbl_ambiguous0_as_v0;
@@ -44,6 +45,7 @@ int * CYyModel::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x1002B550
 // GATE: PASS -- 100 trials, 100 returned normally, 77 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: CYyModel destructor: sets vtable, deletes the owned object at +0x44 and destroys members in reverse order. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void __thiscall CYyModel::Destructor(void * self)
 {
   int *obj1;
@@ -64,6 +66,7 @@ void __thiscall CYyModel::Destructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x1002B5A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the address of the field at this+0x44. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int __thiscall CYyModel::GetField44Addr(void * self)
 {
   return (int)self + 0x44;
@@ -85,6 +88,7 @@ int __thiscall CYyModel::TailLink(void * self)
 
 // FUNCTION: FFXIMAIN 0x1002B630
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a model base to the end of a model's list. (naming round 269_unit_1002B5A0, medium confidence)
 void __thiscall CYyModel::AppendBase(void * self, bits32 arg2)
 {
   uint32_t *p1;
@@ -96,6 +100,7 @@ void __thiscall CYyModel::AppendBase(void * self, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1002B6A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and constructs a 200-byte model-base object and attaches it to this model. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __thiscall CYyModel::CreateModelBase(void * self)
 {
   void *p1;
@@ -113,6 +118,7 @@ bits32 __thiscall CYyModel::CreateModelBase(void * self)
 
 // FUNCTION: FFXIMAIN 0x1002C270
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls the part handler on every part of the model, passing the model and zero. (naming round 036_unit_1002C270, medium confidence)
 void __thiscall CYyModel::ApplyToParts(void * self, bits32 xi_s1)
 {
   void *obj1;

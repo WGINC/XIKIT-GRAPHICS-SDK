@@ -3,6 +3,7 @@
 
 // FUNCTION: FFXIMAIN 0x102A21F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a stencil shadow volume for a tri-strip shape: transforms light to object space, computes facing, extrudes strips/lists into the VB, then renders it in INCR and DECR passes. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl sqsnShadowVolumeDraw(int arg1, int arg2, int arg3)
 {
   int i1;

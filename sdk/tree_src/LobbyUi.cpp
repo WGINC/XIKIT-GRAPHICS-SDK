@@ -263,6 +263,7 @@ L2:
 
 // FUNCTION: FFXIMAIN 0x10239460
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets a small UI prompt or overlay state and sets its mode to a2 (intensity 128, ids -1, counters 0). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall Ui_KeyPrompt_Init(void * self_, bits32 arg2)
 {
   *(uint32_t *)((int)self_ + 0x24) = 0x80;
@@ -284,6 +285,7 @@ XI_API bits32 __cdecl LobbyUi_GetGlobalDword(void)
 
 // FUNCTION: FFXIMAIN 0x102394A0
 // GATE: PASS -- 100 trials, 48 returned normally, 36 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 48
+// SUMMARY: Draws an animated 'menu keytops3' key-prompt sprite near the bottom-right of the screen (5-frame cycle with fade-in), or in mode 0 draws a named resource texture with grey intensity. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char * __thiscall Ui_DrawKeyPrompt(Vt_1033C8F0 *self_)
 {
   char *result;
@@ -299,13 +301,13 @@ XI_API char * __thiscall Ui_DrawKeyPrompt(Vt_1033C8F0 *self_)
     struct __attribute__((packed)) { unsigned char pad_3[0x28]; long long i5; };   // at 0x28
   } frame;
 
-  result = (char *)self_->field_2C;
+  result = (char *)self_->mode;
   if ( result != nullptr )
   {
     if ( result != (char *)1 )
     {
-      u1 = self_->field_28 + 1;
-      self_->field_28 = u1;
+      u1 = self_->animFrame + 1;
+      self_->animFrame = u1;
       if ( u1 >= 4 )
       {
         frame.f2 = 1.0;
@@ -318,7 +320,7 @@ XI_API char * __thiscall Ui_DrawKeyPrompt(Vt_1033C8F0 *self_)
       i2 = 2 * u1;
       if ( (int)(2 * u1) > 8 )
         i2 = 8;
-      i3 = *(uint32_t *)(*(uint32_t *)orig::ShapeMng_FindShape(g_shapeMng, aMenuKeytops3) + 4 * ((self_->field_28 >> 2) % 5) + 660);
+      i3 = *(uint32_t *)(*(uint32_t *)orig::ShapeMng_FindShape(g_shapeMng, aMenuKeytops3) + 4 * ((self_->animFrame >> 2) % 5) + 660);
       *(float *)&frame.i5 = orig::MenuMng_GetOffsetX((float *)g_menuMng, 1) * 0.5;
       f1 = orig::MenuMng_GetOffsetY((float *)g_menuMng, 1) * 0.5;
       return (char *)orig::Shape_DrawScaled(
@@ -341,7 +343,7 @@ XI_API char * __thiscall Ui_DrawKeyPrompt(Vt_1033C8F0 *self_)
   }
   else
   {
-    result = (char *)self_->field_34;
+    result = (char *)self_->resHandle;
     if ( result != nullptr )
     {
       result = (char *)*orig::CMoResource_FindByTypeAndId(*(uint32_t **)result, &frame.i5, 49, 0);
@@ -360,7 +362,7 @@ XI_API char * __thiscall Ui_DrawKeyPrompt(Vt_1033C8F0 *self_)
             0,
             frame.i4,
             (*(int32_t *)&(frame.f2)),
-            self_->field_24 | ((self_->field_24 | ((self_->field_24 | (self_->field_24 << 8)) << 8)) << 8),
+            self_->fadeLevel | ((self_->fadeLevel | ((self_->fadeLevel | (self_->fadeLevel << 8)) << 8)) << 8),
             0,
             0,
             0);

@@ -337,6 +337,7 @@ char ** __cdecl CMoDistMorphElem::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10052E20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a distance-morph element with its type id. (naming round 155_CMoDistMorphElem, medium confidence)
 uint64_t __thiscall CMoDistMorphElem::Construct(void * self)
 {
   uint64_t u1;
@@ -349,6 +350,7 @@ uint64_t __thiscall CMoDistMorphElem::Construct(void * self)
 
 // FUNCTION: FFXIMAIN 0x10052E40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 6, the kind this element class answers to. (naming round r7_028_CMoDistMorphElem, medium confidence)
 BOOL CMoDistMorphElem::IsKind6(int arg1)
 {
   return arg1 == 6;

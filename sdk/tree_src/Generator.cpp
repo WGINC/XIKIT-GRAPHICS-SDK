@@ -97,6 +97,7 @@ XI_API bits32 __thiscall Generator_IsFlag400OrField22Zero(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10053A00
 // GATE: PASS -- 100 trials, 83 returned normally, 254 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 83
+// SUMMARY: Stops the generators of the mesh resources owned by an object and releases them. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall Generator_StopGenerators(void * self_, int arg2, int arg3, bits32 arg4, bits32 * arg5)
 {
   uint16_t u1;
@@ -247,6 +248,7 @@ code_10053B75:
 
 // FUNCTION: FFXIMAIN 0x10053C80
 // GATE: PASS -- 100 trials, 82 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 82
+// SUMMARY: Rebuilds the generator's attach matrix and blends the attached transform toward it by the weight. (naming round 042_unit_10053860, medium confidence)
 XI_API bits32 __thiscall YmGenerater_UpdateAttach(void * self_, int arg2, float * arg3)
 {
   uint32_t *p1;

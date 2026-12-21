@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100C3FF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the actor's position (two copies), and that of the object attached at +0x70. (naming round r7_054_ModelActorPosition, medium confidence)
 XI_API void __thiscall ModelActorPosition_SetPosition(void * self_, bits32 * arg2)
 {
   void *obj1;
@@ -25,6 +26,7 @@ XI_API void __thiscall ModelActorPosition_SetPosition(void * self_, bits32 * arg
 
 // FUNCTION: FFXIMAIN 0x100C4050
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the actor's three angles, wrapped into -pi..pi, and those of the object attached at +0x70. (naming round r7_054_ModelActorPosition, medium confidence)
 XI_API void __thiscall ModelActorPosition_SetAnglesWrapped(void * self_, bits32 * arg2)
 {
   float *p1;

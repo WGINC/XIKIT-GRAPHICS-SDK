@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102AA2D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a sqshTriStrip object. (naming round 249_sqshTriStrip, medium confidence)
 XI_API bits32 * __cdecl SqshTriStrip_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqshTriStrip_Create(void)
 
 // FUNCTION: FFXIMAIN 0x102AA2F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqshTriStrip object. (naming round 249_sqshTriStrip, medium confidence)
 XI_API void __cdecl SqshTriStrip_Init(bits32 * arg1)
 {
   *arg1 = 0xa0009;
@@ -47,6 +49,7 @@ XI_API bits32 __cdecl SqshTriStrip_GetGlobal(void)
 
 // FUNCTION: FFXIMAIN 0x102ABEC0
 // GATE: PASS -- 100 trials, 22 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 22
+// SUMMARY: Visits every triangle of a tristrip shape's index groups (lists and strips), calling a callback for each and counting them. (naming round r5_002_frame, medium confidence)
 XI_API bits32 __cdecl SqshTriStrip_ForEachTriangle(int arg1, uint8_t * arg2, bits32 arg3)
 {
   int i1;

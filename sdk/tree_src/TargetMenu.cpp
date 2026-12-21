@@ -70,6 +70,7 @@ XI_API void __attribute__((stdcall, regparm(3))) TargetMenu_FillEntriesFromTable
 
 // FUNCTION: FFXIMAIN 0x1012B4B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the action menu for the current target: its window, entries, input and help text. (naming round r7_068_TargetMenu, medium confidence)
 XI_API void __thiscall TargetMenu_UpdateActionMenu(void * self_, bits32 arg2)
 {
   short i1;
@@ -180,7 +181,7 @@ code_1012B644:
     frame.u6 = orig::game_1011A8F0(*(void **)((int)self_ + 8),str_menu_actionm1_1036F3F8 + i3 * 0x20);
     frame.u6 = ((uint32_t)(((uint32_t)(uint16_t)((short)((uint32_t)frame.u6 >> 0x10)) << 16) | (uint16_t)(*(uint16_t *)((int)*(void **)((int)self_ + 8) + 0x4c))));
     orig::NetCellFont_SelectEntryMoveCursor_v1(*(void **)((int)self_ + 8),frame.u6,0,frame.u6);
-    orig::UI_DockReset_as_v0(&g_menuMng_as_v0,0,*(int *)((int)self_ + 8));
+    orig::UI_DockReset(&g_menuMng_as_v0,0,*(int *)((int)self_ + 8));
     *(uint8_t *)((int)self_ + 0x52) = 1;
   }
   if ((char)arg2 != '\0') {
@@ -273,6 +274,7 @@ code_1012B75C:
 
 // FUNCTION: FFXIMAIN 0x1012BEF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_103333c8. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt103333C8(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -295,6 +297,7 @@ XI_API void __thiscall TargetMenu_ClearEntry1Flags(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1012C210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_10333410. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333410(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -309,6 +312,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333410(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1012C540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_10333458. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333458(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -327,6 +331,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333458(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1012C910
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_103334a0. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt103334A0(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -341,6 +346,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt103334A0(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1012D450
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_10333500. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333500(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -360,6 +366,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333500(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1012E180
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys the menu's draw entry through the menu manager. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_DestroyDraw(void * self_)
 {
   orig::TargetMenu_MenuInitAndFadeItem(&g_menuMng_as_v0,*(int *)((int)self_ + 8),1,*(int *)((int)self_ + 8));
@@ -368,6 +375,7 @@ XI_API void __thiscall TargetMenu_DestroyDraw(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1012E360
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object, sets its vtable to PTR_FUN_103335e8, and creates the global DAT_1057819c once. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt103335E8(void * self_)
 {
   int i1;
@@ -476,6 +484,7 @@ XI_API void __thiscall TargetMenu_ResolveEntries(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10130F90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the object's vtable to PTR_FUN_10333648. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_ConstructVt10333648(void * self_)
 {
   *(uint8_t ***)self_ = &g_10333648;
@@ -484,6 +493,7 @@ XI_API void __thiscall TargetMenu_ConstructVt10333648(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101312E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor fn_10130F90, then sets the vtable to PTR_FUN_10333660. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 * __thiscall TargetMenu_ConstructVt10333660(void * self_)
 {
   orig::TargetMenu_ConstructVt10333648(self_);
@@ -493,6 +503,7 @@ XI_API bits32 * __thiscall TargetMenu_ConstructVt10333660(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10131530
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_10333670. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333670(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -510,6 +521,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333670(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10131940
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor, builds the subobjects and arrays, sets the vtable to PTR_FUN_10333728, and initialises the global DAT_105781b0. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333728(void * self_)
 {
   uint32_t *p1;
@@ -577,6 +589,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333728(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10133310
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor, sets the vtable to PTR_FUN_103337e0, and initialises the globals DAT_105781b4 and DAT_105781c4. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt103337E0(void * self_)
 {
   uint64_t u1;
@@ -622,6 +635,7 @@ code_10133A7B:
 
 // FUNCTION: FFXIMAIN 0x10135850
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor, sets the vtable to PTR_FUN_10333898, and clears three fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333898(void * self_)
 {
   orig::TargetMenu_ConstructVt10333670(self_);
@@ -634,6 +648,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333898(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10136380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object, stores its argument at +0x64, and sets the vtable to PTR_FUN_10333908. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333908(void * self_, bits32 arg2)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -794,6 +809,7 @@ XI_API void __attribute__((stdcall, regparm(3))) TargetMenu_LayoutMessage(uint32
 
 // FUNCTION: FFXIMAIN 0x10136870
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a menu's position, with negative coordinates measured from the screen's bottom-right edge. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TargetMenu_SetPosition(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   *(uint8_t *)((int)self_ + 0x48) = (uint8_t)arg2;
@@ -832,6 +848,7 @@ XI_API void * __thiscall TargetMenu_ClearBlock(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10136950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the FEMultiLineText base constructor, then sets the vtable to PTR_FUN_10333950. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333950(void * self_, bits32 arg2)
 {
   orig::TargetMenu_ConstructVt103339F0(self_,arg2);
@@ -841,6 +858,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333950(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x101369B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the menu named rem4line. (naming round r7_068_TargetMenu, high confidence)
 XI_API void __cdecl TargetMenu_CloseRem4lineMenu(void)
 {
   orig::Menu_CloseEntry(&g_menuMng_as_v0,str_menu_rem4line_1036F8EC);
@@ -849,6 +867,7 @@ XI_API void __cdecl TargetMenu_CloseRem4lineMenu(void)
 
 // FUNCTION: FFXIMAIN 0x101369C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the FEMultiLineText base constructor, then sets the vtable to PTR_FUN_103339a0. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt103339A0(void * self_, bits32 arg2)
 {
   orig::TargetMenu_ConstructVt103339F0(self_,arg2);
@@ -858,6 +877,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt103339A0(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10136A20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the menu named rem4li2. (naming round r7_068_TargetMenu, high confidence)
 XI_API void __cdecl TargetMenu_CloseRem4li2Menu(void)
 {
   orig::Menu_CloseEntry(&g_menuMng_as_v0,str_menu_rem4li2_1036F900);
@@ -866,6 +886,7 @@ XI_API void __cdecl TargetMenu_CloseRem4li2Menu(void)
 
 // FUNCTION: FFXIMAIN 0x10136A30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor fn_10136380, sets the vtable to PTR_FUN_103339f0, and clears +0x68. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt103339F0(void * self_, bits32 arg2)
 {
   orig::TargetMenu_ConstructVt10333908(self_,arg2);
@@ -876,6 +897,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt103339F0(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10136E20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor fn_10136F60, then sets the vtable to PTR_FUN_10333a40. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333A40(void * self_, bits32 arg2)
 {
   orig::TargetMenu_ConstructVt10333AE0(self_,arg2);
@@ -885,6 +907,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333A40(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10136EC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor fn_10136F60, then sets the vtable to PTR_FUN_10333a90. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333A90(void * self_, bits32 arg2)
 {
   orig::TargetMenu_ConstructVt10333AE0(self_,arg2);
@@ -894,6 +917,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333A90(void * self_, bits32 arg
 
 // FUNCTION: FFXIMAIN 0x10136F60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the base constructor fn_10136380, sets the vtable to PTR_FUN_10333ae0, and clears its list fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333AE0(void * self_, bits32 arg2)
 {
   orig::TargetMenu_ConstructVt10333908(self_,arg2);
@@ -970,6 +994,7 @@ XI_API bits32 __thiscall TargetMenu_HasFreeEntryNotKind12(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10137630
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_10333b68. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333B68(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -988,6 +1013,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333B68(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10138960
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object, sets its vtable to PTR_FUN_10333bb0, and clears its data ranges through fn_10138EC0. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333BB0(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -1031,6 +1057,7 @@ XI_API uint8_t __cdecl TargetMenu_IsAlwaysTrue(void)
 
 // FUNCTION: FFXIMAIN 0x10139840
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object, sets its vtable to PTR_FUN_10333cb0, and creates the global DAT_105781f4 once. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333CB0(void * self_)
 {
   uint64_t u1;
@@ -1054,6 +1081,7 @@ XI_API void * __thiscall TargetMenu_ConstructVt10333CB0(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10139EE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object's fields and sets its vtable to PTR_FUN_10333d10. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333D10(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -1097,6 +1125,7 @@ XI_API void __thiscall TargetMenu_TickHelp(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1013A030
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Advances the help counter by the frame scale and reports when it passes its limit. (naming round 022_unit_1012AC80, medium confidence)
 XI_API int __thiscall TkHelp_AdvanceTimer(void * self_)
 {
   uint32_t xi_entry_eax = 0;
@@ -1177,6 +1206,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) TargetMenu_ResetHelpAndTitle(
 
 // FUNCTION: FFXIMAIN 0x1013A1E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the object, constructs the subobject at +0x20, and sets the vtable to PTR_FUN_10333d18. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_ConstructVt10333D18(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -1199,6 +1229,7 @@ XI_API void __thiscall TargetMenu_ForwardToPanel(void * self_, uint8_t * xi_s1, 
 
 // FUNCTION: FFXIMAIN 0x1013A330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Updates the member at +0x20 and ticks the help object at DAT_105781FC. (naming round r6_unit_prefix, high confidence)
 XI_API void __thiscall TargetMenu_TickMember20AndHelp(void * self_, bits32 xi_s1)
 {
   orig::game_102213E0((void *)((int)self_ + 0x20));
@@ -1473,12 +1504,12 @@ XI_API bits32 __thiscall TargetMenu_SetRowCount(void * self_, int arg2)
     orig::game_1011A8F0(*(void **)((int)self_ + 8),i1 + (i2 + -3) * 0x20);
     i1 = *(int *)((int)self_ + 8);
     if ((*(uint32_t *)(i1 + 0x34) & 0x1000) != 0) {
-      u1 = orig::UI_DockReset_as_v0(&g_menuMng_as_v0,0,i1);
+      u1 = orig::UI_DockReset(&g_menuMng_as_v0,0,i1);
       *(int *)((int)self_ + 0x36c) = i2;
       return u1;
     }
     if ((*(uint32_t *)(i1 + 0x34) & 0x10000000) != 0) {
-      u1 = orig::UI_DockReset_as_v0(&g_menuMng_as_v0,3,i1);
+      u1 = orig::UI_DockReset(&g_menuMng_as_v0,3,i1);
       *(int *)((int)self_ + 0x36c) = i2;
       return u1;
     }
@@ -1520,7 +1551,7 @@ XI_API bits32 __thiscall TargetMenu_DockWindowLeft(void * self_)
   i1 = *(int *)((int)self_ + 8);
   if ((i1 != 0) && (*(char *)((int)self_ + 0x27) == '\0')) {
     *(uint32_t *)(i1 + 0x34) = *(uint32_t *)(i1 + 0x34) | 0x1000;
-    i1 = orig::UI_DockReset_as_v0(&g_menuMng_as_v0,0,*(int *)((int)self_ + 8));
+    i1 = orig::UI_DockReset(&g_menuMng_as_v0,0,*(int *)((int)self_ + 8));
   }
   return i1;
 }
@@ -1831,6 +1862,7 @@ XI_API void * __thiscall TargetMenu_CtorVt103340D0(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10141AD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys the draw menu for this object. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_DestroyDrawMenu(void * self_)
 {
   orig::TargetMenu_MenuInitAndFadeItem(&g_menuMng_as_v0,*(int *)((int)self_ + 8),1,*(int *)((int)self_ + 8));
@@ -2944,7 +2976,7 @@ XI_API void __thiscall TargetMenu_DockAndInit(void * self_)
     p1 = (int *)orig::YkCommon_GetIndexed(1);
     *(uint32_t *)((int)self_ + 0x5c) = *(uint32_t *)(*p1 + 0x350);
   }
-  orig::UI_DockReset_as_v0(&g_menuMng_as_v0,2,*(int *)((int)self_ + 8));
+  orig::UI_DockReset(&g_menuMng_as_v0,2,*(int *)((int)self_ + 8));
   *(uint8_t *)((int)self_ + 0xbb) = 0;
   orig::NetCellFont_GetRect_v2(*(void **)((int)self_ + 8),(uint32_t *)((int)self_ + 0x4c));
   orig::NetCellFont_GetRect_v2(*(void **)((int)self_ + 8),(uint32_t *)((int)self_ + 0x54));
@@ -3172,6 +3204,7 @@ XI_API void __cdecl TargetMenu_Clear32(void)
 
 // FUNCTION: FFXIMAIN 0x10152FA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases all 32 slots and reports whether every release succeeded. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl TargetMenu_ReleaseAll32(void)
 {
   uint32_t u1;
@@ -3192,6 +3225,7 @@ XI_API bits32 __cdecl TargetMenu_ReleaseAll32(void)
 
 // FUNCTION: FFXIMAIN 0x10152FC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the object in one slot and clears the slot. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl TargetMenu_ReleaseOne(int arg1)
 {
   uint32_t u1;
@@ -3298,6 +3332,7 @@ XI_API void __cdecl TargetMenu_FormatMessage5(bits32 arg1, bits32 arg2, bits32 a
 
 // FUNCTION: FFXIMAIN 0x101531B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Decodes a two-byte value stored in 7-bit groups. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl TargetMenu_Read2Byte7Bit(uint8_t * arg1)
 {
   return (arg1[1] & 0x7f) * 0x80 + (*arg1 & 0x7f);
@@ -3374,6 +3409,7 @@ XI_API bits32 __cdecl TargetMenu_Call101532B0OnWordBE(uint8_t * xi_s1)
 
 // FUNCTION: FFXIMAIN 0x10153310
 // GATE: PASS -- 100 trials, 56 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 56
+// SUMMARY: Expands a game message's control codes (nested messages, choices, numbers, string and name arguments) into a buffer; returns the length or -1. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl TargetMenu_ExpandMessageCodes(int arg1, int arg2, bits32 arg3, bits32 arg4, int arg5, bits32 arg6)
 {
   char c1;
@@ -3473,7 +3509,7 @@ XI_API int __cdecl TargetMenu_ExpandMessageCodes(int arg1, int arg2, bits32 arg3
             i2 = i2 + -1;
           } while (i2 != 0);
         }
-        frame.i6 = orig::TargetMenu_ExpandMessageCodes_as_v0(frame.i5 + arg1,arg2 - frame.i5,0,frame.u15,0,(int)frame.u22)
+        frame.i6 = orig::TargetMenu_ExpandMessageCodes_v1(frame.i5 + arg1,arg2 - frame.i5,0,frame.u15,0,(int)frame.u22)
         ;
         goto L2;
       case -0x7e:
@@ -3711,6 +3747,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10153A40
 // GATE: PASS -- 100 trials, 59 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 59
+// SUMMARY: Formats message (param_3, param_4) with an argument array of param_5 values. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl TargetMenu_FormatMessageWithArgs(int arg1, int arg2, int arg3, int arg4, int arg5, bits32 * arg6)
 {
   bits32 *p1;
@@ -4050,6 +4087,7 @@ XI_API uint32_t __stdcall TargetMenu_LoadMessageSetByState(void * arg1, uint16_t
 
 // FUNCTION: FFXIMAIN 0x101544F0
 // GATE: PASS -- 100 trials, 73 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 73
+// SUMMARY: Returns the index of a short value in the array, or -1. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TargetMenu_IndexOf(void * self_, bits32 arg2)
 {
   int i1;
@@ -4480,6 +4518,7 @@ XI_API void __thiscall Entry_SetFields4(void * self_, bits32 arg2, bits32 arg3, 
 
 // FUNCTION: FFXIMAIN 0x10155100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destructor body of the object with vtable 0x1033515C. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TargetMenu_DtorVt1033515C(void * self_)
 {
   uint32_t u1;
@@ -4514,6 +4553,7 @@ XI_API void * __thiscall TargetMenu_CtorVt1033515C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101551C0
 // GATE: PASS -- 100 trials, 100 returned normally, 173 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores three strings in one buffer and records their positions. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_Assign(void * self_, int arg2, char * arg3, char * arg4, char * arg5, bits32 arg6)
 {
   int *obj1;
@@ -4620,6 +4660,7 @@ XI_API int __thiscall TargetMenu_GetMember14(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10155360
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees the string buffer held by the object. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TargetMenu_FreeBuffer(void * self_)
 {
   uint64_t u1;
@@ -4641,6 +4682,7 @@ XI_API void * __thiscall TargetMenu_CtorVt10335168(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10155400
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies an item's three strings into one block it owns and sets the item's fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_SetItemWithStrings(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, char * arg5, char * arg6, bits32 arg7, bits32 arg8, bits32 arg9, char * arg10)
 {
   char c1;
@@ -4752,6 +4794,7 @@ XI_API void * __thiscall TargetMenu_CtorVt10335174(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101555B0
 // GATE: PASS -- 100 trials, 99 returned normally, 99 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Copies a string into a block it owns and hands it to its member. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_SetString(void * self_, char * arg2)
 {
   char c1;
@@ -4796,6 +4839,7 @@ XI_API int __thiscall TargetMenu_GetField8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10155BD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Packs two strings and four values into a record of the given size, reporting whether it fits. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl TargetMenu_Pack(bits32 * arg1, uint32_t arg2, bits32 arg3, bits32 arg4, char * arg5, bits32 arg6, bits32 arg7, char * arg8)
 {
   bits32 *p1;
@@ -5445,6 +5489,7 @@ XI_API void * __thiscall TargetMenu_ConstructFields(void * self_, bits32 arg2, b
 
 // FUNCTION: FFXIMAIN 0x101569F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a menu item's type and its position and text fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_SetFields(void * self_, bits32 arg2, bits32 arg3, bits32 arg4, bits32 arg5, bits32 arg6, bits32 arg7, bits32 arg8, char * arg9)
 {
   if ((arg9 == (char *)0x0) || (*arg9 == '\0')) {
@@ -5711,6 +5756,7 @@ XI_API bits32 __cdecl TargetMenu_IsTargetUnusable(void)
 
 // FUNCTION: FFXIMAIN 0x10157720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a screen position as values normalised to -1 to 1 about the screen centre. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_SetNormalizedPos(void * self_, int arg2, int arg3)
 {
   int i1;
@@ -5821,6 +5867,7 @@ XI_API bits32 __thiscall Target_GetFlag83(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101578F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the target record and its two sub-records to their initial state. (naming round 009_unit_1012AC80, medium confidence)
 XI_API void __thiscall Target_Reset(void * self_)
 {
   *(uint16_t *)((int)self_ + 0x68) = 0;
@@ -5874,6 +5921,7 @@ XI_API void __thiscall TargetMenu_ClearFields84And88(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101579C0
 // GATE: PASS -- 100 trials, 100 returned normally, 8 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Per-frame update of the target selection, by scene state. (naming round 009_unit_1012AC80, medium confidence)
 XI_API void __thiscall Target_Update(void * self_)
 {
   uint8_t u1;
@@ -5949,6 +5997,7 @@ XI_API void __thiscall Target_Update(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10157B40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Makes an actor the current target, moving the selection flag from the previous target. (naming round 009_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_Select(void * self_, int arg2, bits32 arg3, bits32 arg4)
 {
   char c1;
@@ -6014,6 +6063,7 @@ code_10157BA3:
 
 // FUNCTION: FFXIMAIN 0x10157C60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Selects the actor at an index in the actor table as the target. (naming round 009_unit_1012AC80, medium confidence)
 XI_API char __thiscall Target_SelectByIndex(void * self_, int arg2, bits32 arg3, bits32 arg4, bits32 arg5)
 {
   uint32_t u1;
@@ -6414,6 +6464,7 @@ XI_API void __thiscall Target_InvokeFieldCallback(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101583F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets bits at +0x138 of the actor from the target's flags 0x82/0x83 and setting 0xC0. (naming round r3_002_unit_1012AC80, medium confidence)
 XI_API void __thiscall Target_UpdateActorFlags138(void * self_)
 {
   uint32_t u1;
@@ -6441,6 +6492,7 @@ XI_API void __thiscall Target_UpdateActorFlags138(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10158470
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether there is a current target actor. (naming round 009_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_HasActor(void * self_)
 {
   int *p1;
@@ -6483,6 +6535,7 @@ code_101584FB:
 
 // FUNCTION: FFXIMAIN 0x10158510
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sends the attackoff command for the current target when its owner flags require it. (naming round 009_unit_1012AC80, medium confidence)
 XI_API void __thiscall Target_SendAttackOff(void * self_)
 {
   int i1;
@@ -6499,6 +6552,7 @@ XI_API void __thiscall Target_SendAttackOff(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10158550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the current target actor, if it is valid. (naming round 009_unit_1012AC80, medium confidence)
 XI_API int * __thiscall Target_GetActor(void * self_)
 {
   int *xi_eax;
@@ -6519,6 +6573,7 @@ XI_API int * __thiscall Target_GetActor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10158590
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the current target and its selection flag. (naming round 009_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_Clear(void * self_)
 {
   int i1;
@@ -6623,6 +6678,7 @@ XI_API bits32 __thiscall Target_RunActiveCommand(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101587B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the result code of the first entry of a command table whose test (Unit100D7420_TestCommand36CF60) is active. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __cdecl TargetMenu_FindActiveCommand(bits32 * arg1)
 {
   int i1;
@@ -6694,6 +6750,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) Target_TrySubSelect(bits32 xi
 
 // FUNCTION: FFXIMAIN 0x10158B40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the target action param_1, or the sub-select check when there is none. (naming round r3_002_unit_1012AC80, high confidence)
 XI_API bits32 __thiscall Target_ActOrTrySubSelect(void * self_, int arg2)
 {
   uint32_t u1;
@@ -6762,6 +6819,7 @@ XI_API int __thiscall Target_CycleEntryTarget(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10158C40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Steps the target to the next lower or higher candidate in view. (naming round r3_002_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_CycleInView(void * self_, bits32 arg2)
 {
   uint32_t u1;
@@ -6798,6 +6856,7 @@ XI_API bits32 __thiscall Target_CycleInView(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10158CA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Steps the target to the next lower or higher candidate in view, or picks the first one when there is no current target. (naming round r3_002_unit_1012AC80, medium confidence)
 XI_API int * __thiscall Target_CycleInViewOrFirst(void * self_, bits32 arg2)
 {
   uint32_t u1;
@@ -6844,6 +6903,7 @@ code_10158D56:
 
 // FUNCTION: FFXIMAIN 0x10158D90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Picks the actor nearest to the stored point at +0x8C. (naming round r3_002_unit_1012AC80, high confidence)
 XI_API bits32 __thiscall Target_PickNearestToPoint(void * self_)
 {
   int *p1;
@@ -6966,6 +7026,7 @@ XI_API bits32 __thiscall Target_ApplyAction(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10158FF0
 // GATE: PASS -- 100 trials, 23 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 23
+// SUMMARY: Clears the target, its display and its callback. (naming round 009_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_ClearAll(void * self_)
 {
   uint32_t u1;
@@ -7019,6 +7080,7 @@ XI_API bits32 __thiscall Target_ClearAndSetFlag53(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101590C0
 // GATE: PASS -- 100 trials, 100 returned normally, 7 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets or clears the target name shown on the target window. (naming round 009_unit_1012AC80, medium confidence)
 XI_API void __thiscall Target_SetDisplayName(void * self_, int * arg2)
 {
   int i1;
@@ -7138,6 +7200,7 @@ XI_API int __thiscall TargetMenu_GetField84Ptr(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10159380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the active Yk table entry whose id is the value at this+0x88, or 0 when there is none. (naming round r2_003_unit_1012AC80, medium confidence)
 XI_API uint8_t * __thiscall Yk_GetActiveEntryById(void * self_)
 {
   int i1;
@@ -7156,6 +7219,7 @@ XI_API uint8_t * __thiscall Yk_GetActiveEntryById(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10159400
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a2 into global table dword_10578770[a1] for a1<5 and returns success. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl Actor_SetSlotTableEntry(uint32_t arg1, bits32 arg2)
 {
   uint32_t u1;
@@ -7235,6 +7299,7 @@ XI_API void __thiscall Target_SetHandlerC8(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101594F0
 // GATE: PASS -- 100 trials, 25 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 25
+// SUMMARY: Releases the current selection through its callback and clears its state. (naming round 009_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_ReleaseSelection(void * self_)
 {
   uint32_t u1;
@@ -7316,6 +7381,7 @@ XI_API bits32 __thiscall Target_CanTarget(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10159660
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the target record from an actor and returns whether it took it. (naming round 009_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_SetActor(void * self_, void * arg2)
 {
   int i1;
@@ -7351,6 +7417,7 @@ XI_API bits32 __thiscall Target_SetActor(void * self_, void * arg2)
 
 // FUNCTION: FFXIMAIN 0x10159740
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets a target sub-record to its initial values. (naming round 009_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_ResetRecord(void * self_)
 {
   *(uint8_t *)((int)self_ + 7) = 4;
@@ -7371,6 +7438,7 @@ XI_API bits32 __thiscall Target_ResetRecord(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10159780
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resolves the entry, refreshes the cached actor and its field from it, or resets the target record. (naming round r2_012_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_RefreshActor(void * self_)
 {
   int *p1;
@@ -7438,6 +7506,7 @@ XI_API void __thiscall Entry_SetNameAndKey(void * self_, char * arg2, int * arg3
 
 // FUNCTION: FFXIMAIN 0x10159880
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Target_GetPosShorts of the main or (when param_3) the sub target record. (naming round r3_002_unit_1012AC80, high confidence)
 XI_API bits32 __thiscall Target_GetPosShortsMainOrSub(void * self_, uint16_t * arg2, uint16_t * arg3, bits32 arg4)
 {
   uint32_t u1;
@@ -7461,6 +7530,7 @@ XI_API bits32 __thiscall Target_GetCachedIfValid(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101598B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the actor pointer stored at this+8. (naming round r2_012_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Target_GetActorPtr(void * self_)
 {
   return *(uint32_t *)((int)self_ + 8);
@@ -7468,6 +7538,7 @@ XI_API bits32 __thiscall Target_GetActorPtr(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101598C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the target actor is within a radius of the entry. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TargetMenu_IsWithinRadius(void * self_, float arg2)
 {
   int i1;
@@ -7593,6 +7664,7 @@ XI_API bits32 __thiscall TargetMenu_ApplyOffset(void * self_, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x10159B10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Rotates a point by the camera's yaw. (naming round 023_unit_1012AC80, medium confidence)
 XI_API void __stdcall Camera_RotateVecYaw(float * arg1)
 {
   float f1;
@@ -7629,6 +7701,7 @@ XI_API void __stdcall Camera_RotateVecYaw(float * arg1)
 
 // FUNCTION: FFXIMAIN 0x10159C80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the target's position to the output when it has one. (naming round r7_069_TargetMenu, medium confidence)
 XI_API bits32 __thiscall TargetMenu_GetPositionIfValid(void * self_, bits32 * arg2)
 {
   uint32_t u1;
@@ -7650,6 +7723,7 @@ XI_API bits32 __thiscall TargetMenu_GetPositionIfValid(void * self_, bits32 * ar
 
 // FUNCTION: FFXIMAIN 0x10159CC0
 // GATE: PASS -- 100 trials, 100 returned normally, 147 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the target position relative to the cached target actor's position. (naming round r7_069_TargetMenu, medium confidence)
 XI_API bits32 __thiscall TargetMenu_GetOffsetFromCachedActor(void * self_, float * arg2)
 {
   int *obj1;
@@ -7758,6 +7832,7 @@ XI_API uint32_t __attribute__((cdecl, regparm(1))) Entry_IsActorFieldMatch(bits3
 
 // FUNCTION: FFXIMAIN 0x10159EB0
 // GATE: PASS -- 100 trials, 62 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 62
+// SUMMARY: Finds the range entry of the table at DAT_1062180C that contains an id. (naming round r6_unit_prefix, high confidence)
 XI_API int __cdecl TargetMenu_FindRange(uint32_t arg1)
 {
   uint32_t *p1;
@@ -7978,6 +8053,7 @@ XI_API void __thiscall TargetMenu_RotateBufferOnce(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1015B410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Wraps the menu's one or two texts into at most 20 lines each, recording each line's length. (naming round r7_069_TargetMenu, medium confidence)
 XI_API void __thiscall TargetMenu_WrapTextLines(void * self_)
 {
   uint32_t *p1;
@@ -8070,6 +8146,7 @@ XI_API void __thiscall TargetMenu_WrapTextLines(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1015B720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the object and fills the global table at DAT_1062180C with scene table values. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall TargetMenu_FillSceneTable(void * self_)
 {
   uint32_t u1;
@@ -8118,6 +8195,7 @@ XI_API void * __thiscall TargetMenu_FillSceneTable(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1015B970
 // GATE: PASS -- 100 trials, 48 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 48
+// SUMMARY: Looks up an id in the cache list, optionally moving the hit to the front. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall TargetMenu_FindCachedEntry(void * self_, int arg2, bits32 arg3)
 {
   int *p1;
@@ -8148,6 +8226,7 @@ XI_API int __thiscall TargetMenu_FindCachedEntry(void * self_, int arg2, bits32 
 
 // FUNCTION: FFXIMAIN 0x1015B9E0
 // GATE: PASS -- 100 trials, 100 returned normally, 2 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the cached record for an id, loading it into the 100-entry cache when missing. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __thiscall TargetMenu_GetCachedOrLoad(void * self_, uint32_t arg2)
 {
   void *obj1;
@@ -8199,6 +8278,7 @@ XI_API uint32_t __thiscall TargetMenu_GetCachedOrLoad(void * self_, uint32_t arg
 
 // FUNCTION: FFXIMAIN 0x1015BAF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the address of the first slot whose first dword is zero, searching from the current index and wrapping, or 0. (naming round r6_unit_prefix, medium confidence)
 XI_API uint8_t * __cdecl TargetMenu_FindEmptySlot(void)
 {
   int i1;
@@ -8268,6 +8348,7 @@ XI_API bits32 __stdcall TargetMenu_LookupObjectPtr(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1015D7F0
 // GATE: PASS -- 100 trials, 58 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 58
+// SUMMARY: Rotates each byte of a 0x1400-byte buffer left by three bits. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl TargetMenu_RotateBits3(int arg1)
 {
   int i1;
@@ -8293,6 +8374,7 @@ XI_API uint8_t __cdecl MenuMng_ReinitState(void)
 
 // FUNCTION: FFXIMAIN 0x1015D900
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initializes the UI manager: virtual size 640x480 (+128/+130), offsets and flags cleared, pointers to the chat/log globals stored at +140..+156, then calls sub_1015D9A0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __thiscall MenuMng_Init(void * self_)
 {
   *(uint16_t *)((int)self_ + 0x80) = 0x280;
@@ -8373,6 +8455,7 @@ XI_API void __stdcall Menu_SetFlag76(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1015DBB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards the item at +8 of param_1 to sub_1015DB80. (naming round r6_unit_prefix, high confidence)
 XI_API void __thiscall TargetMenu_MenuForwardItem8(void * self_, int arg2, bits32 arg3)
 {
   if (*(int *)(arg2 + 8) != 0) {
@@ -8384,6 +8467,7 @@ XI_API void __thiscall TargetMenu_MenuForwardItem8(void * self_, int arg2, bits3
 
 // FUNCTION: FFXIMAIN 0x1015DBD0
 // GATE: PASS -- 100 trials, 43 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 43
+// SUMMARY: Removes every list node whose value equals the given value. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall NetCellFont_RemoveMatching(void * self_, int arg2)
 {
   int *p1;
@@ -8407,6 +8491,7 @@ XI_API void __thiscall NetCellFont_RemoveMatching(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1015DC10
 // GATE: PASS -- 100 trials, 48 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 48
+// SUMMARY: Finds a menu item by its 16-byte name. (naming round 023_unit_1012AC80, medium confidence)
 XI_API int __thiscall Menu_FindItemByName(void * self_, char * arg2)
 {
   int i1;
@@ -8466,6 +8551,7 @@ XI_API bits32 __stdcall Menu_LookupWindowByName(char * arg1, uint8_t * arg2)
 
 // FUNCTION: FFXIMAIN 0x1015DCE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the object at DAT_105781CC has its flag at +0x48 set or is in state B4==1. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall TargetMenu_MenuTest48OrStateB4(void * self_)
 {
   uint32_t u1;
@@ -8590,6 +8676,7 @@ XI_API bits32 __thiscall Menu_HandleCursorSelect(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1015DEE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Menu_HasFocusedItem. (naming round r6_unit_prefix, high confidence)
 XI_API int __thiscall TargetMenu_MenuHasFocusedItemFwd(void * self_)
 {
   return orig::Menu_HasFocusedItem(self_);
@@ -8629,6 +8716,7 @@ XI_API void __thiscall Menu_DispatchEvent7(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1015DF60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the cursor's position to the output. (naming round r7_069_TargetMenu, medium confidence)
 XI_API void __stdcall TargetMenu_GetCursorPos(bits32 * arg1)
 {
   int i1;
@@ -8674,6 +8762,7 @@ XI_API int __thiscall Menu_FindItemByNameAt1C(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1015E0F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests, from the menu name table's flags, whether the named menu passes for the current scene state. (naming round r5_001_frame, medium confidence)
 XI_API bits32 __thiscall MenuMng_TestNameForSceneState(void * self_, char * arg2)
 {
   uint8_t *p1;
@@ -8782,6 +8871,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x1015E350
 // GATE: PASS -- 100 trials, 99 returned normally, 33 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Resolves a menu/window name. If an entry exists it re-initializes and reactivates it; otherwise it allocates a new 0xD4-byte entry, names it, sets type 14 and registers it. Returns the entry. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall MenuMng_OpenByName(void * self_, char * arg2, bits32 arg3, bits32 arg4)
 {
   int *p1;
@@ -9034,6 +9124,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) TargetMenu_MenuInitAndFadeIte
 
 // FUNCTION: FFXIMAIN 0x1015E7E0
 // GATE: PASS -- 100 trials, 53 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 53
+// SUMMARY: Returns the first menu item in the list that is not hidden or disabled. (naming round 005_unit_1012AC80, medium confidence)
 XI_API int __thiscall Menu_FindFirstActiveItem(void * self_)
 {
   int i1;
@@ -9115,6 +9206,7 @@ XI_API void __attribute__((stdcall, regparm(3))) Menu_RemoveAndFreeItem(bits32 x
 
 // FUNCTION: FFXIMAIN 0x1015E910
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Looks up a menu entry and destroys its drawn menu if one is open. (naming round 005_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Menu_CloseEntry(void * self_, char * arg2)
 {
   int xi_eax;
@@ -9137,6 +9229,7 @@ XI_API bits32 __thiscall Menu_CloseEntry(void * self_, char * arg2)
 
 // FUNCTION: FFXIMAIN 0x1015E950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds a menu window definition by name and fills the caller's record from it. (naming round 005_unit_1012AC80, medium confidence)
 XI_API void __stdcall Menu_FindWindowDefByName(int arg1, uint8_t * arg2)
 {
   uint8_t *p1;
@@ -9207,6 +9300,7 @@ code_1015E994:
 
 // FUNCTION: FFXIMAIN 0x1015EB60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the menu named menu_query. (naming round 005_unit_1012AC80, medium confidence)
 XI_API void __thiscall Menu_CloseQuery(void * self_, bits32 xi_s1)
 {
   orig::Menu_CloseEntry(self_,str_menu_query_103762B0);
@@ -9215,6 +9309,7 @@ XI_API void __thiscall Menu_CloseQuery(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x1015EC20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Raises (or with param_2 forces) the 16-bit value at +0x6C. (naming round r6_unit_prefix, high confidence)
 XI_API int __thiscall TargetMenu_SetMinId6C(void * self_, bits32 arg2, bits32 arg3)
 {
   uint32_t u1;
@@ -9231,6 +9326,7 @@ XI_API int __thiscall TargetMenu_SetMinId6C(void * self_, bits32 arg2, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x1015EC50
 // GATE: PASS -- 100 trials, 98 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Returns whether a menu item with the given name exists. (naming round 005_unit_1012AC80, medium confidence)
 XI_API bits32 __stdcall Menu_FindByName(char * arg1)
 {
   int i1;
@@ -9255,6 +9351,7 @@ XI_API bits32 __stdcall Menu_FindByName(char * arg1)
 
 // FUNCTION: FFXIMAIN 0x1015ECC0
 // GATE: PASS -- 100 trials, 80 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 80
+// SUMMARY: Returns whether a menu item has any of the given +0x34 flags. (naming round 005_unit_1012AC80, medium confidence)
 XI_API bits32 __stdcall Menu_FindByFlags34(uint32_t arg1)
 {
   int i1;
@@ -9302,6 +9399,7 @@ XI_API bits32 __stdcall Menu_FindByFlags38(bits32 arg1, uint32_t arg2, bits32 ar
 
 // FUNCTION: FFXIMAIN 0x1015ED80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether an item is the current focused item. (naming round 005_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Menu_IsFocusedItem(void * self_, int arg2)
 {
   uint32_t u1;
@@ -9316,6 +9414,7 @@ XI_API bits32 __thiscall Menu_IsFocusedItem(void * self_, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1015EDB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether there is a usable focused item. (naming round 005_unit_1012AC80, medium confidence)
 XI_API int __thiscall Menu_HasFocusedItem(void * self_)
 {
   int i1;
@@ -9368,6 +9467,7 @@ XI_API uint64_t __stdcall Menu_NextVisibleItem(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x1015EE20
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Returns the item from sub_10126550 unless its flag at +0x70 is set. (naming round r6_unit_prefix, high confidence)
 XI_API uint32_t __stdcall TargetMenu_GetNodeIfNotClosed(int * arg1)
 {
   uint32_t u1;
@@ -9383,6 +9483,7 @@ XI_API uint32_t __stdcall TargetMenu_GetNodeIfNotClosed(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x1015EE40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Opens the menu window when no target is active. (naming round 005_unit_1012AC80, medium confidence)
 XI_API bits32 __cdecl Menu_OpenMenuWindowWhenIdle(void)
 {
   uint32_t u1;
@@ -9446,6 +9547,7 @@ XI_API void __thiscall Menu_CallChildSlot34ForEachItem(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1015EF60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Each frame, applies menu update flags to the menu windows when the scene state, session, target kind or event state changes, and handles a few menu commands. (naming round r5_001_frame, medium confidence)
 XI_API void __thiscall MenuMng_UpdateForSceneState(void * self_)
 {
   int i1;
@@ -9732,6 +9834,7 @@ code_1015F5BC:
 
 // FUNCTION: FFXIMAIN 0x1015F6A0
 // GATE: PASS -- 100 trials, 5 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 5
+// SUMMARY: Draws the menu items layer by layer, with the cursor, between the 2D state setup and teardown. (naming round 005_unit_1012AC80, medium confidence)
 XI_API void __thiscall Menu_DrawLayers(void * self_)
 {
   void *p1;
@@ -9800,6 +9903,7 @@ XI_API bits32 __thiscall UI_DockReset(void * self_, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1015F790
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Places a menu window beside its anchor window. (naming round 005_unit_1012AC80, medium confidence)
 XI_API bits32 __stdcall Menu_PositionWindow(int * arg1, int arg2)
 {
   int *p1;
@@ -9872,6 +9976,7 @@ code_1015F8E3:
 
 // FUNCTION: FFXIMAIN 0x1015F8F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Gets the screen rect of a menu item. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall TargetMenu_MenuGetItemRect(int * arg1, short * arg2)
 {
   int i1;
@@ -9912,6 +10017,7 @@ XI_API bits32 __thiscall Menu_GetDwordAt8C(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1015F980
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Chooses the layout index: 0 becomes 0 or 4 from setting 0xB4 and DAT_10621940. (naming round r6_unit_prefix, high confidence)
 XI_API int __cdecl TargetMenu_ResolveLayoutIndex(int arg1)
 {
   uint64_t u1;
@@ -9930,6 +10036,7 @@ XI_API int __cdecl TargetMenu_ResolveLayoutIndex(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1015F9C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the layout word for an index after Unit1012AC80_ResolveLayoutIndex. (naming round r6_unit_prefix, high confidence)
 XI_API bits32 __thiscall TargetMenu_MenuGetLayoutWord(void * self_, int arg2)
 {
   int i1;
@@ -10291,6 +10398,7 @@ code_1015FE94:
 
 // FUNCTION: FFXIMAIN 0x101601D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the menu position scaled to a 640 by 480 space. (naming round 005_unit_1012AC80, medium confidence)
 XI_API uint64_t __thiscall Menu_GetNormalizedPos(void * self_, float * arg2, float * arg3)
 {
   short i1;
@@ -10303,6 +10411,7 @@ XI_API uint64_t __thiscall Menu_GetNormalizedPos(void * self_, float * arg2, flo
 
 // FUNCTION: FFXIMAIN 0x10160210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the position at +0x80/+0x82 as fractions of 640x480. (naming round r6_unit_prefix, high confidence)
 XI_API uint64_t __thiscall TargetMenu_GetScaledPos80(void * self_, float * arg2, float * arg3)
 {
   short i1;
@@ -10315,6 +10424,7 @@ XI_API uint64_t __thiscall TargetMenu_GetScaledPos80(void * self_, float * arg2,
 
 // FUNCTION: FFXIMAIN 0x10160290
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns float +0x84, or 0 when the scene state is 64 and a2 is false. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API long double __thiscall MenuMng_GetOffsetX(void * self_, bits32 arg2)
 {
   if ((*g_pSceneState_as_v0 == 0x40) && ((char)arg2 == '\0')) {
@@ -10325,6 +10435,7 @@ XI_API long double __thiscall MenuMng_GetOffsetX(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x101602C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns float +0x88, or 0 when the scene state is 64 and a2 is false. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API long double __thiscall MenuMng_GetOffsetY(void * self_, bits32 arg2)
 {
   if ((*g_pSceneState_as_v0 == 0x40) && ((char)arg2 == '\0')) {
@@ -10335,6 +10446,7 @@ XI_API long double __thiscall MenuMng_GetOffsetY(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10160440
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Replaces the menu's loaded resource with a new one. (naming round 005_unit_1012AC80, medium confidence)
 XI_API void __thiscall Menu_ReloadResource(void * self_, bits32 * arg2, int arg3)
 {
   uint32_t *obj1;
@@ -10361,6 +10473,7 @@ XI_API void __thiscall Menu_ReloadResource(void * self_, bits32 * arg2, int arg3
 
 // FUNCTION: FFXIMAIN 0x101604B0
 // GATE: PASS -- 100 trials, 100 returned normally, 1700 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the standard 2D UI pipeline: fog off, alpha test GREATER 0, linear min / point mag filtering, WRAP addressing, stage-0 MODULATE for color and alpha, stage 1 disabled, no texture transform. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_SetDefault2DStates(void)
 {
   (g_pCDx->pDevice)->lpVtbl->SetRenderState((g_pCDx->pDevice), D3DRS_FOGENABLE, FALSE);
@@ -10384,6 +10497,7 @@ XI_API int __cdecl Gfx_SetDefault2DStates(void)
 
 // FUNCTION: FFXIMAIN 0x10160650
 // GATE: PASS -- 100 trials, 100 returned normally, 300 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Turns off fog and alpha blending and resets BLENDOP to ADD. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_DisableFogAndAlphaBlend(void)
 {
   (g_pCDx->pDevice)->lpVtbl->SetRenderState((g_pCDx->pDevice), D3DRS_FOGENABLE, FALSE);
@@ -10428,6 +10542,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) Menu_SetStateB4(bits32 xi_eax
 
 // FUNCTION: FFXIMAIN 0x10160760
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the 16-character menu resource name ('menu ' + name) for a menu, with the long variants of the macro menus when the flag is clear. (naming round r4_007_unit_1012AC80, medium confidence)
 XI_API void __thiscall MenuMng_BuildMenuName(void * self_, char * arg2, char * arg3)
 {
   char c1;
@@ -10600,6 +10715,7 @@ XI_API void __cdecl TargetMenu_OpenNoticeDialog101608B0(void)
 
 // FUNCTION: FFXIMAIN 0x101609C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If the callback slot at +0x14 is LAB_101608B0, clears it and destroys the drawn menu at +0x8. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl YkWindows_DestroyDrawMenuIfAt14(void)
 {
   int i1;
@@ -10645,6 +10761,7 @@ XI_API bits32 __cdecl TargetMenu_OpenNoticeDialog101608D0(void)
 
 // FUNCTION: FFXIMAIN 0x10160A50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Closes the dialog on DAT_10664520 when its +0x14 slot equals LAB_101608D0. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl YkWindows_CloseIfAt14(void)
 {
   if (*(uint8_t **)((int)g_10664520 + 0x14) == &code_101608D0) {
@@ -10662,6 +10779,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) TargetMenu_GetByteAE(bits32 x
 
 // FUNCTION: FFXIMAIN 0x10160C90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the current focused menu item. (naming round 005_unit_1012AC80, medium confidence)
 XI_API bits32 __thiscall Menu_GetFocusedItem(void * self_)
 {
   return *(uint32_t *)((int)self_ + 0x54);
@@ -10669,6 +10787,7 @@ XI_API bits32 __thiscall Menu_GetFocusedItem(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10160DB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x10335334. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall TargetMenu_CtorVt10335334(void * self_)
 {
   orig::YkCommon_Construct(self_);
@@ -10680,6 +10799,7 @@ XI_API void * __thiscall TargetMenu_CtorVt10335334(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10161110
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x10335350. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall TargetMenu_CtorVt10335350(void * self_)
 {
   orig::YkCommon_Construct(self_);
@@ -10692,6 +10812,7 @@ XI_API void * __thiscall TargetMenu_CtorVt10335350(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10161380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x1033536C. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall TargetMenu_CtorVt1033536C(void * self_)
 {
   orig::YkCommon_Construct(self_);
@@ -10705,6 +10826,7 @@ XI_API void * __thiscall TargetMenu_CtorVt1033536C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101615E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x10335388. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall TargetMenu_CtorVt10335388(void * self_)
 {
   orig::YkCommon_Construct(self_);
@@ -10717,6 +10839,7 @@ XI_API void * __thiscall TargetMenu_CtorVt10335388(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10161850
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructor of the object with vtable 0x10335410. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall TargetMenu_CtorVt10335410(void * self_, bits32 arg2)
 {
   orig::TargetMenu_InitFromScreenRect(self_,arg2);
@@ -10996,6 +11119,7 @@ XI_API bits32 __cdecl TargetMenu_SetTopByte(uint32_t * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10162010
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the viewport to the requested range clipped to the render target. (naming round 039_unit_1012AC80, medium confidence)
 XI_API int __cdecl Viewport_SetClipped(int arg1, int arg2)
 {
   DWORD u1;
@@ -11027,6 +11151,7 @@ XI_API int __cdecl Viewport_SetClipped(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101620B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies the global viewport g_viewport_1904 through CDx_SetViewport. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Gfx_ApplyViewport1904(void)
 {
   return orig::CDx_SetViewport(g_pCDx, &g_viewport_1904);
@@ -11034,6 +11159,7 @@ XI_API int __cdecl Gfx_ApplyViewport1904(void)
 
 // FUNCTION: FFXIMAIN 0x101620D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets additive blending and binds the font glyph texture for drawing. (naming round 039_unit_1012AC80, medium confidence)
 XI_API void __cdecl Font_SetupAdditiveDraw(void)
 {
   orig::Gfx_SetAdditiveBlend_v1();
@@ -11070,6 +11196,7 @@ XI_API void __thiscall TargetMenu_ScrollBackStep(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10162CC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the first value moved one step towards the second. (naming round r7_069_TargetMenu, medium confidence)
 XI_API int __cdecl TargetMenu_StepToward(int arg1, int arg2, bits32 arg3)
 {
   short i1;
@@ -11280,6 +11407,7 @@ XI_API void __thiscall EventTextBlock_DrawBgRect(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101633D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Zeroes a 3-component dword vector. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall TargetMenu_ZeroDwords(void * self_)
 {
   *(uint32_t *)self_ = 0;
@@ -11290,6 +11418,7 @@ XI_API void __thiscall TargetMenu_ZeroDwords(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10163400
 // GATE: PASS -- 100 trials, 100 returned normally, 1300 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a screen-space solid-color rectangle from 4 shorts (x1,y1,x2,y2) with color a2: z, fog, lighting and blending off, diffuse color only, then restores defaults. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __stdcall Gfx_DrawSolidRect2D(int arg1, int arg2)
 {
   int i1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1028E1B0
 // GATE: PASS -- 100 trials, 26 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 26
+// SUMMARY: Frees a scene's cameras, lights, layers and shadow entries. (naming round r2_135_sqsnScene, medium confidence)
 XI_API void __cdecl SqsnScene_Free(int arg1)
 {
   int i1;
@@ -85,6 +86,7 @@ XI_API void __cdecl SqsnScene_Free(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1028E350
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqsnScene object's header, callbacks and empty arrays. (naming round r2_135_sqsnScene, medium confidence)
 XI_API void __cdecl SqsnScene_Init(bits32 * arg1)
 {
   *arg1 = 0x100001;
@@ -313,6 +315,7 @@ XI_API void __cdecl SqsnScene_SetItemDword28(int arg1, int arg2, bits32 arg3)
 
 // FUNCTION: FFXIMAIN 0x1028F2E0
 // GATE: PASS -- 100 trials, 81 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 81
+// SUMMARY: Adds a light to a scene layer item (at most eight). (naming round r3_041_sqsnScene, high confidence)
 XI_API void __cdecl SqsnScene_ItemAddLight(int arg1, uint32_t arg2, bits32 arg3)
 {
   int i1;
@@ -332,6 +335,7 @@ XI_API void __cdecl SqsnScene_ItemAddLight(int arg1, uint32_t arg2, bits32 arg3)
 
 // FUNCTION: FFXIMAIN 0x1028F350
 // GATE: PASS -- 100 trials, 81 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 81
+// SUMMARY: Adds a shadow light to a scene layer item (at most eight). (naming round r3_041_sqsnScene, high confidence)
 XI_API void __cdecl SqsnScene_ItemAddShadowLight(int arg1, uint32_t arg2, bits32 arg3)
 {
   int i1;
@@ -1140,6 +1144,7 @@ XI_API void __cdecl sqsnSceneLayerSort(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10290610
 // GATE: PASS -- 100 trials, 81 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 81
+// SUMMARY: Preallocates a scene's camera, light, layer and shadow arrays. (naming round r2_135_sqsnScene, high confidence)
 XI_API void __cdecl SqsnScene_Preallocate(int arg1, int arg2, int arg3, int arg4, int arg5)
 {
   bits32 *p1;
@@ -1223,6 +1228,7 @@ XI_API void __cdecl SqsnScene_Preallocate(int arg1, int arg2, int arg3, int arg4
 
 // FUNCTION: FFXIMAIN 0x102907C0
 // GATE: PASS -- 100 trials, 92 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 92
+// SUMMARY: Preallocates the items of one scene layer. (naming round r2_135_sqsnScene, high confidence)
 XI_API void __cdecl SqsnScene_LayerPreallocate(int arg1, int arg2, int arg3)
 {
   int i1;
@@ -1244,6 +1250,7 @@ XI_API void __cdecl SqsnScene_LayerPreallocate(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10290840
 // GATE: PASS -- 100 trials, 95 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 95
+// SUMMARY: Preallocates the member list of one shadow entry. (naming round r2_135_sqsnScene, high confidence)
 XI_API void __cdecl SqsnScene_ShadowPreallocate(int arg1, int arg2, int arg3)
 {
   bits32 *p1;

@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x101D08E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a JPEG bit object with its two parameters and default flags. (naming round 206_YkJpgBit, medium confidence)
 bits32 __thiscall YkJpgBit::Init(void * self, bits32 arg2, bits32 arg3)
 {
   *(uint8_t *)((int)self + 5) = 0;

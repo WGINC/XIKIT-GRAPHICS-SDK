@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10062F50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Deletes the object this attachments member belongs to. (naming round r9_035_CMoSchOp48Attachments, high confidence)
 uint32_t * CMoSchOp48Attachments::Slot1DeleteOwner(char arg1)
 {
   return orig::CMoSchOp48Attachments_VectorDeletingDtor((uint32_t *)this - 13, arg1);

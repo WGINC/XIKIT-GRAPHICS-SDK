@@ -144,6 +144,7 @@ XI_API void __cdecl SqMatrix4_SetFields(int arg1, bits32 arg2, bits32 arg3, bits
 
 // FUNCTION: FFXIMAIN 0x102806B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Scales the x, y and z axes of a 3x4 matrix block by three factors. (naming round 214_sqMatrix4, medium confidence)
 XI_API bits32 __cdecl SqMatrix4_ScaleAxes(int arg1, float arg2, float arg3, float arg4)
 {
   float *p1;

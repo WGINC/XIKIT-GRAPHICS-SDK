@@ -28,9 +28,10 @@ bits32 __thiscall CMoBm2Res::ReleaseTexture(void * self)
 
 // FUNCTION: FFXIMAIN 0x1001DC20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a value in the slot the object's handle points to. (naming round r9_005_CMoBm2Res, high confidence)
 int CMoBm2Res::Slot4StoreInHandle(int arg1)
 {
-  *this->field_14 = arg1;
+  *this->selfHandle = arg1;
   return arg1;
 }
 

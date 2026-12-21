@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10188CA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Fills a directional light record from one of the zone's two light sets. (naming round 113_unit_10188CA0, medium confidence)
 XI_API void __thiscall ZoneMap_FillDirLight(void * self_, bits32 * arg2, int arg3)
 {
   float *p1;
@@ -83,6 +84,7 @@ code_10188DD7:
 
 // FUNCTION: FFXIMAIN 0x10188E00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes the zone ambient colour as packed RGB (float*128 per channel), using the colour block selected by mode and applying the time-of-day tint to dark colours; returns -1 when the environment is not active. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API uint32_t * __thiscall Env_ComputeAmbient(char *self_, uint32_t *arg2, int arg3)
 {
   long long i1; // rax
@@ -180,6 +182,7 @@ XI_API uint32_t * __thiscall Env_ComputeAmbient(char *self_, uint32_t *arg2, int
 
 // FUNCTION: FFXIMAIN 0x10188FA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: The float4 version of the ambient computation: it outputs the time-of-day-tinted ambient RGB scaled by 0.5 with alpha 0, or 255 in every channel when the environment is inactive. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API float * __thiscall Env_ComputeAmbientFloat4(char *self_, float *arg2)
 {
   float *AmbientColorPtr;

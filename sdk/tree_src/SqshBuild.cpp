@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10299B30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a shape from an SQLE-tagged block by its shape type. (naming round r3_059_unit_10299B30, high confidence)
 XI_API bits32 __cdecl SqshBuild_BuildSQO(char * arg1, bits32 arg2)
 {
   char *p1;

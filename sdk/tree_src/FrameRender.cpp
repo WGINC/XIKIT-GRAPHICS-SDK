@@ -382,12 +382,12 @@ L2:
   {
 L4:
     (*(unsigned char *)((char *)g_pCDx + 0x828)) = 1;
-    orig::XiZone_GetInstance();
+    orig::XiZone_GetInstance_v1();
     orig::game_1018C2B0();
     orig::StDancer_Update(g_pStDancer);
     orig::XiZone_DrawScene(g_pXiZone);
     orig::CMoTaskMng_DrawAll((uint32_t *)g_1047D140);
-    orig::Dancer_WorldEnd_as_v0(g_pStDancer, 1);
+    orig::Dancer_WorldEnd(g_pStDancer, 1);
     orig::CYySoundElem_UpdateQueue();
     goto L1;
   }
@@ -427,7 +427,7 @@ L5:
 L3:
   (*(unsigned char *)((char *)g_pCDx + 0x828)) = 0;
   if ( g_pDebugOverlay != 0 )
-    orig::DebugOverlay_Draw_as_v0((void *)g_pDebugOverlay);
+    orig::DebugOverlay_Draw((void *)g_pDebugOverlay);
   orig::CDx_SetDefaultRenderState(g_pCDx);
   if ( g_depthBlurEnabled_Dead != 0
     && frame.c10 == 1
@@ -501,7 +501,7 @@ L3:
   i14 = *((uint16_t *)self_ + 13);
   (*(uint16_t *)&(frame.i41)) = i12;
   (*((uint16_t *)&(g_screenRectBottomRight) + sizeof(g_screenRectBottomRight) / 2 - 1)) = i14;
-  orig::CopyrightText_Draw_as_v0();
+  orig::CopyrightText_Draw();
   (*(uint16_t *)&(g_screenRectTopLeft)) = frame.i40;
   (*((uint16_t *)&(g_screenRectTopLeft) + sizeof(g_screenRectTopLeft) / 2 - 1)) = i13;
   (*(uint16_t *)&(g_screenRectBottomRight)) = frame.i41;
@@ -587,7 +587,7 @@ L3:
     {
       orig::Gfx_SetDefault2DStates();
       *(uint8_t *)g_106627EC = 1;
-      orig::Menu_DrawAll_as_v0((int *)g_menuMng);
+      orig::Menu_DrawAll((int *)g_menuMng);
       orig::Menu_DrawLayers(g_menuMng);
       orig::Gfx_DisableFogAndAlphaBlend();
     }
@@ -1121,6 +1121,7 @@ L2:
 
 // FUNCTION: FFXIMAIN 0x100139E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the opening movie step and frees the opening object when it finishes. (naming round 089_unit_10011A00_Post, medium confidence)
 XI_API bits32 __thiscall App_RunOpening(void * self_)
 {
   int *p1;
@@ -1173,6 +1174,7 @@ XI_API bits32 __cdecl FrameRender_ReturnTrue(void)
 
 // FUNCTION: FFXIMAIN 0x10013DF0
 // GATE: PASS -- 100 trials, 85 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 85
+// SUMMARY: Frame_Render state-6 sequence: registers system DATs, loads the 'menu chdummy' resource, sets clear params, resets game data, then issues requests 6, 7 and 9 to off_103601BC, waiting for each to finish (>200 = failure). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall App_StepGameState6(uint16_t *self_)
 {
   char result;
@@ -1223,6 +1225,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10013F10
 // GATE: PASS -- 100 trials, 85 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 85
+// SUMMARY: Frame_Render state-7 sequence: like state 6 but without the DAT registration, issuing requests 6, 8 and 9. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall App_StepGameState7(uint16_t *self_)
 {
   char result;
@@ -1272,6 +1275,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10014030
 // GATE: PASS -- 100 trials, 85 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 85
+// SUMMARY: Frame_Render state-8 sequence: registers DATs and resets data like state 6, skips request 6, then issues requests 8 and 9. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API char __thiscall App_StepGameState8(uint16_t *self_)
 {
   char result;
@@ -1316,6 +1320,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10014120
 // GATE: PASS -- 100 trials, 70 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 70
+// SUMMARY: Frame_Render state-9 action: registers DATs, loads 'menu chdummy', sets clear params and resets game data in one call; returns the reset result. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bool __cdecl App_StepGameState9(void)
 {
   orig::App_RegisterSystemDats();
@@ -1327,6 +1332,7 @@ XI_API bool __cdecl App_StepGameState9(void)
 
 // FUNCTION: FFXIMAIN 0x10014170
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the handler for the current application sub-state. (naming round 089_unit_10011A00_Post, medium confidence)
 XI_API bits32 __thiscall App_DispatchSubState(void * self_)
 {
   uint32_t u1;
@@ -1381,6 +1387,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) App_SubStateInitCamera(bits32
 
 // FUNCTION: FFXIMAIN 0x10014220
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Selects the camera id and creates the camera manager. (naming round 089_unit_10011A00_Post, medium confidence)
 XI_API bits32 __thiscall App_InitCamera(void * self_, bits32 arg2)
 {
   uint32_t u1;

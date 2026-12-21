@@ -12,6 +12,7 @@ char ** __cdecl CYyTexMng::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x1003AA50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the texture manager's vtable and its fields to empty. (naming round 198_CYyTexMng, medium confidence)
 XI_API bits32 __thiscall CYyTexMng_Init(void * self_)
 {
   *(uint8_t ***)self_ = &ptr_to_CYyTexMng_GetRuntimeClass_1032AA90;
@@ -34,6 +35,7 @@ uint32_t * CYyTexMng::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x1003AC80
 // GATE: PASS -- 100 trials, 68 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 68
+// SUMMARY: Walks the texture manager's linked list and returns the first texture (not flagged 8) whose 16-byte name at +12 equals a2. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 uint64_t __thiscall CYyTexMng::FindByName(void * self, int arg2)
 {
   int i1;
@@ -63,6 +65,7 @@ uint64_t __thiscall CYyTexMng::FindByName(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1003AF10
 // GATE: PASS -- 100 trials, 79 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 79
+// SUMMARY: Walks a resource chain (type 32 lookups) to find the resource whose 16-byte name matches a2, then returns the texture in the manager list owned by that resource. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int __thiscall CYyTexMng::FindByNameInResource(void * self, char * arg2, int arg3)
 {
   char *p1;

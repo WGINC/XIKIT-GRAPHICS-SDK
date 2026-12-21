@@ -33,6 +33,7 @@ XI_API int __thiscall GeneratorClone_GetShort22ViaPtrE4(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100493C0
 // GATE: PASS -- 100 trials, 76 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 76
+// SUMMARY: Returns the data of the type-1 command, or a pointer to a zeroed static dword when there is none. (naming round r7_047_GeneratorClone, medium confidence)
 XI_API uint8_t * __thiscall GeneratorClone_GetCmdType1Data(void * self_)
 {
   uint32_t *p1;
@@ -166,6 +167,7 @@ XI_API int __thiscall GeneratorClone_GetByte3Ptr(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1004E320
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a 3-component vector into this one. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall GeneratorClone_CopyDwords(void * self_, bits32 * arg2)
 {
   *(uint32_t *)self_ = *arg2;
@@ -176,6 +178,7 @@ XI_API void __thiscall GeneratorClone_CopyDwords(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x1004E360
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a 3-component vector to this one in place. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall GeneratorClone_Accumulate(void * self_, float * arg2)
 {
   *(float *)self_ = (float)(*arg2 + *(float *)self_);
@@ -186,6 +189,7 @@ XI_API void __thiscall GeneratorClone_Accumulate(void * self_, float * arg2)
 
 // FUNCTION: FFXIMAIN 0x1004E3B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the object's first dword differs from the argument. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __thiscall GeneratorClone_IsFirstDwordNotEqual(void * self_, int arg2)
 {
   return ((uint64_t)(((uint64_t)(uint32_t)(arg2) << 32) | (uint32_t)((uint32_t)(*(int *)self_ != arg2))));
@@ -216,6 +220,7 @@ XI_API uint32_t __thiscall GeneratorClone_GetBits13To18Shl2(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1004E4E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Evaluates the curve held by the object's first pointer, choosing the evaluator from the mode byte at +4. (naming round r6_unit_prefix, medium confidence)
 XI_API long double __thiscall GeneratorClone_EvaluateWithMode4(void * self_, float arg2)
 {
   void *obj1;
@@ -269,6 +274,7 @@ XI_API double __cdecl ScaleElemVisibilityByProbe(int arg1, int arg2, short *arg3
 
 // FUNCTION: FFXIMAIN 0x100527B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the byte at the object's offset 0. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall GeneratorClone_GetByte(void * self_)
 {
   return (uint32_t)*(uint8_t *)self_;
@@ -302,6 +308,7 @@ XI_API void * __thiscall GeneratorClone_ReturnThis(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10052800
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores three dwords at the start of the object. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall GeneratorClone_Set3Dwords(void * self_, bits32 arg2, bits32 arg3, bits32 arg4)
 {
   *(uint32_t *)self_ = arg2;
@@ -312,6 +319,7 @@ XI_API void __thiscall GeneratorClone_Set3Dwords(void * self_, bits32 arg2, bits
 
 // FUNCTION: FFXIMAIN 0x10052820
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes the difference of this vector and another into the output vector. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall GeneratorClone_SubInto(void * self_, float * arg2, float * arg3)
 {
   float f1;
@@ -340,6 +348,7 @@ XI_API bits32 __thiscall GeneratorClone_SetDwordAndCopyOut(void * self_, bits32 
 
 // FUNCTION: FFXIMAIN 0x10052880
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a dword in the object's first field. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall GeneratorClone_SetDword(void * self_, bits32 arg2)
 {
   *(uint32_t *)self_ = arg2;
@@ -348,6 +357,7 @@ XI_API void __thiscall GeneratorClone_SetDword(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10052890
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the dword that the object's first pointer points to. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall GeneratorClone_GetDwordThroughPtr(void * self_)
 {
   return **(uint32_t **)self_;
@@ -355,6 +365,7 @@ XI_API bits32 __thiscall GeneratorClone_GetDwordThroughPtr(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100528A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the object's first dword. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall GeneratorClone_GetDword(void * self_)
 {
   return *(uint32_t *)self_;
@@ -369,6 +380,7 @@ XI_API int __thiscall GeneratorClone_GetPtr30(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100528C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a pointer in the object and returns the dword it points to, or 0 when it is null. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall GeneratorClone_SetPtrAndGetDword(void * self_, bits32 * arg2)
 {
   *(bits32 **)self_ = arg2;
@@ -387,6 +399,7 @@ XI_API bits32 __thiscall GeneratorClone_GetFirstDeref(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100528F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the dword that the object's first pointer points to, or 0 when that pointer is null. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall GeneratorClone_GetDwordThroughPtrOrZero(void * self_)
 {
   if (*(uint32_t **)self_ != (uint32_t *)0x0) {
@@ -423,6 +436,7 @@ XI_API bits32 __thiscall GeneratorClone_GetFirst(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10052950
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the 16-bit value at offset 0x176. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall GeneratorClone_GetWordAt176(void * self_)
 {
   uint32_t xi_entry_eax = 0;
@@ -439,6 +453,7 @@ XI_API int __thiscall GeneratorClone_GetPtr188(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100529B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the low two bits of the dword at +0x17B to the low two bits of its argument. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall GeneratorClone_SetLow2Bits17B(void * self_, uint32_t arg2)
 {
   *(uint32_t *)((int)self_ + 0x17b) =
@@ -634,6 +649,7 @@ XI_API void __thiscall GeneratorClone_Set8(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10052B70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a radian value at +8 as a fraction of a turn (divided by pi). (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall GeneratorClone_SetFloat8FromRadians(void * self_, float arg2)
 {
   *(float *)((int)self_ + 8) = (float)(arg2 * 0.318319261074066162109375f);
@@ -642,6 +658,7 @@ XI_API void __thiscall GeneratorClone_SetFloat8FromRadians(void * self_, float a
 
 // FUNCTION: FFXIMAIN 0x10052B80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a byte-range integer at +8 as a float in 0..1. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall GeneratorClone_SetFloat8FromByte(void * self_, int arg2)
 {
   *(float *)((int)self_ + 8) = (float)(arg2 * 0.0039215688593685626983642578125f);

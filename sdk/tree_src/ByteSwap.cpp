@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1000D100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Swaps the bytes of a 16-bit value. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl ByteSwap_Swap16(uint32_t arg1)
 {
   return (arg1 & 0xffff) >> 8 | (arg1 & 0xffff) << 8;
@@ -11,6 +12,7 @@ XI_API uint32_t __cdecl ByteSwap_Swap16(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x1000D120
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reverses the byte order of a 32-bit value. (naming round r6_unit_prefix, medium confidence)
 XI_API uint32_t __cdecl ByteSwap_Swap32(uint32_t arg1)
 {
   return (arg1 & 0xff00 | arg1 << 0x10) << 8 | (arg1 & 0xff0000 | arg1 >> 0x10) >> 8;
@@ -18,6 +20,7 @@ XI_API uint32_t __cdecl ByteSwap_Swap32(uint32_t arg1)
 
 // FUNCTION: FFXIMAIN 0x1000D150
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reverses the byte order of a 32-bit value. (naming round r6_unit_prefix, medium confidence)
 XI_API uint64_t __cdecl ByteSwap_ByteSwap32(uint32_t arg1)
 {
   uint32_t u1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1027D650
 // GATE: PASS -- 100 trials, 98 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Marks a slot of a slot array as used and reports whether any slot is still free. (naming round 234_sqmoUtil, medium confidence)
 XI_API void __cdecl SqmoUtil_MarkSlot(int arg1, int arg2, int arg3, uint8_t * arg4)
 {
   int i1;

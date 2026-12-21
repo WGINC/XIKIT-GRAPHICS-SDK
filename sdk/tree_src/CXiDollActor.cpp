@@ -32,6 +32,7 @@ XI_API long double __thiscall CXiDollActor_GetFloat438(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100ABFB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the index-th 16-byte vector of the array at +0x104 to the output and returns true. (naming round r7_041_CXiDollActor, medium confidence)
 XI_API bits32 __thiscall CXiDollActor_GetVec4At104(void * self_, int arg2, bits32 * arg3)
 {
   uint32_t u1;

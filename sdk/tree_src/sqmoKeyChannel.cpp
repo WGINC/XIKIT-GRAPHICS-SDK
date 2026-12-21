@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102957B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a Squirrel key-channel object and initialises it. (naming round 232_sqmoKeyChannel, medium confidence)
 XI_API bits32 * __cdecl SqmoKeyChannel_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqmoKeyChannel_Create(void)
 
 // FUNCTION: FFXIMAIN 0x102957D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the key channel's type code, callbacks and defaults. (naming round 232_sqmoKeyChannel, medium confidence)
 XI_API void __cdecl SqmoKeyChannel_Init(bits32 * arg1)
 {
   *arg1 = 0x50002;

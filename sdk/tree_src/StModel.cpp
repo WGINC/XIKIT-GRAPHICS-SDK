@@ -56,6 +56,7 @@ XI_API bits32 __cdecl StModelItemClear(uint32_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x10252610
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts reading a model item's DMB and DMP files. (naming round r3_028_StModel, high confidence)
 XI_API bits32 __cdecl StModelItem_ReadStart(int arg1, bits32 arg2)
 {
   int i1;
@@ -84,6 +85,7 @@ XI_API bits32 __cdecl StModelItem_ReadStart(int arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x102528D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a model item's model from its two read files. (naming round r3_028_StModel, high confidence)
 XI_API bits32 __cdecl StModelItem_Resolve(uint32_t * arg1)
 {
   uint32_t u1;

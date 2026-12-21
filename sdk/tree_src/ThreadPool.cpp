@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10039670
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates a suspended thread for the given start routine and argument and records its handle and id in the object. (naming round r5_003_frame, high confidence)
 XI_API void __thiscall ThreadPool_CreateSuspendedThread(void * self_, LPTHREAD_START_ROUTINE arg2, LPVOID arg3, bits32 xi_s3)
 {
   int i1;
@@ -19,6 +20,7 @@ XI_API void __thiscall ThreadPool_CreateSuspendedThread(void * self_, LPTHREAD_S
 
 // FUNCTION: FFXIMAIN 0x100396A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resumes a worker thread when requested and waits for it to finish. (naming round 276_unit_10039610, medium confidence)
 XI_API void __thiscall Thread_ResumeAndWait(void * self_)
 {
   int i1;

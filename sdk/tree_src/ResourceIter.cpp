@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10073B20
 // GATE: PASS -- 100 trials, 81 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 81
+// SUMMARY: Destroys a resource (and, if its root is not locked, the root's children) when its reference count is zero. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __stdcall MoRes_FreeIfUnreferenced(int * arg1)
 {
   uint8_t u1;
@@ -47,6 +48,7 @@ XI_API bits32 __stdcall MoRes_FreeIfUnreferenced(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x10073BA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds the resource with a given id within a type's chain and returns it. (naming round 044_unit_10073750_ResourceIter, medium confidence)
 XI_API bits32 __stdcall ResourceIter_FindById(bits32 * arg1, int arg2, int arg3)
 {
   int i1;
@@ -178,6 +180,7 @@ XI_API bits32 __thiscall MeshResourceMng_Evict(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10074110
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Pops a node from the free list and returns it. (naming round 044_unit_10073750_ResourceIter, medium confidence)
 XI_API uint64_t __thiscall ResourceIter_PopFreeNode(void * self_, bits32 * arg2)
 {
   uint32_t *p1;
@@ -195,6 +198,7 @@ XI_API uint64_t __thiscall ResourceIter_PopFreeNode(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10074140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the resource's handle, allocating one from the manager's free list if it has none. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __thiscall MeshResourceMng_AllocHandle(void * self_, int * arg2, int arg3)
 {
   int *p1;
@@ -217,6 +221,7 @@ XI_API void __thiscall MeshResourceMng_AllocHandle(void * self_, int * arg2, int
 
 // FUNCTION: FFXIMAIN 0x10074180
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Pushes a node onto the pool's free list at this+4 and decrements the live count at this+0x4000C (clamped at 0), guarded by a range check against the 65536-dword inline pool. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __thiscall NodePool_ReleaseNode(void * self_, uint32_t * arg2)
 {
   int i1;
@@ -314,6 +319,7 @@ XI_API void __thiscall ResourceIter_FindFirst(void * self_, int arg2, int arg3, 
 
 // FUNCTION: FFXIMAIN 0x10074310
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a resource iteration for a type and id and advances it to the first match. (naming round 044_unit_10073750_ResourceIter, medium confidence)
 XI_API void __thiscall ResourceIter_Start(void * self_, bits32 arg2, int arg3, uint32_t arg4, uint32_t arg5)
 {
   uint32_t u1;
@@ -342,6 +348,7 @@ XI_API void __thiscall ResourceIter_Start(void * self_, bits32 arg2, int arg3, u
 
 // FUNCTION: FFXIMAIN 0x10074380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the current node matches the iterator's type and mask. (naming round 044_unit_10073750_ResourceIter, medium confidence)
 XI_API uint32_t __thiscall ResourceIter_MatchCurrent(void * self_)
 {
   uint32_t *p1;
@@ -367,6 +374,7 @@ XI_API uint32_t __thiscall ResourceIter_MatchCurrent(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100743D0
 // GATE: PASS -- 100 trials, 89 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 89
+// SUMMARY: Advances a resource iterator to the next matching node. (naming round r2_063_unit_10073750_ResourceIter, medium confidence)
 XI_API void __thiscall ResourceIter_Advance(void * self_)
 {
   int *p1;

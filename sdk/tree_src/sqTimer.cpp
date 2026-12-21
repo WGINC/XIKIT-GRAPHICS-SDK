@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10275090
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a running time in microseconds from the performance counter, starting it on the first call. (naming round r5_002_frame, high confidence)
 XI_API int __cdecl SqTimer_GetMicroseconds(void)
 {
   int i1;

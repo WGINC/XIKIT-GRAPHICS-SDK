@@ -2,6 +2,8 @@
 // a frame callback, two device hooks (one passing on, one answering by itself) and one refused device hook. Built
 // with sdk/build_mod.sh like any mod, with a fork of CXiSkeletonActor::SetColor (sdk/fork.py new, unedited);
 // built again with -DMOD_GEN=2 for the reload run (its GetColor adds 2).
+#include <stddef.h>
+#include <string.h>
 #include "xikit_sdk.hpp"
 XIKIT_MOD_GLOBALS
 #ifndef MOD_GEN
@@ -37,13 +39,35 @@ static const XikitHost *g_h;
 extern "C" { __declspec(dllexport) volatile long mod_set_v0 = -1, mod_set_bad = -1, mod_set_told, mod_set_val = -1; }
 extern "C" {
 __declspec(dllexport) int mod_do_set(int v) { return g_h->set_int("mt_level", v); }   // (host.c: as an in-game command would)
+// (18 Dec, API 7) another mod's setting by its section (here this mod's own, by name, in another case): -100 when the
+// kit is older than API 7
+__declspec(dllexport) int mod_do_set_other(int v) { return g_h->size > offsetof(XikitHost, set_mod_int) ? g_h->set_mod_int("Mod_Test", "mt_level", v) : -100; }
+__declspec(dllexport) int mod_get_other(void) { return g_h->size > offsetof(XikitHost, mod_setting_int) ? g_h->mod_setting_int("MOD_TEST", "mt_level", -1) : -100; }
+// (19 Dec, API 8) this mod's keys taken from the game (host->take_keys): one key, or none (dik < 0); -100 on an older kit
+__declspec(dllexport) int mod_take_key(int dik) {
+  if (g_h->size <= offsetof(XikitHost, take_keys)) return -100;
+  unsigned char m[256]; memset(m, 0, sizeof m); if (dik >= 0 && dik < 256) m[dik] = 1;
+  return g_h->take_keys(dik >= 0 ? m : nullptr);
+}
 __declspec(dllexport) void xikit_mod_settings(void) { mod_set_told++; mod_set_val = g_h->setting_int("mt_level", -1); }
+// (14 Dec, API 6) a float and a text setting: what the kit answered, for host.c
+__declspec(dllexport) volatile double mod_set_f0 = -1, mod_set_fbad_def = -1; __declspec(dllexport) volatile long mod_set_s_ok = -1, mod_set_s_bad = -1;
+__declspec(dllexport) double mod_get_f(void) { return g_h->setting_float("mt_scale", -1); }
+__declspec(dllexport) int mod_get_s(char *out, int n) { return g_h->setting_string("mt_name", "?", out, n); }
+__declspec(dllexport) int mod_do_set_f(double v) { return g_h->set_float("mt_scale", v); }
+__declspec(dllexport) int mod_do_set_s(const char *v) { return g_h->set_string("mt_name", v); }
 __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   host->log("init: api %u, game at %p, build %d", host->version, (void *)host->game_base, MOD_GEN);
   g_h = host;
   mod_set_v0 = host->declare_int("mt_level", 3, 0, 9, "a test setting (host.c)");
   mod_set_bad = host->set_int("mt_level", 12);               // out of range: refused
   host->declare_int("mt_other", 4, 0, 9, "a test setting the file lacks: its default is written (host.c)");
+  if (host->size >= 84) {   // (API 6)
+    mod_set_f0 = host->declare_float("mt_scale", 1.5, 0.5, 4.0, "a test decimal setting (host.c)");
+    mod_set_fbad_def = host->declare_float("mt_level", 2.0, 0, 9, "the int's key as a float: refused, the default back");
+    mod_set_s_ok = host->declare_string("mt_name", "Prishe", 12, "a test text setting (host.c)");
+    mod_set_s_bad = host->declare_string("mt_long", "far too long for it", 4, "a default past its length: refused");
+  }
   mod_init_rel = (long)xi_rel;                               // the kit set it before calling init
   int r = XI_HOOK(host, CXiSkeletonActor::GetColor, my_GetColor, prev_GetColor);
   mod_prev = (void *)prev_GetColor;

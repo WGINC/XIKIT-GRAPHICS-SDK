@@ -12,6 +12,7 @@ char ** __cdecl CMoPointLightProgElem::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x100562F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a point-light programme element with its type id. (naming round 163_CMoPointLightProgElem, medium confidence)
 uint64_t __thiscall CMoPointLightProgElem::Construct(void * self, uint32_t arg2, bits32 arg3)
 {
   orig::CMoElem_Constructor(self);
@@ -31,6 +32,7 @@ uint64_t __thiscall CMoPointLightProgElem::Construct(void * self, uint32_t arg2,
 
 // FUNCTION: FFXIMAIN 0x10056360
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 11, the kind this element class answers to. (naming round r7_034_CMoPointLightProgElem, medium confidence)
 BOOL CMoPointLightProgElem::IsKind11(int arg1)
 {
   return arg1 == 11;
@@ -48,6 +50,7 @@ int * CMoPointLightProgElem::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x10056400
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates the point light on first use, then updates its intensity and position each time. (naming round 100_unit_100563E0, medium confidence)
 void __thiscall CMoPointLightProgElem::Update(void * self)
 {
   int i1;

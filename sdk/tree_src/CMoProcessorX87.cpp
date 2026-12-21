@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x1006D3B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds a scaled 3-vector to another in place. (naming round r9_014_CMoProcessorX87, high confidence)
 float * CMoProcessorX87::Vec3AddScaled(float *arg1, float *arg2, float arg3)
 {
   *arg1 = arg3 * *arg2 + *arg1;
@@ -15,6 +16,7 @@ float * CMoProcessorX87::Vec3AddScaled(float *arg1, float *arg2, float arg3)
 
 // FUNCTION: FFXIMAIN 0x1006D4D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); float result equal at its declared precision (the original returns ST0 unrounded); gates: fuzz PASS 100
+// SUMMARY: Dot product of two 3-vectors. (naming round r9_014_CMoProcessorX87, high confidence)
 double CMoProcessorX87::Vec3Dot(float *arg1, float *arg2)
 {
   return arg1[2] * arg2[2] + arg1[1] * arg2[1] + *arg1 * *arg2;
@@ -22,6 +24,7 @@ double CMoProcessorX87::Vec3Dot(float *arg1, float *arg2)
 
 // FUNCTION: FFXIMAIN 0x1006D680
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sums two 3-vectors into a1. (naming round r9_014_CMoProcessorX87, high confidence)
 float * CMoProcessorX87::Vec3Add(float *arg1, float *arg2, float *arg3)
 {
   *arg1 = *arg2 + *arg3;
@@ -32,6 +35,7 @@ float * CMoProcessorX87::Vec3Add(float *arg1, float *arg2, float *arg3)
 
 // FUNCTION: FFXIMAIN 0x1006D6B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Multiplies two 3-vectors component by component into a1. (naming round r9_014_CMoProcessorX87, high confidence)
 float * CMoProcessorX87::Vec3MulComponents(float *arg1, float *arg2, float *arg3)
 {
   *arg1 = *arg2 * *arg3;
@@ -65,6 +69,7 @@ bits32 __stdcall CMoProcessorX87::TransformPoint(float * arg1, float * arg2, flo
 
 // FUNCTION: FFXIMAIN 0x1006D980
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Linear interpolation of two 3-vectors. (naming round r9_014_CMoProcessorX87, high confidence)
 float * CMoProcessorX87::Vec3Lerp(float *arg1, float *arg2, float *arg3, float arg4)
 {
   *arg1 = (*arg3 - *arg2) * arg4 + *arg2;

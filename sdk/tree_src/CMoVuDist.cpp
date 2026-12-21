@@ -12,6 +12,7 @@ char ** __cdecl CMoVuDist::GetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10052DA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the VU distortion element and sets its vtable and defaults. (naming round 184_CMoVuDist, medium confidence)
 uint64_t __thiscall CMoVuDist::Construct(void * self)
 {
   uint64_t u1;
@@ -27,6 +28,7 @@ uint64_t __thiscall CMoVuDist::Construct(void * self)
 
 // FUNCTION: FFXIMAIN 0x10052DD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 10, the kind this element class answers to. (naming round r7_038_CMoVuDist, medium confidence)
 BOOL CMoVuDist::IsKind10(int arg1)
 {
   return arg1 == 10;
@@ -34,6 +36,7 @@ BOOL CMoVuDist::IsKind10(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10052DE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Slot 8: calls the object's slot 10. (naming round r8_010_CMoVuDist, high confidence)
 int CMoVuDist::Slot8CallSlot10()
 {
   return ((int (__thiscall *)(CMoVuDist *))(*(CMoTask_vtbl * *)&this->vftable)[1].vf10_CMoTask_vf010)(this);

@@ -54987,7 +54987,7 @@
 },
 {
 "address": "0x101186A0",
-"name": "NetCellFont_MenuUpdateFocusedHelp",
+"name": "NetCellFont_MenuUpdateFocusedHelp_GameOnly",
 "kind": "function",
 "size": 244,
 "source": "tree",
@@ -55347,7 +55347,7 @@
 },
 {
 "address": "0x10119BC0",
-"name": "NetCellFont_ContainsPoint",
+"name": "NetCellFont_ContainsPoint_GameOnly",
 "kind": "function",
 "size": 63,
 "source": "tree",
@@ -108347,7 +108347,7 @@
 },
 {
 "address": "0x1020BE90",
-"name": "Yk_LoadIndexedTables",
+"name": "Yk_LoadIndexedTables_GameOnly",
 "kind": "function",
 "size": 252,
 "source": "tree",
@@ -111147,7 +111147,7 @@
 },
 {
 "address": "0x1021C380",
-"name": "FaqHelp_SyncSlots",
+"name": "FaqHelp_SyncSlots_GameOnly",
 "kind": "function",
 "size": 309,
 "source": "tree",
@@ -113187,7 +113187,7 @@
 },
 {
 "address": "0x10223C90",
-"name": "MenuPanels_Refresh",
+"name": "MenuPanels_Refresh_GameOnly",
 "kind": "function",
 "size": 91,
 "source": "tree",
@@ -125603,7 +125603,7 @@
 },
 {
 "address": "0x1025F660",
-"name": "FitFont_EndTimerPeriodIfActive",
+"name": "FitFont_EndTimerPeriodIfActive_GameOnly",
 "kind": "function",
 "size": 104,
 "source": "tree",

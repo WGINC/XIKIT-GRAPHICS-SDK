@@ -1575,7 +1575,7 @@
     - `FaqHelp_AssignItem` (0x1021C210)
     - `FaqHelp_ClearAndAssign` (0x1021C2E0)
     - `FaqHelp_ResetSlot` (0x1021C350)
-    - `FaqHelp_SyncSlots` (0x1021C380)
+    - `FaqHelp_SyncSlots_GameOnly` (0x1021C380)
     - `FaqHelp_Update` (0x1021C4C0)
     - `FaqHelp_AppendEntry` (0x1021C5B0)
     - `FaqHelp_RemoveByKey` (0x1021C680)
@@ -1604,7 +1604,7 @@
     - `FitFont_BaseCtor` (0x1025E260)
     - `FitFont_BaseDtor` (0x1025E380)
     - `FitFont_ReleaseField6C` (0x1025F2F0)
-    - `FitFont_EndTimerPeriodIfActive` (0x1025F640)
+    - `FitFont_EndTimerPeriodIfActive_GameOnly` (0x1025F640)
     - `FitFont_DerivedCtor` (0x1025FD50)
     - `FitFont_ResetState` (0x1025FE40)
     - `FontGlyphCache_StoreElapsed158` (0x1025FF10)
@@ -2001,7 +2001,7 @@
     - `MenuPanels_LoadFromFile` (0x102239C0)
     - `MenuPanels_InitAndRegister` (0x10223BB0)
     - `MenuPanels_ClearRecordIfAskedOrFull` (0x10223C00)
-    - `MenuPanels_Refresh` (0x10223C90)
+    - `MenuPanels_Refresh_GameOnly` (0x10223C90)
     - `MenuPanels_ConstructFillMinus1` (0x10223E60)
     - `MenuPanels_GetEntryId` (0x10224120)
     - `MenuPanels_GetRecord` (0x10224160)
@@ -2424,7 +2424,7 @@
     - `NetCellFont_PlaceCursorObject` (0x10118530)
     - `NetCellFont_GetFocusedValueA` (0x101185E0)
     - `NetCellFont_GetFocusedValueB` (0x10118640)
-    - `NetCellFont_MenuUpdateFocusedHelp` (0x101186A0)
+    - `NetCellFont_MenuUpdateFocusedHelp_GameOnly` (0x101186A0)
     - `NetCellFont_MenuStartFade` (0x101187F0)
     - `NetCellFont_SelectFirstVisible` (0x10118870)
     - `NetCellFont_SetStateByIndex` (0x10118B60)
@@ -2454,7 +2454,7 @@
     - `NetCellFont_SetState` (0x10119970)
     - `NetCellFont_SetNames` (0x10119A50)
     - `NetCellFont_ComputeOffsets` (0x10119AD0)
-    - `NetCellFont_ContainsPoint` (0x10119BC0)
+    - `NetCellFont_ContainsPoint_GameOnly` (0x10119BC0)
     - `NetCellFont_UpdateState` (0x10119C00)
     - `NetCellFont_InitDefaults` (0x10119DA0)
     - `NetCellFont_SetShape` (0x10119E20)
@@ -4475,7 +4475,7 @@
     - `YkWindows_CtorVt1033B3A0` (0x10209B90)
     - `YkWindows_CtorVt1033B948` (0x1020B500)
     - `YkWindows_RecordInit` (0x1020BA40)
-    - `Yk_LoadIndexedTables` (0x1020BE90)
+    - `Yk_LoadIndexedTables_GameOnly` (0x1020BE90)
     - `YkWindows_CtorVt1033B9D8` (0x1020C470)
     - `YkWindows_CtorVt1033BA20` (0x1020CC30)
     - `YkWindows_CtorVt1033BA68` (0x1020ED00)
@@ -5844,7 +5844,7 @@ CApp::RunMainLoop
         TargetMenu_Construct  (above)
         YkWindows_CtorVt1033BA68
         YkWindows_RecordInit
-        Yk_LoadIndexedTables
+        Yk_LoadIndexedTables_GameOnly
       NetCellFont_ClearWords  (above)
       YkWindows_InitFromTablesA
         YkCommon_GetIndexed
@@ -8306,7 +8306,7 @@ Frame_Render
         NetCellFont_MenuMoveSelection  (above)
         NetCellFont_GetCenter
         Cursor_SetPosition
-        NetCellFont_MenuUpdateFocusedHelp
+        NetCellFont_MenuUpdateFocusedHelp_GameOnly
       Menu_HandleEvent  (above)
       Camera_GetFrameScale  (above)
       game_10311C2C  (above)
@@ -8508,7 +8508,7 @@ Frame_Render
         NetCellFont_GetFlags  (above)
         FaqHelp_IsSpecialKey
         NetCellFont_ApplyStatusText
-      FaqHelp_SyncSlots
+      FaqHelp_SyncSlots_GameOnly
         NetCellFont_GetSlotPtr  (above)
         NetCellFont_FindOrRemove
         operator_delete  (above)

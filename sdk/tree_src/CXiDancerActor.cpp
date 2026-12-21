@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x100AB700
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a dancer actor and loads its skeleton resource. (naming round 187_CXiDancerActor, medium confidence)
 bits32 __thiscall CXiDancerActor::Construct(void * self, bits32 arg2, bits32 arg3, bits32 arg4, uint32_t arg5)
 {
   orig::CXiSkeletonActor_Constructor_1Arg(self,0);
@@ -46,6 +47,7 @@ void __thiscall CXiDancerActor::InitBind(void * self, bits32 arg2, bits32 arg3, 
 
 // FUNCTION: FFXIMAIN 0x100AB830
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the dancer actor's position and its stored vector. (naming round 187_CXiDancerActor, medium confidence)
 void __thiscall CXiDancerActor::SetPosition(void * self, bits32 * arg2)
 {
   void *obj1;

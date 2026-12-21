@@ -18,6 +18,7 @@ int CMoLockLookAtDriveTask::Slot11CallGetRuntimeClass()
 
 // FUNCTION: FFXIMAIN 0x10062F90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Moves this back 0x34 bytes and calls the scalar deleting destructor with the flags argument. (naming round r7_032_CMoLockLookAtDriveTask, medium confidence)
 int CMoLockLookAtDriveTask::Slot12ThunkDeletingDtor(int arg1)
 {
   Vt_1032BA60 * self = reinterpret_cast<Vt_1032BA60 *>(this);  // byte-exact view for the rest

@@ -17,6 +17,7 @@ XI_API bits32 __stdcall MemHeapDebug_ApplyFourTables(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x100295A0
 // GATE: PASS -- 100 trials, 100 returned normally, 1754 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Debug overlay: walks a heap block list and draws one coloured screen-space bar segment per block with width proportional to block size (512 px total). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __stdcall Mem_DrawHeapUsageBar(int arg1, int arg2, int arg3, int arg4, int arg5)
 {
   uint32_t *p1;

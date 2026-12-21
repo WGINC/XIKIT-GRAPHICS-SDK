@@ -12,6 +12,7 @@ XI_API void __thiscall ScriptMacro_SetDwordValue(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x10068590
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Stores a value and its type in a slot, freeing the previous value when its type requires it. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall ScriptMacro_AssignTyped(void * self_, bits32 * arg2, bits32 arg3)
 {
   uint32_t u1;

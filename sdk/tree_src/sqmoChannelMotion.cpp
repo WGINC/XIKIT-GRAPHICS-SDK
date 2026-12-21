@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10295E70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates and initialises a new sqmo channel motion object. (naming round 230_sqmoChannelMotion, medium confidence)
 XI_API bits32 * __cdecl SqmoChannelMotion_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqmoChannelMotion_Create(void)
 
 // FUNCTION: FFXIMAIN 0x10295E90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a channel motion object's header, callbacks and fields. (naming round 230_sqmoChannelMotion, medium confidence)
 XI_API void __cdecl SqmoChannelMotion_Init(bits32 * arg1)
 {
   *arg1 = 0x50004;

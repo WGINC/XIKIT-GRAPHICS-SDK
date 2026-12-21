@@ -89,10 +89,10 @@ XI_API bits32 __cdecl Chasm_ToggleLayerState(int arg1, int arg2, int arg3)
   if ((u1 & 2) != 0) {
     if (arg3 == -1) {
       if ((u1 & 4) != 0) {
-        orig::Chasm_ToggleLayerState_as_v0(arg1,arg2,0);
+        orig::Chasm_ToggleLayerState_v1(arg1,arg2,0);
         return *(uint32_t *)(arg1 + 4);
       }
-      orig::Chasm_ToggleLayerState_as_v0(arg1,arg2,1);
+      orig::Chasm_ToggleLayerState_v1(arg1,arg2,1);
       return *(uint32_t *)(arg1 + 4);
     }
     if (arg3 == 0) {

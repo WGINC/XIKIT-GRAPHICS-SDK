@@ -47,6 +47,7 @@ uint64_t __thiscall CMoD3mSpecularElem::Ctor(void * self)
 
 // FUNCTION: FFXIMAIN 0x100410E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether the argument is 7, the kind this element class answers to. (naming round r7_024_CMoD3mSpecularElem, medium confidence)
 BOOL CMoD3mSpecularElem::IsKind7(int arg1)
 {
   return arg1 == 7;
@@ -64,6 +65,7 @@ uint32_t * CMoD3mSpecularElem::ScalarDeletingDtor(char arg1)
 
 // FUNCTION: FFXIMAIN 0x10041160
 // GATE: PASS -- 100 trials, 91 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 91
+// SUMMARY: Computes the element's tint colour from its own colour and the scratch colour and binds its texture with it. (naming round r5_002_frame, medium confidence)
 bits32 __thiscall CMoD3mSpecularElem::BindTintedTexture(void * self)
 {
   uint32_t u1;

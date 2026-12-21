@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1025D750
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the renderer's IDirect3DDevice8. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API IDirect3DDevice8 * __cdecl FontGlyphCache_GetDevice(void)
 {
   return (g_pCDx->pDevice);
@@ -11,6 +12,7 @@ XI_API IDirect3DDevice8 * __cdecl FontGlyphCache_GetDevice(void)
 
 // FUNCTION: FFXIMAIN 0x1025D760
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Wraps IDirect3DDevice8::CreateTexture, returning the texture or NULL on failure. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl FontGlyphCache_CreateTexture(unsigned int Width, unsigned int Height, unsigned int Levels, unsigned int Usage, D3DFORMAT Format, D3DPOOL Pool)
 {
   int i1;
@@ -22,6 +24,7 @@ XI_API int __cdecl FontGlyphCache_CreateTexture(unsigned int Width, unsigned int
 
 // FUNCTION: FFXIMAIN 0x1025D7B0
 // GATE: PASS -- 100 trials, 100 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Wraps IDirect3DDevice8::CreateVertexBuffer, returning the buffer or NULL on failure. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl FontGlyphCache_CreateVertexBuffer(unsigned int Length, unsigned int Usage, unsigned int FVF, D3DPOOL Pool)
 {
   int i1;
@@ -231,6 +234,7 @@ XI_API bits32 __thiscall FitFont_ReleaseField6C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1025F640
 // NOT VERIFIED -- FAIL
+// SUMMARY: If the object's timer period is active, marks it inactive, calls its virtual slot 17 and ends the 1 ms timer period. (naming round r7_046_FitFont, medium confidence)
 XI_API bits32 __thiscall FitFont_EndTimerPeriodIfActive(void * self_)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
@@ -398,6 +402,7 @@ XI_API void __thiscall FitFont_InnerDtor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10265940
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Increments the shared count at 0x1067A2A0 that keeps the library at 0x1067A29C loaded. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall FitFont_AddLibraryRef(void * self_, bits32 xi_s1)
 {
   InterlockedIncrement(&g_1067A2A0);
@@ -406,6 +411,7 @@ XI_API void * __thiscall FitFont_AddLibraryRef(void * self_, bits32 xi_s1)
 
 // FUNCTION: FFXIMAIN 0x10265960
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Decrements the shared count and frees the library module at 0x1067A29C when it reaches zero. (naming round r6_unit_prefix, high confidence)
 XI_API void __cdecl FitFont_ReleaseLibraryRef(void)
 {
   int i1;
@@ -434,6 +440,7 @@ XI_API void * __thiscall FitFont_RefObjCtor(void * self_, bits32 arg2, void * ar
 
 // FUNCTION: FFXIMAIN 0x10265B70
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates an unnamed, initially unsignalled event (manual-reset when the argument is set) and stores its handle. (naming round r6_unit_prefix, high confidence)
 XI_API void * __thiscall FitFont_CreateEvent(void * self_, BOOL arg2)
 {
   uint32_t u1;

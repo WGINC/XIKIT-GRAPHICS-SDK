@@ -26,6 +26,7 @@ XI_API bits32 __thiscall CXiCollisionActor_GetCurrentAreaId(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100A4C20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the CXiControlActor base, stores the CXiCollisionActor vtable and initializes collision fields, including two random 0..119 timers and an orientation (0,-1,0,1) at +0x160. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 void * __thiscall CXiCollisionActor::Constructor(void * self)
 {
   int i1;

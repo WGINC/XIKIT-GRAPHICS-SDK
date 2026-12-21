@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1029A380
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends an entry to a growable pointer array and returns its index. (naming round r6_unit_prefix, medium confidence)
 XI_API int __cdecl SqinSkinAppend_Append(int arg1, int arg2)
 {
   int i1;

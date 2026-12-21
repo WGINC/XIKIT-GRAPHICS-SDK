@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10026990
 // GATE: PASS -- 100 trials, 100 returned normally, 361 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the icon's texture as a screen quad at (x,y) sized to the texture with the given colour, optionally with alpha blending. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int CYyIcon::Draw(int arg1, int arg2, int arg3, int arg4)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest
@@ -59,6 +60,7 @@ int CYyIcon::Draw(int arg1, int arg2, int arg3, int arg4)
 
 // FUNCTION: FFXIMAIN 0x10026C70
 // GATE: PASS -- 100 trials, 100 returned normally, 134 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a sub-rectangle of the icon's texture (source x,y,w,h) to a destination rectangle on screen with the given colour. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int CYyIcon::DrawSubRect(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest

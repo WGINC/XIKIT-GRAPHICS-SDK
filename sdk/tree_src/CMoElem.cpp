@@ -103,6 +103,7 @@ char ** __cdecl CMoElem::GetRuntimeClass_variant8()
 
 // FUNCTION: FFXIMAIN 0x10044890
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Base constructor of CMoElem: calls parent ctor, inits occlusion query member, stores CMoElem vtable and zeroes/initializes fields. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 uint64_t __thiscall CMoElem::Constructor(void * self)
 {
   uint64_t u1;
@@ -235,6 +236,7 @@ unsigned char __thiscall CMoElem::IsSourceAt0FCTest(void * self)
 
 // FUNCTION: FFXIMAIN 0x10044AE0
 // GATE: PASS -- 100 trials, 95 returned normally, 74 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 95
+// SUMMARY: Advances the element's timer by the frame delta and acts when it expires. (naming round 013_CMoElem, medium confidence)
 bits32 __thiscall CMoElem::AdvanceTimer(void * self)
 {
   uint32_t *p1;
@@ -317,6 +319,7 @@ code_10044BFD:
 
 // FUNCTION: FFXIMAIN 0x10045800
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Inverts the 4x4 matrix in place. (naming round 013_CMoElem, medium confidence)
 int __cdecl CMoElem::InvertInPlace(float * arg1)
 {
   float f1;
@@ -459,6 +462,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) YmElem_BuildDrawMatrixAndTest
 
 // FUNCTION: FFXIMAIN 0x10045A40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes the element's draw key and draw matrix for this frame, and tests it. (naming round 013_CMoElem, medium confidence)
 bits32 __thiscall CMoElem::PrepareDraw(void * self)
 {
   float f1;

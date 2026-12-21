@@ -49,6 +49,7 @@ uint32_t * CMoProcessor::InitRotationMatrices()
 
 // FUNCTION: FFXIMAIN 0x1006D3E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Transposes a 4x4 matrix in place. (naming round 059_CMoProcessor_VT_1032C368, medium confidence)
 void __stdcall CMoProcessor::TransposeInPlace(int arg1)
 {
   float f1;
@@ -81,6 +82,7 @@ void __stdcall CMoProcessor::TransposeInPlace(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1006D580
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the length of a 3-component vector, or 0 when it is zero. (naming round 059_CMoProcessor_VT_1032C368, medium confidence)
 long double __stdcall CMoProcessor::LengthSafe(float * arg1)
 {
   uint8_t u1;
@@ -119,6 +121,7 @@ int CMoProcessor::ScratchMatrixOp(int arg1, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x1006E970
 // GATE: PASS -- 100 trials, 56 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 56
+// SUMMARY: Computes the screen-space bounding rectangle of a strided point array under a matrix and the current view-projection. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 CMoProcessor * __stdcall CMoProcessor::CalcScreenBounds(float *arg1, float *arg2, int arg3, int arg4, const void *arg5)
 {
   CMoProcessor *result;
@@ -213,6 +216,7 @@ CMoProcessor * __stdcall CMoProcessor::CalcScreenBounds(float *arg1, float *arg2
 
 // FUNCTION: FFXIMAIN 0x1006ED10
 // GATE: PASS -- 100 trials, 60 returned normally, 100 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 60
+// SUMMARY: Computes the screen bounds and depth range of a point set and counts points that land inside the viewport. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CMoProcessor::CalcScreenBoundsAndVisible(void * self, float * arg2, float * arg3, float arg4, float arg5, float arg6, bits32 xi_s6, bits32 xi_s7)
 {
   long double f1;
@@ -370,6 +374,7 @@ __attribute__((target("sse,fpmath=sse"))) float * __stdcall CMoProcessor::MulPoi
 
 // FUNCTION: FFXIMAIN 0x1006FAE0
 // GATE: PASS -- 100 trials, 100 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds the processor's three-axis rotation from three angles. (naming round 026_CMoProcessor_VT_1032C298, medium confidence)
 bits32 __thiscall CMoProcessor::BuildRotationXYZ(void * self, bits32 arg2, float arg3, float arg4, float arg5)
 {
   int i1;
@@ -405,6 +410,7 @@ bits32 __thiscall CMoProcessor::BuildRotationXYZ(void * self, bits32 arg2, float
 
 // FUNCTION: FFXIMAIN 0x1006FC40
 // GATE: PASS -- 100 trials, 100 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds three sine/cosine rotation blocks from its three float arguments and combines them through two calls to vtable slot 9. (naming round r2_026_CMoProcessor_VT_1032C298, medium confidence)
 bits32 __thiscall CMoProcessor::SetRotationFromAngles(void * self, bits32 arg2, float arg3, float arg4, float arg5)
 {
   int i1;

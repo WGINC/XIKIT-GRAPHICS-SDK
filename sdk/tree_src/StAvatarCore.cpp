@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1024D400
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets an avatar's indices and channel entries. (naming round 317_unit_1024D400, medium confidence)
 XI_API void __cdecl StAvatar_Reset(int arg1)
 {
   int i1;
@@ -33,6 +34,7 @@ XI_API void __cdecl StAvatar_Reset(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1024D470
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Registers the avatar's trigger callbacks. (naming round 317_unit_1024D400, medium confidence)
 XI_API void __cdecl StAvatar_RegisterTriggers(int arg1, int arg2)
 {
   orig::StTrigger_RegisterCallbacks(arg1 + 0x240,arg2 + 0x7bf0,arg2 + 0x7bf8);
@@ -99,6 +101,7 @@ XI_API bits32 __cdecl StAvatar_SetPending(uint32_t * arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x1024D610
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases an avatar's pose data and resets it to the unloaded state. (naming round 317_unit_1024D400, medium confidence)
 XI_API bits32 __cdecl StAvatar_Unload(uint32_t * arg1)
 {
   int i1;
@@ -164,6 +167,7 @@ XI_API void __cdecl StAvatar_ApplyChannels(uint8_t * arg1)
 
 // FUNCTION: FFXIMAIN 0x1024D740
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts a timed change of the avatar's value to a target. (naming round 317_unit_1024D400, medium confidence)
 XI_API bits32 __cdecl StAvatar_SetTransition(uint32_t * arg1, float arg2, int arg3)
 {
   if (arg3 < 2) {
@@ -182,6 +186,7 @@ XI_API bits32 __cdecl StAvatar_SetTransition(uint32_t * arg1, float arg2, int ar
 
 // FUNCTION: FFXIMAIN 0x1024D790
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: If active, waits for the worker queue to drain (Sleep(2) loop), clears the active flag, and frees the avatar's buffer subobjects. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl StAvatar_StopAndFreeBuffers(int arg1)
 {
   char c1;
@@ -224,6 +229,7 @@ XI_API bits32 __cdecl StAvatar_StopAndFreeBuffers(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1024D850
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resolves the avatar's pending channel and model items and, once its model is resolved, sets its modes and starts it. (naming round r5_003_frame, medium confidence)
 XI_API bits32 __cdecl StAvatar_ResolveItemsAndStart(uint32_t * arg1)
 {
   uint32_t u1;
@@ -339,6 +345,7 @@ XI_API void __cdecl StAvatar_FormatNames(void)
 
 // FUNCTION: FFXIMAIN 0x1024DB60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Per-frame update of the avatar: level, timers, channels, scene, view, input and triggers. (naming round r2_194_unit_1024D400, medium confidence)
 XI_API bits32 __cdecl StAvatar_Update(uint8_t * arg1)
 {
   int i1;
@@ -423,6 +430,7 @@ code_1024DCB3:
 
 // FUNCTION: FFXIMAIN 0x1024DD10
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads the controller input and updates the avatar's camera and heading. (naming round 317_unit_1024D400, medium confidence)
 XI_API void __cdecl StAvatar_UpdateInput(uint32_t * arg1, bits32 arg2)
 {
   long double f1;
@@ -669,6 +677,7 @@ XI_API void __cdecl StAvatar_UpdateCameraFollow(int arg1)
 
 // FUNCTION: FFXIMAIN 0x1024E280
 // GATE: PASS -- 100 trials, 67 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 67
+// SUMMARY: Moves and turns the avatar from the analog stick, choosing its movement state by how far the stick is pushed. (naming round r7_066_StAvatarCore, medium confidence)
 XI_API void __cdecl StAvatarCore_MoveByAnalogStick(uint32_t * arg1, int arg2)
 {
   uint32_t *p1;
@@ -1220,6 +1229,7 @@ XI_API void __cdecl StAvatar_UpdateSteer(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1024F900
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a D3D view matrix from the dancer camera entry (index 6 when flag 0x100 is set, otherwise a1+28) and applies it with SetTransform(VIEW). (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __cdecl StAvatar_SetViewFromDancerCamera(int arg1)
 {
   double f1;
@@ -1455,6 +1465,7 @@ code_1024FD91:
 
 // FUNCTION: FFXIMAIN 0x1024FEC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs the avatar's trigger opcodes up to the current time. (naming round 317_unit_1024D400, medium confidence)
 XI_API void __cdecl StAvatar_ProcessTriggers(int arg1)
 {
   int i1;
@@ -2074,6 +2085,7 @@ XI_API bits32 __cdecl StAvatar_InitIndices(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10250DB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Starts loading a channel item's file. (naming round r3_053_unit_1024D400, medium confidence)
 XI_API bits32 __cdecl StChannelItem_Load(int arg1, bits32 arg2)
 {
   int i1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102997A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a cartoon-shaded drawable in two passes. (naming round 241_sqsdCartoon, medium confidence)
 XI_API void __cdecl SqsdCartoon_Draw(int arg1, int * arg2)
 {
   int i1;

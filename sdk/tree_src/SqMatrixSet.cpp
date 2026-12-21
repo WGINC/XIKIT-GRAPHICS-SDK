@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10296410
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets all nine entries of a 3 by 3 matrix from arguments. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqMatrixSet_Set(float * arg1, float arg2, float arg3, float arg4, float arg5, float arg6, float arg7, float arg8, float arg9, float arg10)
 {
   arg1[1] = arg3;

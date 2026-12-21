@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10001070
 // GATE: PASS -- 100 trials, 33 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 33
+// SUMMARY: Calls a thiscall function on each element of an array, given its base, element size and count. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall VectorCtorIterator_CallForEachElement(bits32 arg1, bits32 arg2, int arg3, uint8_t * arg4)
 {
   int i1;

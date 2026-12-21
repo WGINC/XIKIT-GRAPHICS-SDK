@@ -70,6 +70,7 @@ XI_API bits32 __cdecl SqVec_GetInterpolated(int arg1, int arg2, bits32 * arg3, b
 
 // FUNCTION: FFXIMAIN 0x10274640
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a three-value vector to zero. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqVec_ZeroDwords(bits32 * arg1)
 {
   *arg1 = 0;
@@ -80,6 +81,7 @@ XI_API void __cdecl SqVec_ZeroDwords(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10274650
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies three dwords (a 3-component vector) from the second argument to the first. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl SqVec_CopyVec3(bits32 * arg1, bits32 * arg2)
 {
   uint32_t u1;
@@ -93,6 +95,7 @@ XI_API bits32 __cdecl SqVec_CopyVec3(bits32 * arg1, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10274670
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a three-float vector from its components. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqVec_SetXyz(float * arg1, float arg2, float arg3, float arg4)
 {
   *arg1 = (float)arg2;
@@ -103,6 +106,7 @@ XI_API void __cdecl SqVec_SetXyz(float * arg1, float arg2, float arg3, float arg
 
 // FUNCTION: FFXIMAIN 0x102746C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the length of a three-float vector. (naming round r7_065_SqVec, high confidence)
 XI_API long double __cdecl SqVec_Length(bits32 arg1)
 {
   long double f1;
@@ -113,6 +117,7 @@ XI_API long double __cdecl SqVec_Length(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10274890
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes the cross product of two vectors into a destination. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqVec_CrossProduct(float * arg1, float * arg2, float * arg3)
 {
   *arg1 = (float)(arg3[2] * arg2[1] -
@@ -145,6 +150,7 @@ XI_API long double __cdecl SqVec_ScaleVec3ByInverseOf102746C0(float * arg1)
 
 // FUNCTION: FFXIMAIN 0x102749C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Subtracts two vectors component-wise into a destination. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqVec_Sub(float * arg1, float * arg2, float * arg3)
 {
   *arg1 = (float)(*arg2 - *arg3);
@@ -155,6 +161,7 @@ XI_API void __cdecl SqVec_Sub(float * arg1, float * arg2, float * arg3)
 
 // FUNCTION: FFXIMAIN 0x10274A20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Linearly interpolates between two vectors by a factor into a destination. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqVec_LerpFactor(float * arg1, float * arg2, float * arg3, float arg4)
 {
   *arg1 = (float)((*arg3 - *arg2) * arg4 + *arg2)

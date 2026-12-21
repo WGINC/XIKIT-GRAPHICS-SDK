@@ -50,6 +50,7 @@ XI_API void __cdecl mdl_1026E900(void)
 
 // FUNCTION: FFXIMAIN 0x1026EBF0
 // GATE: PASS -- 100 trials, 96 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 96
+// SUMMARY: Registers a model in the next model slot and returns its index. (naming round r2_115_mdl, medium confidence)
 XI_API int __cdecl Mdl_Register(int arg1, bits32 arg2)
 {
   char *p1;
@@ -180,6 +181,7 @@ XI_API void __cdecl Mdl_ClearSlotFlags(void)
 
 // FUNCTION: FFXIMAIN 0x1026EF00
 // GATE: PASS -- 100 trials, 97 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: Registers a channel for a model and returns its index. (naming round r2_115_mdl, medium confidence)
 XI_API int __cdecl Mdl_ChannelRegister(int arg1, bits32 arg2)
 {
   int i1;
@@ -236,6 +238,7 @@ XI_API bits32 __cdecl Mdl_FindNthItemB0001(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1026F1B0
 // GATE: PASS -- 100 trials, 49 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 49
+// SUMMARY: Releases every entry of the 0xC0-byte table and empties it. (naming round 212_mdl, medium confidence)
 XI_API bits32 __cdecl Mdl_ReleaseEntries(void)
 {
   uint32_t *p1;
@@ -256,6 +259,7 @@ XI_API bits32 __cdecl Mdl_ReleaseEntries(void)
 
 // FUNCTION: FFXIMAIN 0x1026F4F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the entry table and its count when the table is populated. (naming round 212_mdl, medium confidence)
 XI_API bits32 __cdecl Mdl_GetEntryTable(int * arg1, int * arg2)
 {
   if ((0 < g_1099AED8) && (g_1099AEDC != 0)) {
@@ -388,6 +392,7 @@ XI_API void __cdecl Mdl_SetChannelFlag80(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1026FE60
 // GATE: PASS -- 100 trials, 70 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 70
+// SUMMARY: Counts the model slots with flag 0x40. (naming round r2_115_mdl, medium confidence)
 XI_API void __cdecl Mdl_CountSlotsFlag40(int * arg1)
 {
   uint8_t *p1;
@@ -493,6 +498,7 @@ XI_API void __cdecl Mdl_FindNthNegative(int arg1, int * arg2)
 
 // FUNCTION: FFXIMAIN 0x1026FF80
 // GATE: PASS -- 100 trials, 67 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 67
+// SUMMARY: Computes the bounding box of a model slot's items. (naming round r2_115_mdl, medium confidence)
 XI_API bits32 __cdecl Mdl_ComputeSlotBounds(int arg1, float * arg2)
 {
   int i1;

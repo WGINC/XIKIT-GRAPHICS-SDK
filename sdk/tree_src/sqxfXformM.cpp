@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10289F50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqxfXformM transform object. (naming round 253_sqxfXformM, medium confidence)
 XI_API void __cdecl SqxfXformM_Init(bits32 * arg1)
 {
   *arg1 = 0xc0001;

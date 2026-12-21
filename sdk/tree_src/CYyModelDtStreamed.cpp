@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10025090
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns 0. (naming round r9_049_CYyModelDtStreamed, high confidence)
 int CYyModelDtStreamed::Slot11ReturnZero()
 {
   return 0;

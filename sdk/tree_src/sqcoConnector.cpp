@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1028D6D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a Squirrel connector object and initialises it. (naming round 216_sqcoConnector, medium confidence)
 XI_API bits32 * __cdecl SqcoConnector_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqcoConnector_Create(void)
 
 // FUNCTION: FFXIMAIN 0x1028D6F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the connector's type code, callbacks and defaults. (naming round 216_sqcoConnector, medium confidence)
 XI_API void __cdecl SqcoConnector_Init(bits32 * arg1)
 {
   *arg1 = 0x130001;

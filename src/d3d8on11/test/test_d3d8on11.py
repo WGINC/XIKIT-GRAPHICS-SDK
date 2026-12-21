@@ -118,6 +118,37 @@ WINE_DIFFERS = {'fog_vertex_linear': 'vertex fog: Microsoft\'s runtime makes the
                 'transformed: ffp_varying_fogcoord = ec_pos.z)'}
 
 
+# (15 Dec) the depth-of-field shader (sdk/examples/depth_of_field_hlsl.h) in Python, as t8's dof_pass runs it: a 32x32
+# target of one-pixel columns, depth 0.2 left of x 16 and 0.6 right of it; n 1, f 100, focus at the left's distance,
+# range 0.5, most blur 3 px; taps sampled bilinear and clamped (the pass's sampler). From the picture without the pass
+# (shown doubled: texel x at pixel 2x); returns the middle row (pixel y 32) as the doubled 64-wide picture shows it
+def dof_sim(hexs):
+    import math
+    D = 32
+    src = [[int(hexs[(y * 2 * 64 + x * 2) * 6:(y * 2 * 64 + x * 2) * 6 + 2], 16) / 255 for x in range(D)] for y in range(D)]
+    N, F = 1.0, 100.0
+    dist = lambda z: N * F / max(F - z * (F - N), 1e-6)
+    focus = dist(0.2)
+    coc = lambda d: min(max(abs(d - focus) / 0.5, 0), 1) * 3
+    depth = lambda x: 0.2 if x < 16 else 0.6
+    def samp(u, v):
+        fx, fy = u * D - 0.5, v * D - 0.5; x0, y0 = math.floor(fx), math.floor(fy); ax, ay = fx - x0, fy - y0
+        g = lambda x, y: src[min(max(y, 0), D - 1)][min(max(x, 0), D - 1)]
+        return (g(x0, y0) * (1 - ax) + g(x0 + 1, y0) * ax) * (1 - ay) + (g(x0, y0 + 1) * (1 - ax) + g(x0 + 1, y0 + 1) * ax) * ay
+    out = []
+    for x in range(D):
+        u, v = (x + 0.5) / D, (16 + 0.5) / D
+        r = coc(dist(depth(x))); acc = samp(u, v); ws = 1
+        if r >= 0.5:
+            for i in range(1, 25):
+                a = i * 2.39996323; ox, oy = math.cos(a) * math.sqrt(i / 24) * r, math.sin(a) * math.sqrt(i / 24) * r
+                qx = int(min(max(u * D + ox, 0), D - 1))
+                wt = min(max(coc(dist(depth(qx))) - math.hypot(ox, oy) + 1, 0), 1)
+                acc += samp(u + ox / D, v + oy / D) * wt; ws += wt
+        out.append(acc / ws * 255)
+    return [out[x // 2] for x in range(64)]
+
+
 def scenes(where, ov, xm=None, extra=None):
     out = {}
     for l in run(where, 'scenes', ov, xm, extra).splitlines():
@@ -141,6 +172,16 @@ for m in MODES:
   print('== scenes: Wine\'s d3d8 against ours, %s mode (a pixel differs when a channel differs by more than %d)' % (m, TOL))
   for n in sa:
       a, b = sa[n], sb.get(n)
+      if n == 'dxt_odd':
+          # (6.3, 14 Dec) Wine's d3d8 refuses block textures not in whole 4x4 blocks (t8 prints its D3DERR_INVALIDCALL):
+          # not compared with Wine; ours must create them and draw each like its whole-block twin at the right (t8.c)
+          # (within TOL: the odd ones are decoded by d8_mip.cpp, the twins by the GPU, whose rounding differs by 1)
+          near = lambda x, y: all(abs(((x >> s_) & 255) - ((y >> s_) & 255)) <= TOL for s_ in (0, 8, 16))
+          same = b and len(b) == 4096 and all(near(b[y * 64 + x], b[y * 64 + x + 32]) for y in list(range(2, 27)) + list(range(32, 51)) for x in range(2, 32))
+          drawn = b and len(set(b[y * 64 + x] for y in range(2, 26) for x in range(2, 26))) > 3
+          ok = bool(same and drawn)
+          print('%-4s %-32s the odd-sized DXT1 and DXT5 textures draw as their whole-block twins, within %d (not compared with Wine, which refuses them)' % ('ok' if ok else 'FAIL', n, TOL)); bad += not ok
+          continue
       if not a or not b or len(a) != len(b):
           print('FAIL %-32s %s' % (n, 'no picture from ' + ('Wine' if not a else 'ours'))); bad += 1; continue
       dif = [max(abs(((x >> s_) & 255) - ((y >> s_) & 255)) for s_ in (0, 8, 16)) for x, y in zip(a, b)]
@@ -479,6 +520,25 @@ for m in MODES:
     for l in t.splitlines():
         if 'dynamic buffers' in l: print('   ', l)
 
+# up_merge (6.4, 14 Dec): consecutive DrawPrimitiveUP list and strip draws equal in all but their vertices are sent as
+# one list draw; every scene must equal the run without it (each mode, and on Direct3D 12), and the totals line must
+# show draws taken in (t8's scenes draw several such quads in a row: dxt1_mips_fvf104, dxt_odd)
+for m in MODES:
+    for be, benv in (('d3d11', {}), ('d3d12', {'D8ON11_BACKEND': 'd3d12'})):
+        if be == 'd3d12' and m != 'direct': continue
+        xlog = os.path.join(ours, 'd3d8on11_exec.log')
+        base = scenes(ours, True, m, dict(benv, D8ON11_UP_MERGE='0'))
+        for f in (log, xlog):
+            if os.path.exists(f): os.remove(f)
+        got = scenes(ours, True, m, dict(benv, D8ON11_UP_MERGE='1'))
+        t = ''.join(open(f).read() for f in (log, xlog) if os.path.exists(f))
+        tot = re.search(r'up merge totals: (\d+) DrawPrimitiveUP draws taken, sent as (\d+)', t)
+        ok = base == got and len(base) > 40 and tot is not None and int(tot.group(2)) < int(tot.group(1))
+        print('%s: %s, %s mode, up_merge=1 draws exactly what up_merge=0 draws (%d scenes); %s' % ('ok' if ok else 'FAIL', be, m, len(base),
+              ('%s UP draws taken, sent as %s' % tot.groups()) if tot else 'no totals line')); bad += not ok
+        for n in sorted(set(base) | set(got)):
+            if base.get(n) != got.get(n): print('  differs: %s' % n)
+
 # buffer_arena (10 Nov): the dynamic buffers' contents in one shared Direct3D 11 buffer, a batch's uploads written under
 # one Map before its draws. Every scene (dynamic_buffers and buffer_arena among them: a buffer written again before each
 # of 320 draws, one written once and drawn after them, a dynamic index buffer, buffers made and released in between)
@@ -592,9 +652,21 @@ for m in MODES:
         oz = run(ours, 'scenes', True, m, dict(env, D8ON11_DEPTH_READS='1'))
         za = re.search(r'^scene depth_pass (\S+)', oz, re.M); zb = re.search(r'^scene depth_pass (\S+)', r, re.M)
         sa = dict(re.findall(r'^scene (\S+) (\S+)', out, re.M)); sz = dict(re.findall(r'^scene (\S+) (\S+)', oz, re.M))
+        sa.pop('dof_pass', None); dofz = sz.pop('dof_pass', '')      # (14 Dec) dof_pass differs on purpose: checked below
         ok = ('depth pass: drawn directly' in out and 'depth pass: the pass was taken' in oz and za and zb and za.group(1) == zb.group(1) and sa == sz and len(sa) > 40)
         print('%s: %s, %s mode, depth_reads=1: depth_pass taken through D8ON11_PassDepth and identical to Wine\'s; refused without it; all %d scenes as without it' % (
               'ok' if ok else 'FAIL', be, m, len(sa))); bad += not ok
+        # (14 Dec, Prishe build plan 4.10) the depth-of-field mod's shader (scene dof_pass): with depth_reads=1 its
+        # 32x32 target, shown doubled, must equal dof_sim (the shader's arithmetic in Python, from the picture without
+        # the pass) within 2 levels on the middle row; refused without depth_reads (columns kept)
+        def row(hexs, y=32): return [int(hexs[(y * 64 + x) * 6:(y * 64 + x) * 6 + 2], 16) for x in range(64)] if len(hexs) == 64 * 64 * 6 else []
+        r0hex = dict(re.findall(r'^scene (\S+) (\S+)', out, re.M)).get('dof_pass', '')
+        rz = row(dofz); r0 = row(r0hex); sim = dof_sim(r0hex) if r0 else []
+        worst = max(abs(a - b) for a, b in zip(rz, sim)) if rz and sim else -1
+        ok = ('dof pass: the pass was taken' in oz and 'dof pass: refused' in out and 0 <= worst <= 2 and max(r0[36:64]) - min(r0[36:64]) >= 200)
+        print('%s: %s, %s mode: the depth-of-field shader equals its simulation within %s (out of focus %d apart, in focus %d); refused without depth_reads (columns kept)' % (
+              'ok' if ok else 'FAIL', be, m, '%.2f' % worst if worst >= 0 else 'no picture',
+              max(rz[36:64]) - min(rz[36:64]) if rz else -1, max(rz[0:30]) - min(rz[0:30]) if rz else -1)); bad += not ok
 # (whatever this machine answers: Wine's d3d12 needs Vulkan), t8 still passes; d3d12_probe=0 turns it off
 for m in [x for x in ('thread', 'remote') if x in MODES]:
     for on in ('1', '0'):
@@ -975,6 +1047,82 @@ for rb, want_hr, want_word in (('1', '0x8876086C', 'refused (D3DERR_INVALIDCALL)
     line = next((x for x in t.splitlines() if 'too large for Direct3D 11/12' in x), '')
     ok = 'CreateTexture 8388608x1 format 21' in line and 'asked by t8.exe+' in line and want_word in line and ('bigtex: CreateTexture 8388608x1: ' + want_hr) in out
     print('%s: refuse_too_large=%s: a texture of 8388608x1 is logged with who asked and %s (%s)' % ('ok' if ok else 'FAIL', rb, want_word, out.strip())); bad += not ok
+# (15 Dec, build plan 6.3) full screen: a window as FFXiMain makes it in window mode 0 (WS_POPUP, 640x480 at 0,0), a
+# device with Windowed FALSE, Reset to 800x600. fullscreen=borderless (the default): the window covers the 1024x768
+# screen and a mouse message at the window's far corner and middle arrives in back-buffer pixels; fullscreen=window:
+# the window is left 640x480 and the pixels as they are (before 15 Dec). The stretched picture is not checked here
+for fsm, want in (('borderless', ['fullscreen create 640x480: window 0,0 1024x768, screen 1024x768; mouse at 1023,767 arrives at 639,479; at 512,384 at 320,240',
+                                  'fullscreen reset 800x600: window 0,0 1024x768, screen 1024x768; mouse at 1023,767 arrives at 799,599; at 512,384 at 400,300']),
+                  ('window', ['fullscreen create 640x480: window 0,0 640x480, screen 1024x768; mouse at 639,479 arrives at 639,479; at 320,240 at 320,240'])):
+    if os.path.exists(log): os.remove(log)
+    out = run(ours, 'fullscreen 640 480 800 600', True, 'thread', {'D8ON11_FULLSCREEN': fsm})
+    t = open(log).read() if os.path.exists(log) else ''
+    ok = all(x in out for x in want) and (('the window covers its monitor, 1024x768 at 0,0' in t) == (fsm == 'borderless'))
+    print('%s: fullscreen=%s: %s' % ('ok' if ok else 'FAIL', fsm, ' | '.join(l for l in out.splitlines() if l.startswith('fullscreen ')))); bad += not ok
+# fullscreen=mode: the display mode is changed to the back buffer's size and put back when the device is released;
+# this X server (Xvfb) has 1024x768 only, so 640x480 is refused there and the window is borderless and stretched
+for sz, want, wlog in (('1024 768 1024 768', 'fullscreen create 1024x768: window 0,0 1024x768, screen 1024x768; mouse at 1023,767 arrives at 1023,767',
+                        ['display mode changed to \\\\.\\DISPLAY1: done', 'fills it (the display mode was changed)', "the desktop's display mode put back on \\\\.\\DISPLAY1: done"]),
+                       ('640 480 800 600', 'fullscreen create 640x480: window 0,0 1024x768, screen 1024x768; mouse at 1023,767 arrives at 639,479',
+                        ['the mode was refused: a borderless window, stretched, instead', 'is stretched to it'])):
+    if os.path.exists(log): os.remove(log)
+    out = run(ours, 'fullscreen ' + sz, True, 'thread', {'D8ON11_FULLSCREEN': 'mode'})
+    t = open(log).read() if os.path.exists(log) else ''
+    ok = want in out and all(x in t for x in wlog)
+    print('%s: fullscreen=mode %s: %s' % ('ok' if ok else 'FAIL', sz, ' | '.join(l for l in t.splitlines() if 'display mode' in l or 'refused' in l))); bad += not ok
+# (15 Dec, docs/LINUX_DXVK.md 3.1-3.2) the chain mode: chain=1 with a stand-in d3d8_before_kit.dll whose Direct3DCreate8
+# returns NULL (test/chain_stub.c): it is called, and d3d8on11 draws (t8 basic ALL OK); chain=auto with it: not DXVK's,
+# so not chained (the stand-in never called)
+def run_env(where, args, env_add, timeout=600):
+    env = dict(os.environ, WINEDEBUG='-all', **env_add)
+    try:
+        r = subprocess.run(['xvfb-run', '-a', '-s', '-screen 0 1024x768x24', 'wine', 't8.exe'] + args.split(), cwd=where,
+                           capture_output=True, text=True, timeout=timeout, env=env)
+        return r.stdout + r.stderr
+    except subprocess.TimeoutExpired: return '(timed out)'
+cd_ = os.path.join(w, 'chain'); os.makedirs(cd_)
+for f in ('t8.exe', 'd3d8.dll', 'd8x.exe'): shutil.copy(os.path.join(ours, f), cd_)
+subprocess.run(['i686-w64-mingw32-gcc', '-shared', '-O1', '-o', os.path.join(cd_, 'd3d8_before_kit.dll'), os.path.join(H, 'chain_stub.c'), '-Wl,--kill-at'], check=True)
+clog, stubf = os.path.join(cd_, 'd3d8on11.log'), os.path.join(cd_, 'chain_stub_called.txt')
+for cv, want_called, want_line in (('1', True, "Direct3DCreate8(220): 00000000: it could not start; d3d8on11 draws"),
+                                   ('auto', False, "d3d8_before_kit.dll there (not DXVK's): d3d8on11 draws")):
+    for f in (clog, stubf):
+        if os.path.exists(f): os.remove(f)
+    out = run_env(cd_, 'basic', {'WINEDLLOVERRIDES': 'd3d8=n', 'D8ON11_CHAIN': cv})
+    t = open(clog).read() if os.path.exists(clog) else ''
+    ok = 'ALL OK' in out and want_line in t and os.path.exists(stubf) == want_called
+    print('%s: chain=%s with a stand-in that returns NULL: %s; t8 basic %s' % ('ok' if ok else 'FAIL', cv, next((l for l in t.splitlines() if l.startswith('chain')), '(no chain line)'),
+          'ALL OK' if 'ALL OK' in out else 'not ALL OK')); bad += not ok
+# DXVK itself (not in the repository; DXVK_X32 = a DXVK release's x32 folder, e.g. 2.7.1's): mode B, DXVK's d3d8 through
+# the chain: without a d3d9 override Wine loads its own d3d9 and the chain declines (d3d8on11 draws, ALL OK); with
+# d3d9=n DXVK draws t8 basic. Three of basic's checks differ on DXVK 2.7.1 (15 Dec, lavapipe): the two of a copy from a
+# render target into a managed texture, and tweening; any other failure fails. Mode A: d3d8on11 on DXVK's d3d11 and dxgi
+DX = os.environ.get('DXVK_X32')
+if DX:
+    dd = os.path.join(w, 'dxvk'); os.makedirs(dd)
+    for f in ('t8.exe', 'd3d8.dll', 'd8x.exe'): shutil.copy(os.path.join(ours, f), dd)
+    shutil.copy(os.path.join(DX, 'd3d8.dll'), os.path.join(dd, 'd3d8_before_kit.dll')); shutil.copy(os.path.join(DX, 'd3d9.dll'), dd)
+    dlog = os.path.join(dd, 'd3d8on11.log'); known = ('a copy from a render target into a managed texture', 'after that lock', 'tweening at 0.5')
+    for ov, want in (('d3d8=n', "needs DXVK's d3d9"), ('d3d8=n;d3d9=n', "d3d9.dll is DXVK's")):
+        if os.path.exists(dlog): os.remove(dlog)
+        out = run_env(dd, 'basic', {'WINEDLLOVERRIDES': ov})
+        t = open(dlog).read() if os.path.exists(dlog) else ''
+        fails = [l for l in out.splitlines() if l.startswith('FAIL:')]
+        other = [l for l in fails if not any(k in l for k in known)] if 'd3d9=n' in ov else fails
+        ok = want in t and not other and ('ALL OK' in out or 'd3d9=n' in ov) and 'Unhandled' not in out
+        print('%s: DXVK chain, WINEDLLOVERRIDES=%s: %s; %d checks ok, %d failed (%d of them the known DXVK differences)' % (
+              'ok' if ok else 'FAIL', ov, want, sum(l.startswith('ok:') for l in out.splitlines()), len(fails), len(fails) - len(other))); bad += not ok
+    da = os.path.join(w, 'dxvk_a'); os.makedirs(da)
+    for f in ('t8.exe', 'd3d8.dll', 'd8x.exe'): shutil.copy(os.path.join(ours, f), da)
+    for f in ('d3d11.dll', 'dxgi.dll'): shutil.copy(os.path.join(DX, f), da)
+    # (15 Dec) a note, not a check: here DXVK 2.7.1's dxgi faults (an integer division by zero in its 64-bit divide helper,
+    # dxgi.dll+0x10E293, after "Failed to parse display metadata") and 3.2.1 does not start on lavapipe ("Failed to
+    # initialize DXVK"); both inside DXVK, d3d8on11 unchanged. Whether mode A runs on a real Linux desktop: not known
+    out = run_env(da, 'basic', {'WINEDLLOVERRIDES': 'd3d8,d3d11,dxgi=n', 'D8ON11_MODE': 'direct'}, timeout=300)
+    print('note: mode A, d3d8on11 on DXVK\'s d3d11: t8 basic %s' % ('ALL OK' if 'ALL OK' in out else
+          '; '.join(l for l in out.splitlines() if l.startswith(('FAIL', 'wine: Unhandled', 'err:')))[:300] or 'did not finish'))
+else:
+    print('note: DXVK_X32 not set: the DXVK chain and mode A checks were not run')
 if os.environ.get('KEEP'): print('kept', w)
 else: shutil.rmtree(w, ignore_errors=True)
 print('ALL OK' if not bad else 'FAILED (%d)' % bad)

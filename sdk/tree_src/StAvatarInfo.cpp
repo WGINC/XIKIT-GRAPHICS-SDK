@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10253210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the resource held by an avatar slot and clears its ids. (naming round 321_unit_10253210, medium confidence)
 XI_API bits32 __cdecl StAvatar_ClearResource(uint32_t * arg1)
 {
   uint32_t *self_;
@@ -38,6 +39,7 @@ XI_API bits32 __attribute__((cdecl, regparm(1))) StAvatarInfo_SubmitInfoBinIfObj
 
 // FUNCTION: FFXIMAIN 0x102532E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object App_InitScene keeps in g_pObj_Vtbl1033CE34. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall StAvatarInfo_Ctor(void * self_)
 {
   *(uint8_t ***)self_ = &g_1033CE34;
@@ -47,6 +49,7 @@ XI_API void * __thiscall StAvatarInfo_Ctor(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10253330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl StAvatarInfo_NoOp(void)
 {
   return;
@@ -54,6 +57,7 @@ XI_API void __cdecl StAvatarInfo_NoOp(void)
 
 // FUNCTION: FFXIMAIN 0x10253360
 // GATE: PASS -- 100 trials, 97 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: Loads one of the avatar's info files into its slot. (naming round 321_unit_10253210, medium confidence)
 XI_API void __stdcall StAvatar_LoadInfoFile(int arg1)
 {
   int i1;
@@ -112,6 +116,7 @@ XI_API void __stdcall StAvatar_LoadInfoFile(int arg1)
 
 // FUNCTION: FFXIMAIN 0x102534F0
 // GATE: PASS -- 100 trials, 82 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 82
+// SUMMARY: Updates the cached bytes of one info*.bin slot and, when they changed, hands the file to the file manager as a kind-3 request. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __stdcall StAvatarInfo_SubmitInfoBinIfChanged(int arg1, int arg2, int arg3)
 {
   int i1;

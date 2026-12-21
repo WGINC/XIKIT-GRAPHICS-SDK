@@ -1,7 +1,32 @@
-# xikit devkit, release 5
+# xikit devkit, release 5.2
 
 A kit for changing how FINAL FANTASY XI draws, for the game's builds 6A995428 (3 Sep 2026), 6AC37846 and 6AE818B4
-(2 Nov 2026, the current one). It holds no game code or data.
+(2 Nov 2026), and 6B113B4B (10 Dec 2026, the current one). It holds no game code or data.
+
+## What changed in release 5.2
+
+- **Readable source:** 1,739 of the 4,881 reconstructed functions carry a `// SUMMARY:` line saying what they do (from the
+  naming rounds, high and medium confidence only), and 102 more class fields have names in the public headers (the 16 Dec
+  rounds r11, r12 and r26); the code is the same (every object file identical).
+- **Sound:** `sdk/include/xikit_audio.hpp`: every sound and music request of the game through one hook (pass, change or
+  drop it), a mod's own .wav, and the number of each dialogue line as it is fetched; the example `sound_swap.cpp`.
+- **Kit API 6-8:** float and text settings; another mod's settings; keys taken from the game by one owner.
+- **d3d8on11:** vertex and pixel shader programs (vs.1.x, ps.1.0/1.1), full screen as a borderless window or a mode
+  change, block textures not in whole 4x4 blocks, consecutive equal DrawPrimitiveUP draws merged, a DXVK mode (Linux).
+- **New example mods:** context_menu, sky_colour, gear_tint, nameplates, depth_of_field and the hotbar's new blocks;
+  xiimgui: an icon font, textures from pictures, the right button and wheel kept over its windows.
+- PDBs for all four builds, 6B113B4B included.
+- Built offline from the current source (VERSION.txt names it); the kit's Wine suite was not run for this release, and
+  nothing here has run in the game yet.
+
+## What changed in release 5.1
+
+- **Every example compiles from the kit.** `sdk/xiimgui/` and `sdk/imgui/` (Dear ImGui, MIT, its LICENSE.txt) are
+  in the kit: release 5 had `examples/imgui_panel.cpp` but not the files it needs.
+- **`sdk/API.md`**: the API reference, made from the shipped headers' own comments (all 12 headers).
+- The kit, the renderer and the mods rebuilt from the current source (VERSION.txt names it). The kit's own code is
+  release 5's; the newest work from both sessions (the GearSwap port's readers, 9 Dec) was already in release 5.
+- Tested offline (kit/xikit/test); not yet run in the game.
 
 ## What changed in release 5
 

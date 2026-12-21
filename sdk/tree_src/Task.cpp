@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100747F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes a task from the task list. (naming round r6_unit_prefix, medium confidence)
 XI_API void __thiscall Task_Remove(void * self_, int arg2)
 {
   int i1;

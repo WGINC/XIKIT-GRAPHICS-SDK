@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1002C890
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a1 bytes via sub_10028FD0 with fixed pool/flag argument 4. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API bits32 __cdecl Mem_AllocDefault(bits32 arg1)
 {
   bits32 *p1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x100399D0
 // GATE: PASS -- 100 trials, 100 returned normally, 165 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Removes a texture object from the texture manager and releases its references. (naming round 094_unit_100399D0_TexObj, medium confidence)
 XI_API void __thiscall TexObj_Release(void * self_)
 {
   int *p1;

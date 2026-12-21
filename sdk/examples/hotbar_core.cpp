@@ -806,7 +806,7 @@ extern "C" int hb_save_bars(const char *dir, const HbConfig *c) {
   fputs(k_layout_head, f);
   for (int b = 0; b < HB_BARS; b++) {
     const HbBar &bar = c->bar[b];
-    if (bar.used) fprintf(f, "bar %d %d %d %d c%d%s\n", b + 1, bar.slots, bar.x, bar.y, bar.cols >= 1 ? bar.cols : bar.slots, bar.shared ? " shared" : "");
+    if (bar.used) fprintf(f, "bar %d %d %d %d c%d%s%s\n", b + 1, bar.slots, bar.x, bar.y, bar.cols >= 1 ? bar.cols : bar.slots, bar.shared ? " shared" : "", bar.cross ? " cross" : "");
     else fprintf(f, "off %d\n", b + 1);
   }
   fclose(f); return 1;
@@ -859,9 +859,9 @@ extern "C" int hb_save_slot(const char *dir, const char *job, int env, int bar, 
   if (spec && spec[0]) fprintf(f, "put %s %s\n", key, spec); else fprintf(f, "empty %s\n", key);
   fclose(f); free(old); return 1;
 }
-// the words after a bar's x and y: v (one column), h (one row), c<n> (n slots a row), shared (29 Nov)
+// the words after a bar's x and y: v (one column), h (one row), c<n> (n slots a row), shared (29 Nov), cross (15 Dec)
 static void bar_shape(HbBar *bar, const char *rest) {
-  bar->cols = bar->slots; bar->shared = 0;
+  bar->cols = bar->slots; bar->shared = 0; bar->cross = 0;
   int w = 0;
   for (const char *p = rest; *p; ) {
     while (*p == ' ' || *p == '\t') p++;
@@ -873,6 +873,7 @@ static void bar_shape(HbBar *bar, const char *rest) {
     else if (!_stricmp(t, "h")) bar->cols = bar->slots;
     else if ((t[0] | 32) == 'c' && atoi(t + 1) >= 1) bar->cols = atoi(t + 1) > bar->slots ? bar->slots : atoi(t + 1);
     else if (!_stricmp(t, "shared")) bar->shared = 1;
+    else if (!_stricmp(t, "cross")) bar->cross = 1;     // (15 Dec, 6.16) drawn as a cross when it has 8 slots
   }
   bar->vertical = bar->cols == 1 && bar->slots > 1;
 }

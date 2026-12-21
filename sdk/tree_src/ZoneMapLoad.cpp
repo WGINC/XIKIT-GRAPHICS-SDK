@@ -47,6 +47,7 @@ XI_API void __thiscall ZoneMapLoad_ResetFieldsB(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101641B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object: sets its vtable to PTR_FUN_10335ce8 and initialises its fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall ZoneMapLoad_ConstructVt10335CE8(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -91,6 +92,7 @@ XI_API void __thiscall ZoneMapLoad_ResetFieldsC(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10164660
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object: sets its vtable to PTR_FUN_10335d30 and initialises its fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall ZoneMapLoad_ConstructVt10335D30(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -145,6 +147,7 @@ XI_API void __thiscall ZoneMapLoad_ResetFieldsE(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10164A30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object: sets its vtable to PTR_FUN_10335d78 and initialises its fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall ZoneMapLoad_ConstructVt10335D78(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -157,6 +160,7 @@ XI_API void * __thiscall ZoneMapLoad_ConstructVt10335D78(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10164AF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the object: sets its vtable to PTR_FUN_10335dc0 and initialises its fields. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall ZoneMapLoad_ConstructVt10335DC0(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -170,6 +174,7 @@ XI_API void * __thiscall ZoneMapLoad_ConstructVt10335DC0(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10165070
 // GATE: PASS -- 100 trials, 1 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); thin evidence: few trials returned; gates: fuzz PASS 1
+// SUMMARY: Creates and constructs the game's UI objects (menus, cursor, target manager, help, title, chat lists, ...) at scene start. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl ZoneMapLoad_CreateUiObjects(void)
 {
   uint8_t *self_;
@@ -1138,6 +1143,7 @@ XI_API void __cdecl ZoneMapLoad_InitGlobalTables(void)
 
 // FUNCTION: FFXIMAIN 0x10167330
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Calls sub_10257860 on this object and returns the object. (naming round r6_unit_prefix, medium confidence)
 XI_API void * __thiscall ZoneMapLoad_Call10257860ReturnSelf(void * self_)
 {
   orig::game_10257860(self_);
@@ -1146,6 +1152,7 @@ XI_API void * __thiscall ZoneMapLoad_Call10257860ReturnSelf(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10167340
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads the scene's file (table entry 0x14) into a new buffer, checks it against a constant string and binds the table to the buffer if it matches. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall ZoneMapLoad_LoadSceneFileAndBind(void * self_)
 {
   uint8_t u1;
@@ -1197,6 +1204,7 @@ code_101673B5:
 
 // FUNCTION: FFXIMAIN 0x10167440
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the zone map sub-object: sets its vtable, initialises its entry array and clears its fields. (naming round r2_020_unit_10163E60, medium confidence)
 XI_API void * __thiscall ZoneMap_ConstructVt10336614(void * self_)
 {
   int i1;
@@ -1222,6 +1230,7 @@ XI_API void * __thiscall ZoneMap_ConstructVt10336614(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10167800
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the zone map sub-object: sets its vtable, clears its fields and fills its tables with default values. (naming round r2_020_unit_10163E60, medium confidence)
 XI_API void * __thiscall ZoneMap_ConstructVt10336634(void * self_)
 {
   bits32 *p1;
@@ -1287,6 +1296,7 @@ XI_API void __thiscall ZoneMap_ReleaseBuffers(void * self_)
 
 // FUNCTION: FFXIMAIN 0x101679A0
 // GATE: PASS -- 100 trials, 67 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 67
+// SUMMARY: Removes a slot's entries from the zone map's cell lists. (naming round r2_020_unit_10163E60, medium confidence)
 XI_API void __thiscall ZoneMap_UnlinkSlotCells(void * self_, int arg2)
 {
   int i1;
@@ -2347,6 +2357,7 @@ XI_API uint32_t __thiscall ZoneMapLoad_SegmentTest34139(void * self_, float * ar
 
 // FUNCTION: FFXIMAIN 0x1016A990
 // GATE: PASS -- 100 trials, 86 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 86
+// SUMMARY: Tests a segment against the zone map's triangles in the grid cells it passes and returns the nearest hit. (naming round r7_013_ZoneMapLoad, medium confidence)
 XI_API uint32_t __thiscall ZoneMapLoad_SegmentHitGridTriangles(void * self_, float * arg2, float * arg3, float * arg4)
 {
   float *p1;
@@ -3225,6 +3236,7 @@ XI_API void __stdcall ZoneMapLoad_BuildMatrixFromNegatedPosRot(float * arg1, int
 
 // FUNCTION: FFXIMAIN 0x1016C060
 // GATE: PASS -- 100 trials, 45 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 45
+// SUMMARY: Multiplies two 4x4 float matrices (a2 * a3) into a temporary and copies the result to a1, so in-place use is safe. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Mat44_Multiply(float * arg1, int arg2, float * arg3)
 {
   float f1;
@@ -3311,6 +3323,7 @@ XI_API bits32 __thiscall ZoneMap_GetHitCount(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1016C390
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns whether a point lies inside a triangle of the zone map's record. (naming round r2_020_unit_10163E60, medium confidence)
 XI_API bits32 __stdcall ZoneMap_IsPointInTriangle(float * arg1, int arg2)
 {
   float *p1;
@@ -3670,6 +3683,7 @@ XI_API void __thiscall ZoneMapLoad_SegmentHitObjectTriangles(void * self_, float
 
 // FUNCTION: FFXIMAIN 0x1016CB60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Computes the unit normal of a triangle and stores it when asked; false for a degenerate triangle. (naming round r7_013_ZoneMapLoad, medium confidence)
 XI_API bits32 __stdcall ZoneMapLoad_TriangleNormal(int arg1, int arg2)
 {
   long double f1;
@@ -3720,6 +3734,7 @@ XI_API bits32 __stdcall ZoneMapLoad_TriangleNormal(int arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1016DDF0
 // GATE: PASS -- 100 trials, 100 returned normally, 600 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the 3 edges of a triangle (points a1,a2,a3) as a line list with an identity world transform, no texture, no lighting. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __stdcall Dbg_DrawTriangleLines(int arg1, int arg2, int arg3)
 {
   uint32_t matrix[16];
@@ -4216,6 +4231,7 @@ XI_API bits32 __thiscall ZoneMapLoad_SweepStep(void * self_, float * arg2, float
 
 // FUNCTION: FFXIMAIN 0x1016FC40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the zone map sub-object: sets its vtable and runs its base initialisation. (naming round r2_020_unit_10163E60, medium confidence)
 XI_API void * __thiscall ZoneMap_ConstructVt10336668(void * self_)
 {
   *(uint8_t ***)self_ = &g_10336668;
@@ -4914,6 +4930,7 @@ L2:
 
 // FUNCTION: FFXIMAIN 0x10170CD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Frees one node of the list (or all of them), calling slot +8 on every object its entries hold and freeing its arrays. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall ZoneMapLoad_FreeNodeOrAll(void * self_, bits32 * arg2)
 {
   bits32 *p1;
@@ -5015,6 +5032,7 @@ XI_API bits32 __thiscall ZoneMapLoad_FreeNodeOrAll(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x10170F30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Finds a list entry by its 16-byte name, optionally only among entries with a flag set. (naming round 024_unit_10163E60, medium confidence)
 XI_API int * __thiscall ZoneMap_FindEntryByName(void * self_, char * arg2, int arg3)
 {
   int *p1;
@@ -5053,6 +5071,7 @@ XI_API int * __thiscall ZoneMap_FindEntryByName(void * self_, char * arg2, int a
 
 // FUNCTION: FFXIMAIN 0x101718E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the zone map sub-object: sets its vtable and resets its debug box list. (naming round r2_020_unit_10163E60, medium confidence)
 XI_API void * __thiscall ZoneMap_ConstructVt1033668C(void * self_)
 {
   *(uint8_t ***)self_ = &g_1033668C;
@@ -5062,6 +5081,7 @@ XI_API void * __thiscall ZoneMap_ConstructVt1033668C(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10173AE0
 // GATE: PASS -- 100 trials, 42 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 42
+// SUMMARY: Finds the 'M' entry with the given id in the zone's box list and returns its position. (naming round r4_008_unit_10163E60, medium confidence)
 XI_API bits32 __stdcall ZoneMap_FindDbgBoxMPosById(bits32 * arg1, int arg2)
 {
   bits32 *p1;
@@ -5094,6 +5114,7 @@ XI_API bits32 __stdcall ZoneMap_FindDbgBoxMPosById(bits32 * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10174770
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the debug box list globals and the object's list fields. (naming round r2_020_unit_10163E60, medium confidence)
 XI_API void __thiscall ZoneMap_ResetDbgBoxList(void * self_)
 {
   g_dbgBoxList_as_v0 = 0;
@@ -5108,6 +5129,7 @@ XI_API void __thiscall ZoneMap_ResetDbgBoxList(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10174A60
 // GATE: PASS -- 100 trials, 26 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 26
+// SUMMARY: Frees the zone's box list (nodes, entry arrays, entry data) and the two buffers of the zone map, and resets the list. (naming round r4_008_unit_10163E60, high confidence)
 XI_API void __thiscall ZoneMap_FreeDbgBoxList(void * self_)
 {
   bits32 *p1;
@@ -5151,6 +5173,7 @@ XI_API void __thiscall ZoneMap_FreeDbgBoxList(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10174EC0
 // GATE: PASS -- 100 trials, 24 returned normally, 141672 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 24
+// SUMMARY: For every node in the list dword_10621A08, builds a world matrix per entry (scale, Y-axis rotation, translation) and draws a unit cube (+/-0.5 vertices) untextured and unlit; also calls the text routine sub_10086210. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Dbg_DrawOrientedBoxes(void)
 {
   int result;
@@ -5371,6 +5394,7 @@ XI_API int __cdecl Dbg_DrawOrientedBoxes(void)
 
 // FUNCTION: FFXIMAIN 0x10175740
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes a 4x4 identity matrix (1.0f on the diagonal, 0 elsewhere) into the argument and returns it. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API void __cdecl Mat4_SetIdentity_2(bits32 * arg1)
 {
   *arg1 = 0x3f800000;
@@ -5394,6 +5418,7 @@ XI_API void __cdecl Mat4_SetIdentity_2(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10176620
 // GATE: PASS -- 100 trials, 99 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Returns the first '@' box of the zone that the segment between two points touches, or 0. (naming round r4_008_unit_10163E60, medium confidence)
 XI_API float * __thiscall ZoneMap_FindDbgBoxHitBySegment(void * self_, float * arg2, float * arg3)
 {
   bits32 *p1;

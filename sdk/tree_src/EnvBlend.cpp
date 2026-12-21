@@ -19,6 +19,7 @@ XI_API void __thiscall EnvBlend_SetField10Of4(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1018AD80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the blend before this one in the owner's list. (naming round 049_unit_1018AD50, medium confidence)
 XI_API void * __thiscall Blend_FindPrevious(void * self_)
 {
   void *p1;
@@ -61,6 +62,7 @@ XI_API void __thiscall EnvBlend_CallBlendUpdate(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018ADE0
 // GATE: PASS -- 100 trials, 59 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 59
+// SUMMARY: Advances a blend and blends its two sources into a new result. (naming round 049_unit_1018AD50, medium confidence)
 XI_API void __thiscall Blend_Update(void * self_)
 {
   int *obj1;
@@ -69,7 +71,7 @@ XI_API void __thiscall Blend_Update(void * self_)
   void *p1;
   
   if (*(void **)((int)self_ + 8) != (void *)0x0) {
-    orig::Blend_Update_as_v0(*(void **)((int)self_ + 8));
+    orig::Blend_Update_v1(*(void **)((int)self_ + 8));
   }
   obj1 = (int *)((int)self_ + 0x14);
   if (*(int *)((int)self_ + 0x14) == 0) {
@@ -83,11 +85,11 @@ XI_API void __thiscall Blend_Update(void * self_)
   else {
     xi_eax = orig::Time_SubtractFrameScale(obj1);
     if ((char)xi_eax != '\0') {
-      orig::Time_Normalize_as_v0(obj1,0,xi_eax);
+      orig::Time_Normalize(obj1,0,xi_eax);
     }
   }
   *(uint32_t *)((int)self_ + 0x1c) = 0x3f800000;
-  orig::Env_BlendTimeOfDay_as_v0(self_);
+  orig::Env_BlendTimeOfDay(self_);
   if (*(int *)((int)self_ + 8) != 0) {
     *(float *)((int)self_ + 0x1c) =
          (float)((long double)(*(int *)((int)self_ + 0x18) - *obj1) /
@@ -108,6 +110,7 @@ XI_API void __thiscall Blend_Update(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1018AEB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates a blend result object that the blend owns. (naming round 049_unit_1018AD50, medium confidence)
 XI_API bits32 __stdcall Blend_AllocResult(bits32 xi_s1, bits32 xi_s2)
 {
   uint32_t *p1;

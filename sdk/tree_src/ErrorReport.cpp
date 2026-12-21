@@ -18,6 +18,7 @@ XI_API void __thiscall ErrorReport_Step(void * self_, bits32 arg2, bits32 arg3, 
 
 // FUNCTION: FFXIMAIN 0x10017C60
 // GATE: PASS -- 100 trials, 98 returned normally, 253 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 98
+// SUMMARY: Starts a copy of the viewport rectangle into a texture. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall ErrorReport_Begin(int *self_, int arg2, int arg3, int arg4)
 {
   unsigned short ViewportHeight;
@@ -66,6 +67,7 @@ XI_API int __thiscall ErrorReport_Begin(int *self_, int arg2, int arg3, int arg4
 
 // FUNCTION: FFXIMAIN 0x10017D20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Takes any arguments and does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl ErrorReport_NoOpVarargsA(bits32 xi_s1, ...)
 {
   return;
@@ -73,6 +75,7 @@ XI_API void __cdecl ErrorReport_NoOpVarargsA(bits32 xi_s1, ...)
 
 // FUNCTION: FFXIMAIN 0x10017D30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Takes any arguments and does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl ErrorReport_NoOpVarargsB(bits32 xi_s1, ...)
 {
   return;
@@ -125,6 +128,7 @@ XI_API uint8_t * __cdecl XiErrMsgGetErrCode(int ErrCode)
 
 // FUNCTION: FFXIMAIN 0x100180D0
 // NOT VERIFIED -- FAIL
+// SUMMARY: Finds an error code in the error table and calls its handler with the code's message, or sends the default game message when the code is not listed. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl ErrorReport_DispatchErrorCode(int ErrCode)
 {
   int i1;
@@ -290,6 +294,7 @@ XI_API uint64_t __cdecl _exit_0(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10018300
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Forwards to 0x10114F10. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl ErrorReport_Thunk10114F10(uint32_t arg1, bits32 * arg2, uint32_t arg3)
 {
   orig::NetCellFont_ReportError(arg1, arg2, arg3);

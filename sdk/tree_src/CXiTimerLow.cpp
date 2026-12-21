@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10019490
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the low-resolution timer and starts it at the current time. (naming round 190_CXiTimerLow, medium confidence)
 void * __thiscall CXiTimerLow::Init(void * self)
 {
   DWORD u1;
@@ -22,6 +23,7 @@ void * __thiscall CXiTimerLow::Init(void * self)
 
 // FUNCTION: FFXIMAIN 0x100194F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Adds the milliseconds since the last reading, less the amount held at +0x1C, to the timer's total and restarts from now. (naming round r5_003_frame, medium confidence)
 bits32 __thiscall CXiTimerLow::AccumulateElapsed(void * self)
 {
   int i1;
@@ -39,6 +41,7 @@ bits32 __thiscall CXiTimerLow::AccumulateElapsed(void * self)
 
 // FUNCTION: FFXIMAIN 0x10019550
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the rate in events per second, from the time since the timer was last reset. (naming round 065_unit_100194F0, medium confidence)
 long double __thiscall CXiTimerLow::GetFrameRate(void * self)
 {
   DWORD u1;
@@ -55,6 +58,7 @@ long double __thiscall CXiTimerLow::GetFrameRate(void * self)
 
 // FUNCTION: FFXIMAIN 0x10019590
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the milliseconds elapsed on the timer, from timeGetTime. (naming round 065_unit_100194F0, medium confidence)
 long double __thiscall CXiTimerLow::GetElapsed(void * self)
 {
   DWORD u1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1029ADF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a skeleton from an SQLE-tagged binary block. (naming round r3_061_unit_1029ADF0, high confidence)
 XI_API bits32 __cdecl SqskSkeleton_BuildSQO(char * arg1, bits32 arg2)
 {
   char *p1;
@@ -43,6 +44,7 @@ XI_API bits32 __cdecl SqskSkeleton_BuildSQO(char * arg1, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x1029AF20
 // GATE: PASS -- 100 trials, 96 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 96
+// SUMMARY: Builds a skeleton's bones from its binary data. (naming round r3_061_unit_1029ADF0, high confidence)
 XI_API int __cdecl SqskSkeleton_BuildBinary(int arg1, int arg2, int arg3)
 {
   float *p1;

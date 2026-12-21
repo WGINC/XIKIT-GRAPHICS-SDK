@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x1027E150
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets, clears or toggles a bit mask in a flag word. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqMatrixConnect_UpdateMask(uint32_t * arg1, uint32_t arg2, int arg3)
 {
   if (arg3 == -1) {
@@ -141,6 +142,7 @@ XI_API void __cdecl SqMatrixConnect_Forward1027EBD0(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1027EB00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Zeroes a 4 by 4 float matrix. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqMatrixConnect_Zero(bits32 * arg1)
 {
   int i1;
@@ -154,6 +156,7 @@ XI_API void __cdecl SqMatrixConnect_Zero(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x1027EB50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets all sixteen entries of a 4 by 4 matrix from arguments. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqMatrixConnect_Set(float * arg1, float arg2, float arg3, float arg4, float arg5, float arg6, float arg7, float arg8, float arg9, float arg10, float arg11, float arg12, float arg13, float arg14, float arg15, float arg16, float arg17)
 {
   arg1[1] = arg3;
@@ -177,6 +180,7 @@ XI_API void __cdecl SqMatrixConnect_Set(float * arg1, float arg2, float arg3, fl
 
 // FUNCTION: FFXIMAIN 0x1027EBD0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets a 4x4 float matrix to the identity. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __cdecl SqMatrixConnect_SetIdentity(bits32 * arg1)
 {
   orig::SqMatrixConnect_Zero(arg1);

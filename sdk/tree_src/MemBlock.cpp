@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10028AA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Marks the heap block before the pointer as unused and merges it with unused neighbouring blocks. (naming round r5_002_frame, medium confidence)
 XI_API bits32 __cdecl Mem_FreeBlockMergeNeighbours(bits32 arg1)
 {
   int i1;
@@ -59,6 +60,7 @@ XI_API bits32 __cdecl Mem_FreeBlockMergeNeighbours(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10028AC0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Marks a heap block header as unused and merges it with unused neighbouring blocks. (naming round r5_002_frame, medium confidence)
 XI_API bits32 __cdecl Mem_FreeHeaderMergeNeighbours(int arg1)
 {
   int i1;
@@ -112,6 +114,7 @@ XI_API bits32 __cdecl Mem_FreeHeaderMergeNeighbours(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10028B90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the payload size of a heap block as next-block address minus this minus the 32-byte header, or 0 for the last block. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall MemBlock_GetSize(void * self_)
 {
   if (*(int *)((int)self_ + 8) != 0) {

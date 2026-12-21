@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10290910
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqsdGeneric object's header, callbacks, default values, arrays and embedded material. (naming round 242_sqsdGeneric, medium confidence)
 XI_API void __cdecl SqsdGeneric_Init(bits32 * arg1)
 {
   bits32 *p1;
@@ -60,6 +61,7 @@ XI_API void __cdecl SqsdGeneric_Init(bits32 * arg1)
 
 // FUNCTION: FFXIMAIN 0x10290B60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a drawable with the generic shader: a base pass and one blended pass for each extra texture the shader has. (naming round r5_002_frame, medium confidence)
 XI_API void __cdecl SqsdGeneric_DrawPasses(int arg1, int * arg2)
 {
   int i1;
@@ -234,7 +236,7 @@ XI_API int * __cdecl sqsdGeneric_BakeOntoShape(int arg1, int * arg2)
   orig::sqgxShader_v1(u1,0);
   orig::SqgxDlist_CreateContextList();
   orig::sqDrawableDraw_v1((int)arg2);
-  p1 = orig::sqgxDlistEnd_as_v0();
+  p1 = orig::sqgxDlistEnd();
   orig::Sqgx_ResetCounter();
   p2 =(int*)(orig::SqshDispList_Create());
   p2[0x11] = (int)p1;

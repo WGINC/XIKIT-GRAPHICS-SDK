@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x10177240
 // GATE: PASS -- 100 trials, 100 returned normally, 255 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Assembles the vertex-shader source text held by this object, then creates a D3D8 vertex shader from the bytecode and the given declaration. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __thiscall Gfx_AssembleVertexShader(void *self_, int arg2, int arg3)
 {
   char *Text;
@@ -99,6 +100,7 @@ XI_API bits32 __thiscall ZoneMap_Call10173AE0(void * self_, bits32 * arg2, int a
 
 // FUNCTION: FFXIMAIN 0x101779C0
 // GATE: PASS -- 100 trials, 100 returned normally, 900 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Prepares the device to draw untextured, unlit, vertex-coloured primitives: identity world matrix, no texture, FVF 0x142, and stage 0 selecting the current colour and alpha. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Gfx_SetupLineDrawState(void)
 {
   uint32_t buf1[16];
@@ -123,6 +125,7 @@ XI_API int __cdecl Gfx_SetupLineDrawState(void)
 
 // FUNCTION: FFXIMAIN 0x10177B40
 // GATE: PASS -- 100 trials, 100 returned normally, 38 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a closed outline through four 3D points as a LINESTRIP, using one ARGB colour; when the last flag is 0 it turns the depth test off for the draw. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_DrawQuadOutline(float *arg1, char arg2, unsigned char arg8, unsigned char arg4, char arg5, char arg6)
 {
   int i1;
@@ -189,6 +192,7 @@ XI_API int __cdecl Gfx_DrawQuadOutline(float *arg1, char arg2, unsigned char arg
 
 // FUNCTION: FFXIMAIN 0x10177C50
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a single coloured 3D line segment between two points. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 XI_API int __cdecl Gfx_DrawLine3D(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6)
 {
   int i1;
@@ -220,6 +224,7 @@ XI_API int __cdecl Gfx_DrawLine3D(int arg1, int arg2, int arg3, int arg4, int ar
 
 // FUNCTION: FFXIMAIN 0x10177D00
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the zone map task and initialises its sub-objects, state and global tables. (naming round 186_CTsZoneMap, medium confidence)
 void * __thiscall CTsZoneMap::Init(void * self)
 {
   void *obj1;
@@ -405,6 +410,7 @@ char CTsZoneMap::CTsZoneMap_Destructor()
 
 // FUNCTION: FFXIMAIN 0x101781D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the global z-bias presets (zone mesh, aux, overlay, restore) and uses a smaller set when a CDx capability flag is set. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int CTsZoneMap::InitZBiasPresets()
 {
   int result;
@@ -429,6 +435,7 @@ int CTsZoneMap::InitZBiasPresets()
 
 // FUNCTION: FFXIMAIN 0x101784E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Clears the zone map's global tables and sets their default entries. (naming round 186_CTsZoneMap, medium confidence)
 XI_API void __cdecl ZoneMap_ResetGlobalTables(void)
 {
   bits32 *p1;
@@ -472,6 +479,7 @@ XI_API int __thiscall ZoneMap_ReleaseStateBlock(CTsZoneMap *self_)
 
 // FUNCTION: FFXIMAIN 0x10178B30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Per-frame zone-map update: sets up the zone matrices and draws the zone when it is loaded. (naming round 001_unit_10178790_ZoneMap, medium confidence)
 uint32_t __thiscall CTsZoneMap::Render(void * self)
 {
   bits32 u1;
@@ -595,6 +603,7 @@ void __thiscall CTsZoneMap::UpdateViewerPosition(void * self)
 
 // FUNCTION: FFXIMAIN 0x10182700
 // GATE: PASS -- 100 trials, 55 returned normally, 400 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 55
+// SUMMARY: Projects texture a4 onto the zone meshes in the 3x3 grid of 4-unit cells around position a2, using a texture matrix built from translate(-pos), scale(1/a5) and an offset. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 float * CTsZoneMap::DrawProjectedTexture(float *arg0, int arg2, IDirect3DBaseTexture8 *arg3, float arg4)
 {
   int self = reinterpret_cast<int>(this);  // byte-exact view for the rest
@@ -971,6 +980,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10184FE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Projects a darkening texture (multiplicative blend) onto the zone meshes in the 3x3 grid around position a1 with radius a2. This looks like a ground shadow or decal. (pseudocode truncated) (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int CTsZoneMap::DrawProjectedShadow(int arg1, int arg2)
 {
   void * self = reinterpret_cast<void *>(this);  // byte-exact view for the rest

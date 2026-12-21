@@ -39,6 +39,7 @@ XI_API bits32 __thiscall QueTimeStep_StepStateByTime(void * self_, float arg2)
 
 // FUNCTION: FFXIMAIN 0x1001B5D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Advances a fade value by its rate each frame, moving between the fade states and clamping the value to 0 to 1. (naming round r6_unit_prefix, medium confidence)
 XI_API bits32 __thiscall QueTimeStep_Update(void * self_)
 {
   long double f1;

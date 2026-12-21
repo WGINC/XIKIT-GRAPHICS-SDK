@@ -65,5 +65,10 @@ int main(int argc, char **argv) {
   HMODULE m = LoadLibraryExA(pov, NULL, DONT_RESOLVE_DLL_REFERENCES);
   if (!m) printf("note: no d3d8.dll in the PlayOnlineViewer folder (the game uses Windows' own Direct3D 8: shader passes are not there)\n");
   else { printf("note: the PlayOnlineViewer folder's d3d8.dll is %s\n", GetProcAddress(m, "D8ON11_Pass") ? "d3d8on11 (shader passes: yes)" : "another (dgVoodoo's or Microsoft's: no shader passes)"); FreeLibrary(m); }
+  /* (15 Dec) the chain mode: d3d8on11 hands the game d3d8_before_kit.dll's Direct3D 8 with chain=1, or with chain=auto
+     under Wine when that DLL is DXVK's; then mods have no shader passes (xikit_render_load answers 0) */
+  snprintf(pov, sizeof pov, "%s\\..\\..\\PlayOnlineViewer\\d3d8_before_kit.dll", game);
+  if (GetFileAttributesA(pov) != INVALID_FILE_ATTRIBUTES)
+    printf("note: d3d8_before_kit.dll is there (the d3d8.dll set aside): with chain=1 in d3d8on11.ini, or chain=auto under Wine when it is DXVK's, it draws instead of d3d8on11 and mods have no shader passes\n");
   return bad || !manifest ? 1 : 0;
 }

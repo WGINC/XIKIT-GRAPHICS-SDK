@@ -50,6 +50,7 @@ XI_API bits32 __thiscall CXiControlActor_IsControlLock(void * self_)
 
 // FUNCTION: FFXIMAIN 0x100A5770
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes one vector into all four entries of the actor's history ring. (naming round 061_CXiControlActor, medium confidence)
 void __thiscall CXiControlActor::FillHistory(void * self, bits32 * arg2)
 {
   uint32_t u1;
@@ -85,6 +86,7 @@ XI_API bits32 __thiscall CXiControlActor_SetVec4(void * self_, bits32 * arg2)
 
 // FUNCTION: FFXIMAIN 0x100A89E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs a control actor and initialises its state. (naming round 061_CXiControlActor, medium confidence)
 void * __thiscall CXiControlActor::Constructor(void * self)
 {
   uint32_t u1;
@@ -181,6 +183,7 @@ void * __thiscall CXiControlActor::Constructor(void * self)
 
 // FUNCTION: FFXIMAIN 0x100A8C20
 // GATE: PASS -- 100 trials, 100 returned normally, 73 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resolves the target actor handle and, if there is an actor, calls its virtual slot 207 with 0. (naming round r7_003_CXiControlActor, medium confidence)
 XI_API void __cdecl CXiControlActor_CallTargetSlot207With0(void)
 {
   int *self_;
@@ -196,6 +199,7 @@ XI_API void __cdecl CXiControlActor_CallTargetSlot207With0(void)
 
 // FUNCTION: FFXIMAIN 0x100A8C40
 // GATE: PASS -- 100 trials, 100 returned normally, 73 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resolves the target actor handle and, if there is an actor, calls its virtual slot 207 with 1. (naming round r7_003_CXiControlActor, medium confidence)
 XI_API void __cdecl CXiControlActor_CallTargetSlot207With1(void)
 {
   int *self_;

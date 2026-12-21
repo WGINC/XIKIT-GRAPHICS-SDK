@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10299C30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a tristrip shape from its binary data. (naming round r3_038_sqshBuild, high confidence)
 XI_API int __cdecl SqshBuild_BuildTriStrip(bits32 * arg1, int arg2)
 {
   int *p1;
@@ -52,6 +53,7 @@ XI_API int __cdecl SqshBuild_BuildTriStrip(bits32 * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10299D60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Reads a shape build block from a stream, vertex by vertex. (naming round 245_sqshBuild, medium confidence)
 XI_API int __cdecl SqshBuild_Read(bits32 * arg1, bits32 * arg2, int arg3)
 {
   int i1;
@@ -91,6 +93,7 @@ XI_API int __cdecl SqshBuild_Read(bits32 * arg1, bits32 * arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x10299E40
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a points shape from its binary data. (naming round r3_038_sqshBuild, high confidence)
 XI_API int __cdecl SqshBuild_BuildPoints(bits32 * arg1, int arg2)
 {
   bits32 *p1;
@@ -120,6 +123,7 @@ XI_API int __cdecl SqshBuild_BuildPoints(bits32 * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10299EE0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Builds a curves shape from its binary data. (naming round r3_038_sqshBuild, high confidence)
 XI_API int __cdecl SqshBuild_BuildCurves(bits32 * arg1, int arg2)
 {
   int *p1;

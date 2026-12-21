@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10288FF0
 // GATE: PASS -- 100 trials, 26 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 26
+// SUMMARY: sqmdDMBBuildUpdaters: builds the updater list of a model into the DMB being built. (naming round r3_056_unit_10288FF0, high confidence)
 XI_API uint8_t * __cdecl SqmdDMB_BuildUpdaters(int arg1, uint8_t * arg2)
 {
   char c1;
@@ -208,6 +209,7 @@ XI_API uint8_t * __cdecl SqmdDMB_BuildUpdaters(int arg1, uint8_t * arg2)
 
 // FUNCTION: FFXIMAIN 0x102894E0
 // GATE: PASS -- 100 trials, 60 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 60
+// SUMMARY: Resolves the skeleton references of a DMB entry, clearing those that fail. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqmdDMBUpdaters_ResolveSkelRefs(int arg1, int arg2, uint32_t arg3)
 {
   uint32_t u1;

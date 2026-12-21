@@ -39,7 +39,7 @@
 // /photo raise <hundredths>, /photo reset; (2 Dec) /photo free (free flight on <-> off), /photo move <forward> [side]
 // [up] (hundredths), /photo look <degrees>, /photo lookup <degrees>, /photo roll <degrees>, /photo names, /photo arrow. Each writes the settings above (so they last and xikit_mods.ini shows
 // them); the kit reads them back within 30 frames. "/photo" is not one of the game's commands: the game's own are
-// "/word" strings in FFXiMain.dll, and it is not among them. No keys: the mod reads no keyboard.
+// "/word" strings in FFXiMain.dll, and it is not among them. (14 Dec) Keys: only while flying (fly_keys).
 //
 // Tested offline (kit/xikit/test, mode phomod): the game's own Camera_SnapshotState on a controller: the view it
 // builds has the mod's eye, the game's eye is put back; a picture of a texture read back from the file; the cover
@@ -88,6 +88,7 @@
 // whose object was not checked.
 #include "xikit_sdk.hpp"
 #include "xikit_cmd.hpp"
+#include "xikit_ui.hpp"
 #include "photo_mode_core.h"
 #include "xikit_render.h"
 #include <stdint.h>
@@ -114,6 +115,10 @@ static bool hide_on() {
 static int ival(const char *k, int d) { return g_host->setting_int(k, d); }
 static int iround(double v) { return (int)(v < 0 ? v - 0.5 : v + 0.5); }
 static bool g_taken, g_was_on;                              // the camera taken since photo mode was turned on; photo mode last frame
+// (14 Dec, the owner: WASD did not move the free camera) keys fly it while photo_free is 2: the place and direction kept
+// here while keys are held (writing the settings each frame would write xikit_mods.ini each frame), and written to
+// photo_fx/fy/fz, photo_fyaw/fpitch 0.3 s after the last key
+static bool g_kf; static float g_kp[3], g_kyaw, g_kpitch;
 static xikit::fn<decltype(&Camera_SnapshotState)> prev_Snap;
 static int __thiscall my_Snap(void *ctl) {
   if (!ctl || !photo_on()) return prev_Snap(ctl);
@@ -134,6 +139,7 @@ static int __thiscall my_Snap(void *ctl) {
     double dx = gat[0] - game[0], dy = gat[1] - game[1], dz = gat[2] - game[2], r = __builtin_sqrt(dx * dx + dy * dy + dz * dz);
     if (r < 1e-3) r = 1.0;
     mine[0] = ival("photo_fx", 0) / 100.0f; mine[1] = ival("photo_fy", 0) / 100.0f; mine[2] = ival("photo_fz", 0) / 100.0f;
+    if (g_kf) { ph_dir(g_kyaw, g_kpitch, d); for (int i = 0; i < 3; i++) mine[i] = g_kp[i]; }   // (14 Dec) flying by keys
     for (int i = 0; i < 3; i++) look[i] = (float)(mine[i] + d[i] * r);
   }
   for (int i = 0; i < 3; i++) { eye[i] = mine[i]; at[i] = look[i]; }
@@ -204,21 +210,146 @@ static bool ph_shot_alpha(IDirect3DDevice8 *dev, IDirect3DTexture8 *scene) {
   if (r < 0) g_host->log("photo_mode: photo_shot_alpha: the depth pass was refused (depth_reads=1 in d3d8on11.ini?): the picture is written without alpha");
   return r > 0;
 }
+// (15 Dec, Prishe TODO 4.11 A2) a picture photo_shot_scale times the window's size: for one frame the game's scene
+// texture CDx+0x194 and its depth surface CDx+0x1A4 are swapped for k times larger ones (docs/build_research/
+// SHOTS_A2_READERS.md: the world push, the composite and the post passes size themselves from the texture or the top
+// viewport). Armed in xikit_mod_frame, which runs in the kit's Present hook (kit/xikit/xikit.c, mods_frame before
+// Present), so after this frame's composite and before the next frame's world push (Frame_Render 0x10011B47); taken
+// and put back in the composite hook, before the game's own screenshot reads +0x194 (0x10012A7F, after the composite).
+// Known costs of that one frame (the same document): the menu-resolution copy (0x1001281A, only when the menu size is
+// not the window's) shows the frame before; translucent actors are depth-tested against the wrong region of the larger
+// depth (whether D3D11 takes the pair is not settled); occlusion counts can be wrong for up to 4 frames; the distortion
+// effect is not known. Projected-texture models keep the frame before's capture (ProjTex_CaptureToTarget skipped,
+// below). Not armed in scene state 0x60 with the copyright flag (the text would be drawn k times larger, mid-picture).
+// (15 Dec) photo_shot is set back to 0 with set_int, which writes the file; the value setting_int returns changes only at the
+// kit's next read of the file, every 30 frames (kit/xikit/xikit.c: host_set_int, settings_watch, host_setting_int). Until
+// then photo_shot still reads 1: without this latch each composite in that time wrote another picture, and the larger
+// frame was armed again. Set when a picture is written; ends in xikit_mod_frame once photo_shot reads 0, or after 31 frames
+// (the kit has read the file by then, before the mods' frame: xikit.c's Present hook calls settings_watch first), so a
+// new 1 written before the kit saw the 0 is still taken.
+static int g_shot_latched;                                   // frames left
+static bool shot_asked() { return !g_shot_latched && g_host->setting_int("photo_shot", 0) != 0; }
+static int g_big_state;                                      // 0 none, 1 armed (ours in CDx), 2 and 3 taken (ours released at 3)
+static bool g_big_failed;                                    // the larger picture could not be made: the next shot is the window's
+static IDirect3DTexture8 *g_big_tex, *g_game_tex; static IDirect3DSurface8 *g_big_z, *g_game_z;
+static uint8_t *cdx() { return *reinterpret_cast<uint8_t *volatile *>((uintptr_t)XI_GAME(0x1045666Cu)); }   // g_pCDx
+static bool copyright_state() {                              // CopyrightText_Draw 0x101D0B00's own tests (part of them: a superset)
+  int *st = *reinterpret_cast<int *volatile *>((uintptr_t)XI_GAME(0x10456A28u));   // g_pSceneState
+  return st && *st == 0x60 && *reinterpret_cast<volatile uint16_t *>((uintptr_t)XI_GAME(0x10663178u)) != 0;   // (0x101D0B41: cmp word ptr [0x10663178],0)
+}
+static void big_put_back() {
+  uint8_t *c = cdx();
+  if (c && *reinterpret_cast<IDirect3DTexture8 **>(c + 0x194) == g_big_tex) { *reinterpret_cast<IDirect3DTexture8 **>(c + 0x194) = g_game_tex; *reinterpret_cast<IDirect3DSurface8 **>(c + 0x1A4) = g_game_z; }
+}
+static void big_release() {
+  if (g_big_tex) g_big_tex->Release();
+  if (g_big_z) g_big_z->Release();
+  g_big_tex = nullptr; g_big_z = nullptr; g_game_tex = nullptr; g_game_z = nullptr; g_big_state = 0;
+}
+// D3D8's D3DSURFACE_DESC (d3d8types.h; the tree's headers take the description as void *): Width and Height at +0x18 and
+// +0x1C, as the game reads them (CDx::PushRenderTargetTexture, CDx.cpp:536-546)
+struct SurfDesc { D3DFORMAT Format; unsigned Type, Usage, Pool, Size; D3DMULTISAMPLE_TYPE MultiSampleType; unsigned Width, Height; };
+static_assert(sizeof(SurfDesc) == 0x20, "D3DSURFACE_DESC is 32 bytes");
+enum { kUsageRenderTarget = 1, kPoolDefault = 0 };           // D3DUSAGE_RENDERTARGET, D3DPOOL_DEFAULT (d3d8types.h)
+static void big_fail(const char *why) { g_host->log("photo_mode: photo_shot_scale: %s: the picture is taken at the window's size", why); g_big_failed = true; }
+static void big_arm(IDirect3DDevice8 *dev, int k) {
+  uint8_t *c = cdx(); if (!c || !dev) return big_fail("no CDx or device yet");
+  IDirect3DTexture8 *gt = *reinterpret_cast<IDirect3DTexture8 **>(c + 0x194); IDirect3DSurface8 *gz = *reinterpret_cast<IDirect3DSurface8 **>(c + 0x1A4);
+  if (!gt || !gz) return big_fail("the game's scene texture or depth is not made");
+  SurfDesc td = {}, zd = {}; D3DCAPS8 caps = {};
+  if (gt->GetLevelDesc(0, &td) < 0 || gz->GetDesc(&zd) < 0 || dev->GetDeviceCaps(&caps) < 0) return big_fail("GetDesc or GetDeviceCaps failed");
+  unsigned w = td.Width * (unsigned)k, h = td.Height * (unsigned)k;
+  if (w > caps.MaxTextureWidth || h > caps.MaxTextureHeight) { g_host->log("photo_mode: photo_shot_scale %d: %ux%u is over the device's %lux%lu", k, w, h, (unsigned long)caps.MaxTextureWidth, (unsigned long)caps.MaxTextureHeight); return big_fail("too large"); }
+  if (dev->CreateTexture(w, h, 1, kUsageRenderTarget, td.Format, (D3DPOOL)kPoolDefault, &g_big_tex) < 0 || !g_big_tex) { g_big_tex = nullptr; return big_fail("CreateTexture failed"); }
+  if (dev->CreateDepthStencilSurface(w, h, zd.Format, zd.MultiSampleType, &g_big_z) < 0 || !g_big_z) { g_big_z = nullptr; big_release(); return big_fail("CreateDepthStencilSurface failed"); }
+  g_game_tex = gt; g_game_z = gz;
+  *reinterpret_cast<IDirect3DTexture8 **>(c + 0x194) = g_big_tex; *reinterpret_cast<IDirect3DSurface8 **>(c + 0x1A4) = g_big_z;
+  g_big_state = 1;
+  g_host->log("photo_mode: photo_shot_scale %d: the next frame is drawn at %ux%u", k, w, h);
+}
+static xikit::fn<decltype(&ProjTex_CaptureToTarget)> prev_ProjCap;
+static int __thiscall my_ProjCap(void *self, int a1, int a2, int a3, int a4) {
+  // (its one caller, CXiSkeletonActor::DrawModel at 0x1002BB07, does not read the result: EAX is written before any read on
+  // both paths after it, 0x1002BB26 and 0x1002BB58, disassembly of 6A995428; and the game skips the call itself when
+  // CDx+0x194 is NULL, 0x1002BAE9)
+  if (g_big_state == 1) return 0;
+  return prev_ProjCap(self, a1, a2, a3, a4);
+}
 static xikit::fn<decltype(&CDx::CompositeSceneToBackBuffer)> prev_Comp;
 static int __thiscall my_Comp(CDx *self, int a1, int a2, int a3, int a4) {
   IDirect3DTexture8 *scene = a1 ? *reinterpret_cast<IDirect3DTexture8 **>(a1 + 4) : nullptr;
   IDirect3DDevice8 *dev = *reinterpret_cast<IDirect3DDevice8 **>(reinterpret_cast<char *>(self) + 0xC);
+  bool big = g_big_state == 1 && scene && scene == g_big_tex;
   if (scene && dev && scene->GetType() == D3DRTYPE_TEXTURE) {
-    if (g_world != scene) { scene->AddRef(); if (g_world) g_world->Release(); g_world = scene; }
-    { IDirect3DSurface8 *lv = nullptr; if (scene->GetSurfaceLevel(0, &lv) >= 0 && lv) { g_scene_lv = lv; lv->Release(); } }   // (the texture keeps it alive)
-    if (g_host->setting_int("photo_shot", 0)) {
-      if (!g_host->setting_int("photo_shot_alpha", 0) || !ph_shot_alpha(dev, scene)) ph_shot(dev, scene);
-      g_host->set_int("photo_shot", 0);
+    if (!big) {
+      if (g_world != scene) { scene->AddRef(); if (g_world) g_world->Release(); g_world = scene; }
+      { IDirect3DSurface8 *lv = nullptr; if (scene->GetSurfaceLevel(0, &lv) >= 0 && lv) { g_scene_lv = lv; lv->Release(); } }   // (the texture keeps it alive)
+    }
+    int k = g_host->setting_int("photo_shot_scale", 1);
+    // with photo_shot_scale > 1 the shot waits for the larger frame (xikit_mod_frame arms it), unless it failed, one is
+    // being released, or the copyright text could be drawn
+    if (shot_asked() && (big || k <= 1 || g_big_failed || g_big_state || copyright_state())) {
+      if (!big && k > 1 && !g_big_failed && copyright_state()) g_host->log("photo_mode: photo_shot_scale: scene state 0x60 with the copyright text: the picture is taken at the window's size");
+      bool done = false;
+      if (g_host->setting_int("photo_shot_alpha", 0)) {
+        if (big) {
+          if (!g_r.PassDepth || !g_alpha_shader) g_host->log("photo_mode: photo_shot_alpha: no depth passes: the picture is written without alpha");
+          else done = ph_shot_depth(dev, scene, g_big_z, pass_depth, g_alpha_shader) > 0;
+        } else done = ph_shot_alpha(dev, scene);
+      }
+      if (!done) ph_shot(dev, scene);
+      g_host->set_int("photo_shot", 0); g_big_failed = false; g_shot_latched = 31;
     }
   }
-  return prev_Comp(self, a1, a2, a3, a4);
+  int r = prev_Comp(self, a1, a2, a3, a4);
+  if (g_big_state == 1) { big_put_back(); g_big_state = 2; }  // (before the game's screenshot, 0x10012A7F)
+  return r;
 }
 
+// (14 Dec) the keys while flying (photo_free 2, photo_keys 1, the game's window in front, the chat line closed): W/S along
+// the view, A/D sideways, E/Space up and Q/C down, the arrows turn and tilt, Shift four times as fast. They are taken from
+// the game while so (xiui::take_keys: the character does not walk). Which side is the screen's right and whether +Y
+// is up are not checked (photo_mode_core.h): photo_key_side and photo_key_up flip them (-1) if a run shows them wrong.
+extern "C" __declspec(dllimport) short __stdcall GetAsyncKeyState(int vk);   // (user32; the SDK's headers do not mix with windows.h)
+// (14 Dec) kernel32's and user32's own, not the game's import slots that the SDK's headers give these names
+// (tree/include/gfx_globals.hpp): a host that maps the game's DLL without its imports cannot call those
+#undef QueryPerformanceCounter
+#undef QueryPerformanceFrequency
+#undef GetForegroundWindow
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(long long *t);
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(long long *f);
+extern "C" __declspec(dllimport) void *__stdcall GetForegroundWindow(void);
+enum { kVkShift = 0x10, kVkSpace = 0x20, kVkLeft = 0x25, kVkUp = 0x26, kVkRight = 0x27, kVkDown = 0x28 };   // (WinUser.h's values)
+static void fly_keys(bool on) {
+  static long long f, last; static DWORD last_key; long long now = 0; QueryPerformanceCounter(&now);
+  if (!f) QueryPerformanceFrequency(&f);
+  float dt = last && f ? (float)(now - last) / (float)f : 0; last = now; if (dt > 0.1f) dt = 0.1f;
+  bool fly = on && ival("photo_free", 0) == 2 && ival("photo_keys", 1) != 0;
+  bool front = GetForegroundWindow() == xiui::window();
+  if (!fly || !front || xiui::chat_line_open()) { xiui::take_keys(nullptr); if (!fly) g_kf = false; return; }
+  static const uint8_t kDik[] = { 0x11, 0x1E, 0x1F, 0x20, 0x10, 0x12, 0x2E, 0x39, 0xC8, 0xD0, 0xCB, 0xCD };   // W A S D Q E C Space Up Down Left Right
+  uint8_t m[256]; memset(m, 0, sizeof m); for (uint8_t k : kDik) m[k] = 1; xiui::take_keys(m);
+  auto down = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
+  float fw = (down('W') ? 1.0f : 0) - (down('S') ? 1.0f : 0), sd = (down('D') ? 1.0f : 0) - (down('A') ? 1.0f : 0);
+  float up = (down('E') || down(kVkSpace) ? 1.0f : 0) - (down('Q') || down('C') ? 1.0f : 0);
+  float yw = (down(kVkRight) ? 1.0f : 0) - (down(kVkLeft) ? 1.0f : 0), pt = (down(kVkUp) ? 1.0f : 0) - (down(kVkDown) ? 1.0f : 0);
+  DWORD t = GetTickCount();
+  if (fw || sd || up || yw || pt) {
+    if (!g_kf) { g_kp[0] = ival("photo_fx", 0) / 100.0f; g_kp[1] = ival("photo_fy", 0) / 100.0f; g_kp[2] = ival("photo_fz", 0) / 100.0f;
+                 g_kyaw = (float)ival("photo_fyaw", 0); g_kpitch = (float)ival("photo_fpitch", 0); g_kf = true; }
+    float sp = ival("photo_key_speed", 500) / 100.0f * (down(kVkShift) ? 4.0f : 1.0f) * dt;
+    float out[3]; ph_step(g_kp, g_kyaw, g_kpitch, fw * sp, sd * sp * (float)ival("photo_key_side", 1), up * sp * (float)ival("photo_key_up", 1), out);
+    for (int i = 0; i < 3; i++) g_kp[i] = out[i];
+    float turn = ival("photo_key_turn", 90) * dt;
+    g_kyaw += yw * turn; while (g_kyaw > 180) g_kyaw -= 360; while (g_kyaw < -180) g_kyaw += 360;
+    g_kpitch += pt * turn; if (g_kpitch > 89) g_kpitch = 89; if (g_kpitch < -89) g_kpitch = -89;
+    last_key = t;
+  } else if (g_kf && t - last_key > 300) {
+    g_host->set_int("photo_fx", iround(g_kp[0] * 100.0)); g_host->set_int("photo_fy", iround(g_kp[1] * 100.0)); g_host->set_int("photo_fz", iround(g_kp[2] * 100.0));
+    g_host->set_int("photo_fyaw", iround(g_kyaw)); g_host->set_int("photo_fpitch", iround(g_kpitch));
+    g_kf = false;
+  }
+}
 extern "C" __declspec(dllexport) void xikit_mod_frame(void *device) {
   // the game's request to build the view at the next Camera_ApplyViewProjection (controller +0xF4; see the top)
   bool on = photo_on();
@@ -240,6 +371,15 @@ extern "C" __declspec(dllexport) void xikit_mod_frame(void *device) {
     } else g_host->log("photo_mode: a move of the free camera while it is not flying (photo_free is not 2): not applied");
     g_host->set_int("photo_step_fwd", 0); g_host->set_int("photo_step_side", 0); g_host->set_int("photo_step_up", 0);
   }
+  fly_keys(on);
+  // the larger picture: released one frame after it was taken (2 -> 3 here, then released); an armed frame whose
+  // composite did not take it (still 1 here: no composite ran) is put back and given up
+  if (g_big_state == 3) big_release();
+  else if (g_big_state == 2) g_big_state = 3;
+  else if (g_big_state == 1) { big_put_back(); big_release(); big_fail("the larger frame was not composited"); }
+  if (g_shot_latched) g_shot_latched = g_host->setting_int("photo_shot", 0) ? g_shot_latched - 1 : 0;
+  if (!g_big_state && !g_big_failed && device && shot_asked() && ival("photo_shot_scale", 1) > 1 && !copyright_state())
+    big_arm(reinterpret_cast<IDirect3DDevice8 *>(device), ival("photo_shot_scale", 1));
   if (hide_on() && g_world && device && !g_cover_given) ph_cover(device, g_world);
   g_cover_given = false;
 }
@@ -290,9 +430,10 @@ static void command(const char *args) {
 }
 // (tests: kit/xikit/test host.c phomod) the 32-bit picture of a texture, as photo_shot_alpha writes it after its pass
 extern "C" __declspec(dllexport) int ph_test_shot32(void *device, void *texture) { return ph_shot_bits(device, texture, 1); }
-extern "C" __declspec(dllexport) void xikit_mod_unload(void) { if (g_world) g_world->Release(), g_world = nullptr; ph_alpha_release(); }
+extern "C" __declspec(dllexport) void xikit_mod_unload(void) { xiui::untake_keys(); if (g_world) g_world->Release(), g_world = nullptr; ph_alpha_release(); }
 extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   g_host = host; ph_init(host->dir ? host->dir : ".", log_line);
+  xiui::keys_init(host);                                         // (19 Dec, 4.42) kit API 8: the kit owns the keys taken
   host->declare_int("photo", 0, 0, 1, "1: the free camera (orbits the game's camera by photo_yaw, photo_pitch, photo_dist, photo_raise)");
   host->declare_int("photo_yaw", 0, -180, 180, "degrees about the game's look-at point, around the game's Y axis");
   host->declare_int("photo_pitch", 0, -89, 89, "degrees up or down about the look-at point");
@@ -303,6 +444,7 @@ extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   // over a restart: the setting is back to 0 when the mod loads
   if (host->setting_int("photo_hide_ui", 0)) { host->set_int("photo_hide_ui", 0); g_hide_reset = true; g_hide_reset_at = GetTickCount(); host->log("photo_mode: photo_hide_ui was 1 at start: set back to 0 (the interface is shown)"); }
   host->declare_int("photo_shot", 0, 0, 1, "1: write a picture of the world (no interface) to screenshots\\, then back to 0");
+  host->declare_int("photo_shot_scale", 1, 1, 4, "the picture's size, times the window's: 2-4 draw one frame larger for it (costs: docs/build_research/SHOTS_A2_READERS.md)");
   host->declare_int("photo_shot_alpha", 0, 0, 1, "1: the picture as 32-bit with the sky and the clear colour transparent (the depth mask; d3d8on11 with depth_reads=1 only)");
   host->declare_int("photo_free", 0, 0, 2, "free flight: 1 starts it where the camera is (then 2); 2 flies from photo_fx/fy/fz, photo_fyaw/fpitch");
   host->declare_int("photo_fx", 0, -10000000, 10000000, "free flight: the eye's x, hundredths of a unit");
@@ -312,6 +454,11 @@ extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   host->declare_int("photo_fpitch", 0, -89, 89, "free flight: the view's direction up or down, degrees");
   host->declare_int("photo_roll", 0, -180, 180, "degrees added to the game's camera roll");
   host->declare_int("photo_step_fwd", 0, -100000, 100000, "one move of the free camera along the view (hundredths), then back to 0");
+  host->declare_int("photo_keys", 1, 0, 1, "free flight by keys: W/S A/D E/Q (Space/C) and the arrows, Shift faster; taken from the game while flying");
+  host->declare_int("photo_key_speed", 500, 10, 100000, "free flight by keys: hundredths of a unit a second (Shift: four times)");
+  host->declare_int("photo_key_turn", 90, 5, 720, "free flight by keys: the arrows' turn, degrees a second");
+  host->declare_int("photo_key_side", 1, -1, 1, "free flight by keys: -1 if A and D move the wrong way");
+  host->declare_int("photo_key_up", 1, -1, 1, "free flight by keys: -1 if E and Q move the wrong way");
   host->declare_int("photo_step_side", 0, -100000, 100000, "one move of the free camera along the horizontal side axis (hundredths), then back to 0");
   host->declare_int("photo_step_up", 0, -100000, 100000, "one move of the free camera along the game's Y axis (hundredths), then back to 0");
   host->declare_int("photo_hide_names", 0, 0, 1, "1: no nameplates");
@@ -320,6 +467,7 @@ extern "C" __declspec(dllexport) int xikit_mod_init(const XikitHost *host) {
   if (xicmd::install(host) != XIKIT_OK) host->log("photo_mode: Command_RunLine not hooked: no /photo (the settings in xikit_mods.ini still work)");
   int r = XI_HOOK(host, Camera_SnapshotState, my_Snap, prev_Snap);
   r |= XI_HOOK(host, CDx::CompositeSceneToBackBuffer, my_Comp, prev_Comp);
+  if (XI_HOOK(host, ProjTex_CaptureToTarget, my_ProjCap, prev_ProjCap) != XIKIT_OK) host->log("photo_mode: ProjTex_CaptureToTarget not hooked: with photo_shot_scale > 1, projected-texture models show a wrong region for that frame");
   // (7 Dec, G5) the transparent picture: only where the d3d8.dll has depth passes (d3d8on11); the world's depth surface
   // recorded from the game's own SetRenderTarget with the scene texture's level 0
   if (xikit_render_load(&g_r) && g_r.PassDepth) {

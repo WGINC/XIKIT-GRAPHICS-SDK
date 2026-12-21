@@ -11,6 +11,7 @@ XI_API void __cdecl LobbyThread_NoOp(void)
 
 // FUNCTION: FFXIMAIN 0x10244F30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the lobby-thread object and sets its vtable and defaults. (naming round 316_unit_10244EA0_LobbyThread, medium confidence)
 XI_API void * __thiscall LobbyThread_Construct(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));
@@ -32,6 +33,7 @@ XI_API void __thiscall LobbyThread_InitState(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10245460
 // GATE: PASS -- 100 trials, 26 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 26
+// SUMMARY: Loads the screen resource with the given id, holds it, and starts its type-7 child named "main". (naming round r7_050_LobbyScreen, medium confidence)
 XI_API bits32 __cdecl LobbyScreen_LoadResourceRunMain(int * arg1, int arg2)
 {
   uint32_t *p1;
@@ -54,6 +56,7 @@ XI_API bits32 __cdecl LobbyScreen_LoadResourceRunMain(int * arg1, int arg2)
 
 // FUNCTION: FFXIMAIN 0x102454E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the screen resource held at 0x10669094 and what it started. (naming round r7_050_LobbyScreen, medium confidence)
 XI_API void __cdecl LobbyScreen_ReleaseResource(void)
 {
   if ((g_10669094 != (int *)0x0) && (*g_10669094 != 0)) {
@@ -69,6 +72,7 @@ XI_API void __cdecl LobbyScreen_ReleaseResource(void)
 
 // FUNCTION: FFXIMAIN 0x10245520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Loads the screen resource with the given id unless one is already held. (naming round r7_050_LobbyScreen, medium confidence)
 XI_API void __cdecl LobbyScreen_LoadResourceOnce(bits32 arg1)
 {
   int *p1;
@@ -109,6 +113,7 @@ XI_API bits32 __cdecl LobbyThread_SetGlobal106690AC(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x10245B60
 // GATE: PASS -- 100 trials, 100 returned normally, 94 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Shuts down the lobby thread pool and deletes it through its virtual deleting destructor when present. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __cdecl Lobby_DestroyThreadPool(void)
 {
   orig::ThreadPool_Shutdown(g_10669098_as_v0);
@@ -134,7 +139,7 @@ XI_API void __cdecl LobbyThread_ResetZone(void)
   if (g_pXiZone != (void *)0x0) {
     orig::XiZone_ResetState(g_pXiZone);
     orig::WinMain_ApplyTables10350210();
-    orig::XiZone_GetInstance_as_v0();
+    orig::XiZone_GetInstance();
     orig::CYyCamMng2_CreateGlobal();
     orig::Actor_ResetDrawLists();
     return;
@@ -154,6 +159,7 @@ XI_API bits32 __cdecl LobbyThread_IsSystemState1(void)
 
 // FUNCTION: FFXIMAIN 0x10245F30
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Advances the thread's sequence number, skipping zero. (naming round 316_unit_10244EA0_LobbyThread, medium confidence)
 XI_API bits32 __thiscall LobbyThread_NextSequence(void * self_)
 {
   uint32_t u1;
@@ -467,6 +473,7 @@ XI_API uint64_t __stdcall LobbyThread_SendCmd11(int * arg1)
 
 // FUNCTION: FFXIMAIN 0x1024C060
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes a command and its arguments into the lobby thread's command ring. (naming round r2_193_unit_10244EA0_LobbyThread, medium confidence)
 XI_API uint64_t __stdcall LobbyThread_PushCmd(int arg1, int * arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8)
 {
   int *p1;
@@ -571,6 +578,7 @@ XI_API void * __thiscall LobbyThread_CtorVt1033CCA8(void * self_)
 
 // FUNCTION: FFXIMAIN 0x1024C930
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the lobby message queue and sets its vtable and defaults. (naming round 316_unit_10244EA0_LobbyThread, medium confidence)
 XI_API void * __thiscall LobbyThread_ConstructQueue(void * self_)
 {
   orig::NetCellFont_ClearWords((void *)((int)self_ + 4));

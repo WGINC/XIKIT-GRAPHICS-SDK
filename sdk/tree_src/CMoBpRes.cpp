@@ -6,7 +6,7 @@
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 int CMoBpRes::Slot4StoreInHandle(int arg1)
 {
-  *this->field_14 = arg1;
+  *this->selfHandle = arg1;
   return arg1;
 }
 

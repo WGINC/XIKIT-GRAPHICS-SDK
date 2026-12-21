@@ -24,6 +24,7 @@ XI_API void __thiscall Debug_Construct(void * self_)
 
 // FUNCTION: FFXIMAIN 0x10003710
 // GATE: PASS -- 100 trials, 88 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 88
+// SUMMARY: Builds the debug overlay buffers on first use and draws it on later frames. (naming round 199_Debug, medium confidence)
 XI_API void __thiscall DebugOverlay_Update(void * self_)
 {
   int i1;
@@ -100,6 +101,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) DebugOverlay_SetEntry(bits32 
 
 // FUNCTION: FFXIMAIN 0x10003B60
 // GATE: PASS -- 100 trials, 42 returned normally, 1726 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 42
+// SUMMARY: Sets up alpha-blended, fog-off text render states, then draws each active entry of a 2304-entry debug text table with 0x10003D70, and restores the Z states. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API int __thiscall Debug_DrawTextTable(uint32_t *self_)
 {
   int i1;
@@ -143,6 +145,7 @@ XI_API int __thiscall Debug_DrawTextTable(uint32_t *self_)
 
 // FUNCTION: FFXIMAIN 0x10003D70
 // GATE: PASS -- 100 trials, 100 returned normally, 292 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws a text string as textured glyph quads at a given world transform: builds the world matrix, looks up glyphs in font dword_104E1BF8, handles newlines, and calls DrawPrimitiveUP. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 XI_API void __stdcall Debug_DrawWorldText(uint32_t *arg1, const char *arg2, int arg8)
 {
   int i1;

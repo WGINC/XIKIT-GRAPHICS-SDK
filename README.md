@@ -4,9 +4,27 @@ A devkit for modding FINAL FANTASY XI, made first for how it draws. Mods hook th
 device,
 draw between the world and the interface, run their own HLSL shaders and read depth through a Direct3D 12 renderer,
 with settings that apply while the game runs. It covers the game's builds 6A995428 (3 Sep 2026), 6AC37846 and 6AE818B4
-(2 Nov 2026, the current one).
+(2 Nov 2026) and 6B113B4B (10 Dec 2026, the current one).
 
-This repository is the devkit's public home: release 3, built and ready to use, and its source.
+This repository is the devkit's public home: release R4.2 (devkit release 5.2, 20 Dec 2026), built and ready to use,
+and its source.
+
+## What changed in R4.2
+
+- **Readable source:** 1,672 of the 4,636 functions in `sdk/tree_src` carry a `// SUMMARY:` line saying what they do
+  (from the naming rounds, high and medium confidence only), and 102 more class fields have names. Both are comments
+  and names only: the object code was checked identical before and after each.
+- **Sound:** `sdk/include/xikit_audio.hpp` gives a mod every sound and music request of the game through one hook (pass,
+  change or drop it), plays a .wav of the mod's own, and reports the number of each dialogue line as the game fetches
+  it. The example `sdk/examples/sound_swap.cpp` uses all three.
+- **Kit API 6-8:** float and text settings, another mod's settings, and keys taken from the game by one owner.
+- **d3d8on11:** vertex and pixel shader programs (vs.1.x, ps.1.0/1.1), full screen as a borderless window or a mode
+  change, block textures not in whole 4x4 blocks, consecutive equal DrawPrimitiveUP draws merged, and a DXVK mode for
+  Linux.
+- **New example mods:** context_menu, sky_colour, gear_tint, nameplates, cursor_calm, depth_of_field and sound_swap;
+  xiimgui gains an icon font, textures from pictures, and keeps the right button and the wheel over its windows.
+- A manifest for each of the four builds; PDBs for 6A995428, 6AC37846 and 6AE818B4.
+- Built offline and every example compiled; none of the changes above has run in the game yet.
 
 ## What this kit covers, and what it leaves out
 
@@ -24,8 +42,9 @@ with its reason from the game's code:
 
 The rest is here:
 
-- **Hookable:** 4,602 functions in the manifests of 6A995428 and 6AC37846, 4,532 in that of 6AE818B4.
-- **Source:** `sdk/tree_src` holds the source of 4,635 functions, reconstructed and checked against the game's code,
+- **Hookable:** 4,614 functions in the manifests of 6A995428 and 6AC37846 (4,607 reconstructed and 7 hook-only), 4,544
+  in that of 6AE818B4 and 4,541 in that of 6B113B4B.
+- **Source:** `sdk/tree_src` holds the source of 4,636 functions, reconstructed and checked against the game's code,
   in 409 files named for what they hold. A few files are address ranges holding several of the original files; the
   analysis repository's `data/unit_names.json` gives the evidence for each name.
 - **Calls into the left-out code:** the kept source calls 36 functions of the left-out code. Each is declared in

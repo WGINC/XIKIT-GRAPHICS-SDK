@@ -29,8 +29,8 @@ int CMoCamera::SetPathData(uint32_t *arg1)
   p1[3] = arg1[3];
   this->field_34 = arg1[4];
   this->field_38 = arg1[5];
-  this->field_3C = arg1[6];
-  this->field_40 = arg1[7];
+  this->attachFirstActor = arg1[6];
+  this->attachSecondActor = arg1[7];
   memcpy(self + 28, arg1 + 8, 16 * (((arg1[1] >> 7) & 0x7FFFF) - 2));
   return orig::CMoAttachments_Reset(self + 12);
 }

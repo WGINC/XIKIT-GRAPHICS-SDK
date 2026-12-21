@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10029EB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the address of the last link of the list at +0x20. (naming round r6_unit_prefix, medium confidence)
 XI_API int __thiscall ModelBaseParts_FindTailLink(void * self_)
 {
   int i1;

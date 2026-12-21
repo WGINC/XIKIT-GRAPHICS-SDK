@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x102A34D0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies a lighting description to the rendering context. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl SqgxLighting_ApplyLighting(int arg1)
 {
   union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame

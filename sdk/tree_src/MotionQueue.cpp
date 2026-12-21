@@ -379,6 +379,7 @@ code_10019F63:
 
 // FUNCTION: FFXIMAIN 0x1001A3E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Runs each of the seven motion queues in turn. (naming round 066_unit_10019A50_MotionQueue, medium confidence)
 XI_API void __thiscall MotionQueList_ProcessAll(void * self_, int * arg2)
 {
   int i1;
@@ -522,6 +523,7 @@ XI_API bits32 __thiscall MotionQueue_UpdateAllChannels(void * self_, bits32 xi_s
 
 // FUNCTION: FFXIMAIN 0x1001A6E0
 // GATE: PASS -- 100 trials, 100 returned normally, 42 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Appends a motion to one of the seven motion queues and starts the first queue's motion on the object. (naming round 066_unit_10019A50_MotionQueue, medium confidence)
 XI_API void __thiscall MotionQueList_QueueMotion(void * self_, int * arg2, int * arg3, bits32 * arg4, bits32 arg5, bits32 arg6, bits32 arg7, bits32 arg8, int arg9, bits32 arg10, bits32 arg11)
 {
   uint32_t u1;

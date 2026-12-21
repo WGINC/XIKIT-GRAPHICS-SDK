@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10291360
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Creates and initialises a new sqskJoint object. (naming round 250_sqskJoint, medium confidence)
 XI_API bits32 * __cdecl SqskJoint_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqskJoint_Create(void)
 
 // FUNCTION: FFXIMAIN 0x10291390
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a sqskJoint object with its callbacks, sub-objects and unit scale. (naming round 250_sqskJoint, medium confidence)
 XI_API void __cdecl SqskJoint_Init(bits32 * arg1)
 {
   orig::SqxfXformM_Init(arg1);

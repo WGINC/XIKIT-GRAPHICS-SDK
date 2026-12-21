@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10293F80
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Allocates and initialises a motion frame channel. (naming round 231_sqmoFrameChannel, medium confidence)
 XI_API bits32 * __cdecl SqmoFrameChannel_Create(void)
 {
   bits32 *p1;
@@ -15,6 +16,7 @@ XI_API bits32 * __cdecl SqmoFrameChannel_Create(void)
 
 // FUNCTION: FFXIMAIN 0x10293FA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises a motion frame channel and its function table. (naming round 231_sqmoFrameChannel, medium confidence)
 XI_API void __cdecl SqmoFrameChannel_Init(bits32 * arg1)
 {
   *arg1 = 0x50001;

@@ -67,6 +67,7 @@ void __thiscall CXiActor::Init(void * self)
 
 // FUNCTION: FFXIMAIN 0x10081CF0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Constructs the CXiActor part of an actor. (naming round r2_173_unit_10081A30, medium confidence)
 void * __thiscall CXiActor::ConstructBase(void * self)
 {
   orig::CMoTask_Constructor_v1(self);
@@ -192,6 +193,7 @@ bits32 __thiscall CXiActor::IsChocobo(void * self)
 
 // FUNCTION: FFXIMAIN 0x100827F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the actor's field at +0xA4 equals 0x54. (naming round 007_CXiActor, medium confidence)
 bits32 __thiscall CXiActor::IsStateA4Eq54(void * self)
 {
   if ((0x53 < *(int *)((int)self + 0xa4)) && (*(int *)((int)self + 0xa4) < 0x55)) {
@@ -232,6 +234,7 @@ bits32 __thiscall CXiActor::IsA4InRange35To3C(void * self)
 
 // FUNCTION: FFXIMAIN 0x10082F60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the actor's name, copied from its model when it has one. (naming round 107_unit_10082F60, medium confidence)
 uint8_t * __thiscall CXiActor::GetName(void * self)
 {
   char c1;
@@ -427,6 +430,7 @@ bits32 __cdecl CXiActor::ComputeDrawState(void * arg1, int arg2, uint32_t arg3, 
 
 // FUNCTION: FFXIMAIN 0x10083750
 // GATE: PASS -- 100 trials, 99 returned normally, 98 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 99
+// SUMMARY: Returns the nearest actor whose bounds contain the given point, or null. (naming round r2_006_CXiActor, medium confidence)
 int * __cdecl CXiActor::FindNearestToPoint(float * arg1, uint32_t arg2, uint32_t arg3)
 {
   long double f1;
@@ -709,6 +713,7 @@ bits32 __cdecl CXiActor::FindNearestToTarget_Mode2(uint32_t arg1, uint32_t arg2)
 
 // FUNCTION: FFXIMAIN 0x10083F20
 // GATE: PASS -- 100 trials, 89 returned normally, 210 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 89
+// SUMMARY: Finds the actor nearest to the target actor, filtered by the mode argument. (naming round 007_CXiActor, medium confidence)
 int * __cdecl CXiActor::FindNearestToTarget(uint32_t arg1, uint32_t arg2, int arg3)
 {
   uint8_t u1;
@@ -811,6 +816,7 @@ code_10084048:
 
 // FUNCTION: FFXIMAIN 0x10084100
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tests whether the squared distance between two actors' positions is under the given squared radius. (naming round r2_006_CXiActor, medium confidence)
 bits32 __cdecl CXiActor::IsWithinRadius(int arg1, int arg2, float arg3)
 {
   long double f1;
@@ -829,6 +835,7 @@ bits32 __cdecl CXiActor::IsWithinRadius(int arg1, int arg2, float arg3)
 
 // FUNCTION: FFXIMAIN 0x10084140
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true when the actor has no model data at +0x70, or when that data's flags at +0x120 have bit 0x2000 set. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 uint32_t __thiscall CXiActor::IsModelMissingOrFlag2000(void * self)
 {
   if (*(int *)((int)self + 0x70) != 0) {
@@ -878,6 +885,7 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) CXiActor_ModelTest956A0(bits3
 
 // FUNCTION: FFXIMAIN 0x10084390
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the dword at model+0x170, or the default dword_1047D60C when there is no model. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 bits32 __thiscall CXiActor::GetModelField170(void * self)
 {
   if (*(int *)((int)self + 0x70) != 0) {
@@ -888,6 +896,7 @@ bits32 __thiscall CXiActor::GetModelField170(void * self)
 
 // FUNCTION: FFXIMAIN 0x100843B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true when model(+0x70)->+0xD4->+0x260 has a nonzero float at +0x150 or +0x158. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 bits32 __thiscall CXiActor::HasNonzeroField150or158(void * self)
 {
   int i1;
@@ -925,6 +934,7 @@ bits32 __thiscall CXiActor::HasNonzeroField150or158(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084400
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the signed byte at model+0xEE, or the default dword_1047D610 when there is no model. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 int __thiscall CXiActor::GetModelByteEE(void * self)
 {
   if (*(int *)((int)self + 0x70) != 0) {
@@ -935,6 +945,7 @@ int __thiscall CXiActor::GetModelByteEE(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084420
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns a byte that comes from virtual +956 when virtual +948 says so, otherwise from model+0xEF, otherwise the default dword_1047D614. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int __thiscall CXiActor::GetModelByteEF(void * self)
 {
   int i1;
@@ -955,6 +966,7 @@ int __thiscall CXiActor::GetModelByteEF(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084480
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the u16 part id for slot a2: from virtual +964 when virtual +948 says so, otherwise model+0xFC[a2], otherwise the default (a2<<12)\|table[a2]. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 uint32_t __thiscall CXiActor::GetModelPartWord(void * self, int arg2)
 {
   int i1;
@@ -975,6 +987,7 @@ uint32_t __thiscall CXiActor::GetModelPartWord(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x10084500
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns bits 30-31 of model+0x120, or 1 when there is no model. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 uint32_t __thiscall CXiActor::GetModelFlags120Top2(void * self)
 {
   if (*(int *)((int)self + 0x70) != 0) {
@@ -985,6 +998,7 @@ uint32_t __thiscall CXiActor::GetModelFlags120Top2(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084520
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns bits 30-31 of model+0x130, or 0 when there is no model. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 uint32_t __thiscall CXiActor::GetModelFlags130Top2(void * self)
 {
   if (*(int *)((int)self + 0x70) != 0) {
@@ -995,6 +1009,7 @@ uint32_t __thiscall CXiActor::GetModelFlags130Top2(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084540
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns sub_1009AEC0(model) as a double, or 0.0 when there is no model. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 long double __thiscall CXiActor::GetModelFloat9AEC0(void * self)
 {
   long double f1;
@@ -1008,6 +1023,7 @@ long double __thiscall CXiActor::GetModelFloat9AEC0(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084580
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true when there is no model, when actor byte +0x88 has bit 8 set, or when model+0x128 has bit 0x10 set. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 uint32_t __thiscall CXiActor::IsModelMissingOrSuppressed(void * self)
 {
   if ((*(int *)((int)self + 0x70) != 0) && ((*(uint8_t *)((int)self + 0x88) & 8) == 0)) {
@@ -1018,6 +1034,7 @@ uint32_t __thiscall CXiActor::IsModelMissingOrSuppressed(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084640
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true when model data exists and has flag 0x100000 or 0x200000 at +0x120, or flag 0x4000 at +0x128. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 uint32_t __thiscall CXiActor::TestModelFlags100000_200000_4000(void * self)
 {
   int i1;
@@ -1055,6 +1072,7 @@ bits32 __thiscall CXiActor::GetModelWord166(void * self)
 
 // FUNCTION: FFXIMAIN 0x10084720
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the unsigned byte at model+0x1DB, or 0 when there is no model. (naming round of 1 Oct, docs/NAMES.md, high confidence)
 bits32 __thiscall CXiActor::GetModelByte1DB(void * self)
 {
   if (*(int *)((int)self + 0x70) != 0) {
@@ -1106,6 +1124,7 @@ XI_API void __thiscall CXiActor_SetField0B4(void * self_, bits32 arg2)
 
 // FUNCTION: FFXIMAIN 0x10085060
 // GATE: PASS -- 100 trials, 97 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 97
+// SUMMARY: Unless the actor is suppressed (vfunc+292 or flag +178&2), it walks the actor's type-5 resources. For each one of the listed kinds with flag 0x1000 at +216 it calls sub_10053A00, then collects up to 128 of them and creates a CMoGeneratorClone instance for each. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 void __thiscall CXiActor::SpawnResourceGenerators(void * self, bits32 * file)
 {
   int i1;
@@ -1203,6 +1222,7 @@ L1:
 
 // FUNCTION: FFXIMAIN 0x10085490
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns true when this actor pointer appears in any of the 12 actor slots at model+0xA4..+0xD0. (naming round of 1 Oct, docs/NAMES.md, medium confidence)
 int __thiscall CXiActor::IsInModelSlotTable(void * self)
 {
   int i1;
@@ -1251,6 +1271,7 @@ uint32_t __thiscall CXiActor::GetTwoBitField(void * self)
 
 // FUNCTION: FFXIMAIN 0x1008A120
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets the actor's vtable and runs its default initialisation. (naming round r2_004_unit_10086E90, medium confidence)
 bits32 __thiscall CXiActor::Construct(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CYyObject_GetRuntimeClass_variant18_1032D69C;
@@ -1260,6 +1281,7 @@ bits32 __thiscall CXiActor::Construct(void * self)
 
 // FUNCTION: FFXIMAIN 0x1008A1A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Chooses the actor's motion tag set from its model slot and state and stores it. (naming round 003_unit_10086E90, medium confidence)
 bits32 __thiscall CXiActor::SelectMotionTags(void * self)
 {
   uint16_t u1;
@@ -1323,6 +1345,7 @@ code_1008A1D4:
 
 // FUNCTION: FFXIMAIN 0x1008A2F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies the actor's tags into its model object when the object is of the expected kind. (naming round 003_unit_10086E90, medium confidence)
 bits32 __thiscall CXiActor::PushTagsToObject(void * self)
 {
   uint32_t u1;
@@ -1344,6 +1367,7 @@ bits32 __thiscall CXiActor::PushTagsToObject(void * self)
 
 // FUNCTION: FFXIMAIN 0x1008A350
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Resets the actor's fields to their default values. (naming round 003_unit_10086E90, medium confidence)
 bits32 __thiscall CXiActor::InitDefaults(void * self, int arg2)
 {
   int i1;
@@ -1508,6 +1532,7 @@ bits32 __thiscall CXiActor::InitDefaults(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x1008A7B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Tears down an actor object: its base cleanup, then release of its slots. (naming round r2_004_unit_10086E90, medium confidence)
 void __thiscall CXiActor::Destroy(void * self)
 {
   *(uint8_t ***)self = &ptr_to_CYyObject_GetRuntimeClass_variant18_1032D69C;
@@ -1608,6 +1633,7 @@ bits32 __thiscall CXiActor::IsFlag1d0Clear(void * self)
 
 // FUNCTION: FFXIMAIN 0x100C8280
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Moves the actor's position by the offset from a zone-map query at its two probe points. (naming round 108_unit_100C8280, medium confidence)
 uint32_t __thiscall CXiActor::CorrectOnZoneMap(void * self)
 {
   float *p1;
@@ -1661,6 +1687,7 @@ code_100C83B3:
 
 // FUNCTION: FFXIMAIN 0x100D14C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Requests an actor's model parts from the resource manager, loading any that are not resident. (naming round 109_unit_100D13B0, medium confidence)
 void __thiscall CXiActor::RequestModelParts(void * self)
 {
   uint32_t *p1;

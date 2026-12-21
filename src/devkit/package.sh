@@ -10,7 +10,7 @@
 # Build first: kit/xikit/build.sh (FFXI_DLL_6AE818B4 set), kit/d3d8on11/build.sh, kit/fcap/build.sh, sdk/package.sh.
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"; ROOT="$H/../.."; OUT="$(realpath -m "$1")"
-N="$(sed -n '1s/.*release \([0-9]\+\).*/\1/p' "$H/README.md")"; [ -n "$N" ] || { echo "README.md: no release number on its first line"; exit 1; }
+N="$(sed -n '1s/.*release \([0-9][0-9.]*[0-9]\|[0-9]\).*/\1/p' "$H/README.md")"; [ -n "$N" ] || { echo "README.md: no release number on its first line"; exit 1; }
 T="$(mktemp -d)"; R="$T/devkit_r$N"; mkdir -p "$R/kit" "$R/d3d8on11" "$R/pdb" "$R/tools/fcap" "$R/tools/d3dprof"
 D="$ROOT/kit/xikit/dist"
 # a release is built from committed source only: the kit's and the SDK's stamps say +modified otherwise

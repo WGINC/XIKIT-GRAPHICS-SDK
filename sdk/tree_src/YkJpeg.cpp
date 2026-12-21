@@ -5,6 +5,7 @@
 
 // FUNCTION: FFXIMAIN 0x101CF870
 // GATE: PASS -- 100 trials, 57 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 57
+// SUMMARY: Writes the JPEG encoder's standard tables to the output. (naming round 205_YkJpeg, medium confidence)
 void __thiscall YkJpeg::InitTables(void * self)
 {
   orig::JpegTables_BuildCodeTable((int)self + 0x8bc,(int)self + 0x69c,(int)XI_GAME(0x1037E6C4u),(int)XI_GAME(0x1037E6B0u));
@@ -36,6 +37,7 @@ void __thiscall YkJpeg::InitTables(void * self)
 
 // FUNCTION: FFXIMAIN 0x101CFDB0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Copies a 16 by 16 block of pixels, clipped to the image. (naming round 205_YkJpeg, medium confidence)
 void __stdcall YkJpeg::CopyBlock(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6)
 {
   uint32_t u1;
@@ -65,6 +67,7 @@ void __stdcall YkJpeg::CopyBlock(int arg1, int arg2, int arg3, int arg4, int arg
 
 // FUNCTION: FFXIMAIN 0x101CFE20
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Expands a 16-bit 5-6-5 colour into 8-bit components. (naming round 205_YkJpeg, medium confidence)
 int __stdcall YkJpeg::Unpack565(uint32_t arg1, int * arg2, int * arg3, int arg4)
 {
   int i1;
@@ -124,6 +127,7 @@ void __thiscall YkJpeg::UnpackBlock565(void * self, int arg2, int arg3, int arg4
 
 // FUNCTION: FFXIMAIN 0x101CFF60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Applies a forward 8 by 8 discrete cosine transform in integer arithmetic. (naming round 205_YkJpeg, medium confidence)
 void __stdcall YkJpeg::ForwardDct(int arg1)
 {
   int *p1;
@@ -211,6 +215,7 @@ void __stdcall YkJpeg::ForwardDct(int arg1)
 
 // FUNCTION: FFXIMAIN 0x101D0210
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Entropy-codes one 8 by 8 block of coefficients. (naming round 205_YkJpeg, medium confidence)
 void __thiscall YkJpeg::EncodeBlock(void * self, int * arg2, char * arg3)
 {
   uint16_t *p1;
@@ -293,6 +298,7 @@ void __thiscall YkJpeg::EncodeBlock(void * self, int * arg2, char * arg3)
 
 // FUNCTION: FFXIMAIN 0x101D0370
 // GATE: PASS -- 100 trials, 13 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 13
+// SUMMARY: Encodes an image as a JPEG into an in-memory buffer. (naming round 205_YkJpeg, medium confidence)
 bits32 __thiscall YkJpeg::Encode(void * self, uint32_t arg2, uint32_t arg3, int arg4, int arg5)
 {
   char c1;
@@ -399,6 +405,7 @@ bits32 __thiscall YkJpeg::Encode(void * self, uint32_t arg2, uint32_t arg3, int 
 
 // FUNCTION: FFXIMAIN 0x101D05E0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Returns the copyright string written into the JPEG. (naming round 205_YkJpeg, medium confidence)
 uint8_t * __cdecl YkJpeg::GetCopyrightString()
 {
   orig::YkCommon_GetOffset();
@@ -421,6 +428,7 @@ int __thiscall YkJpeg::EncodeChecked(void * self, uint32_t arg2, uint32_t arg3, 
 
 // FUNCTION: FFXIMAIN 0x101D08C0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Destroys a YkJpeg encoder's buffers. (naming round 205_YkJpeg, medium confidence)
 bits32 __thiscall YkJpeg::Destructor(void * self)
 {
   *(uint8_t ***)self = &ptr_to_YkJpeg_GetRuntimeClass_10337E80;
@@ -439,6 +447,7 @@ void __thiscall YkJpeg::Release(void * self)
 
 // FUNCTION: FFXIMAIN 0x101D0910
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Writes one bit to the JPEG output, stuffing a zero byte after 0xFF. (naming round r2_189_unit_101D0910, medium confidence)
 void __thiscall YkJpeg::PutBit(void * self, int arg2)
 {
   uint8_t u1;
@@ -466,6 +475,7 @@ void __thiscall YkJpeg::PutBit(void * self, int arg2)
 
 // FUNCTION: FFXIMAIN 0x101D0970
 // GATE: PASS -- 100 trials, 74 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 74
+// SUMMARY: Writes a code of the given length to the JPEG output, high bit first. (naming round r2_189_unit_101D0910, medium confidence)
 void __thiscall YkJpeg::PutBits(void * self, uint32_t arg2, uint32_t arg3)
 {
   uint32_t u1;
@@ -484,6 +494,7 @@ void __thiscall YkJpeg::PutBits(void * self, uint32_t arg2, uint32_t arg3)
 
 // FUNCTION: FFXIMAIN 0x101D09E0
 // GATE: PASS -- 100 trials, 79 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 79
+// SUMMARY: Writes raw bytes to the JPEG output buffer. (naming round r2_189_unit_101D0910, medium confidence)
 void __thiscall YkJpeg::PutBytes(void * self, int arg2, int arg3)
 {
   int i1;
@@ -505,6 +516,7 @@ void __thiscall YkJpeg::PutBytes(void * self, int arg2, int arg3)
 
 // FUNCTION: FFXIMAIN 0x101D0A60
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Pads the partial byte with one bits and writes it out. (naming round r2_189_unit_101D0910, medium confidence)
 void __thiscall YkJpeg::FlushBits(void * self)
 {
   uint8_t u1;
@@ -532,6 +544,7 @@ void __thiscall YkJpeg::FlushBits(void * self)
 
 // FUNCTION: FFXIMAIN 0x101D1060
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Captures a width x height image and encodes it as a JPEG. (naming round r2_189_unit_101D0910, medium confidence)
 bits32 __cdecl YkJpeg::CaptureAndEncode(void * arg1, uint32_t arg2, uint32_t arg3)
 {
   LPVOID val1;

@@ -4,6 +4,7 @@
 
 // FUNCTION: FFXIMAIN 0x10025220
 // GATE: PASS -- 100 trials, 100 returned normally, 200 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Releases the projection texture and its target. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl ProjTexTarget_Release(void)
 {
   if (Fn10025260_targetTex_as_v0 != (int *)0x0) {
@@ -19,6 +20,7 @@ XI_API void __cdecl ProjTexTarget_Release(void)
 
 // FUNCTION: FFXIMAIN 0x10025260
 // GATE: PASS -- 100 trials, 100 returned normally, 187 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Initialises the projection texture object, creating its texture at the viewport size if needed. (naming round r6_unit_prefix, medium confidence)
 XI_API Vt_1032A460_vtbl ** __thiscall ProjTexTarget_Init(Vt_1032A460_vtbl **self_)
 {
   Vt_1032A460_vtbl *Texture;

@@ -72,7 +72,7 @@ XI_API bits32 __cdecl StAvatarScene_InitScene(void)
     p1 = p1 + 0x1f;
   } while ((int)p2 < (int)XI_GAME(0x1099B350u));
   orig::StAvatarScene_NoOpB();
-  orig::sqrdLight_Init_as_v0((bits32 *)&g_1099CD00);
+  orig::sqrdLight_Init((bits32 *)&g_1099CD00);
   g_1099CD24 = 0x42700000;
   g_1099CD14 = 0x3f800000;
   g_1099CD18 = 0x3f800000;
@@ -82,7 +82,7 @@ XI_API bits32 __cdecl StAvatarScene_InitScene(void)
   i1 = 0;
   g_1099CCF8 = 0;
   do {
-    orig::sqrdLight_Init_as_v0((bits32 *)(((char *)&g_1099BB9C) + i1 * 0x38));
+    orig::sqrdLight_Init((bits32 *)(((char *)&g_1099BB9C) + i1 * 0x38));
     (&g_1099BBC0)[i1 * 0xe] = 0x42700000;
     i3 = i1 * 0x7c;
     i2 = orig::SqsnScene_AddLight((int)XI_GAME(0x1099B13Cu),((char *)&g_1099BB9C) + i1 * 0x38,((char *)&g_1099BCD0) + i3);
@@ -104,7 +104,7 @@ XI_API bits32 __cdecl StAvatarScene_InitScene(void)
       orig::SqsnScene_ItemAddLight((int)XI_GAME(0x1099B13Cu),u1,g_1099CCFC);
     }
     orig::StAvatar_InitEntry(i1);
-    orig::sqrdLight_Init_as_v0((bits32 *)(((char *)&g_1099C18C) + i1 * 0x38));
+    orig::sqrdLight_Init((bits32 *)(((char *)&g_1099C18C) + i1 * 0x38));
     orig::sqxfXformTD_Init((bits32 *)(((char *)&g_1099C2A4) + i3));
     *(bits32 *)(&g_1099C514 + i1 * 0x14) = 1;
     orig::SqQuat_SetIdentity(&g_1099C518 + i1 * 5);
@@ -204,6 +204,7 @@ XI_API void __cdecl StAvatar_ApplyModes(bits32 arg1)
 
 // FUNCTION: FFXIMAIN 0x102710B0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Moves the current view by the mode given: turns it, slides it, zooms it or rolls it by the two amounts, scaled to the frame rate. (naming round r7_067_StAvatarScene, medium confidence)
 XI_API void __cdecl StAvatarScene_RotatePanZoomRoll(int arg1, int arg2, bits32 arg3, int arg4)
 {
   int i1;
@@ -351,6 +352,7 @@ XI_API void __cdecl StAvatar_UpdateAngles(int arg1, int arg2, bits32 arg3, float
 
 // FUNCTION: FFXIMAIN 0x102717F0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Draws the avatar scene. (naming round 327_unit_102706F0, medium confidence)
 XI_API void __cdecl StAvatar_DrawScene(void)
 {
   orig::sqsnSceneDraw((int)XI_GAME(0x1099B13Cu));
@@ -371,6 +373,7 @@ XI_API bits32 __cdecl scnFini(void)
 
 // FUNCTION: FFXIMAIN 0x10271B90
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Sets, clears or toggles flag bits of the avatar state. (naming round 327_unit_102706F0, medium confidence)
 XI_API void __cdecl StAvatar_UpdateFlagBits(uint32_t arg1, int arg2)
 {
   if (arg2 == -1) {
@@ -555,6 +558,7 @@ XI_API void __cdecl StAvatar_InitEntry(int arg1)
 
 // FUNCTION: FFXIMAIN 0x102720A0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl StAvatarScene_NoOpA(void)
 {
   return;
@@ -736,6 +740,7 @@ XI_API void __cdecl StAvatar_SelectIndex(int arg1)
 
 // FUNCTION: FFXIMAIN 0x10272BA0
 // GATE: PASS -- 100 trials, 100 returned normally, 0 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
+// SUMMARY: Does nothing. (naming round r6_unit_prefix, medium confidence)
 XI_API void __cdecl StAvatarScene_NoOpB(void)
 {
   return;
