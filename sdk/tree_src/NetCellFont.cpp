@@ -15076,26 +15076,13 @@ XI_API bits32 __thiscall ChatLog_AddMessage(void * self_, char * arg2, uint8_t *
       orig::Text_EncodeQuotes(val1,~u5 - 1,0x800);
     }
     if (c2 == '\x02') {
-      i1 = *g_105781D4;
-      p4 = u12;
-      p7 = u10;
-      for (i2 = 0xf; i2 != 0; i2 = i2 + -1) {
-        *p7 = *p4;
-        p4 = p4 + 1;
-        p7 = p7 + 1;
-      }
-      p9 = val1;
-      u9 = (int)XI_GAME(0x10127DC2u);
-      (**(untyped_fn **)(i1 + 0x48))();
-      i1 = *g_105781D8;
-      p5 = u11;
-      p8 = u8;
-      for (i2 = 0xf; i2 != 0; i2 = i2 + -1) {
-        *p8 = *p5;
-        p5 = p5 + 1;
-        p8 = p8 + 1;
-      }
-      (**(untyped_fn **)(i1 + 0x48))(&p10);
+      // (26 Dec) the game's code (0x10127D9E-0x10127DE3): two __thiscall calls, each passed val1 and a 60-byte record
+      // copied by value from u12; the callee pops 0x40 (the second call reads the same frame offsets after the first)
+      struct xi_rec60 { uint32_t d[15]; };
+      ((int (__thiscall *)(void *, char *, xi_rec60))((**(untyped_fn **)(*g_105781D4 + 0x48))))(
+          (void *)g_105781D4, val1, *reinterpret_cast<xi_rec60 *>(u12));
+      ((int (__thiscall *)(void *, char *, xi_rec60))((**(untyped_fn **)(*g_105781D8 + 0x48))))(
+          (void *)g_105781D8, val1, *reinterpret_cast<xi_rec60 *>(u12));
     }
     p1 = g_1062193C;
     if ((arg6 == 0) || (g_1062193C == (int *)arg6)) {

@@ -1408,13 +1408,13 @@ XI_API bits32 __attribute__((stdcall, regparm(3))) ModelActor_Draw(bits32 xi_eax
             ))(*(int **)((int)g_pCDx_as_v1 + 0xc),0x1c,1);
   if (*(char *)((int)g_pCDx_as_v1 + 0x92d) == '\0') {
     if (*(char *)((int)g_pCDx_as_v1 + 0x92e) == '\0') goto code_101846E1;
-    (**(untyped_fn **)(**(int **)((int)g_pCDx_as_v1 + 0xc) + 200))
-              (*(int **)((int)g_pCDx_as_v1 + 0xc),0x8c,3);
-    (**(untyped_fn **)(**(int **)((int)g_pCDx_as_v1 + 0xc) + 200))
-              (*(int **)((int)g_pCDx_as_v1 + 0xc),0x23,0);
+    ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(**(int **)((int)g_pCDx_as_v1 + 0xc) + 200))
+              ))(*(int **)((int)g_pCDx_as_v1 + 0xc),0x8c,3);   // SetRenderState, __stdcall (26 Dec)
+    ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(**(int **)((int)g_pCDx_as_v1 + 0xc) + 200))
+              ))(*(int **)((int)g_pCDx_as_v1 + 0xc),0x23,0);   // SetRenderState, __stdcall (26 Dec)
     p1 = *(int **)((int)g_pCDx_as_v1 + 0xc);
     if (*(char *)((int)g_pCDx_as_v1 + 0x92f) != '\0') {
-      (**(untyped_fn **)(*p1 + 200))(p1,0x30,1);
+      ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(*p1 + 200))))(p1,0x30,1);   // SetRenderState, __stdcall (26 Dec)
       goto code_101846E1;
     }
   }

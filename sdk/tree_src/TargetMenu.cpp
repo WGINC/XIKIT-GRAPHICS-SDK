@@ -3599,7 +3599,7 @@ code_101539AD:
             switch(xi_sw(u6)) {
             case 0:
               frame.u8 = 0x80;
-              p4 = (char *)(**(untyped_fn **)(*p2 + 4))();
+              p4 = (char *)((int (__thiscall *)(void *))((**(untyped_fn **)(*p2 + 0x4))))((void *)(p2));   // (26 Dec) __thiscall on the object
               orig::_strncpy_v1(frame.val1,p4,frame.u8);
               break;
             default:
@@ -3608,7 +3608,7 @@ code_101539AD:
               if (frame.u9 == 1) {
                 p4 = frame.val1;
                 if (frame.u10 == 0) {
-                  (**(untyped_fn **)(i3 + 8))(p4);
+                  ((int (__thiscall *)(void *, XI_ANY, XI_ANY))((**(untyped_fn **)(*p2 + 0x8))))((void *)(p2), p4, u5);   // (26 Dec) __thiscall; the 0x80 the game pushes first (0x10153797)
                   i3 = orig::DmsgText_IsInSjisSet(frame.val1);
                   if (i3 == 0) {
                     i3 = 0;
@@ -3617,7 +3617,7 @@ code_101539AD:
                       frame.val1[i3] = c1;
                       i3 = i3 + 1;
                     } while (c1 != '\0');
-                    (**(untyped_fn **)(*p2 + 8))(frame.val1 + 2,0x7e);
+                    ((int (__thiscall *)(void *, XI_ANY, XI_ANY))((**(untyped_fn **)(*p2 + 0x8))))((void *)(p2), frame.val1 + 2, 0x7e);
                     break;
                   }
                   i3 = 0;
@@ -3630,10 +3630,10 @@ code_101539AD:
                   p4 = frame.val1 + 3;
                   u5 = 0x7d;
                 }
-                (**(untyped_fn **)(i3 + 8))(p4,u5);
+                ((int (__thiscall *)(void *, XI_ANY, XI_ANY))((**(untyped_fn **)(*p2 + 0x8))))((void *)(p2), p4, u5);
               }
               else {
-                (**(untyped_fn **)(i3 + 0x10))(frame.val1,0x80);
+                ((int (__thiscall *)(void *, XI_ANY, XI_ANY))((**(untyped_fn **)(*p2 + 0x10))))((void *)(p2), frame.val1, 0x80);
               }
               break;
             case 2:
@@ -3656,18 +3656,18 @@ code_101539AD:
               orig::TextInputFiles_Init(frame.u11);
               if ((int)frame.u9 < 2) {
                 frame.p7 = frame.u11;
-                (**(untyped_fn **)(*p2 + 0xc))();
+                ((int (__thiscall *)(void *))((**(untyped_fn **)(*p2 + 0xc))))((void *)(p2));
                 frame.u7 = 0;
                 p3 = orig::TextInputFiles_GetCStr(&frame.u10);
-                i3 = (**(untyped_fn **)(*p2 + 4))(p3);
+                i3 = ((int (__thiscall *)(void *, XI_ANY))((**(untyped_fn **)(*p2 + 0x4))))((void *)(p2), p3);
                 u5 = 3;
               }
               else {
                 frame.p7 = frame.u11;
-                (**(untyped_fn **)(*p2 + 0x10))();
+                ((int (__thiscall *)(void *))((**(untyped_fn **)(*p2 + 0x10))))((void *)(p2));
                 frame.u7 = 0;
                 p3 = orig::TextInputFiles_GetCStr(&frame.u10);
-                i3 = (**(untyped_fn **)(*p2 + 4))(p3);
+                i3 = ((int (__thiscall *)(void *, XI_ANY))((**(untyped_fn **)(*p2 + 0x4))))((void *)(p2), p3);
                 u5 = 4;
               }
               orig::DmsgText_AppendIdString(frame.u12,u5,i3,frame.u7,frame.p7);
