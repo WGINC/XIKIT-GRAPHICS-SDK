@@ -905,8 +905,10 @@ XI_API bits32 __thiscall DirectInput_ReleaseDevice(void * self_, int arg2)
 {
   if (arg2 < 0) {
     if (g_10455C28_as_v0 != (int *)0x0) {
-      (**(untyped_fn **)(*g_10455C28_as_v0 + 0x2c))(g_10455C28_as_v0);
-      (**(untyped_fn **)(*g_10455C28_as_v0 + 8))(g_10455C28_as_v0);
+      // COM methods (IDirectInputEffect::Unload +0x2C, IUnknown::Release +8): __stdcall, the callee pops its
+      // arguments; called through the variadic untyped_fn the caller popped them a second time (fixed 26 Dec)
+      ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(*g_10455C28_as_v0 + 0x2c))))(g_10455C28_as_v0);
+      ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(*g_10455C28_as_v0 + 8))))(g_10455C28_as_v0);
       g_10455C28_as_v0 = (int *)0x0;
     }
     arg2 = ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 8))))(*(int **)((int)self_ + 0x90));

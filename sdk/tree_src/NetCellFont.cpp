@@ -9657,12 +9657,15 @@ XI_API unsigned char __stdcall Tex_LoadSurfaceFromDatFile(int arg1, bits32 xi_s2
   if ((arg1 != 0) &&
      ((p1 = *(int **)(arg1 + 0x40), p1 != (int *)0x0 ||
       (p1 = *(int **)(arg1 + 0x44), p1 != (int *)0x0)))) {
-    (**(untyped_fn **)(*p1 + 0x3c))(p1,0,&arg1);
-    (**(untyped_fn **)(*frame.p3 + 8))(frame.p3);
-    u1 = orig::FileMng_ResolveOrExit_v1(g_pFileMng_as_v0,(int)frame.p3);
+    // (fixed 26 Dec) GetSurfaceLevel (+0x3C, __stdcall) stores the surface over arg1's own stack slot, and that
+    // surface is what is Released (+8) and loaded into; the file id is the second argument. The COM methods were
+    // called through the variadic untyped_fn, which popped their arguments a second time
+    ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(*p1 + 0x3c))))(p1,0,&arg1);
+    ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(*(int *)arg1 + 8))))((int *)arg1);
+    u1 = orig::FileMng_ResolveOrExit_v1(g_pFileMng_as_v0,(int)xi_s2);
     if ((0 < (int)u1) && (p2 = orig::Allocator_Generic_v3(u1), p2 != (void *)0x0)) {
-      orig::TextInputFiles_ForwardOrExit(g_pFileMng_as_v0,(int)frame.p3,p2,u1,0);
-      i1 = orig::game_102D445D(frame.i2,0,0,(int)p2,u1,(int *)0x0,1,0,&frame.bytes[0]);
+      orig::TextInputFiles_ForwardOrExit(g_pFileMng_as_v0,(int)xi_s2,p2,u1,0);
+      i1 = orig::game_102D445D(arg1,0,0,(int)p2,u1,(int *)0x0,1,0,&frame.bytes[0]);
       u2 = i1 == 0;
       orig::operator_delete_v1(p2);
     }
