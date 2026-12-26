@@ -25,6 +25,9 @@ bits32 __thiscall CMoGeneratorTask::RunGeneratorAndFinish(void * self)
   
   p1 = *(int **)((int)self + 0x38);
   if ((p1 != (int *)0x0) && (*p1 != 0)) {
+    // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x10054231>0x10054237): This
+    // test is never true: the line above already made sure p1 is not null, and nothing changes it in between (a
+    // repeated check from an inlined helper).
     if (p1 == (int *)0x0) {
       i1 = 0;
     }

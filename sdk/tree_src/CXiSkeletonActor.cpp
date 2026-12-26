@@ -1266,6 +1266,9 @@ char CXiSkeletonActor::DestructorBody()
   int pSkeletonRes;
   at<uint32_t>(this, 0x0) = &CXiSkeletonActor_vtbl_ambiguous0;
   p1 = *(int **)(self + 1892);
+  // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x100C5C1B>0x100C5C21): Inside
+  // this block the game's machine code checks p1 for null once more; that second check is never true, because
+  // p1 was just checked here.
   if ( p1 != nullptr && *p1 != 0 )
   {
     i2 = *p1;
@@ -5839,6 +5842,9 @@ uint32_t __thiscall CXiSkeletonActor::FindPartValue(void * self, int * arg2)
   void *obj2;
   int xi_s1;
   
+  // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x100D624F>0x100D629E): This
+  // condition is always true, as in 0x100D5F10 (in ffximain-gfx): any number is either not negative or below
+  // 10.
   if ((-1 < (int)arg2) || ((int)arg2 < 10)) {
     p1 = arg2 + 0xc;
     obj2 = (void *)((int)self + 0x674);

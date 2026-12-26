@@ -5910,6 +5910,9 @@ XI_API void __attribute__((stdcall, regparm(3))) NetCellFont_RefStringRelease(bi
   p1 = *(bits32 **)((int)self_ + 4);
   if (p1 != (bits32 *)0x0) {
     if (*(uint16_t *)((int)p1 + 2) < 2) {
+      // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x101094F8>0x101094EA,
+      // 0x10109504>0x101094EA): This test and the one below it are always true: p1 was checked for null above
+      // and does not change. The 'else' paths they guard never run.
       if (p1 != (bits32 *)0x0) {
         if ((char)arg4 == '\0') {
           if ((uint8_t *)p1[1] == (uint8_t *)0x0) {
