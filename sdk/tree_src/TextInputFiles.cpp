@@ -12834,8 +12834,8 @@ XI_API bits32 __thiscall FsWordCompletion_BuildKind7Block(void * self_)
         *(int *)((int)self_ + 0x224) = *(int *)((int)self_ + 0x224) + 1;
       }
       orig::TextInputFiles_ResetCounters((void *)(*(int *)((int)self_ + 0x214) * 0x1f0 + 0x22c + (int)self_));
-      u1 = (**(untyped_fn **)(*(int *)(*(int *)((int)self_ + 0x214) * 0x1f0 + 0x22c + (int)self_) + 0x14)
-              )(p3,i1,frame.u7,0);
+      u1 = ((int (__thiscall *)(void *, XI_ANY, XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(*(int *)(*(int *)((int)self_ + 0x214) * 0x1f0 + 0x22c + (int)self_) + 0x14))))
+              ((void *)(*(int *)((int)self_ + 0x214) * 0x1f0 + 0x22c + (int)self_),p3,i1,frame.u7,0);   // (26 Dec) __thiscall on the entry object, four arguments the callee pops
       return ((uint32_t)(((uint32_t)(xi_strunc24(((uint32_t)u1 >> 8))) << 8) | (uint8_t)(1)));
     }
   }

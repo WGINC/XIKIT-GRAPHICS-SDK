@@ -767,136 +767,106 @@ XI_API void __thiscall InputDevices_JmpGetKeyboardLayout(void * self_)
 // GATE: PASS -- 100 trials, 100 returned normally, 125 D3D calls compared (diffemu_gfx, clean build); gates: fuzz PASS 100
 XI_API bits32 __thiscall DirectInput_InstallJoystick(void * self_)
 {
-  int *p1;
-  uint32_t u1;
-  uint32_t u2;
-  int i1;
-  uint32_t *p2;
-  uint8_t **p3;
-  union __attribute__((aligned(4))) {   // the locals whose addresses the code takes, at their offsets in the original's frame
-    char bytes[241];
-    struct __attribute__((packed)) { char c1; };   // at 0x0
-    struct __attribute__((packed)) { unsigned char pad_2[0x39]; int * p4; };   // at 0x39
-    struct __attribute__((packed)) { unsigned char pad_3[0x3D]; uint32_t u3; };   // at 0x3D
-    struct __attribute__((packed)) { unsigned char pad_4[0x41]; uint8_t * p5; };   // at 0x41
-    struct __attribute__((packed)) { unsigned char pad_5[0x81]; uint8_t u4[4]; };   // at 0x81
-    struct __attribute__((packed)) { unsigned char pad_6[0x85]; uint32_t u5; };   // at 0x85
-    struct __attribute__((packed)) { unsigned char pad_7[0x89]; uint32_t u6; };   // at 0x89
-    struct __attribute__((packed)) { unsigned char pad_8[0x8D]; uint32_t u7[10]; };   // at 0x8D
-    struct __attribute__((packed)) { unsigned char pad_9[0xB5]; uint8_t u8; };   // at 0xB5
-    struct __attribute__((packed)) { unsigned char pad_10[0xB9]; uint32_t u9[14]; };   // at 0xB9
-  } frame;
-  
+  // (26 Dec) rewritten from the game's code (0x100083D0-0x1000875B; pipeline/untyped_calls.py): Ghidra had lost
+  // that every IDirectInputDevice8A method pops its own arguments (__stdcall COM), so it called GetCapabilities and
+  // the nine SetProperty calls through the variadic untyped_fn with the arguments laid out by hand, and lost the flag at
+  // [esp+0x13] (set to 1 at 0x10008414, cleared when the second enumeration runs, 0x10008453). Methods by their
+  // dinput.h slots: IDirectInput8A +0x10 EnumDevices; IDirectInputDevice8A +0x0C GetCapabilities, +0x10 EnumObjects,
+  // +0x18 SetProperty, +0x1C Acquire, +0x2C SetDataFormat, +0x34 SetCooperativeLevel, +0x48 CreateEffect.
+  typedef int (__stdcall *com1)(XI_ANY);
+  typedef int (__stdcall *com2)(XI_ANY, XI_ANY);
+  typedef int (__stdcall *com3)(XI_ANY, XI_ANY, XI_ANY);
+  typedef int (__stdcall *com4)(XI_ANY, XI_ANY, XI_ANY, XI_ANY);
+  typedef int (__stdcall *com5)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY);
+  #define XI_DEV (*(int **)((int)self_ + 0x90))
+  #define XI_SLOT(obj, off) (**(untyped_fn **)(*(obj) + (off)))
+  uint32_t uVar2;
+  int iVar4;
+  char first;
+  uint32_t caps[11];          // DIDEVCAPS (dwSize 0x2C; dwFlags at +4)
+  uint32_t prop[5];           // DIPROPDWORD: dwSize, dwHeaderSize, dwObj, dwHow, dwData
+  uint32_t range[6];          // DIPROPRANGE: dwSize, dwHeaderSize, dwObj, dwHow, lMin, lMax
+  uint32_t axes[2];           // rgdwAxes: DIJOFS_X, DIJOFS_Y
+  int32_t dir[2];             // rglDirection
+  int32_t force;              // DICONSTANTFORCE.lMagnitude
+  uint32_t eff[14];           // DIEFFECT (dwSize 0x38)
+
   if (g_10455C38 != '\0') {
-    u1 = orig::XInput_ProbeDll(self_);
-    *(char *)((int)self_ + 0xc9a) = (char)u1;
-    if ((char)u1 == '\0') goto code_10008752;
+    uVar2 = orig::XInput_ProbeDll(self_);
+    *(char *)((int)self_ + 0xc9a) = (char)uVar2;
+    if ((char)uVar2 == '\0') goto code_10008752;
     orig::XInput_LoadFunctions(self_);
   }
   g_10455C28 = 0;
   *(uint32_t *)((int)self_ + 0x90) = 0;
-  u1 = 0;
-  if (g_10455C39 == '\0') {
-code_10008438:
-    if (*(int *)((int)self_ + 0x90) == 0) goto code_10008440;
+  uVar2 = 0;
+  first = 1;
+  if (g_10455C39 != '\0') {
+    uVar2 = ((com5)XI_SLOT(*(int **)((int)self_ + 0x84), 0x10))(*(int **)((int)self_ + 0x84),4,XI_CODE(game_100057D0),0,0x101);
+    if ((int)uVar2 < 0) goto code_10008440;
   }
-  else {
-    u1 = ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(**(int **)((int)self_ + 0x84) + 0x10))
-                      ))(*(int **)((int)self_ + 0x84),4,XI_CODE(game_100057D0),0,0x101);
-    if (-1 < (int)u1) goto code_10008438;
+  if (*(int *)((int)self_ + 0x90) == 0) {
 code_10008440:
-    u1 = ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(**(int **)((int)self_ + 0x84) + 0x10))
-                      ))(*(int **)((int)self_ + 0x84),4,XI_CODE(game_100057D0),0,1);
+    first = 0;
+    uVar2 = ((com5)XI_SLOT(*(int **)((int)self_ + 0x84), 0x10))(*(int **)((int)self_ + 0x84),4,XI_CODE(game_100057D0),0,1);
   }
-  if ((int)u1 < 0) {
+  if ((int)uVar2 < 0) {
     *(uint32_t *)((int)self_ + 0x90) = 0;
-    return u1 & 0xffffff00;
+    return uVar2 & 0xffffff00;
   }
-  p1 = *(int **)((int)self_ + 0x90);
   *(uint8_t *)((int)self_ + 0xc98) = 0;
-  if (p1 != (int *)0x0) {
-    p2 = frame.u9;
-    for (i1 = 0xb; i1 != 0; i1 = i1 + -1) {
-      *p2 = 0;
-      p2 = p2 + 1;
-    }
-    frame.u9[0] = 0x2c;
-    (**(untyped_fn **)(*p1 + 0xc))();
-    if ((frame.u8 & 10) != 0) {
-      *(uint8_t *)((int)self_ + 0xc98) = 1;
-    }
-    frame.u5 = 0x14;
-    frame.u6 = 0x10;
-    frame.u7[0] = 0;
-    frame.u7[1] = 0;
-    frame.u7[2] = 0x140;
-    i1 = (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x18))();
-    if (i1 < 0) {
-      u2 = orig::DirectInput_ReleaseDevice(self_,i1);
-      return u2;
-    }
-    i1 = ((int (__stdcall *)(XI_ANY, XI_ANY))((**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x2c))
-                      ))(*(int **)((int)self_ + 0x90),&g_1034A0FC);
-    if (i1 < 0) {
-      u2 = orig::DirectInput_ReleaseDevice(self_,i1);
-      return u2;
-    }
-    frame.p5 = (uint8_t *)(int)XI_GAME(0x1000854Bu);
-    i1 = ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x34))
-                      ))(*(int **)((int)self_ + 0x90),*(uint32_t *)(g_pApp_as_s32 + 0x18),
-                       (uint32_t)(g_10455C37 != '\0') * 4 + 4 | 1);
-    if (i1 < 0) {
-      u2 = orig::DirectInput_ReleaseDevice(self_,i1);
-      return u2;
-    }
-    p2 = frame.u7;
-    for (i1 = 6; i1 != 0; i1 = i1 + -1) {
-      *p2 = 0;
-      p2 = p2 + 1;
-    }
-    frame.u7[0] = 0x18;
-    frame.u7[1] = 0x10;
-    frame.u7[3] = 1;
-    frame.u7[4] = 0xffffff81;
-    frame.u7[5] = 0x7f;
-    frame.u7[2] = 0;
-    frame.p5 = (uint8_t *)(int)XI_GAME(0x100085A8u);
-    (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x18))();
-    frame.p4 = *(int **)((int)self_ + 0x90);
-    frame.p5 = frame.u4;
-    frame.u6 = 4;
-    frame.u3 = 4;
-    (**(untyped_fn **)(*frame.p4 + 0x18))();
-    (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x18))();
-    (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x18))();
-    (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x18))();
-    (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x18))();
-    p1 = *(int **)((int)self_ + 0x90);
-    (**(untyped_fn **)(*p1 + 0x18))();
-    frame.p5 = (uint8_t *)0x1c;
-    (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x18))(*(int **)((int)self_ + 0x90),4,&frame.p4);
-    u1 = (**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x1c))(*(int **)((int)self_ + 0x90));
-    frame.c1 = (char)((uint32_t)p1 >> 0x18);
-    if ((frame.c1 != '\0') && (g_10455C39 != '\0')) {
-      u1 = ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 0x10))
-                        ))(*(int **)((int)self_ + 0x90),&code_100083B0,&g_10455C24,3);
-      if (-1 < (int)u1) {
-        if (2 < g_10455C24) {
-          g_10455C24 = 2;
-        }
-        p1 = *(int **)((int)self_ + 0x90);
-        p3 = &frame.p5;
-        for (i1 = 0xe; i1 != 0; i1 = i1 + -1) {
-          *p3 = (uint8_t *)0x0;
-          p3 = p3 + 1;
-        }
-        frame.p5 = (uint8_t *)0x38;
-        u1 = ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(*p1 + 0x48))))(p1,&g_10341D4C,&frame.p5,&g_10455C28,0);
+  if (XI_DEV == (int *)0x0) goto code_10008752;
+  for (iVar4 = 0; iVar4 < 11; iVar4 = iVar4 + 1) caps[iVar4] = 0;
+  caps[0] = 0x2c;
+  ((com2)XI_SLOT(XI_DEV, 0xc))(XI_DEV, caps);
+  if (((uint8_t)caps[1] & 10) != 0) {
+    *(uint8_t *)((int)self_ + 0xc98) = 1;
+  }
+  prop[0] = 0x14; prop[1] = 0x10; prop[2] = 0; prop[3] = 0; prop[4] = 0x140;
+  iVar4 = ((com3)XI_SLOT(XI_DEV, 0x18))(XI_DEV, 1, prop);           // DIPROP_BUFFERSIZE: 320
+  if (iVar4 < 0) return orig::DirectInput_ReleaseDevice(self_,iVar4);
+  iVar4 = ((com2)XI_SLOT(XI_DEV, 0x2c))(XI_DEV, &g_1034A0FC);
+  if (iVar4 < 0) return orig::DirectInput_ReleaseDevice(self_,iVar4);
+  iVar4 = ((com3)XI_SLOT(XI_DEV, 0x34))(XI_DEV, *(uint32_t *)(g_pApp_as_s32 + 0x18),
+                                         (uint32_t)(g_10455C37 != '\0') * 4 + 4 | 1);
+  if (iVar4 < 0) return orig::DirectInput_ReleaseDevice(self_,iVar4);
+  for (iVar4 = 0; iVar4 < 6; iVar4 = iVar4 + 1) range[iVar4] = 0;
+  range[0] = 0x18; range[1] = 0x10; range[3] = 1; range[4] = 0xffffff81; range[5] = 0x7f;   // DIPH_BYOFFSET, -127..127
+  for (iVar4 = 0; iVar4 < 0x20; iVar4 = iVar4 + 4) {                // DIJOFS_X .. DIJOFS_SLIDER(1)
+    range[2] = iVar4;
+    ((com3)XI_SLOT(XI_DEV, 0x18))(XI_DEV, 4, range);                // DIPROP_RANGE
+  }
+  uVar2 = ((com1)XI_SLOT(XI_DEV, 0x1c))(XI_DEV);
+  if ((first != '\0') && (g_10455C39 != '\0')) {
+    uVar2 = ((com4)XI_SLOT(XI_DEV, 0x10))(XI_DEV,&code_100083B0,&g_10455C24,3);
+    if (-1 < (int)uVar2) {
+      if (2 < g_10455C24) {
+        g_10455C24 = 2;
       }
+      int *dev = XI_DEV;
+      for (iVar4 = 0; iVar4 < 14; iVar4 = iVar4 + 1) eff[iVar4] = 0;
+      axes[0] = 0; axes[1] = 4; dir[0] = 0; dir[1] = 0; force = 0;
+      eff[0] = 0x38;                    // dwSize
+      eff[1] = 0x12;                    // dwFlags: DIEFF_CARTESIAN | DIEFF_OBJECTOFFSETS
+      eff[2] = 0xffffffff;              // dwDuration: INFINITE
+      eff[3] = 0;                       // dwSamplePeriod
+      eff[4] = 10000;                   // dwGain
+      eff[5] = 0xffffffff;              // dwTriggerButton: DIEB_NOTRIGGER
+      eff[6] = 0;                       // dwTriggerRepeatInterval
+      eff[7] = g_10455C24;            // cAxes
+      eff[8] = (uint32_t)(uintptr_t)axes;
+      eff[9] = (uint32_t)(uintptr_t)dir;
+      eff[10] = 0;                      // lpEnvelope
+      eff[11] = 4;                      // cbTypeSpecificParams
+      eff[12] = (uint32_t)(uintptr_t)&force;
+      eff[13] = 0;                      // dwStartDelay
+      uVar2 = ((com5)XI_SLOT(dev, 0x48))(dev,&g_10341D4C,eff,&g_10455C28,0);   // GUID_ConstantForce
     }
   }
 code_10008752:
-  return ((uint32_t)(((uint32_t)(xi_strunc24((u1 >> 8))) << 8) | (uint8_t)(1)));
+  #undef XI_DEV
+  #undef XI_SLOT
+  return ((uint32_t)(((uint32_t)(xi_strunc24((uVar2 >> 8))) << 8) | (uint8_t)(1)));
 }
 
 // FUNCTION: FFXIMAIN 0x10008770
@@ -905,8 +875,10 @@ XI_API bits32 __thiscall DirectInput_ReleaseDevice(void * self_, int arg2)
 {
   if (arg2 < 0) {
     if (g_10455C28_as_v0 != (int *)0x0) {
-      (**(untyped_fn **)(*g_10455C28_as_v0 + 0x2c))(g_10455C28_as_v0);
-      (**(untyped_fn **)(*g_10455C28_as_v0 + 8))(g_10455C28_as_v0);
+      // COM methods (IDirectInputEffect::Unload +0x2C, IUnknown::Release +8): __stdcall, the callee pops its
+      // arguments; called through the variadic untyped_fn the caller popped them a second time (fixed 26 Dec)
+      ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(*g_10455C28_as_v0 + 0x2c))))(g_10455C28_as_v0);
+      ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(*g_10455C28_as_v0 + 8))))(g_10455C28_as_v0);
       g_10455C28_as_v0 = (int *)0x0;
     }
     arg2 = ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(**(int **)((int)self_ + 0x90) + 8))))(*(int **)((int)self_ + 0x90));

@@ -9657,12 +9657,15 @@ XI_API unsigned char __stdcall Tex_LoadSurfaceFromDatFile(int arg1, bits32 xi_s2
   if ((arg1 != 0) &&
      ((p1 = *(int **)(arg1 + 0x40), p1 != (int *)0x0 ||
       (p1 = *(int **)(arg1 + 0x44), p1 != (int *)0x0)))) {
-    (**(untyped_fn **)(*p1 + 0x3c))(p1,0,&arg1);
-    (**(untyped_fn **)(*frame.p3 + 8))(frame.p3);
-    u1 = orig::FileMng_ResolveOrExit_v1(g_pFileMng_as_v0,(int)frame.p3);
+    // (fixed 26 Dec) GetSurfaceLevel (+0x3C, __stdcall) stores the surface over arg1's own stack slot, and that
+    // surface is what is Released (+8) and loaded into; the file id is the second argument. The COM methods were
+    // called through the variadic untyped_fn, which popped their arguments a second time
+    ((int (__stdcall *)(XI_ANY, XI_ANY, XI_ANY))((**(untyped_fn **)(*p1 + 0x3c))))(p1,0,&arg1);
+    ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(*(int *)arg1 + 8))))((int *)arg1);
+    u1 = orig::FileMng_ResolveOrExit_v1(g_pFileMng_as_v0,(int)xi_s2);
     if ((0 < (int)u1) && (p2 = orig::Allocator_Generic_v3(u1), p2 != (void *)0x0)) {
-      orig::TextInputFiles_ForwardOrExit(g_pFileMng_as_v0,(int)frame.p3,p2,u1,0);
-      i1 = orig::game_102D445D(frame.i2,0,0,(int)p2,u1,(int *)0x0,1,0,&frame.bytes[0]);
+      orig::TextInputFiles_ForwardOrExit(g_pFileMng_as_v0,(int)xi_s2,p2,u1,0);
+      i1 = orig::game_102D445D(arg1,0,0,(int)p2,u1,(int *)0x0,1,0,&frame.bytes[0]);
       u2 = i1 == 0;
       orig::operator_delete_v1(p2);
     }
@@ -15073,26 +15076,13 @@ XI_API bits32 __thiscall ChatLog_AddMessage(void * self_, char * arg2, uint8_t *
       orig::Text_EncodeQuotes(val1,~u5 - 1,0x800);
     }
     if (c2 == '\x02') {
-      i1 = *g_105781D4;
-      p4 = u12;
-      p7 = u10;
-      for (i2 = 0xf; i2 != 0; i2 = i2 + -1) {
-        *p7 = *p4;
-        p4 = p4 + 1;
-        p7 = p7 + 1;
-      }
-      p9 = val1;
-      u9 = (int)XI_GAME(0x10127DC2u);
-      (**(untyped_fn **)(i1 + 0x48))();
-      i1 = *g_105781D8;
-      p5 = u11;
-      p8 = u8;
-      for (i2 = 0xf; i2 != 0; i2 = i2 + -1) {
-        *p8 = *p5;
-        p5 = p5 + 1;
-        p8 = p8 + 1;
-      }
-      (**(untyped_fn **)(i1 + 0x48))(&p10);
+      // (26 Dec) the game's code (0x10127D9E-0x10127DE3): two __thiscall calls, each passed val1 and a 60-byte record
+      // copied by value from u12; the callee pops 0x40 (the second call reads the same frame offsets after the first)
+      struct xi_rec60 { uint32_t d[15]; };
+      ((int (__thiscall *)(void *, char *, xi_rec60))((**(untyped_fn **)(*g_105781D4 + 0x48))))(
+          (void *)g_105781D4, val1, *reinterpret_cast<xi_rec60 *>(u12));
+      ((int (__thiscall *)(void *, char *, xi_rec60))((**(untyped_fn **)(*g_105781D8 + 0x48))))(
+          (void *)g_105781D8, val1, *reinterpret_cast<xi_rec60 *>(u12));
     }
     p1 = g_1062193C;
     if ((arg6 == 0) || (g_1062193C == (int *)arg6)) {
