@@ -6775,6 +6775,8 @@ XI_API bits32 __thiscall Target_CycleInView(void * self_, bits32 arg2)
   }
   p1 = (int *)0x0;
   if (u1 != 0) {
+    // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x10158C58>0x10158C61): This
+    // test is always true: u1 can only be nonzero here if self_ was not null above.
     if (self_ != (void *)0x0) {
       p1 = (int *)orig::Target_GetCachedIfValid(self_);
     }

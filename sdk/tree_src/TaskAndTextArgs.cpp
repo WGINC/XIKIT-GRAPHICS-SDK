@@ -169,6 +169,9 @@ XI_API void __thiscall TexRef_EnsureRenderTarget(int *self_)
     {
       return;
     }
+    // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x100755DB>0x100755E4): This
+    // test is always true in the game's own machine code: it reuses the value already checked at the top of the
+    // function, so the 'skip' path never runs.
     if ( g_pCubeMapTarget != 0 )
       (*(void (__thiscall **)(void *, int))(*(uint32_t *)g_pCubeMapTarget + 24))((void *)g_pCubeMapTarget, 1);
     g_pCubeMapTarget = 0;

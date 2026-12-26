@@ -8186,6 +8186,10 @@ XI_API uint32_t __thiscall FsTextInput_ExpandMarkedPhrase(void * self_, int arg2
   frame.u7 = ((uint32_t)(((uint32_t)(uint16_t)(*(uint16_t *)(arg2 + 3)) << 16) | (uint16_t)(((uint16_t)(((uint16_t)(uint8_t)(*(uint8_t *)((int)*(void **)((int)self_ + 0x3c) + 4)) << 8) | (uint8_t)(u1))))));
   if ((u1 < 7) && (u1 == 6)) {
     frame.u7 = (uint32_t)*(char *)(arg2 + 5);
+    // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x101AC681>0x101AC6E4): The
+    // second half of this test is always true: frame.u7 came from a signed char, so it is at most 127, never
+    // 0x1C3 (451) or more. A length byte above 127 reads as negative, so such an entry is skipped by the first
+    // half.
     if ((-1 < (int)frame.u7) && ((int)frame.u7 < 0x1c3)) {
       u2 = false;
       *arg6 = *arg6 + frame.u7 + 7;

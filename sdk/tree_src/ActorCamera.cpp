@@ -332,6 +332,10 @@ XI_API long double __thiscall Actor_LookupPercentScaleA(void * self_, int arg2)
     return 1.0f;
   }
   i1 = (int)*(char *)(i1 + 10 + (int)self_);
+  // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x100221BA>0x100221BC): This
+  // test is never true. The byte was read as a signed char (-128 to 127), so it can never equal 255. Unset
+  // slots hold 0xFF (see Actor_InitIndexTable, 0x10022230), which reads back as -1, so an unset slot returns
+  // -0.01 instead of 1.0. That is how the game itself behaves.
   if (i1 == 0xff) {
     return 1.0f;
   }
@@ -349,6 +353,9 @@ XI_API long double __thiscall Actor_LookupPercentScaleB(void * self_, int arg2)
     return 1.0f;
   }
   i1 = (int)*(char *)(i1 + 0xb + (int)self_);
+  // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x1002220A>0x1002220C): This
+  // test is never true, for the same reason as in Actor_LookupPercentScaleA: a signed char (-128 to 127) never
+  // equals 255.
   if (i1 == 0xff) {
     return 1.0f;
   }

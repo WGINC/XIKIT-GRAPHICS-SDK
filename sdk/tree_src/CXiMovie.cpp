@@ -274,6 +274,10 @@ void * __thiscall CXiMovie::Construct(void * self)
   *(uint32_t *)((int)self + 0x1c) = 0;
   *(uint8_t ***)self = &ptr_to_CXiMovie_GetRuntimeClass_1033BDD0;
   *(uint32_t *)((int)self + 4) = 0;
+  // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x1021D810>0x1021D812,
+  // 0x1021D820>0x1021D822, 0x1021D830>0x1021D832, 0x1021D840>0x1021D842): The four 'if (p1 != 0)' tests below
+  // are never true: the constructor set these four members to 0 a few lines up, so the release calls inside
+  // them never run (the same steps as the destructor, inlined).
   p1 = *(int **)((int)self + 0x10);
   if (p1 != (int *)0x0) {
     ((int (__stdcall *)(XI_ANY))((**(untyped_fn **)(*p1 + 8))))(p1);

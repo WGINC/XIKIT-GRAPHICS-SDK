@@ -13,6 +13,9 @@ XI_API uint8_t * __thiscall ElemOffset_GetOffsetVec(void * self_)
   if (p1 == (int *)0x0) {
     return(uint8_t*)(&g_vec4_m1_m1_m1_1);
   }
+  // DEAD BRANCH (proved and checked by hand 26 Dec; ffximain-gfx data/infeasible_sides.json 0x10047B89>0x10047B95): This
+  // test is always true: the pointer was checked for null just above, which already returned. So the two lines
+  // after the block never run. The game's compiler repeats the check of an inlined helper.
   if (p1 != (int *)0x0) {
     p2 = (uint8_t *)orig::CMoSpline_GetData((void *)(*p1 + 0x30));
     return p2;
